@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T07:29:02.460012+00:00",
+  "generated_at": "2026-11-29T07:45:17.884008+00:00",
   "currency": "EUR",
   "unit": "EUR/MWh",
   "tz": "Europe/Amsterdam",
@@ -10,18 +10,18 @@
     {
       "time": "2026-11-30T00:00:00+01:00",
       "baseline": 209.73,
-      "predicted": 187.73,
-      "predicted_raw": 187.73,
-      "lower": 136.58,
-      "upper": 238.88,
-      "uncertainty_pct": 0.2724,
+      "predicted": 186.54,
+      "predicted_raw": 186.54,
+      "lower": 135.63,
+      "upper": 237.45,
+      "uncertainty_pct": 0.2729,
       "total_points": 0,
       "days_ahead": 1,
       "regime": "schaarste",
-      "sw_ratio_h": 0.46,
-      "sw_ratio_daily": 0.46,
+      "sw_ratio_h": 0.548,
+      "sw_ratio_daily": 0.548,
       "wind_ms": 4.39,
-      "temp_c": 3.7,
+      "temp_c": 3.8,
       "P_negative": 0.0,
       "factors": [
         {
@@ -32,9 +32,9 @@
         },
         {
           "name": "wind",
-          "eur": -1.74,
+          "eur": -2.84,
           "points": 0,
-          "reason": "meer wind dan normaal (9,1 m/s op 100 m boven NL en DE, normaal 7,7)"
+          "reason": "meer wind dan normaal (9,3 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
@@ -44,7 +44,7 @@
         },
         {
           "name": "temperatuur",
-          "eur": 0.19,
+          "eur": 0.18,
           "points": 0,
           "reason": "2,2 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -62,9 +62,9 @@
         },
         {
           "name": "schaarste",
-          "eur": 1.0,
+          "eur": 0.86,
           "points": 0,
-          "reason": "wind en zon dekken naar schatting 74% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
+          "reason": "wind en zon dekken naar schatting 75% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
         },
         {
           "name": "vaste correctie",
@@ -74,40 +74,40 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -9.05,
+          "eur": -8.52,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 2.41,
+          "eur": 1.93,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 1,
-      "predicted_v50": 194.37,
-      "predicted_v53": 185.32,
+      "predicted_v50": 193.13,
+      "predicted_v53": 184.6,
       "event_plausibility_score": 1.0,
       "event_plausibility_label": "HIGH",
-      "analog_sample_size": 83
+      "analog_sample_size": 78
     },
     {
       "time": "2026-11-30T01:00:00+01:00",
       "baseline": 210.58,
-      "predicted": 184.14,
-      "predicted_raw": 184.14,
-      "lower": 133.71,
-      "upper": 234.57,
-      "uncertainty_pct": 0.2739,
+      "predicted": 183.56,
+      "predicted_raw": 183.56,
+      "lower": 133.25,
+      "upper": 233.87,
+      "uncertainty_pct": 0.2741,
       "total_points": 0,
       "days_ahead": 1,
       "regime": "schaarste",
-      "sw_ratio_h": 0.46,
-      "sw_ratio_daily": 0.46,
+      "sw_ratio_h": 0.548,
+      "sw_ratio_daily": 0.548,
       "wind_ms": 4.39,
-      "temp_c": 3.7,
+      "temp_c": 3.8,
       "P_negative": 0.0,
       "factors": [
         {
@@ -118,99 +118,13 @@
         },
         {
           "name": "wind",
-          "eur": -2.39,
+          "eur": -3.38,
           "points": 0,
-          "reason": "meer wind dan normaal (9,1 m/s op 100 m boven NL en DE, normaal 7,7)"
+          "reason": "meer wind dan normaal (9,3 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
           "eur": -0.0,
-          "points": 0,
-          "reason": "geen zon op dit uur"
-        },
-        {
-          "name": "temperatuur",
-          "eur": 0.18,
-          "points": 0,
-          "reason": "2,2 °C gemiddeld (normaal 3,3 °C)"
-        },
-        {
-          "name": "dagtype",
-          "eur": 0.9,
-          "points": 0,
-          "reason": "werkdag"
-        },
-        {
-          "name": "gas",
-          "eur": -3.1,
-          "points": 0,
-          "reason": "gasprijs 85 EUR/MWh, 2,8 lager dan het gemiddelde van de laatste 28 dagen; daarom ligt de basisprijs lager"
-        },
-        {
-          "name": "schaarste",
-          "eur": -0.62,
-          "points": 0,
-          "reason": "wind en zon dekken naar schatting 76% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
-        },
-        {
-          "name": "vaste correctie",
-          "eur": -4.7,
-          "points": 0,
-          "reason": "gemiddelde afwijking van de basisprijs in de training"
-        },
-        {
-          "name": "patroonmodel",
-          "eur": -7.5,
-          "points": -1,
-          "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
-        },
-        {
-          "name": "fundamentmodel",
-          "eur": 1.51,
-          "points": 0,
-          "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
-        }
-      ],
-      "model": "5.4",
-      "lead_days": 1,
-      "predicted_v50": 190.13,
-      "predicted_v53": 182.63,
-      "event_plausibility_score": 1.0,
-      "event_plausibility_label": "HIGH",
-      "analog_sample_size": 83
-    },
-    {
-      "time": "2026-11-30T02:00:00+01:00",
-      "baseline": 203.3,
-      "predicted": 180.39,
-      "predicted_raw": 180.39,
-      "lower": 130.71,
-      "upper": 230.07,
-      "uncertainty_pct": 0.2754,
-      "total_points": 0,
-      "days_ahead": 1,
-      "regime": "schaarste",
-      "sw_ratio_h": 0.46,
-      "sw_ratio_daily": 0.46,
-      "wind_ms": 4.39,
-      "temp_c": 3.7,
-      "P_negative": 0.0,
-      "factors": [
-        {
-          "name": "vergelijkbare dagen",
-          "eur": -11.1,
-          "points": -1,
-          "reason": "gemiddelde van de 5 dagen uit de laatste 3 weken met het meest vergelijkbare weer"
-        },
-        {
-          "name": "wind",
-          "eur": -2.21,
-          "points": 0,
-          "reason": "meer wind dan normaal (9,1 m/s op 100 m boven NL en DE, normaal 7,7)"
-        },
-        {
-          "name": "zon",
-          "eur": 0.01,
           "points": 0,
           "reason": "geen zon op dit uur"
         },
@@ -222,21 +136,107 @@
         },
         {
           "name": "dagtype",
+          "eur": 0.9,
+          "points": 0,
+          "reason": "werkdag"
+        },
+        {
+          "name": "gas",
+          "eur": -3.09,
+          "points": 0,
+          "reason": "gasprijs 85 EUR/MWh, 2,8 lager dan het gemiddelde van de laatste 28 dagen; daarom ligt de basisprijs lager"
+        },
+        {
+          "name": "schaarste",
+          "eur": -0.61,
+          "points": 0,
+          "reason": "wind en zon dekken naar schatting 76% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
+        },
+        {
+          "name": "vaste correctie",
+          "eur": -4.7,
+          "points": 0,
+          "reason": "gemiddelde afwijking van de basisprijs in de training"
+        },
+        {
+          "name": "patroonmodel",
+          "eur": -7.02,
+          "points": -1,
+          "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
+        },
+        {
+          "name": "fundamentmodel",
+          "eur": 1.43,
+          "points": 0,
+          "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
+        }
+      ],
+      "model": "5.4",
+      "lead_days": 1,
+      "predicted_v50": 189.15,
+      "predicted_v53": 182.13,
+      "event_plausibility_score": 1.0,
+      "event_plausibility_label": "HIGH",
+      "analog_sample_size": 78
+    },
+    {
+      "time": "2026-11-30T02:00:00+01:00",
+      "baseline": 203.3,
+      "predicted": 179.06,
+      "predicted_raw": 179.06,
+      "lower": 129.65,
+      "upper": 228.47,
+      "uncertainty_pct": 0.276,
+      "total_points": 0,
+      "days_ahead": 1,
+      "regime": "schaarste",
+      "sw_ratio_h": 0.548,
+      "sw_ratio_daily": 0.548,
+      "wind_ms": 4.39,
+      "temp_c": 3.8,
+      "P_negative": 0.0,
+      "factors": [
+        {
+          "name": "vergelijkbare dagen",
+          "eur": -11.1,
+          "points": -1,
+          "reason": "gemiddelde van de 5 dagen uit de laatste 3 weken met het meest vergelijkbare weer"
+        },
+        {
+          "name": "wind",
+          "eur": -4.04,
+          "points": 0,
+          "reason": "meer wind dan normaal (9,3 m/s op 100 m boven NL en DE, normaal 7,7)"
+        },
+        {
+          "name": "zon",
+          "eur": 0.01,
+          "points": 0,
+          "reason": "geen zon op dit uur"
+        },
+        {
+          "name": "temperatuur",
+          "eur": 0.16,
+          "points": 0,
+          "reason": "2,2 °C gemiddeld (normaal 3,3 °C)"
+        },
+        {
+          "name": "dagtype",
           "eur": 1.01,
           "points": 0,
           "reason": "werkdag"
         },
         {
           "name": "gas",
-          "eur": -3.03,
+          "eur": -2.97,
           "points": 0,
           "reason": "gasprijs 85 EUR/MWh, 2,8 lager dan het gemiddelde van de laatste 28 dagen; daarom ligt de basisprijs lager"
         },
         {
           "name": "schaarste",
-          "eur": -0.27,
+          "eur": -0.29,
           "points": 0,
-          "reason": "wind en zon dekken naar schatting 73% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
+          "reason": "wind en zon dekken naar schatting 77% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
         },
         {
           "name": "vaste correctie",
@@ -246,40 +246,40 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -5.2,
-          "points": -1,
+          "eur": -4.32,
+          "points": 0,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 2.66,
+          "eur": 2.25,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 1,
-      "predicted_v50": 182.93,
-      "predicted_v53": 177.73,
+      "predicted_v50": 181.13,
+      "predicted_v53": 176.81,
       "event_plausibility_score": 1.0,
       "event_plausibility_label": "HIGH",
-      "analog_sample_size": 83
+      "analog_sample_size": 78
     },
     {
       "time": "2026-11-30T03:00:00+01:00",
       "baseline": 199.96,
-      "predicted": 178.47,
-      "predicted_raw": 178.47,
-      "lower": 129.18,
-      "upper": 227.76,
-      "uncertainty_pct": 0.2762,
+      "predicted": 177.62,
+      "predicted_raw": 177.62,
+      "lower": 128.5,
+      "upper": 226.74,
+      "uncertainty_pct": 0.2766,
       "total_points": 0,
       "days_ahead": 1,
       "regime": "schaarste",
-      "sw_ratio_h": 0.46,
-      "sw_ratio_daily": 0.46,
+      "sw_ratio_h": 0.548,
+      "sw_ratio_daily": 0.548,
       "wind_ms": 4.39,
-      "temp_c": 3.7,
+      "temp_c": 3.8,
       "P_negative": 0.0,
       "factors": [
         {
@@ -290,9 +290,9 @@
         },
         {
           "name": "wind",
-          "eur": -3.03,
+          "eur": -4.69,
           "points": 0,
-          "reason": "meer wind dan normaal (9,1 m/s op 100 m boven NL en DE, normaal 7,7)"
+          "reason": "meer wind dan normaal (9,3 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
@@ -302,7 +302,7 @@
         },
         {
           "name": "temperatuur",
-          "eur": 0.12,
+          "eur": 0.11,
           "points": 0,
           "reason": "2,2 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -314,7 +314,7 @@
         },
         {
           "name": "gas",
-          "eur": -2.92,
+          "eur": -2.88,
           "points": 0,
           "reason": "gasprijs 85 EUR/MWh, 2,8 lager dan het gemiddelde van de laatste 28 dagen; daarom ligt de basisprijs lager"
         },
@@ -322,7 +322,7 @@
           "name": "schaarste",
           "eur": -0.59,
           "points": 0,
-          "reason": "wind en zon dekken naar schatting 75% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
+          "reason": "wind en zon dekken naar schatting 77% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
         },
         {
           "name": "vaste correctie",
@@ -332,40 +332,40 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -3.44,
+          "eur": -2.65,
           "points": 0,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 2.42,
+          "eur": 2.39,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 1,
-      "predicted_v50": 179.49,
-      "predicted_v53": 176.05,
+      "predicted_v50": 177.87,
+      "predicted_v53": 175.22,
       "event_plausibility_score": 1.0,
       "event_plausibility_label": "HIGH",
-      "analog_sample_size": 83
+      "analog_sample_size": 78
     },
     {
       "time": "2026-11-30T04:00:00+01:00",
       "baseline": 200.68,
-      "predicted": 179.84,
-      "predicted_raw": 179.84,
-      "lower": 130.27,
-      "upper": 229.41,
-      "uncertainty_pct": 0.2756,
+      "predicted": 178.69,
+      "predicted_raw": 178.69,
+      "lower": 129.35,
+      "upper": 228.03,
+      "uncertainty_pct": 0.2761,
       "total_points": 0,
       "days_ahead": 1,
       "regime": "schaarste",
-      "sw_ratio_h": 0.46,
-      "sw_ratio_daily": 0.46,
+      "sw_ratio_h": 0.548,
+      "sw_ratio_daily": 0.548,
       "wind_ms": 4.39,
-      "temp_c": 3.7,
+      "temp_c": 3.8,
       "P_negative": 0.0,
       "factors": [
         {
@@ -376,9 +376,9 @@
         },
         {
           "name": "wind",
-          "eur": -2.99,
+          "eur": -4.64,
           "points": 0,
-          "reason": "meer wind dan normaal (9,1 m/s op 100 m boven NL en DE, normaal 7,7)"
+          "reason": "meer wind dan normaal (9,3 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
@@ -400,15 +400,15 @@
         },
         {
           "name": "gas",
-          "eur": -2.84,
+          "eur": -2.79,
           "points": 0,
           "reason": "gasprijs 85 EUR/MWh, 2,8 lager dan het gemiddelde van de laatste 28 dagen; daarom ligt de basisprijs lager"
         },
         {
           "name": "schaarste",
-          "eur": -1.97,
+          "eur": -1.9,
           "points": 0,
-          "reason": "wind en zon dekken naar schatting 73% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
+          "reason": "wind en zon dekken naar schatting 75% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
         },
         {
           "name": "vaste correctie",
@@ -418,40 +418,40 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -4.65,
+          "eur": -3.92,
           "points": 0,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 2.19,
+          "eur": 1.85,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 1,
-      "predicted_v50": 182.29,
-      "predicted_v53": 177.64,
+      "predicted_v50": 180.76,
+      "predicted_v53": 176.84,
       "event_plausibility_score": 1.0,
       "event_plausibility_label": "HIGH",
-      "analog_sample_size": 83
+      "analog_sample_size": 78
     },
     {
       "time": "2026-11-30T05:00:00+01:00",
       "baseline": 198.36,
-      "predicted": 183.52,
-      "predicted_raw": 183.52,
-      "lower": 133.22,
-      "upper": 233.82,
-      "uncertainty_pct": 0.2741,
+      "predicted": 182.3,
+      "predicted_raw": 182.3,
+      "lower": 132.24,
+      "upper": 232.36,
+      "uncertainty_pct": 0.2746,
       "total_points": 0,
       "days_ahead": 1,
       "regime": "schaarste",
-      "sw_ratio_h": 0.46,
-      "sw_ratio_daily": 0.46,
+      "sw_ratio_h": 0.548,
+      "sw_ratio_daily": 0.548,
       "wind_ms": 4.39,
-      "temp_c": 3.7,
+      "temp_c": 3.8,
       "P_negative": 0.0,
       "factors": [
         {
@@ -462,9 +462,9 @@
         },
         {
           "name": "wind",
-          "eur": -3.0,
+          "eur": -4.76,
           "points": 0,
-          "reason": "meer wind dan normaal (9,1 m/s op 100 m boven NL en DE, normaal 7,7)"
+          "reason": "meer wind dan normaal (9,3 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
@@ -474,7 +474,7 @@
         },
         {
           "name": "temperatuur",
-          "eur": -0.09,
+          "eur": -0.1,
           "points": 0,
           "reason": "2,2 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -486,15 +486,15 @@
         },
         {
           "name": "gas",
-          "eur": -2.98,
+          "eur": -2.9,
           "points": 0,
           "reason": "gasprijs 85 EUR/MWh, 2,8 lager dan het gemiddelde van de laatste 28 dagen; daarom ligt de basisprijs lager"
         },
         {
           "name": "schaarste",
-          "eur": 0.31,
+          "eur": 0.03,
           "points": 0,
-          "reason": "wind en zon dekken naar schatting 73% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
+          "reason": "wind en zon dekken naar schatting 76% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
         },
         {
           "name": "vaste correctie",
@@ -504,40 +504,40 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -3.1,
+          "eur": -2.05,
           "points": 0,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 4.39,
+          "eur": 4.08,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 1,
-      "predicted_v50": 182.23,
-      "predicted_v53": 179.13,
+      "predicted_v50": 180.27,
+      "predicted_v53": 178.22,
       "event_plausibility_score": 1.0,
       "event_plausibility_label": "HIGH",
-      "analog_sample_size": 83
+      "analog_sample_size": 78
     },
     {
       "time": "2026-11-30T06:00:00+01:00",
       "baseline": 224.27,
-      "predicted": 208.63,
-      "predicted_raw": 208.63,
-      "lower": 153.3,
-      "upper": 263.96,
-      "uncertainty_pct": 0.2652,
+      "predicted": 206.11,
+      "predicted_raw": 206.11,
+      "lower": 151.29,
+      "upper": 260.93,
+      "uncertainty_pct": 0.266,
       "total_points": 0,
       "days_ahead": 1,
       "regime": "schaarste",
-      "sw_ratio_h": 0.46,
-      "sw_ratio_daily": 0.46,
+      "sw_ratio_h": 0.548,
+      "sw_ratio_daily": 0.548,
       "wind_ms": 4.39,
-      "temp_c": 3.7,
+      "temp_c": 3.8,
       "P_negative": 0.0,
       "factors": [
         {
@@ -548,9 +548,9 @@
         },
         {
           "name": "wind",
-          "eur": -4.28,
-          "points": 0,
-          "reason": "meer wind dan normaal (9,1 m/s op 100 m boven NL en DE, normaal 7,7)"
+          "eur": -7.06,
+          "points": -1,
+          "reason": "meer wind dan normaal (9,3 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
@@ -572,15 +572,15 @@
         },
         {
           "name": "gas",
-          "eur": -2.82,
+          "eur": -2.76,
           "points": 0,
           "reason": "gasprijs 85 EUR/MWh, 2,8 lager dan het gemiddelde van de laatste 28 dagen; daarom ligt de basisprijs lager"
         },
         {
           "name": "schaarste",
-          "eur": 0.67,
+          "eur": 0.74,
           "points": 0,
-          "reason": "wind en zon dekken naar schatting 69% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
+          "reason": "wind en zon dekken naar schatting 77% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
         },
         {
           "name": "vaste correctie",
@@ -590,40 +590,40 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -8.96,
+          "eur": -8.11,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 5.02,
-          "points": 1,
+          "eur": 4.32,
+          "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 1,
-      "predicted_v50": 212.56,
-      "predicted_v53": 203.61,
+      "predicted_v50": 209.91,
+      "predicted_v53": 201.79,
       "event_plausibility_score": 1.0,
       "event_plausibility_label": "HIGH",
-      "analog_sample_size": 83
+      "analog_sample_size": 78
     },
     {
       "time": "2026-11-30T07:00:00+01:00",
       "baseline": 280.63,
-      "predicted": 248.71,
-      "predicted_raw": 248.71,
-      "lower": 185.37,
-      "upper": 312.05,
-      "uncertainty_pct": 0.2547,
+      "predicted": 244.48,
+      "predicted_raw": 244.48,
+      "lower": 181.98,
+      "upper": 306.98,
+      "uncertainty_pct": 0.2556,
       "total_points": 0,
       "days_ahead": 1,
       "regime": "schaarste",
-      "sw_ratio_h": 0.46,
-      "sw_ratio_daily": 0.46,
+      "sw_ratio_h": 0.548,
+      "sw_ratio_daily": 0.548,
       "wind_ms": 4.39,
-      "temp_c": 3.7,
+      "temp_c": 3.8,
       "P_negative": 0.0,
       "factors": [
         {
@@ -634,9 +634,9 @@
         },
         {
           "name": "wind",
-          "eur": -6.74,
+          "eur": -10.66,
           "points": -1,
-          "reason": "meer wind dan normaal (9,1 m/s op 100 m boven NL en DE, normaal 7,7)"
+          "reason": "meer wind dan normaal (9,3 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
@@ -646,7 +646,7 @@
         },
         {
           "name": "temperatuur",
-          "eur": 0.91,
+          "eur": 0.89,
           "points": 0,
           "reason": "2,2 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -658,15 +658,15 @@
         },
         {
           "name": "gas",
-          "eur": -1.99,
+          "eur": -1.98,
           "points": 0,
           "reason": "gasprijs 85 EUR/MWh, 2,8 lager dan het gemiddelde van de laatste 28 dagen; daarom ligt de basisprijs lager"
         },
         {
           "name": "schaarste",
-          "eur": -1.67,
+          "eur": 0.1,
           "points": 0,
-          "reason": "wind en zon dekken naar schatting 66% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
+          "reason": "wind en zon dekken naar schatting 75% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
         },
         {
           "name": "vaste correctie",
@@ -676,40 +676,40 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -8.38,
+          "eur": -9.46,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 2.08,
+          "eur": 1.08,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 1,
-      "predicted_v50": 255.01,
-      "predicted_v53": 246.63,
+      "predicted_v50": 252.86,
+      "predicted_v53": 243.4,
       "event_plausibility_score": 1.0,
       "event_plausibility_label": "HIGH",
-      "analog_sample_size": 83
+      "analog_sample_size": 78
     },
     {
       "time": "2026-11-30T08:00:00+01:00",
       "baseline": 299.81,
-      "predicted": 264.78,
-      "predicted_raw": 264.78,
-      "lower": 198.22,
-      "upper": 331.34,
-      "uncertainty_pct": 0.2514,
+      "predicted": 259.93,
+      "predicted_raw": 259.93,
+      "lower": 194.34,
+      "upper": 325.52,
+      "uncertainty_pct": 0.2523,
       "total_points": 0,
       "days_ahead": 1,
       "regime": "schaarste",
       "sw_ratio_h": 0.0,
-      "sw_ratio_daily": 0.46,
+      "sw_ratio_daily": 0.548,
       "wind_ms": 4.39,
-      "temp_c": 3.7,
+      "temp_c": 3.8,
       "P_negative": 0.0,
       "factors": [
         {
@@ -720,9 +720,9 @@
         },
         {
           "name": "wind",
-          "eur": -8.85,
+          "eur": -11.52,
           "points": -1,
-          "reason": "meer wind dan normaal (9,1 m/s op 100 m boven NL en DE, normaal 7,7)"
+          "reason": "meer wind dan normaal (9,3 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
@@ -732,7 +732,7 @@
         },
         {
           "name": "temperatuur",
-          "eur": 2.05,
+          "eur": 2.01,
           "points": 0,
           "reason": "2,2 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -744,15 +744,15 @@
         },
         {
           "name": "gas",
-          "eur": -2.13,
+          "eur": -2.17,
           "points": 0,
           "reason": "gasprijs 85 EUR/MWh, 2,8 lager dan het gemiddelde van de laatste 28 dagen; daarom ligt de basisprijs lager"
         },
         {
           "name": "schaarste",
-          "eur": -1.29,
+          "eur": -0.48,
           "points": 0,
-          "reason": "wind en zon dekken naar schatting 69% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
+          "reason": "wind en zon dekken naar schatting 75% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
         },
         {
           "name": "vaste correctie",
@@ -762,21 +762,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -12.1,
+          "eur": -13.68,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 2.42,
+          "eur": 1.09,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 1,
-      "predicted_v50": 274.47,
-      "predicted_v53": 262.36,
+      "predicted_v50": 272.52,
+      "predicted_v53": 258.84,
       "event_plausibility_score": 0.7206,
       "event_plausibility_label": "HIGH",
       "analog_sample_size": 16
@@ -784,18 +784,18 @@
     {
       "time": "2026-11-30T09:00:00+01:00",
       "baseline": 269.44,
-      "predicted": 248.63,
-      "predicted_raw": 248.63,
-      "lower": 185.3,
-      "upper": 311.96,
-      "uncertainty_pct": 0.2547,
+      "predicted": 245.51,
+      "predicted_raw": 245.51,
+      "lower": 182.81,
+      "upper": 308.21,
+      "uncertainty_pct": 0.2554,
       "total_points": 0,
       "days_ahead": 1,
       "regime": "schaarste",
-      "sw_ratio_h": 0.031,
-      "sw_ratio_daily": 0.46,
+      "sw_ratio_h": 0.062,
+      "sw_ratio_daily": 0.548,
       "wind_ms": 4.39,
-      "temp_c": 3.7,
+      "temp_c": 3.8,
       "P_negative": 0.0,
       "factors": [
         {
@@ -806,19 +806,19 @@
         },
         {
           "name": "wind",
-          "eur": -6.49,
+          "eur": -8.65,
           "points": -1,
-          "reason": "meer wind dan normaal (9,1 m/s op 100 m boven NL en DE, normaal 7,7)"
+          "reason": "meer wind dan normaal (9,3 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
-          "eur": 3.58,
+          "eur": 3.57,
           "points": 0,
           "reason": "instraling 11 W/m² (normaal 37 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
-          "eur": 1.82,
+          "eur": 1.77,
           "points": 0,
           "reason": "2,2 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -830,15 +830,15 @@
         },
         {
           "name": "gas",
-          "eur": -2.1,
+          "eur": -2.33,
           "points": 0,
           "reason": "gasprijs 85 EUR/MWh, 2,8 lager dan het gemiddelde van de laatste 28 dagen; daarom ligt de basisprijs lager"
         },
         {
           "name": "schaarste",
-          "eur": 2.05,
+          "eur": 0.91,
           "points": 0,
-          "reason": "wind en zon dekken naar schatting 76% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
+          "reason": "wind en zon dekken naar schatting 83% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
         },
         {
           "name": "vaste correctie",
@@ -848,40 +848,40 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -8.83,
+          "eur": -7.42,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 2.23,
+          "eur": 1.28,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 1,
-      "predicted_v50": 255.23,
-      "predicted_v53": 246.4,
-      "event_plausibility_score": 0.7619,
+      "predicted_v50": 251.64,
+      "predicted_v53": 244.22,
+      "event_plausibility_score": 0.7743,
       "event_plausibility_label": "HIGH",
-      "analog_sample_size": 19
+      "analog_sample_size": 20
     },
     {
       "time": "2026-11-30T10:00:00+01:00",
       "baseline": 239.09,
-      "predicted": 240.66,
-      "predicted_raw": 240.66,
-      "lower": 178.93,
-      "upper": 302.39,
-      "uncertainty_pct": 0.2565,
+      "predicted": 236.94,
+      "predicted_raw": 236.94,
+      "lower": 175.95,
+      "upper": 297.93,
+      "uncertainty_pct": 0.2574,
       "total_points": 0,
       "days_ahead": 1,
       "regime": "schaarste",
-      "sw_ratio_h": 0.202,
-      "sw_ratio_daily": 0.46,
+      "sw_ratio_h": 0.329,
+      "sw_ratio_daily": 0.548,
       "wind_ms": 4.39,
-      "temp_c": 3.7,
+      "temp_c": 3.8,
       "P_negative": 0.0,
       "factors": [
         {
@@ -892,19 +892,19 @@
         },
         {
           "name": "wind",
-          "eur": -4.75,
-          "points": 0,
-          "reason": "meer wind dan normaal (9,1 m/s op 100 m boven NL en DE, normaal 7,7)"
+          "eur": -6.31,
+          "points": -1,
+          "reason": "meer wind dan normaal (9,3 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
-          "eur": 6.56,
+          "eur": 6.65,
           "points": 1,
-          "reason": "instraling 48 W/m² (normaal 97 W/m² op dit uur)"
+          "reason": "instraling 47 W/m² (normaal 98 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
-          "eur": 1.68,
+          "eur": 1.64,
           "points": 0,
           "reason": "2,2 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -916,15 +916,15 @@
         },
         {
           "name": "gas",
-          "eur": -1.28,
+          "eur": -1.56,
           "points": 0,
           "reason": "gasprijs 85 EUR/MWh, 2,8 lager dan het gemiddelde van de laatste 28 dagen; daarom ligt de basisprijs lager"
         },
         {
           "name": "schaarste",
-          "eur": 5.33,
-          "points": 1,
-          "reason": "wind en zon dekken naar schatting 79% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
+          "eur": 3.39,
+          "points": 0,
+          "reason": "wind en zon dekken naar schatting 84% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
         },
         {
           "name": "vaste correctie",
@@ -934,40 +934,40 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -2.34,
+          "eur": -1.32,
           "points": 0,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 0.86,
+          "eur": -0.14,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 1,
-      "predicted_v50": 242.14,
-      "predicted_v53": 239.8,
-      "event_plausibility_score": 0.9792,
+      "predicted_v50": 238.4,
+      "predicted_v53": 237.08,
+      "event_plausibility_score": 1.0,
       "event_plausibility_label": "HIGH",
-      "analog_sample_size": 46
+      "analog_sample_size": 80
     },
     {
       "time": "2026-11-30T11:00:00+01:00",
       "baseline": 219.86,
-      "predicted": 226.43,
-      "predicted_raw": 226.43,
-      "lower": 167.54,
-      "upper": 285.32,
-      "uncertainty_pct": 0.2601,
+      "predicted": 222.63,
+      "predicted_raw": 222.63,
+      "lower": 164.5,
+      "upper": 280.76,
+      "uncertainty_pct": 0.2611,
       "total_points": 0,
       "days_ahead": 1,
       "regime": "schaarste",
-      "sw_ratio_h": 0.346,
-      "sw_ratio_daily": 0.46,
+      "sw_ratio_h": 0.426,
+      "sw_ratio_daily": 0.548,
       "wind_ms": 4.39,
-      "temp_c": 3.7,
+      "temp_c": 3.8,
       "P_negative": 0.0,
       "factors": [
         {
@@ -978,19 +978,19 @@
         },
         {
           "name": "wind",
-          "eur": -4.19,
-          "points": 0,
-          "reason": "meer wind dan normaal (9,1 m/s op 100 m boven NL en DE, normaal 7,7)"
+          "eur": -5.52,
+          "points": -1,
+          "reason": "meer wind dan normaal (9,3 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
-          "eur": 8.92,
+          "eur": 8.7,
           "points": 1,
-          "reason": "instraling 90 W/m² (normaal 156 W/m² op dit uur)"
+          "reason": "instraling 92 W/m² (normaal 156 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
-          "eur": 1.7,
+          "eur": 1.66,
           "points": 0,
           "reason": "2,2 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -1002,15 +1002,15 @@
         },
         {
           "name": "gas",
-          "eur": -1.53,
+          "eur": -1.81,
           "points": 0,
           "reason": "gasprijs 85 EUR/MWh, 2,8 lager dan het gemiddelde van de laatste 28 dagen; daarom ligt de basisprijs lager"
         },
         {
           "name": "schaarste",
-          "eur": 6.34,
-          "points": 1,
-          "reason": "wind en zon dekken naar schatting 85% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
+          "eur": 4.04,
+          "points": 0,
+          "reason": "wind en zon dekken naar schatting 89% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
         },
         {
           "name": "vaste correctie",
@@ -1020,40 +1020,40 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -7.82,
+          "eur": -6.31,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 4.58,
+          "eur": 3.45,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 1,
-      "predicted_v50": 229.66,
-      "predicted_v53": 221.84,
+      "predicted_v50": 225.5,
+      "predicted_v53": 219.18,
       "event_plausibility_score": 1.0,
       "event_plausibility_label": "HIGH",
-      "analog_sample_size": 83
+      "analog_sample_size": 80
     },
     {
       "time": "2026-11-30T12:00:00+01:00",
       "baseline": 212.46,
-      "predicted": 222.41,
-      "predicted_raw": 222.41,
-      "lower": 164.33,
-      "upper": 280.49,
-      "uncertainty_pct": 0.2611,
+      "predicted": 220.28,
+      "predicted_raw": 220.28,
+      "lower": 162.62,
+      "upper": 277.94,
+      "uncertainty_pct": 0.2617,
       "total_points": 0,
       "days_ahead": 1,
-      "regime": "schaarste",
-      "sw_ratio_h": 0.517,
-      "sw_ratio_daily": 0.46,
+      "regime": "normaal",
+      "sw_ratio_h": 0.61,
+      "sw_ratio_daily": 0.548,
       "wind_ms": 4.39,
-      "temp_c": 3.7,
+      "temp_c": 3.8,
       "P_negative": 0.0,
       "factors": [
         {
@@ -1064,19 +1064,19 @@
         },
         {
           "name": "wind",
-          "eur": -5.97,
+          "eur": -7.31,
           "points": -1,
-          "reason": "meer wind dan normaal (9,1 m/s op 100 m boven NL en DE, normaal 7,7)"
+          "reason": "meer wind dan normaal (9,3 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
-          "eur": 13.11,
+          "eur": 13.83,
           "points": 1,
-          "reason": "instraling 104 W/m² (normaal 198 W/m² op dit uur)"
+          "reason": "instraling 99 W/m² (normaal 199 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
-          "eur": 2.08,
+          "eur": 2.03,
           "points": 0,
           "reason": "2,2 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -1088,15 +1088,15 @@
         },
         {
           "name": "gas",
-          "eur": -3.05,
+          "eur": -3.24,
           "points": 0,
           "reason": "gasprijs 85 EUR/MWh, 2,8 lager dan het gemiddelde van de laatste 28 dagen; daarom ligt de basisprijs lager"
         },
         {
           "name": "schaarste",
-          "eur": 6.67,
+          "eur": 5.2,
           "points": 1,
-          "reason": "wind en zon dekken naar schatting 86% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
+          "reason": "wind en zon dekken naar schatting 88% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
         },
         {
           "name": "vaste correctie",
@@ -1106,40 +1106,40 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -5.02,
-          "points": -1,
+          "eur": -3.91,
+          "points": 0,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 4.66,
+          "eur": 3.74,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 1,
-      "predicted_v50": 222.77,
-      "predicted_v53": 217.75,
+      "predicted_v50": 220.45,
+      "predicted_v53": 216.54,
       "event_plausibility_score": 1.0,
       "event_plausibility_label": "HIGH",
-      "analog_sample_size": 81
+      "analog_sample_size": 65
     },
     {
       "time": "2026-11-30T13:00:00+01:00",
       "baseline": 215.22,
-      "predicted": 227.07,
-      "predicted_raw": 227.07,
-      "lower": 168.06,
-      "upper": 286.08,
-      "uncertainty_pct": 0.2599,
+      "predicted": 215.97,
+      "predicted_raw": 215.97,
+      "lower": 159.18,
+      "upper": 272.76,
+      "uncertainty_pct": 0.263,
       "total_points": 0,
       "days_ahead": 1,
-      "regime": "schaarste",
-      "sw_ratio_h": 0.573,
-      "sw_ratio_daily": 0.46,
+      "regime": "normaal",
+      "sw_ratio_h": 0.628,
+      "sw_ratio_daily": 0.548,
       "wind_ms": 4.39,
-      "temp_c": 3.7,
+      "temp_c": 3.8,
       "P_negative": 0.0,
       "factors": [
         {
@@ -1150,19 +1150,19 @@
         },
         {
           "name": "wind",
-          "eur": -5.12,
+          "eur": -6.37,
           "points": -1,
-          "reason": "meer wind dan normaal (9,1 m/s op 100 m boven NL en DE, normaal 7,7)"
+          "reason": "meer wind dan normaal (9,3 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
-          "eur": 16.87,
-          "points": 2,
-          "reason": "instraling 93 W/m² (normaal 208 W/m² op dit uur)"
+          "eur": 12.98,
+          "points": 1,
+          "reason": "instraling 126 W/m² (normaal 208 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
-          "eur": 2.19,
+          "eur": 2.13,
           "points": 0,
           "reason": "2,2 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -1174,15 +1174,15 @@
         },
         {
           "name": "gas",
-          "eur": -3.47,
+          "eur": -4.16,
           "points": 0,
           "reason": "gasprijs 85 EUR/MWh, 2,8 lager dan het gemiddelde van de laatste 28 dagen; daarom ligt de basisprijs lager"
         },
         {
           "name": "schaarste",
-          "eur": 11.75,
-          "points": 1,
-          "reason": "wind en zon dekken naar schatting 86% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
+          "eur": 4.65,
+          "points": 0,
+          "reason": "wind en zon dekken naar schatting 93% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
         },
         {
           "name": "vaste correctie",
@@ -1192,40 +1192,40 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -10.75,
+          "eur": -6.14,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 3.38,
+          "eur": 0.64,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 1,
-      "predicted_v50": 234.45,
-      "predicted_v53": 223.69,
-      "event_plausibility_score": 1.0,
+      "predicted_v50": 221.48,
+      "predicted_v53": 215.33,
+      "event_plausibility_score": 0.995,
       "event_plausibility_label": "HIGH",
-      "analog_sample_size": 80
+      "analog_sample_size": 49
     },
     {
       "time": "2026-11-30T14:00:00+01:00",
       "baseline": 238.11,
-      "predicted": 236.66,
-      "predicted_raw": 236.66,
-      "lower": 175.73,
-      "upper": 297.59,
-      "uncertainty_pct": 0.2575,
+      "predicted": 232.4,
+      "predicted_raw": 232.4,
+      "lower": 172.32,
+      "upper": 292.48,
+      "uncertainty_pct": 0.2585,
       "total_points": 0,
       "days_ahead": 1,
       "regime": "normaal",
-      "sw_ratio_h": 0.708,
-      "sw_ratio_daily": 0.46,
+      "sw_ratio_h": 0.775,
+      "sw_ratio_daily": 0.548,
       "wind_ms": 4.39,
-      "temp_c": 3.7,
+      "temp_c": 3.8,
       "P_negative": 0.0,
       "factors": [
         {
@@ -1236,19 +1236,19 @@
         },
         {
           "name": "wind",
-          "eur": -5.05,
+          "eur": -6.28,
           "points": -1,
-          "reason": "meer wind dan normaal (9,1 m/s op 100 m boven NL en DE, normaal 7,7)"
+          "reason": "meer wind dan normaal (9,3 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
-          "eur": 11.64,
+          "eur": 11.3,
           "points": 1,
-          "reason": "instraling 106 W/m² (normaal 185 W/m² op dit uur)"
+          "reason": "instraling 109 W/m² (normaal 185 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
-          "eur": 2.07,
+          "eur": 2.02,
           "points": 0,
           "reason": "2,2 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -1260,15 +1260,15 @@
         },
         {
           "name": "gas",
-          "eur": -3.6,
+          "eur": -3.77,
           "points": 0,
           "reason": "gasprijs 85 EUR/MWh, 2,8 lager dan het gemiddelde van de laatste 28 dagen; daarom ligt de basisprijs lager"
         },
         {
           "name": "schaarste",
-          "eur": 10.39,
+          "eur": 7.32,
           "points": 1,
-          "reason": "wind en zon dekken naar schatting 88% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
+          "reason": "wind en zon dekken naar schatting 91% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
         },
         {
           "name": "vaste correctie",
@@ -1278,40 +1278,40 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -7.69,
+          "eur": -6.36,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": -1.19,
+          "eur": -1.91,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 1,
-      "predicted_v50": 245.54,
-      "predicted_v53": 237.85,
-      "event_plausibility_score": 0.8815,
+      "predicted_v50": 240.67,
+      "predicted_v53": 234.31,
+      "event_plausibility_score": 0.8286,
       "event_plausibility_label": "HIGH",
-      "analog_sample_size": 31
+      "analog_sample_size": 25
     },
     {
       "time": "2026-11-30T15:00:00+01:00",
       "baseline": 274.54,
-      "predicted": 250.19,
-      "predicted_raw": 250.19,
-      "lower": 186.55,
-      "upper": 313.83,
-      "uncertainty_pct": 0.2544,
+      "predicted": 244.23,
+      "predicted_raw": 244.23,
+      "lower": 181.78,
+      "upper": 306.68,
+      "uncertainty_pct": 0.2557,
       "total_points": 0,
       "days_ahead": 1,
       "regime": "normaal",
-      "sw_ratio_h": 0.881,
-      "sw_ratio_daily": 0.46,
+      "sw_ratio_h": 1.036,
+      "sw_ratio_daily": 0.548,
       "wind_ms": 4.39,
-      "temp_c": 3.7,
+      "temp_c": 3.8,
       "P_negative": 0.0,
       "factors": [
         {
@@ -1322,19 +1322,19 @@
         },
         {
           "name": "wind",
-          "eur": -5.94,
+          "eur": -7.29,
           "points": -1,
-          "reason": "meer wind dan normaal (9,1 m/s op 100 m boven NL en DE, normaal 7,7)"
+          "reason": "meer wind dan normaal (9,3 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
-          "eur": 7.29,
+          "eur": 6.71,
           "points": 1,
-          "reason": "instraling 76 W/m² (normaal 134 W/m² op dit uur)"
+          "reason": "instraling 83 W/m² (normaal 134 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
-          "eur": 1.83,
+          "eur": 1.78,
           "points": 0,
           "reason": "2,2 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -1346,15 +1346,15 @@
         },
         {
           "name": "gas",
-          "eur": -3.59,
+          "eur": -3.69,
           "points": 0,
           "reason": "gasprijs 85 EUR/MWh, 2,8 lager dan het gemiddelde van de laatste 28 dagen; daarom ligt de basisprijs lager"
         },
         {
           "name": "schaarste",
-          "eur": 12.11,
+          "eur": 7.59,
           "points": 1,
-          "reason": "wind en zon dekken naar schatting 87% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
+          "reason": "wind en zon dekken naar schatting 91% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
         },
         {
           "name": "vaste correctie",
@@ -1364,40 +1364,40 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -12.88,
+          "eur": -11.06,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": -1.81,
+          "eur": -3.01,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 1,
-      "predicted_v50": 264.88,
-      "predicted_v53": 252.0,
-      "event_plausibility_score": 0.8083,
-      "event_plausibility_label": "HIGH",
-      "analog_sample_size": 23
+      "predicted_v50": 258.3,
+      "predicted_v53": 247.23,
+      "event_plausibility_score": 0.6099,
+      "event_plausibility_label": "NORMAL",
+      "analog_sample_size": 10
     },
     {
       "time": "2026-11-30T16:00:00+01:00",
       "baseline": 309.53,
-      "predicted": 263.72,
-      "predicted_raw": 263.72,
-      "lower": 197.38,
-      "upper": 330.06,
-      "uncertainty_pct": 0.2516,
+      "predicted": 259.42,
+      "predicted_raw": 259.42,
+      "lower": 193.94,
+      "upper": 324.9,
+      "uncertainty_pct": 0.2524,
       "total_points": 0,
       "days_ahead": 1,
       "regime": "normaal",
-      "sw_ratio_h": 1.046,
-      "sw_ratio_daily": 0.46,
+      "sw_ratio_h": 1.246,
+      "sw_ratio_daily": 0.548,
       "wind_ms": 4.39,
-      "temp_c": 3.7,
+      "temp_c": 3.8,
       "P_negative": 0.0,
       "factors": [
         {
@@ -1408,19 +1408,19 @@
         },
         {
           "name": "wind",
-          "eur": -8.16,
+          "eur": -9.25,
           "points": -1,
-          "reason": "meer wind dan normaal (9,1 m/s op 100 m boven NL en DE, normaal 7,7)"
+          "reason": "meer wind dan normaal (9,3 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
-          "eur": 5.06,
-          "points": 1,
-          "reason": "instraling 32 W/m² (normaal 71 W/m² op dit uur)"
+          "eur": 4.71,
+          "points": 0,
+          "reason": "instraling 37 W/m² (normaal 71 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
-          "eur": 1.47,
+          "eur": 1.42,
           "points": 0,
           "reason": "2,2 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -1432,15 +1432,15 @@
         },
         {
           "name": "gas",
-          "eur": -2.99,
+          "eur": -3.04,
           "points": 0,
           "reason": "gasprijs 85 EUR/MWh, 2,8 lager dan het gemiddelde van de laatste 28 dagen; daarom ligt de basisprijs lager"
         },
         {
           "name": "schaarste",
-          "eur": 8.86,
+          "eur": 6.83,
           "points": 1,
-          "reason": "wind en zon dekken naar schatting 88% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
+          "reason": "wind en zon dekken naar schatting 89% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
         },
         {
           "name": "vaste correctie",
@@ -1450,40 +1450,40 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -14.55,
+          "eur": -13.72,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": -3.45,
-          "points": 0,
+          "eur": -5.02,
+          "points": -1,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 1,
-      "predicted_v50": 281.72,
-      "predicted_v53": 267.17,
-      "event_plausibility_score": 0.6099,
+      "predicted_v50": 278.16,
+      "predicted_v53": 264.44,
+      "event_plausibility_score": 0.5289,
       "event_plausibility_label": "NORMAL",
-      "analog_sample_size": 10
+      "analog_sample_size": 7
     },
     {
       "time": "2026-11-30T17:00:00+01:00",
       "baseline": 313.6,
-      "predicted": 261.51,
-      "predicted_raw": 261.51,
-      "lower": 195.61,
-      "upper": 327.41,
-      "uncertainty_pct": 0.252,
+      "predicted": 259.21,
+      "predicted_raw": 259.21,
+      "lower": 193.77,
+      "upper": 324.65,
+      "uncertainty_pct": 0.2525,
       "total_points": 0,
       "days_ahead": 1,
       "regime": "schaarste",
-      "sw_ratio_h": 0.46,
-      "sw_ratio_daily": 0.46,
+      "sw_ratio_h": 0.548,
+      "sw_ratio_daily": 0.548,
       "wind_ms": 4.39,
-      "temp_c": 3.7,
+      "temp_c": 3.8,
       "P_negative": 0.0,
       "factors": [
         {
@@ -1494,19 +1494,19 @@
         },
         {
           "name": "wind",
-          "eur": -12.5,
+          "eur": -13.74,
           "points": -1,
-          "reason": "meer wind dan normaal (9,1 m/s op 100 m boven NL en DE, normaal 7,7)"
+          "reason": "meer wind dan normaal (9,3 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
-          "eur": 2.63,
+          "eur": 2.59,
           "points": 0,
           "reason": "instraling 2 W/m² (normaal 12 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
-          "eur": 1.06,
+          "eur": 1.03,
           "points": 0,
           "reason": "2,2 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -1518,15 +1518,15 @@
         },
         {
           "name": "gas",
-          "eur": -3.18,
+          "eur": -3.2,
           "points": 0,
           "reason": "gasprijs 85 EUR/MWh, 2,8 lager dan het gemiddelde van de laatste 28 dagen; daarom ligt de basisprijs lager"
         },
         {
           "name": "schaarste",
-          "eur": 3.09,
+          "eur": 2.11,
           "points": 0,
-          "reason": "wind en zon dekken naar schatting 91% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
+          "reason": "wind en zon dekken naar schatting 92% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
         },
         {
           "name": "vaste correctie",
@@ -1536,40 +1536,40 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -13.92,
+          "eur": -13.32,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": -5.26,
+          "eur": -5.85,
           "points": -1,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 1,
-      "predicted_v50": 280.69,
-      "predicted_v53": 266.78,
+      "predicted_v50": 278.38,
+      "predicted_v53": 265.05,
       "event_plausibility_score": 1.0,
       "event_plausibility_label": "HIGH",
-      "analog_sample_size": 83
+      "analog_sample_size": 78
     },
     {
       "time": "2026-11-30T18:00:00+01:00",
       "baseline": 310.16,
-      "predicted": 255.53,
-      "predicted_raw": 255.53,
-      "lower": 190.82,
-      "upper": 320.24,
-      "uncertainty_pct": 0.2532,
+      "predicted": 256.58,
+      "predicted_raw": 256.58,
+      "lower": 191.66,
+      "upper": 321.5,
+      "uncertainty_pct": 0.253,
       "total_points": 0,
       "days_ahead": 1,
       "regime": "schaarste",
-      "sw_ratio_h": 0.46,
-      "sw_ratio_daily": 0.46,
+      "sw_ratio_h": 0.548,
+      "sw_ratio_daily": 0.548,
       "wind_ms": 4.39,
-      "temp_c": 3.7,
+      "temp_c": 3.8,
       "P_negative": 0.0,
       "factors": [
         {
@@ -1580,9 +1580,9 @@
         },
         {
           "name": "wind",
-          "eur": -19.71,
+          "eur": -19.87,
           "points": -2,
-          "reason": "meer wind dan normaal (9,1 m/s op 100 m boven NL en DE, normaal 7,7)"
+          "reason": "meer wind dan normaal (9,3 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
@@ -1592,7 +1592,7 @@
         },
         {
           "name": "temperatuur",
-          "eur": 0.24,
+          "eur": 0.23,
           "points": 0,
           "reason": "2,2 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -1604,15 +1604,15 @@
         },
         {
           "name": "gas",
-          "eur": -4.62,
+          "eur": -4.61,
           "points": 0,
           "reason": "gasprijs 85 EUR/MWh, 2,8 lager dan het gemiddelde van de laatste 28 dagen; daarom ligt de basisprijs lager"
         },
         {
           "name": "schaarste",
-          "eur": 2.48,
+          "eur": 3.0,
           "points": 0,
-          "reason": "wind en zon dekken naar schatting 95% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
+          "reason": "wind en zon dekken naar schatting 94% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
         },
         {
           "name": "vaste correctie",
@@ -1622,40 +1622,40 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -18.4,
+          "eur": -17.04,
           "points": -2,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": -2.49,
+          "eur": -3.15,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 1,
-      "predicted_v50": 276.42,
-      "predicted_v53": 258.02,
+      "predicted_v50": 276.77,
+      "predicted_v53": 259.73,
       "event_plausibility_score": 1.0,
       "event_plausibility_label": "HIGH",
-      "analog_sample_size": 83
+      "analog_sample_size": 78
     },
     {
       "time": "2026-11-30T19:00:00+01:00",
       "baseline": 302.53,
-      "predicted": 252.15,
-      "predicted_raw": 252.15,
-      "lower": 188.12,
-      "upper": 316.18,
-      "uncertainty_pct": 0.2539,
+      "predicted": 251.59,
+      "predicted_raw": 251.59,
+      "lower": 187.67,
+      "upper": 315.51,
+      "uncertainty_pct": 0.2541,
       "total_points": 0,
       "days_ahead": 1,
       "regime": "schaarste",
-      "sw_ratio_h": 0.46,
-      "sw_ratio_daily": 0.46,
+      "sw_ratio_h": 0.548,
+      "sw_ratio_daily": 0.548,
       "wind_ms": 4.39,
-      "temp_c": 3.7,
+      "temp_c": 3.8,
       "P_negative": 0.0,
       "factors": [
         {
@@ -1666,9 +1666,9 @@
         },
         {
           "name": "wind",
-          "eur": -20.57,
+          "eur": -21.44,
           "points": -2,
-          "reason": "meer wind dan normaal (9,1 m/s op 100 m boven NL en DE, normaal 7,7)"
+          "reason": "meer wind dan normaal (9,3 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
@@ -1696,9 +1696,9 @@
         },
         {
           "name": "schaarste",
-          "eur": 1.93,
+          "eur": 1.72,
           "points": 0,
-          "reason": "wind en zon dekken naar schatting 96% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
+          "reason": "wind en zon dekken naar schatting 97% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
         },
         {
           "name": "vaste correctie",
@@ -1708,40 +1708,40 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -16.74,
+          "eur": -15.81,
           "points": -2,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": -3.03,
+          "eur": -3.45,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 1,
-      "predicted_v50": 271.92,
-      "predicted_v53": 255.17,
+      "predicted_v50": 270.85,
+      "predicted_v53": 255.04,
       "event_plausibility_score": 1.0,
       "event_plausibility_label": "HIGH",
-      "analog_sample_size": 83
+      "analog_sample_size": 78
     },
     {
       "time": "2026-11-30T20:00:00+01:00",
       "baseline": 278.56,
-      "predicted": 228.26,
-      "predicted_raw": 228.26,
-      "lower": 169.01,
-      "upper": 287.51,
-      "uncertainty_pct": 0.2596,
+      "predicted": 224.54,
+      "predicted_raw": 224.54,
+      "lower": 166.03,
+      "upper": 283.05,
+      "uncertainty_pct": 0.2606,
       "total_points": 0,
       "days_ahead": 1,
       "regime": "schaarste",
-      "sw_ratio_h": 0.46,
-      "sw_ratio_daily": 0.46,
+      "sw_ratio_h": 0.548,
+      "sw_ratio_daily": 0.548,
       "wind_ms": 4.39,
-      "temp_c": 3.7,
+      "temp_c": 3.8,
       "P_negative": 0.0,
       "factors": [
         {
@@ -1752,9 +1752,9 @@
         },
         {
           "name": "wind",
-          "eur": -13.96,
+          "eur": -14.61,
           "points": -1,
-          "reason": "meer wind dan normaal (9,1 m/s op 100 m boven NL en DE, normaal 7,7)"
+          "reason": "meer wind dan normaal (9,3 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
@@ -1764,7 +1764,7 @@
         },
         {
           "name": "temperatuur",
-          "eur": -1.38,
+          "eur": -1.37,
           "points": 0,
           "reason": "2,2 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -1776,15 +1776,15 @@
         },
         {
           "name": "gas",
-          "eur": -3.66,
+          "eur": -3.67,
           "points": 0,
           "reason": "gasprijs 85 EUR/MWh, 2,8 lager dan het gemiddelde van de laatste 28 dagen; daarom ligt de basisprijs lager"
         },
         {
           "name": "schaarste",
-          "eur": -4.34,
+          "eur": -4.57,
           "points": 0,
-          "reason": "wind en zon dekken naar schatting 99% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
+          "reason": "wind en zon dekken naar schatting de hele vraag in NL en DE; gascentrales zijn op dit uur nauwelijks nodig"
         },
         {
           "name": "vaste correctie",
@@ -1794,40 +1794,40 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -13.67,
-          "points": -1,
+          "eur": -15.38,
+          "points": -2,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 0.52,
+          "eur": -0.6,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 1,
-      "predicted_v50": 241.4,
-      "predicted_v53": 227.74,
+      "predicted_v50": 240.51,
+      "predicted_v53": 225.13,
       "event_plausibility_score": 1.0,
       "event_plausibility_label": "HIGH",
-      "analog_sample_size": 83
+      "analog_sample_size": 78
     },
     {
       "time": "2026-11-30T21:00:00+01:00",
       "baseline": 247.39,
-      "predicted": 203.16,
-      "predicted_raw": 203.16,
-      "lower": 148.93,
-      "upper": 257.39,
+      "predicted": 203.42,
+      "predicted_raw": 203.42,
+      "lower": 149.14,
+      "upper": 257.7,
       "uncertainty_pct": 0.2669,
       "total_points": 0,
       "days_ahead": 1,
       "regime": "schaarste",
-      "sw_ratio_h": 0.46,
-      "sw_ratio_daily": 0.46,
+      "sw_ratio_h": 0.548,
+      "sw_ratio_daily": 0.548,
       "wind_ms": 4.39,
-      "temp_c": 3.7,
+      "temp_c": 3.8,
       "P_negative": 0.0,
       "factors": [
         {
@@ -1838,9 +1838,9 @@
         },
         {
           "name": "wind",
-          "eur": -13.34,
+          "eur": -13.79,
           "points": -1,
-          "reason": "meer wind dan normaal (9,1 m/s op 100 m boven NL en DE, normaal 7,7)"
+          "reason": "meer wind dan normaal (9,3 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
@@ -1880,40 +1880,40 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -11.4,
+          "eur": -10.37,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 0.1,
+          "eur": -0.23,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 1,
-      "predicted_v50": 214.46,
-      "predicted_v53": 203.06,
+      "predicted_v50": 214.02,
+      "predicted_v53": 203.64,
       "event_plausibility_score": 1.0,
       "event_plausibility_label": "HIGH",
-      "analog_sample_size": 83
+      "analog_sample_size": 78
     },
     {
       "time": "2026-11-30T22:00:00+01:00",
       "baseline": 231.21,
-      "predicted": 194.81,
-      "predicted_raw": 194.81,
-      "lower": 142.25,
-      "upper": 247.37,
-      "uncertainty_pct": 0.2698,
+      "predicted": 193.18,
+      "predicted_raw": 193.18,
+      "lower": 140.94,
+      "upper": 245.42,
+      "uncertainty_pct": 0.2704,
       "total_points": 0,
       "days_ahead": 1,
       "regime": "schaarste",
-      "sw_ratio_h": 0.46,
-      "sw_ratio_daily": 0.46,
+      "sw_ratio_h": 0.548,
+      "sw_ratio_daily": 0.548,
       "wind_ms": 4.39,
-      "temp_c": 3.7,
+      "temp_c": 3.8,
       "P_negative": 0.0,
       "factors": [
         {
@@ -1924,9 +1924,9 @@
         },
         {
           "name": "wind",
-          "eur": -12.59,
+          "eur": -13.65,
           "points": -1,
-          "reason": "meer wind dan normaal (9,1 m/s op 100 m boven NL en DE, normaal 7,7)"
+          "reason": "meer wind dan normaal (9,3 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
@@ -1966,40 +1966,40 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -11.52,
+          "eur": -10.25,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": -0.06,
+          "eur": -1.89,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 1,
-      "predicted_v50": 206.39,
-      "predicted_v53": 194.87,
+      "predicted_v50": 205.33,
+      "predicted_v53": 195.08,
       "event_plausibility_score": 1.0,
       "event_plausibility_label": "HIGH",
-      "analog_sample_size": 83
+      "analog_sample_size": 78
     },
     {
       "time": "2026-11-30T23:00:00+01:00",
       "baseline": 214.46,
-      "predicted": 185.39,
-      "predicted_raw": 185.39,
-      "lower": 134.71,
-      "upper": 236.07,
-      "uncertainty_pct": 0.2734,
+      "predicted": 178.25,
+      "predicted_raw": 178.25,
+      "lower": 129.0,
+      "upper": 227.5,
+      "uncertainty_pct": 0.2763,
       "total_points": 0,
       "days_ahead": 1,
       "regime": "schaarste",
-      "sw_ratio_h": 0.46,
-      "sw_ratio_daily": 0.46,
+      "sw_ratio_h": 0.548,
+      "sw_ratio_daily": 0.548,
       "wind_ms": 4.39,
-      "temp_c": 3.7,
+      "temp_c": 3.8,
       "P_negative": 0.0,
       "factors": [
         {
@@ -2010,9 +2010,9 @@
         },
         {
           "name": "wind",
-          "eur": -12.71,
+          "eur": -14.25,
           "points": -1,
-          "reason": "meer wind dan normaal (9,1 m/s op 100 m boven NL en DE, normaal 7,7)"
+          "reason": "meer wind dan normaal (9,3 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
@@ -2040,9 +2040,9 @@
         },
         {
           "name": "schaarste",
-          "eur": 1.02,
+          "eur": 0.96,
           "points": 0,
-          "reason": "wind en zon dekken naar schatting 99% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
+          "reason": "wind en zon dekken naar schatting de hele vraag in NL en DE; gascentrales zijn op dit uur nauwelijks nodig"
         },
         {
           "name": "vaste correctie",
@@ -2052,40 +2052,40 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -9.53,
+          "eur": -11.82,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 2.98,
+          "eur": -0.28,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 1,
-      "predicted_v50": 191.94,
-      "predicted_v53": 182.41,
+      "predicted_v50": 190.35,
+      "predicted_v53": 178.53,
       "event_plausibility_score": 1.0,
       "event_plausibility_label": "HIGH",
-      "analog_sample_size": 83
+      "analog_sample_size": 78
     },
     {
       "time": "2026-12-01T00:00:00+01:00",
       "baseline": 209.73,
-      "predicted": 168.29,
-      "predicted_raw": 168.29,
-      "lower": 118.08,
-      "upper": 218.5,
-      "uncertainty_pct": 0.2984,
+      "predicted": 158.45,
+      "predicted_raw": 158.45,
+      "lower": 110.33,
+      "upper": 206.57,
+      "uncertainty_pct": 0.3037,
       "total_points": 0,
       "days_ahead": 2,
       "regime": "normaal",
-      "sw_ratio_h": 1.496,
-      "sw_ratio_daily": 1.496,
-      "wind_ms": 6.15,
-      "temp_c": 3.5,
+      "sw_ratio_h": 1.654,
+      "sw_ratio_daily": 1.654,
+      "wind_ms": 6.07,
+      "temp_c": 3.7,
       "P_negative": 0.0,
       "factors": [
         {
@@ -2096,7 +2096,7 @@
         },
         {
           "name": "wind",
-          "eur": -18.11,
+          "eur": -19.49,
           "points": -2,
           "reason": "meer wind dan normaal (12,1 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
@@ -2108,9 +2108,9 @@
         },
         {
           "name": "temperatuur",
-          "eur": 0.14,
+          "eur": 0.11,
           "points": 0,
-          "reason": "2,3 °C gemiddeld (normaal 3,3 °C)"
+          "reason": "2,4 °C gemiddeld (normaal 3,3 °C)"
         },
         {
           "name": "dagtype",
@@ -2120,15 +2120,15 @@
         },
         {
           "name": "gas",
-          "eur": -2.7,
+          "eur": -2.69,
           "points": 0,
           "reason": "gasprijs 85 EUR/MWh, 2,8 lager dan het gemiddelde van de laatste 28 dagen; daarom ligt de basisprijs lager"
         },
         {
           "name": "schaarste",
-          "eur": -1.39,
+          "eur": -1.76,
           "points": 0,
-          "reason": "wind en zon dekken naar schatting 98% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
+          "reason": "wind en zon dekken naar schatting de hele vraag in NL en DE; gascentrales zijn op dit uur nauwelijks nodig"
         },
         {
           "name": "vaste correctie",
@@ -2138,21 +2138,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": 0.48,
+          "eur": -3.04,
           "points": 0,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 0.21,
+          "eur": -4.35,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 2,
-      "predicted_v50": 167.6,
-      "predicted_v53": 168.08,
+      "predicted_v50": 165.84,
+      "predicted_v53": 162.8,
       "event_plausibility_score": 0.1763,
       "event_plausibility_label": "VERY_RARE_EVENT",
       "analog_sample_size": 1
@@ -2160,18 +2160,18 @@
     {
       "time": "2026-12-01T01:00:00+01:00",
       "baseline": 210.58,
-      "predicted": 162.18,
-      "predicted_raw": 162.18,
-      "lower": 113.27,
-      "upper": 211.09,
-      "uncertainty_pct": 0.3016,
+      "predicted": 158.44,
+      "predicted_raw": 158.44,
+      "lower": 110.32,
+      "upper": 206.56,
+      "uncertainty_pct": 0.3037,
       "total_points": 0,
       "days_ahead": 2,
       "regime": "normaal",
-      "sw_ratio_h": 1.496,
-      "sw_ratio_daily": 1.496,
-      "wind_ms": 6.15,
-      "temp_c": 3.5,
+      "sw_ratio_h": 1.654,
+      "sw_ratio_daily": 1.654,
+      "wind_ms": 6.07,
+      "temp_c": 3.7,
       "P_negative": 0.0,
       "factors": [
         {
@@ -2182,7 +2182,7 @@
         },
         {
           "name": "wind",
-          "eur": -17.7,
+          "eur": -19.44,
           "points": -2,
           "reason": "meer wind dan normaal (12,1 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
@@ -2194,9 +2194,9 @@
         },
         {
           "name": "temperatuur",
-          "eur": 0.14,
+          "eur": 0.11,
           "points": 0,
-          "reason": "2,3 °C gemiddeld (normaal 3,3 °C)"
+          "reason": "2,4 °C gemiddeld (normaal 3,3 °C)"
         },
         {
           "name": "dagtype",
@@ -2206,15 +2206,15 @@
         },
         {
           "name": "gas",
-          "eur": -2.79,
+          "eur": -2.75,
           "points": 0,
           "reason": "gasprijs 85 EUR/MWh, 2,8 lager dan het gemiddelde van de laatste 28 dagen; daarom ligt de basisprijs lager"
         },
         {
           "name": "schaarste",
-          "eur": 0.31,
+          "eur": -0.02,
           "points": 0,
-          "reason": "wind en zon dekken naar schatting 95% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
+          "reason": "wind en zon dekken naar schatting 98% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
         },
         {
           "name": "vaste correctie",
@@ -2224,21 +2224,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -2.23,
+          "eur": -1.82,
           "points": 0,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 2.47,
+          "eur": 0.36,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 2,
-      "predicted_v50": 161.94,
-      "predicted_v53": 159.71,
+      "predicted_v50": 159.9,
+      "predicted_v53": 158.08,
       "event_plausibility_score": 0.1763,
       "event_plausibility_label": "VERY_RARE_EVENT",
       "analog_sample_size": 1
@@ -2246,18 +2246,18 @@
     {
       "time": "2026-12-01T02:00:00+01:00",
       "baseline": 203.3,
-      "predicted": 150.2,
-      "predicted_raw": 150.2,
-      "lower": 103.83,
-      "upper": 196.57,
-      "uncertainty_pct": 0.3087,
+      "predicted": 144.32,
+      "predicted_raw": 144.32,
+      "lower": 99.2,
+      "upper": 189.44,
+      "uncertainty_pct": 0.3126,
       "total_points": 0,
       "days_ahead": 2,
       "regime": "normaal",
-      "sw_ratio_h": 1.496,
-      "sw_ratio_daily": 1.496,
-      "wind_ms": 6.15,
-      "temp_c": 3.5,
+      "sw_ratio_h": 1.654,
+      "sw_ratio_daily": 1.654,
+      "wind_ms": 6.07,
+      "temp_c": 3.7,
       "P_negative": 0.0,
       "factors": [
         {
@@ -2268,7 +2268,7 @@
         },
         {
           "name": "wind",
-          "eur": -20.79,
+          "eur": -22.24,
           "points": -2,
           "reason": "meer wind dan normaal (12,1 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
@@ -2280,9 +2280,9 @@
         },
         {
           "name": "temperatuur",
-          "eur": 0.13,
+          "eur": 0.11,
           "points": 0,
-          "reason": "2,3 °C gemiddeld (normaal 3,3 °C)"
+          "reason": "2,4 °C gemiddeld (normaal 3,3 °C)"
         },
         {
           "name": "dagtype",
@@ -2292,13 +2292,13 @@
         },
         {
           "name": "gas",
-          "eur": -2.59,
+          "eur": -2.58,
           "points": 0,
           "reason": "gasprijs 85 EUR/MWh, 2,8 lager dan het gemiddelde van de laatste 28 dagen; daarom ligt de basisprijs lager"
         },
         {
           "name": "schaarste",
-          "eur": -0.15,
+          "eur": -0.2,
           "points": 0,
           "reason": "wind en zon dekken naar schatting de hele vraag in NL en DE; gascentrales zijn op dit uur nauwelijks nodig"
         },
@@ -2310,21 +2310,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": 2.84,
+          "eur": 0.99,
           "points": 0,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 1.81,
+          "eur": -0.68,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 2,
-      "predicted_v50": 145.55,
-      "predicted_v53": 148.39,
+      "predicted_v50": 144.02,
+      "predicted_v53": 145.01,
       "event_plausibility_score": 0.1763,
       "event_plausibility_label": "VERY_RARE_EVENT",
       "analog_sample_size": 1
@@ -2332,18 +2332,18 @@
     {
       "time": "2026-12-01T03:00:00+01:00",
       "baseline": 199.96,
-      "predicted": 150.2,
-      "predicted_raw": 150.2,
-      "lower": 103.83,
-      "upper": 196.57,
-      "uncertainty_pct": 0.3087,
+      "predicted": 139.16,
+      "predicted_raw": 139.16,
+      "lower": 95.14,
+      "upper": 183.18,
+      "uncertainty_pct": 0.3163,
       "total_points": 0,
       "days_ahead": 2,
       "regime": "normaal",
-      "sw_ratio_h": 1.496,
-      "sw_ratio_daily": 1.496,
-      "wind_ms": 6.15,
-      "temp_c": 3.5,
+      "sw_ratio_h": 1.654,
+      "sw_ratio_daily": 1.654,
+      "wind_ms": 6.07,
+      "temp_c": 3.7,
       "P_negative": 0.0,
       "factors": [
         {
@@ -2354,7 +2354,7 @@
         },
         {
           "name": "wind",
-          "eur": -20.63,
+          "eur": -23.12,
           "points": -2,
           "reason": "meer wind dan normaal (12,1 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
@@ -2366,9 +2366,9 @@
         },
         {
           "name": "temperatuur",
-          "eur": 0.09,
+          "eur": 0.07,
           "points": 0,
-          "reason": "2,3 °C gemiddeld (normaal 3,3 °C)"
+          "reason": "2,4 °C gemiddeld (normaal 3,3 °C)"
         },
         {
           "name": "dagtype",
@@ -2378,15 +2378,15 @@
         },
         {
           "name": "gas",
-          "eur": -2.48,
+          "eur": -2.42,
           "points": 0,
           "reason": "gasprijs 85 EUR/MWh, 2,8 lager dan het gemiddelde van de laatste 28 dagen; daarom ligt de basisprijs lager"
         },
         {
           "name": "schaarste",
-          "eur": 0.26,
+          "eur": -0.35,
           "points": 0,
-          "reason": "wind en zon dekken naar schatting 97% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
+          "reason": "wind en zon dekken naar schatting de hele vraag in NL en DE; gascentrales zijn op dit uur nauwelijks nodig"
         },
         {
           "name": "vaste correctie",
@@ -2396,21 +2396,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": 3.83,
+          "eur": -0.7,
           "points": 0,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 4.49,
+          "eur": 1.05,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 2,
-      "predicted_v50": 141.88,
-      "predicted_v53": 145.71,
+      "predicted_v50": 138.81,
+      "predicted_v53": 138.12,
       "event_plausibility_score": 0.1763,
       "event_plausibility_label": "VERY_RARE_EVENT",
       "analog_sample_size": 1
@@ -2418,18 +2418,18 @@
     {
       "time": "2026-12-01T04:00:00+01:00",
       "baseline": 200.68,
-      "predicted": 148.88,
-      "predicted_raw": 148.88,
-      "lower": 102.79,
-      "upper": 194.97,
-      "uncertainty_pct": 0.3096,
+      "predicted": 140.15,
+      "predicted_raw": 140.15,
+      "lower": 95.92,
+      "upper": 184.38,
+      "uncertainty_pct": 0.3156,
       "total_points": 0,
       "days_ahead": 2,
       "regime": "normaal",
-      "sw_ratio_h": 1.496,
-      "sw_ratio_daily": 1.496,
-      "wind_ms": 6.15,
-      "temp_c": 3.5,
+      "sw_ratio_h": 1.654,
+      "sw_ratio_daily": 1.654,
+      "wind_ms": 6.07,
+      "temp_c": 3.7,
       "P_negative": 0.0,
       "factors": [
         {
@@ -2440,7 +2440,7 @@
         },
         {
           "name": "wind",
-          "eur": -21.94,
+          "eur": -24.26,
           "points": -2,
           "reason": "meer wind dan normaal (12,1 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
@@ -2452,9 +2452,9 @@
         },
         {
           "name": "temperatuur",
-          "eur": 0.03,
+          "eur": 0.01,
           "points": 0,
-          "reason": "2,3 °C gemiddeld (normaal 3,3 °C)"
+          "reason": "2,4 °C gemiddeld (normaal 3,3 °C)"
         },
         {
           "name": "dagtype",
@@ -2464,15 +2464,15 @@
         },
         {
           "name": "gas",
-          "eur": -2.25,
+          "eur": -2.23,
           "points": 0,
           "reason": "gasprijs 85 EUR/MWh, 2,8 lager dan het gemiddelde van de laatste 28 dagen; daarom ligt de basisprijs lager"
         },
         {
           "name": "schaarste",
-          "eur": -0.77,
+          "eur": -0.92,
           "points": 0,
-          "reason": "wind en zon dekken naar schatting 99% van de vraag in NL en DE; de rest komt vooral uit gascentrales, en hoe groter dat deel, hoe hoger de prijs"
+          "reason": "wind en zon dekken naar schatting de hele vraag in NL en DE; gascentrales zijn op dit uur nauwelijks nodig"
         },
         {
           "name": "vaste correctie",
@@ -2482,21 +2482,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": 2.54,
+          "eur": 0.62,
           "points": 0,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 5.08,
-          "points": 1,
+          "eur": 0.72,
+          "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 2,
-      "predicted_v50": 141.27,
-      "predicted_v53": 143.81,
+      "predicted_v50": 138.8,
+      "predicted_v53": 139.43,
       "event_plausibility_score": 0.1763,
       "event_plausibility_label": "VERY_RARE_EVENT",
       "analog_sample_size": 1
@@ -2504,18 +2504,18 @@
     {
       "time": "2026-12-01T05:00:00+01:00",
       "baseline": 198.36,
-      "predicted": 149.33,
-      "predicted_raw": 149.33,
-      "lower": 103.15,
-      "upper": 195.51,
-      "uncertainty_pct": 0.3093,
+      "predicted": 147.24,
+      "predicted_raw": 147.24,
+      "lower": 101.5,
+      "upper": 192.98,
+      "uncertainty_pct": 0.3106,
       "total_points": 0,
       "days_ahead": 2,
       "regime": "normaal",
-      "sw_ratio_h": 1.496,
-      "sw_ratio_daily": 1.496,
-      "wind_ms": 6.15,
-      "temp_c": 3.5,
+      "sw_ratio_h": 1.654,
+      "sw_ratio_daily": 1.654,
+      "wind_ms": 6.07,
+      "temp_c": 3.7,
       "P_negative": 0.0,
       "factors": [
         {
@@ -2526,8 +2526,8 @@
         },
         {
           "name": "wind",
-          "eur": -23.73,
-          "points": -2,
+          "eur": -25.66,
+          "points": -3,
           "reason": "meer wind dan normaal (12,1 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
@@ -2538,9 +2538,9 @@
         },
         {
           "name": "temperatuur",
-          "eur": -0.1,
+          "eur": -0.11,
           "points": 0,
-          "reason": "2,3 °C gemiddeld (normaal 3,3 °C)"
+          "reason": "2,4 °C gemiddeld (normaal 3,3 °C)"
         },
         {
           "name": "dagtype",
@@ -2568,21 +2568,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": 0.39,
+          "eur": -0.2,
           "points": 0,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": -0.49,
+          "eur": -0.05,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 2,
-      "predicted_v50": 149.43,
-      "predicted_v53": 149.82,
+      "predicted_v50": 147.5,
+      "predicted_v53": 147.29,
       "event_plausibility_score": 0.1763,
       "event_plausibility_label": "VERY_RARE_EVENT",
       "analog_sample_size": 1
@@ -2590,18 +2590,18 @@
     {
       "time": "2026-12-01T06:00:00+01:00",
       "baseline": 224.27,
-      "predicted": 180.01,
-      "predicted_raw": 180.01,
-      "lower": 127.31,
-      "upper": 232.71,
-      "uncertainty_pct": 0.2928,
+      "predicted": 179.37,
+      "predicted_raw": 179.37,
+      "lower": 126.8,
+      "upper": 231.94,
+      "uncertainty_pct": 0.2931,
       "total_points": 0,
       "days_ahead": 2,
       "regime": "normaal",
-      "sw_ratio_h": 1.496,
-      "sw_ratio_daily": 1.496,
-      "wind_ms": 6.15,
-      "temp_c": 3.5,
+      "sw_ratio_h": 1.654,
+      "sw_ratio_daily": 1.654,
+      "wind_ms": 6.07,
+      "temp_c": 3.7,
       "P_negative": 0.0,
       "factors": [
         {
@@ -2612,7 +2612,7 @@
         },
         {
           "name": "wind",
-          "eur": -27.21,
+          "eur": -27.66,
           "points": -3,
           "reason": "meer wind dan normaal (12,1 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
@@ -2626,7 +2626,7 @@
           "name": "temperatuur",
           "eur": -0.02,
           "points": 0,
-          "reason": "2,3 °C gemiddeld (normaal 3,3 °C)"
+          "reason": "2,4 °C gemiddeld (normaal 3,3 °C)"
         },
         {
           "name": "dagtype",
@@ -2654,21 +2654,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -0.93,
+          "eur": -0.84,
           "points": 0,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": -2.12,
+          "eur": -2.4,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 2,
-      "predicted_v50": 183.06,
-      "predicted_v53": 182.13,
+      "predicted_v50": 182.61,
+      "predicted_v53": 181.77,
       "event_plausibility_score": 0.1763,
       "event_plausibility_label": "VERY_RARE_EVENT",
       "analog_sample_size": 1
@@ -2676,18 +2676,18 @@
     {
       "time": "2026-12-01T07:00:00+01:00",
       "baseline": 280.63,
-      "predicted": 213.14,
-      "predicted_raw": 213.14,
-      "lower": 153.4,
-      "upper": 272.88,
-      "uncertainty_pct": 0.2803,
+      "predicted": 213.33,
+      "predicted_raw": 213.33,
+      "lower": 153.55,
+      "upper": 273.11,
+      "uncertainty_pct": 0.2802,
       "total_points": 0,
       "days_ahead": 2,
       "regime": "normaal",
-      "sw_ratio_h": 1.496,
-      "sw_ratio_daily": 1.496,
-      "wind_ms": 6.15,
-      "temp_c": 3.5,
+      "sw_ratio_h": 1.654,
+      "sw_ratio_daily": 1.654,
+      "wind_ms": 6.07,
+      "temp_c": 3.7,
       "P_negative": 0.0,
       "factors": [
         {
@@ -2698,7 +2698,7 @@
         },
         {
           "name": "wind",
-          "eur": -32.67,
+          "eur": -32.69,
           "points": -3,
           "reason": "meer wind dan normaal (12,1 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
@@ -2710,9 +2710,9 @@
         },
         {
           "name": "temperatuur",
-          "eur": 0.8,
+          "eur": 0.72,
           "points": 0,
-          "reason": "2,3 °C gemiddeld (normaal 3,3 °C)"
+          "reason": "2,4 °C gemiddeld (normaal 3,3 °C)"
         },
         {
           "name": "dagtype",
@@ -2740,21 +2740,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -9.58,
+          "eur": -8.6,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": -1.15,
+          "eur": -1.85,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 2,
-      "predicted_v50": 223.87,
-      "predicted_v53": 214.29,
+      "predicted_v50": 223.77,
+      "predicted_v53": 215.18,
       "event_plausibility_score": 0.1763,
       "event_plausibility_label": "VERY_RARE_EVENT",
       "analog_sample_size": 1
@@ -2762,18 +2762,18 @@
     {
       "time": "2026-12-01T08:00:00+01:00",
       "baseline": 299.81,
-      "predicted": 230.56,
-      "predicted_raw": 230.56,
-      "lower": 167.12,
-      "upper": 294.0,
+      "predicted": 230.45,
+      "predicted_raw": 230.45,
+      "lower": 167.03,
+      "upper": 293.87,
       "uncertainty_pct": 0.2752,
       "total_points": 0,
       "days_ahead": 2,
       "regime": "normaal",
-      "sw_ratio_h": 1.496,
-      "sw_ratio_daily": 1.496,
-      "wind_ms": 6.15,
-      "temp_c": 3.5,
+      "sw_ratio_h": 1.654,
+      "sw_ratio_daily": 1.654,
+      "wind_ms": 6.07,
+      "temp_c": 3.7,
       "P_negative": 0.0,
       "factors": [
         {
@@ -2784,7 +2784,7 @@
         },
         {
           "name": "wind",
-          "eur": -31.2,
+          "eur": -31.54,
           "points": -3,
           "reason": "meer wind dan normaal (12,1 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
@@ -2796,9 +2796,9 @@
         },
         {
           "name": "temperatuur",
-          "eur": 1.8,
+          "eur": 1.61,
           "points": 0,
-          "reason": "2,3 °C gemiddeld (normaal 3,3 °C)"
+          "reason": "2,4 °C gemiddeld (normaal 3,3 °C)"
         },
         {
           "name": "dagtype",
@@ -2826,21 +2826,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -17.32,
+          "eur": -16.48,
           "points": -2,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": -4.34,
+          "eur": -4.76,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 2,
-      "predicted_v50": 252.22,
-      "predicted_v53": 234.9,
+      "predicted_v50": 251.69,
+      "predicted_v53": 235.21,
       "event_plausibility_score": 0.1763,
       "event_plausibility_label": "VERY_RARE_EVENT",
       "analog_sample_size": 1
@@ -2848,18 +2848,18 @@
     {
       "time": "2026-12-01T09:00:00+01:00",
       "baseline": 269.44,
-      "predicted": 214.47,
-      "predicted_raw": 214.47,
-      "lower": 154.45,
-      "upper": 274.49,
-      "uncertainty_pct": 0.2799,
+      "predicted": 214.78,
+      "predicted_raw": 214.78,
+      "lower": 154.69,
+      "upper": 274.87,
+      "uncertainty_pct": 0.2798,
       "total_points": 0,
       "days_ahead": 2,
       "regime": "normaal",
-      "sw_ratio_h": 0.138,
-      "sw_ratio_daily": 1.496,
-      "wind_ms": 6.15,
-      "temp_c": 3.5,
+      "sw_ratio_h": 0.158,
+      "sw_ratio_daily": 1.654,
+      "wind_ms": 6.07,
+      "temp_c": 3.7,
       "P_negative": 0.0,
       "factors": [
         {
@@ -2870,21 +2870,21 @@
         },
         {
           "name": "wind",
-          "eur": -25.1,
+          "eur": -25.32,
           "points": -3,
           "reason": "meer wind dan normaal (12,1 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
-          "eur": 2.74,
+          "eur": 2.69,
           "points": 0,
-          "reason": "instraling 19 W/m² (normaal 37 W/m² op dit uur)"
+          "reason": "instraling 20 W/m² (normaal 37 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
-          "eur": 1.56,
+          "eur": 1.38,
           "points": 0,
-          "reason": "2,3 °C gemiddeld (normaal 3,3 °C)"
+          "reason": "2,4 °C gemiddeld (normaal 3,3 °C)"
         },
         {
           "name": "dagtype",
@@ -2912,40 +2912,40 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -11.87,
+          "eur": -11.56,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": -4.91,
+          "eur": -4.46,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 2,
-      "predicted_v50": 231.26,
-      "predicted_v53": 219.39,
-      "event_plausibility_score": 0.8734,
+      "predicted_v50": 230.8,
+      "predicted_v53": 219.24,
+      "event_plausibility_score": 0.8475,
       "event_plausibility_label": "HIGH",
-      "analog_sample_size": 30
+      "analog_sample_size": 27
     },
     {
       "time": "2026-12-01T10:00:00+01:00",
       "baseline": 239.09,
-      "predicted": 195.49,
-      "predicted_raw": 195.49,
-      "lower": 139.5,
-      "upper": 251.48,
-      "uncertainty_pct": 0.2864,
+      "predicted": 194.98,
+      "predicted_raw": 194.98,
+      "lower": 139.1,
+      "upper": 250.86,
+      "uncertainty_pct": 0.2866,
       "total_points": 0,
       "days_ahead": 2,
       "regime": "normaal",
-      "sw_ratio_h": 0.682,
-      "sw_ratio_daily": 1.496,
-      "wind_ms": 6.15,
-      "temp_c": 3.5,
+      "sw_ratio_h": 0.777,
+      "sw_ratio_daily": 1.654,
+      "wind_ms": 6.07,
+      "temp_c": 3.7,
       "P_negative": 0.0,
       "factors": [
         {
@@ -2956,21 +2956,21 @@
         },
         {
           "name": "wind",
-          "eur": -21.75,
+          "eur": -21.85,
           "points": -2,
           "reason": "meer wind dan normaal (12,1 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
-          "eur": 2.87,
+          "eur": 1.82,
           "points": 0,
-          "reason": "instraling 84 W/m² (normaal 97 W/m² op dit uur)"
+          "reason": "instraling 94 W/m² (normaal 98 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
-          "eur": 1.42,
+          "eur": 1.22,
           "points": 0,
-          "reason": "2,3 °C gemiddeld (normaal 3,3 °C)"
+          "reason": "2,4 °C gemiddeld (normaal 3,3 °C)"
         },
         {
           "name": "dagtype",
@@ -2998,40 +2998,40 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -0.01,
+          "eur": 0.22,
           "points": 0,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": -3.06,
+          "eur": -2.44,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 2,
-      "predicted_v50": 198.55,
-      "predicted_v53": 198.55,
-      "event_plausibility_score": 0.9682,
-      "event_plausibility_label": "HIGH",
-      "analog_sample_size": 44
+      "predicted_v50": 197.21,
+      "predicted_v53": 197.42,
+      "event_plausibility_score": 0.5588,
+      "event_plausibility_label": "NORMAL",
+      "analog_sample_size": 8
     },
     {
       "time": "2026-12-01T11:00:00+01:00",
       "baseline": 219.86,
-      "predicted": 179.86,
-      "predicted_raw": 179.86,
-      "lower": 127.19,
-      "upper": 232.53,
-      "uncertainty_pct": 0.2928,
+      "predicted": 177.64,
+      "predicted_raw": 177.64,
+      "lower": 125.44,
+      "upper": 229.84,
+      "uncertainty_pct": 0.2938,
       "total_points": 0,
       "days_ahead": 2,
       "regime": "normaal",
-      "sw_ratio_h": 1.08,
-      "sw_ratio_daily": 1.496,
-      "wind_ms": 6.15,
-      "temp_c": 3.5,
+      "sw_ratio_h": 1.234,
+      "sw_ratio_daily": 1.654,
+      "wind_ms": 6.07,
+      "temp_c": 3.7,
       "P_negative": 0.0,
       "factors": [
         {
@@ -3042,21 +3042,21 @@
         },
         {
           "name": "wind",
-          "eur": -19.32,
+          "eur": -19.56,
           "points": -2,
           "reason": "meer wind dan normaal (12,1 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
-          "eur": 2.55,
+          "eur": 0.42,
           "points": 0,
-          "reason": "instraling 151 W/m² (normaal 156 W/m² op dit uur)"
+          "reason": "instraling 171 W/m² (normaal 156 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
-          "eur": 1.44,
+          "eur": 1.24,
           "points": 0,
-          "reason": "2,3 °C gemiddeld (normaal 3,3 °C)"
+          "reason": "2,4 °C gemiddeld (normaal 3,3 °C)"
         },
         {
           "name": "dagtype",
@@ -3084,40 +3084,40 @@
         },
         {
           "name": "patroonmodel",
-          "eur": 1.65,
+          "eur": 3.09,
           "points": 0,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 0.2,
+          "eur": -0.89,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 2,
-      "predicted_v50": 178.02,
-      "predicted_v53": 179.66,
-      "event_plausibility_score": 0.995,
-      "event_plausibility_label": "HIGH",
-      "analog_sample_size": 49
+      "predicted_v50": 175.44,
+      "predicted_v53": 178.53,
+      "event_plausibility_score": 0.2794,
+      "event_plausibility_label": "LOW",
+      "analog_sample_size": 2
     },
     {
       "time": "2026-12-01T12:00:00+01:00",
       "baseline": 212.46,
-      "predicted": 169.61,
-      "predicted_raw": 169.61,
-      "lower": 119.12,
-      "upper": 220.1,
-      "uncertainty_pct": 0.2977,
+      "predicted": 169.92,
+      "predicted_raw": 169.92,
+      "lower": 119.36,
+      "upper": 220.48,
+      "uncertainty_pct": 0.2975,
       "total_points": 0,
       "days_ahead": 2,
       "regime": "normaal",
-      "sw_ratio_h": 1.402,
-      "sw_ratio_daily": 1.496,
-      "wind_ms": 6.15,
-      "temp_c": 3.5,
+      "sw_ratio_h": 1.596,
+      "sw_ratio_daily": 1.654,
+      "wind_ms": 6.07,
+      "temp_c": 3.7,
       "P_negative": 0.0,
       "factors": [
         {
@@ -3128,21 +3128,21 @@
         },
         {
           "name": "wind",
-          "eur": -19.47,
+          "eur": -19.83,
           "points": -2,
           "reason": "meer wind dan normaal (12,1 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
-          "eur": 1.29,
+          "eur": -0.66,
           "points": 0,
-          "reason": "instraling 210 W/m² (normaal 198 W/m² op dit uur)"
+          "reason": "instraling 229 W/m² (normaal 199 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
-          "eur": 1.78,
+          "eur": 1.56,
           "points": 0,
-          "reason": "2,3 °C gemiddeld (normaal 3,3 °C)"
+          "reason": "2,4 °C gemiddeld (normaal 3,3 °C)"
         },
         {
           "name": "dagtype",
@@ -3170,40 +3170,40 @@
         },
         {
           "name": "patroonmodel",
-          "eur": 3.3,
+          "eur": 4.63,
           "points": 0,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": -2.06,
+          "eur": -0.55,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 2,
-      "predicted_v50": 168.36,
-      "predicted_v53": 171.66,
-      "event_plausibility_score": 0.2794,
-      "event_plausibility_label": "LOW",
-      "analog_sample_size": 2
+      "predicted_v50": 165.84,
+      "predicted_v53": 170.47,
+      "event_plausibility_score": 0.1763,
+      "event_plausibility_label": "VERY_RARE_EVENT",
+      "analog_sample_size": 1
     },
     {
       "time": "2026-12-01T13:00:00+01:00",
       "baseline": 215.22,
-      "predicted": 177.18,
-      "predicted_raw": 177.18,
-      "lower": 125.08,
-      "upper": 229.28,
-      "uncertainty_pct": 0.2941,
+      "predicted": 176.62,
+      "predicted_raw": 176.62,
+      "lower": 124.64,
+      "upper": 228.6,
+      "uncertainty_pct": 0.2943,
       "total_points": 0,
       "days_ahead": 2,
       "regime": "normaal",
-      "sw_ratio_h": 1.719,
-      "sw_ratio_daily": 1.496,
-      "wind_ms": 6.15,
-      "temp_c": 3.5,
+      "sw_ratio_h": 1.822,
+      "sw_ratio_daily": 1.654,
+      "wind_ms": 6.07,
+      "temp_c": 3.7,
       "P_negative": 0.0,
       "factors": [
         {
@@ -3214,21 +3214,21 @@
         },
         {
           "name": "wind",
-          "eur": -17.5,
+          "eur": -17.7,
           "points": -2,
           "reason": "meer wind dan normaal (12,1 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
-          "eur": 0.13,
+          "eur": -1.24,
           "points": 0,
-          "reason": "instraling 232 W/m² (normaal 208 W/m² op dit uur)"
+          "reason": "instraling 244 W/m² (normaal 208 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
-          "eur": 1.87,
+          "eur": 1.63,
           "points": 0,
-          "reason": "2,3 °C gemiddeld (normaal 3,3 °C)"
+          "reason": "2,4 °C gemiddeld (normaal 3,3 °C)"
         },
         {
           "name": "dagtype",
@@ -3256,21 +3256,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": 0.82,
+          "eur": 1.71,
           "points": 0,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": -3.11,
+          "eur": -2.73,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 2,
-      "predicted_v50": 179.47,
-      "predicted_v53": 180.29,
+      "predicted_v50": 177.65,
+      "predicted_v53": 179.36,
       "event_plausibility_score": 0.0,
       "event_plausibility_label": "VERY_RARE_EVENT",
       "analog_sample_size": 0
@@ -3278,18 +3278,18 @@
     {
       "time": "2026-12-01T14:00:00+01:00",
       "baseline": 238.11,
-      "predicted": 190.58,
-      "predicted_raw": 190.58,
-      "lower": 135.63,
-      "upper": 245.53,
-      "uncertainty_pct": 0.2883,
+      "predicted": 190.26,
+      "predicted_raw": 190.26,
+      "lower": 135.38,
+      "upper": 245.14,
+      "uncertainty_pct": 0.2884,
       "total_points": 0,
       "days_ahead": 2,
       "regime": "normaal",
-      "sw_ratio_h": 2.204,
-      "sw_ratio_daily": 1.496,
-      "wind_ms": 6.15,
-      "temp_c": 3.5,
+      "sw_ratio_h": 2.296,
+      "sw_ratio_daily": 1.654,
+      "wind_ms": 6.07,
+      "temp_c": 3.7,
       "P_negative": 0.0,
       "factors": [
         {
@@ -3300,21 +3300,21 @@
         },
         {
           "name": "wind",
-          "eur": -17.39,
+          "eur": -17.69,
           "points": -2,
           "reason": "meer wind dan normaal (12,1 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
-          "eur": -0.26,
+          "eur": -0.54,
           "points": 0,
-          "reason": "instraling 212 W/m² (normaal 185 W/m² op dit uur)"
+          "reason": "instraling 215 W/m² (normaal 185 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
-          "eur": 1.76,
+          "eur": 1.54,
           "points": 0,
-          "reason": "2,3 °C gemiddeld (normaal 3,3 °C)"
+          "reason": "2,4 °C gemiddeld (normaal 3,3 °C)"
         },
         {
           "name": "dagtype",
@@ -3342,21 +3342,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -1.79,
+          "eur": -1.02,
           "points": 0,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": -7.1,
+          "eur": -7.38,
           "points": -1,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 2,
-      "predicted_v50": 199.47,
-      "predicted_v53": 197.68,
+      "predicted_v50": 198.66,
+      "predicted_v53": 197.64,
       "event_plausibility_score": 0.0,
       "event_plausibility_label": "VERY_RARE_EVENT",
       "analog_sample_size": 0
@@ -3364,18 +3364,18 @@
     {
       "time": "2026-12-01T15:00:00+01:00",
       "baseline": 274.54,
-      "predicted": 208.14,
-      "predicted_raw": 208.14,
-      "lower": 149.46,
-      "upper": 266.82,
-      "uncertainty_pct": 0.2819,
+      "predicted": 207.89,
+      "predicted_raw": 207.89,
+      "lower": 149.26,
+      "upper": 266.52,
+      "uncertainty_pct": 0.282,
       "total_points": 0,
       "days_ahead": 2,
       "regime": "normaal",
-      "sw_ratio_h": 2.406,
-      "sw_ratio_daily": 1.496,
-      "wind_ms": 6.15,
-      "temp_c": 3.5,
+      "sw_ratio_h": 2.919,
+      "sw_ratio_daily": 1.654,
+      "wind_ms": 6.07,
+      "temp_c": 3.7,
       "P_negative": 0.0,
       "factors": [
         {
@@ -3386,21 +3386,21 @@
         },
         {
           "name": "wind",
-          "eur": -19.0,
+          "eur": -19.1,
           "points": -2,
           "reason": "meer wind dan normaal (12,1 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
-          "eur": 1.83,
+          "eur": 1.16,
           "points": 0,
-          "reason": "instraling 139 W/m² (normaal 134 W/m² op dit uur)"
+          "reason": "instraling 147 W/m² (normaal 134 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
-          "eur": 1.55,
+          "eur": 1.34,
           "points": 0,
-          "reason": "2,3 °C gemiddeld (normaal 3,3 °C)"
+          "reason": "2,4 °C gemiddeld (normaal 3,3 °C)"
         },
         {
           "name": "dagtype",
@@ -3428,21 +3428,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -9.03,
+          "eur": -7.95,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": -8.02,
+          "eur": -8.37,
           "points": -1,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 2,
-      "predicted_v50": 225.19,
-      "predicted_v53": 216.16,
+      "predicted_v50": 224.2,
+      "predicted_v53": 216.26,
       "event_plausibility_score": 0.0,
       "event_plausibility_label": "VERY_RARE_EVENT",
       "analog_sample_size": 0
@@ -3450,18 +3450,18 @@
     {
       "time": "2026-12-01T16:00:00+01:00",
       "baseline": 309.53,
-      "predicted": 224.86,
-      "predicted_raw": 224.86,
-      "lower": 162.63,
-      "upper": 287.09,
-      "uncertainty_pct": 0.2768,
+      "predicted": 224.41,
+      "predicted_raw": 224.41,
+      "lower": 162.27,
+      "upper": 286.55,
+      "uncertainty_pct": 0.2769,
       "total_points": 0,
       "days_ahead": 2,
       "regime": "normaal",
-      "sw_ratio_h": 1.496,
-      "sw_ratio_daily": 1.496,
-      "wind_ms": 6.15,
-      "temp_c": 3.5,
+      "sw_ratio_h": 1.654,
+      "sw_ratio_daily": 1.654,
+      "wind_ms": 6.07,
+      "temp_c": 3.7,
       "P_negative": 0.0,
       "factors": [
         {
@@ -3472,21 +3472,21 @@
         },
         {
           "name": "wind",
-          "eur": -23.0,
+          "eur": -22.94,
           "points": -2,
           "reason": "meer wind dan normaal (12,1 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
-          "eur": 3.0,
+          "eur": 2.82,
           "points": 0,
-          "reason": "instraling 58 W/m² (normaal 71 W/m² op dit uur)"
+          "reason": "instraling 60 W/m² (normaal 71 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
-          "eur": 1.22,
+          "eur": 1.04,
           "points": 0,
-          "reason": "2,3 °C gemiddeld (normaal 3,3 °C)"
+          "reason": "2,4 °C gemiddeld (normaal 3,3 °C)"
         },
         {
           "name": "dagtype",
@@ -3514,21 +3514,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -14.34,
+          "eur": -14.2,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": -8.19,
+          "eur": -8.49,
           "points": -1,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 2,
-      "predicted_v50": 247.39,
-      "predicted_v53": 233.05,
+      "predicted_v50": 247.1,
+      "predicted_v53": 232.91,
       "event_plausibility_score": 0.1763,
       "event_plausibility_label": "VERY_RARE_EVENT",
       "analog_sample_size": 1
@@ -3536,18 +3536,18 @@
     {
       "time": "2026-12-01T17:00:00+01:00",
       "baseline": 313.6,
-      "predicted": 230.95,
-      "predicted_raw": 230.95,
-      "lower": 167.42,
-      "upper": 294.48,
-      "uncertainty_pct": 0.2751,
+      "predicted": 230.53,
+      "predicted_raw": 230.53,
+      "lower": 167.09,
+      "upper": 293.97,
+      "uncertainty_pct": 0.2752,
       "total_points": 0,
       "days_ahead": 2,
       "regime": "normaal",
-      "sw_ratio_h": 1.496,
-      "sw_ratio_daily": 1.496,
-      "wind_ms": 6.15,
-      "temp_c": 3.5,
+      "sw_ratio_h": 1.654,
+      "sw_ratio_daily": 1.654,
+      "wind_ms": 6.07,
+      "temp_c": 3.7,
       "P_negative": 0.0,
       "factors": [
         {
@@ -3558,21 +3558,21 @@
         },
         {
           "name": "wind",
-          "eur": -28.03,
+          "eur": -28.17,
           "points": -3,
           "reason": "meer wind dan normaal (12,1 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
-          "eur": 2.55,
+          "eur": 2.53,
           "points": 0,
           "reason": "instraling 3 W/m² (normaal 12 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
-          "eur": 0.88,
+          "eur": 0.75,
           "points": 0,
-          "reason": "2,3 °C gemiddeld (normaal 3,3 °C)"
+          "reason": "2,4 °C gemiddeld (normaal 3,3 °C)"
         },
         {
           "name": "dagtype",
@@ -3600,21 +3600,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -17.56,
+          "eur": -17.41,
           "points": -2,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": -7.75,
+          "eur": -8.02,
           "points": -1,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 2,
-      "predicted_v50": 256.25,
-      "predicted_v53": 238.7,
+      "predicted_v50": 255.96,
+      "predicted_v53": 238.55,
       "event_plausibility_score": 0.1763,
       "event_plausibility_label": "VERY_RARE_EVENT",
       "analog_sample_size": 1
@@ -3622,18 +3622,18 @@
     {
       "time": "2026-12-01T18:00:00+01:00",
       "baseline": 310.16,
-      "predicted": 226.24,
-      "predicted_raw": 226.24,
-      "lower": 163.71,
-      "upper": 288.77,
-      "uncertainty_pct": 0.2764,
+      "predicted": 226.33,
+      "predicted_raw": 226.33,
+      "lower": 163.78,
+      "upper": 288.88,
+      "uncertainty_pct": 0.2763,
       "total_points": 0,
       "days_ahead": 2,
       "regime": "normaal",
-      "sw_ratio_h": 1.496,
-      "sw_ratio_daily": 1.496,
-      "wind_ms": 6.15,
-      "temp_c": 3.5,
+      "sw_ratio_h": 1.654,
+      "sw_ratio_daily": 1.654,
+      "wind_ms": 6.07,
+      "temp_c": 3.7,
       "P_negative": 0.0,
       "factors": [
         {
@@ -3644,7 +3644,7 @@
         },
         {
           "name": "wind",
-          "eur": -34.69,
+          "eur": -34.84,
           "points": -3,
           "reason": "meer wind dan normaal (12,1 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
@@ -3656,9 +3656,9 @@
         },
         {
           "name": "temperatuur",
-          "eur": 0.18,
+          "eur": 0.13,
           "points": 0,
-          "reason": "2,3 °C gemiddeld (normaal 3,3 °C)"
+          "reason": "2,4 °C gemiddeld (normaal 3,3 °C)"
         },
         {
           "name": "dagtype",
@@ -3686,21 +3686,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -26.1,
+          "eur": -26.0,
           "points": -3,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": -7.43,
+          "eur": -7.24,
           "points": -1,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 2,
-      "predicted_v50": 259.78,
-      "predicted_v53": 233.67,
+      "predicted_v50": 259.58,
+      "predicted_v53": 233.57,
       "event_plausibility_score": 0.1763,
       "event_plausibility_label": "VERY_RARE_EVENT",
       "analog_sample_size": 1
@@ -3708,18 +3708,18 @@
     {
       "time": "2026-12-01T19:00:00+01:00",
       "baseline": 302.53,
-      "predicted": 218.07,
-      "predicted_raw": 218.07,
-      "lower": 157.28,
-      "upper": 278.86,
-      "uncertainty_pct": 0.2788,
+      "predicted": 217.73,
+      "predicted_raw": 217.73,
+      "lower": 157.01,
+      "upper": 278.45,
+      "uncertainty_pct": 0.2789,
       "total_points": 0,
       "days_ahead": 2,
       "regime": "normaal",
-      "sw_ratio_h": 1.496,
-      "sw_ratio_daily": 1.496,
-      "wind_ms": 6.15,
-      "temp_c": 3.5,
+      "sw_ratio_h": 1.654,
+      "sw_ratio_daily": 1.654,
+      "wind_ms": 6.07,
+      "temp_c": 3.7,
       "P_negative": 0.0,
       "factors": [
         {
@@ -3730,7 +3730,7 @@
         },
         {
           "name": "wind",
-          "eur": -35.08,
+          "eur": -35.15,
           "points": -4,
           "reason": "meer wind dan normaal (12,1 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
@@ -3744,7 +3744,7 @@
           "name": "temperatuur",
           "eur": -0.71,
           "points": 0,
-          "reason": "2,3 °C gemiddeld (normaal 3,3 °C)"
+          "reason": "2,4 °C gemiddeld (normaal 3,3 °C)"
         },
         {
           "name": "dagtype",
@@ -3772,21 +3772,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -19.95,
+          "eur": -19.92,
           "points": -2,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": -4.37,
+          "eur": -4.67,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 2,
-      "predicted_v50": 242.39,
-      "predicted_v53": 222.44,
+      "predicted_v50": 242.32,
+      "predicted_v53": 222.41,
       "event_plausibility_score": 0.1763,
       "event_plausibility_label": "VERY_RARE_EVENT",
       "analog_sample_size": 1
@@ -3794,18 +3794,18 @@
     {
       "time": "2026-12-01T20:00:00+01:00",
       "baseline": 278.56,
-      "predicted": 202.67,
-      "predicted_raw": 202.67,
-      "lower": 145.15,
-      "upper": 260.19,
-      "uncertainty_pct": 0.2838,
+      "predicted": 202.35,
+      "predicted_raw": 202.35,
+      "lower": 144.9,
+      "upper": 259.8,
+      "uncertainty_pct": 0.2839,
       "total_points": 0,
       "days_ahead": 2,
       "regime": "normaal",
-      "sw_ratio_h": 1.496,
-      "sw_ratio_daily": 1.496,
-      "wind_ms": 6.15,
-      "temp_c": 3.5,
+      "sw_ratio_h": 1.654,
+      "sw_ratio_daily": 1.654,
+      "wind_ms": 6.07,
+      "temp_c": 3.7,
       "P_negative": 0.0,
       "factors": [
         {
@@ -3816,7 +3816,7 @@
         },
         {
           "name": "wind",
-          "eur": -25.28,
+          "eur": -25.3,
           "points": -3,
           "reason": "meer wind dan normaal (12,1 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
@@ -3828,9 +3828,9 @@
         },
         {
           "name": "temperatuur",
-          "eur": -1.35,
+          "eur": -1.32,
           "points": 0,
-          "reason": "2,3 °C gemiddeld (normaal 3,3 °C)"
+          "reason": "2,4 °C gemiddeld (normaal 3,3 °C)"
         },
         {
           "name": "dagtype",
@@ -3864,7 +3864,7 @@
         },
         {
           "name": "fundamentmodel",
-          "eur": -3.62,
+          "eur": -3.94,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
@@ -3888,10 +3888,10 @@
       "total_points": 0,
       "days_ahead": 2,
       "regime": "normaal",
-      "sw_ratio_h": 1.496,
-      "sw_ratio_daily": 1.496,
-      "wind_ms": 6.15,
-      "temp_c": 3.5,
+      "sw_ratio_h": 1.654,
+      "sw_ratio_daily": 1.654,
+      "wind_ms": 6.07,
+      "temp_c": 3.7,
       "P_negative": 0.0,
       "factors": [
         {
@@ -3902,7 +3902,7 @@
         },
         {
           "name": "wind",
-          "eur": -23.9,
+          "eur": -23.91,
           "points": -2,
           "reason": "meer wind dan normaal (12,1 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
@@ -3914,9 +3914,9 @@
         },
         {
           "name": "temperatuur",
-          "eur": -1.01,
+          "eur": -1.0,
           "points": 0,
-          "reason": "2,3 °C gemiddeld (normaal 3,3 °C)"
+          "reason": "2,4 °C gemiddeld (normaal 3,3 °C)"
         },
         {
           "name": "dagtype",
@@ -3957,7 +3957,7 @@
       ],
       "model": "5.4",
       "lead_days": 2,
-      "predicted_v50": 203.93,
+      "predicted_v50": 203.92,
       "predicted_v53": 189.98,
       "event_plausibility_score": 0.1763,
       "event_plausibility_label": "VERY_RARE_EVENT",
@@ -3974,10 +3974,10 @@
       "total_points": 0,
       "days_ahead": 2,
       "regime": "normaal",
-      "sw_ratio_h": 1.496,
-      "sw_ratio_daily": 1.496,
-      "wind_ms": 6.15,
-      "temp_c": 3.5,
+      "sw_ratio_h": 1.654,
+      "sw_ratio_daily": 1.654,
+      "wind_ms": 6.07,
+      "temp_c": 3.7,
       "P_negative": 0.0,
       "factors": [
         {
@@ -3988,7 +3988,7 @@
         },
         {
           "name": "wind",
-          "eur": -23.54,
+          "eur": -23.57,
           "points": -2,
           "reason": "meer wind dan normaal (12,1 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
@@ -4000,9 +4000,9 @@
         },
         {
           "name": "temperatuur",
-          "eur": -0.59,
+          "eur": -0.58,
           "points": 0,
-          "reason": "2,3 °C gemiddeld (normaal 3,3 °C)"
+          "reason": "2,4 °C gemiddeld (normaal 3,3 °C)"
         },
         {
           "name": "dagtype",
@@ -4030,21 +4030,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -8.64,
+          "eur": -8.63,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": -3.05,
+          "eur": -3.04,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 2,
-      "predicted_v50": 181.64,
-      "predicted_v53": 172.99,
+      "predicted_v50": 181.61,
+      "predicted_v53": 172.98,
       "event_plausibility_score": 0.1763,
       "event_plausibility_label": "VERY_RARE_EVENT",
       "analog_sample_size": 1
@@ -4060,10 +4060,10 @@
       "total_points": 0,
       "days_ahead": 2,
       "regime": "normaal",
-      "sw_ratio_h": 1.496,
-      "sw_ratio_daily": 1.496,
-      "wind_ms": 6.15,
-      "temp_c": 3.5,
+      "sw_ratio_h": 1.654,
+      "sw_ratio_daily": 1.654,
+      "wind_ms": 6.07,
+      "temp_c": 3.7,
       "P_negative": 0.0,
       "factors": [
         {
@@ -4074,7 +4074,7 @@
         },
         {
           "name": "wind",
-          "eur": -27.55,
+          "eur": -27.58,
           "points": -3,
           "reason": "meer wind dan normaal (12,1 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
@@ -4086,9 +4086,9 @@
         },
         {
           "name": "temperatuur",
-          "eur": -0.35,
+          "eur": -0.34,
           "points": 0,
-          "reason": "2,3 °C gemiddeld (normaal 3,3 °C)"
+          "reason": "2,4 °C gemiddeld (normaal 3,3 °C)"
         },
         {
           "name": "dagtype",
@@ -4116,21 +4116,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -11.83,
+          "eur": -11.82,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": -3.96,
+          "eur": -3.95,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 2,
-      "predicted_v50": 175.82,
-      "predicted_v53": 163.99,
+      "predicted_v50": 175.8,
+      "predicted_v53": 163.98,
       "event_plausibility_score": 0.1763,
       "event_plausibility_label": "VERY_RARE_EVENT",
       "analog_sample_size": 1
@@ -4215,7 +4215,7 @@
       ],
       "model": "5.4",
       "lead_days": 3,
-      "predicted_v50": 153.88,
+      "predicted_v50": 153.89,
       "predicted_v53": 139.58,
       "event_plausibility_score": 0.9382,
       "event_plausibility_label": "HIGH",
@@ -4344,7 +4344,7 @@
         },
         {
           "name": "temperatuur",
-          "eur": -0.84,
+          "eur": -0.83,
           "points": 0,
           "reason": "5,6 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -4387,7 +4387,7 @@
       ],
       "model": "5.4",
       "lead_days": 3,
-      "predicted_v50": 154.39,
+      "predicted_v50": 154.4,
       "predicted_v53": 139.13,
       "event_plausibility_score": 0.9382,
       "event_plausibility_label": "HIGH",
@@ -4560,7 +4560,7 @@
       "model": "5.4",
       "lead_days": 3,
       "predicted_v50": 154.47,
-      "predicted_v53": 139.87,
+      "predicted_v53": 139.88,
       "event_plausibility_score": 0.9382,
       "event_plausibility_label": "HIGH",
       "analog_sample_size": 39
@@ -4904,7 +4904,7 @@
       "model": "5.4",
       "lead_days": 3,
       "predicted_v50": 242.6,
-      "predicted_v53": 219.27,
+      "predicted_v53": 219.28,
       "event_plausibility_score": 0.9382,
       "event_plausibility_label": "HIGH",
       "analog_sample_size": 39
@@ -4946,7 +4946,7 @@
         },
         {
           "name": "temperatuur",
-          "eur": -5.06,
+          "eur": -5.05,
           "points": -1,
           "reason": "5,6 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -4989,7 +4989,7 @@
       ],
       "model": "5.4",
       "lead_days": 3,
-      "predicted_v50": 223.34,
+      "predicted_v50": 223.35,
       "predicted_v53": 207.52,
       "event_plausibility_score": 0.6524,
       "event_plausibility_label": "NORMAL",
@@ -4998,10 +4998,10 @@
     {
       "time": "2026-12-02T10:00:00+01:00",
       "baseline": 239.09,
-      "predicted": 194.04,
-      "predicted_raw": 194.04,
-      "lower": 135.08,
-      "upper": 253.0,
+      "predicted": 194.05,
+      "predicted_raw": 194.05,
+      "lower": 135.09,
+      "upper": 253.01,
       "uncertainty_pct": 0.3038,
       "total_points": 0,
       "days_ahead": 3,
@@ -5026,13 +5026,13 @@
         },
         {
           "name": "zon",
-          "eur": 7.02,
+          "eur": 7.03,
           "points": 1,
-          "reason": "instraling 35 W/m² (normaal 97 W/m² op dit uur)"
+          "reason": "instraling 35 W/m² (normaal 98 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
-          "eur": -5.49,
+          "eur": -5.48,
           "points": -1,
           "reason": "5,6 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -5062,21 +5062,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -9.18,
+          "eur": -9.19,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": -8.02,
+          "eur": -8.03,
           "points": -1,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 3,
-      "predicted_v50": 211.25,
-      "predicted_v53": 202.06,
+      "predicted_v50": 211.26,
+      "predicted_v53": 202.07,
       "event_plausibility_score": 0.8382,
       "event_plausibility_label": "HIGH",
       "analog_sample_size": 26
@@ -5084,10 +5084,10 @@
     {
       "time": "2026-12-02T11:00:00+01:00",
       "baseline": 219.86,
-      "predicted": 181.42,
-      "predicted_raw": 181.42,
-      "lower": 125.3,
-      "upper": 237.54,
+      "predicted": 181.43,
+      "predicted_raw": 181.43,
+      "lower": 125.31,
+      "upper": 237.55,
       "uncertainty_pct": 0.3093,
       "total_points": 0,
       "days_ahead": 3,
@@ -5112,7 +5112,7 @@
         },
         {
           "name": "zon",
-          "eur": 10.67,
+          "eur": 10.69,
           "points": 1,
           "reason": "instraling 62 W/m² (normaal 156 W/m² op dit uur)"
         },
@@ -5148,7 +5148,7 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -10.53,
+          "eur": -10.54,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
@@ -5161,8 +5161,8 @@
       ],
       "model": "5.4",
       "lead_days": 3,
-      "predicted_v50": 195.68,
-      "predicted_v53": 185.15,
+      "predicted_v50": 195.7,
+      "predicted_v53": 185.16,
       "event_plausibility_score": 0.8187,
       "event_plausibility_label": "HIGH",
       "analog_sample_size": 24
@@ -5170,11 +5170,11 @@
     {
       "time": "2026-12-02T12:00:00+01:00",
       "baseline": 212.46,
-      "predicted": 177.76,
-      "predicted_raw": 177.76,
-      "lower": 122.46,
-      "upper": 233.06,
-      "uncertainty_pct": 0.3111,
+      "predicted": 177.81,
+      "predicted_raw": 177.81,
+      "lower": 122.5,
+      "upper": 233.12,
+      "uncertainty_pct": 0.311,
       "total_points": 0,
       "days_ahead": 3,
       "regime": "normaal",
@@ -5198,9 +5198,9 @@
         },
         {
           "name": "zon",
-          "eur": 13.97,
+          "eur": 14.09,
           "points": 1,
-          "reason": "instraling 82 W/m² (normaal 198 W/m² op dit uur)"
+          "reason": "instraling 82 W/m² (normaal 199 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
@@ -5234,21 +5234,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -10.21,
+          "eur": -10.28,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": -4.44,
+          "eur": -4.46,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 3,
-      "predicted_v50": 192.42,
-      "predicted_v53": 182.21,
+      "predicted_v50": 192.55,
+      "predicted_v53": 182.27,
       "event_plausibility_score": 0.9382,
       "event_plausibility_label": "HIGH",
       "analog_sample_size": 39
@@ -5256,10 +5256,10 @@
     {
       "time": "2026-12-02T13:00:00+01:00",
       "baseline": 215.22,
-      "predicted": 178.11,
-      "predicted_raw": 178.11,
-      "lower": 122.74,
-      "upper": 233.48,
+      "predicted": 178.14,
+      "predicted_raw": 178.14,
+      "lower": 122.76,
+      "upper": 233.52,
       "uncertainty_pct": 0.3109,
       "total_points": 0,
       "days_ahead": 3,
@@ -5284,13 +5284,13 @@
         },
         {
           "name": "zon",
-          "eur": 13.66,
+          "eur": 13.72,
           "points": 1,
           "reason": "instraling 107 W/m² (normaal 208 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
-          "eur": -6.52,
+          "eur": -6.51,
           "points": -1,
           "reason": "5,6 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -5320,21 +5320,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -7.85,
+          "eur": -7.89,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": -1.88,
+          "eur": -1.89,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 3,
-      "predicted_v50": 187.84,
-      "predicted_v53": 179.99,
+      "predicted_v50": 187.91,
+      "predicted_v53": 180.02,
       "event_plausibility_score": 0.9184,
       "event_plausibility_label": "HIGH",
       "analog_sample_size": 36
@@ -5456,13 +5456,13 @@
         },
         {
           "name": "zon",
-          "eur": 8.05,
+          "eur": 8.04,
           "points": 1,
           "reason": "instraling 57 W/m² (normaal 134 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
-          "eur": -5.85,
+          "eur": -5.84,
           "points": -1,
           "reason": "5,6 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -5578,7 +5578,7 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -21.77,
+          "eur": -21.78,
           "points": -2,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
@@ -5622,7 +5622,7 @@
         },
         {
           "name": "wind",
-          "eur": -20.73,
+          "eur": -20.72,
           "points": -2,
           "reason": "meer wind dan normaal (11,6 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
@@ -5677,7 +5677,7 @@
       ],
       "model": "5.4",
       "lead_days": 3,
-      "predicted_v50": 253.29,
+      "predicted_v50": 253.3,
       "predicted_v53": 234.63,
       "event_plausibility_score": 0.9382,
       "event_plausibility_label": "HIGH",
@@ -5763,7 +5763,7 @@
       ],
       "model": "5.4",
       "lead_days": 3,
-      "predicted_v50": 268.03,
+      "predicted_v50": 268.04,
       "predicted_v53": 246.83,
       "event_plausibility_score": 0.9382,
       "event_plausibility_label": "HIGH",
@@ -6224,7 +6224,7 @@
         },
         {
           "name": "wind",
-          "eur": -5.81,
+          "eur": -5.8,
           "points": -1,
           "reason": "meer wind dan normaal (8,2 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
@@ -6546,10 +6546,10 @@
     {
       "time": "2026-12-03T04:00:00+01:00",
       "baseline": 200.68,
-      "predicted": 177.2,
-      "predicted_raw": 177.2,
+      "predicted": 177.21,
+      "predicted_raw": 177.21,
       "lower": 118.97,
-      "upper": 235.43,
+      "upper": 235.45,
       "uncertainty_pct": 0.3286,
       "total_points": 0,
       "days_ahead": 4,
@@ -6623,7 +6623,7 @@
       ],
       "model": "5.4",
       "lead_days": 4,
-      "predicted_v50": 184.64,
+      "predicted_v50": 184.65,
       "predicted_v53": 175.39,
       "event_plausibility_score": 1.0,
       "event_plausibility_label": "HIGH",
@@ -6882,7 +6882,7 @@
       "model": "5.4",
       "lead_days": 4,
       "predicted_v50": 254.75,
-      "predicted_v53": 234.93,
+      "predicted_v53": 234.94,
       "event_plausibility_score": 1.0,
       "event_plausibility_label": "HIGH",
       "analog_sample_size": 83
@@ -6976,10 +6976,10 @@
     {
       "time": "2026-12-03T09:00:00+01:00",
       "baseline": 269.44,
-      "predicted": 242.98,
-      "predicted_raw": 242.98,
-      "lower": 169.12,
-      "upper": 316.84,
+      "predicted": 242.99,
+      "predicted_raw": 242.99,
+      "lower": 169.13,
+      "upper": 316.85,
       "uncertainty_pct": 0.304,
       "total_points": 0,
       "days_ahead": 4,
@@ -7004,13 +7004,13 @@
         },
         {
           "name": "zon",
-          "eur": 3.39,
+          "eur": 3.4,
           "points": 0,
           "reason": "instraling 4 W/m² (normaal 37 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
-          "eur": -3.44,
+          "eur": -3.43,
           "points": 0,
           "reason": "5,0 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -7040,7 +7040,7 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -14.89,
+          "eur": -14.9,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
@@ -7054,7 +7054,7 @@
       "model": "5.4",
       "lead_days": 4,
       "predicted_v50": 257.31,
-      "predicted_v53": 242.41,
+      "predicted_v53": 242.42,
       "event_plausibility_score": 0.7975,
       "event_plausibility_label": "HIGH",
       "analog_sample_size": 22
@@ -7090,9 +7090,9 @@
         },
         {
           "name": "zon",
-          "eur": 5.83,
+          "eur": 5.84,
           "points": 1,
-          "reason": "instraling 40 W/m² (normaal 97 W/m² op dit uur)"
+          "reason": "instraling 40 W/m² (normaal 98 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
@@ -7126,21 +7126,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -12.04,
+          "eur": -12.05,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 0.64,
+          "eur": 0.63,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 4,
-      "predicted_v50": 242.01,
-      "predicted_v53": 229.97,
+      "predicted_v50": 242.03,
+      "predicted_v53": 229.98,
       "event_plausibility_score": 0.8475,
       "event_plausibility_label": "HIGH",
       "analog_sample_size": 27
@@ -7176,7 +7176,7 @@
         },
         {
           "name": "zon",
-          "eur": 7.54,
+          "eur": 7.55,
           "points": 1,
           "reason": "instraling 85 W/m² (normaal 156 W/m² op dit uur)"
         },
@@ -7212,21 +7212,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -12.92,
+          "eur": -12.93,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 2.93,
+          "eur": 2.92,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 4,
-      "predicted_v50": 230.53,
-      "predicted_v53": 217.61,
+      "predicted_v50": 230.55,
+      "predicted_v53": 217.62,
       "event_plausibility_score": 0.7975,
       "event_plausibility_label": "HIGH",
       "analog_sample_size": 22
@@ -7234,10 +7234,10 @@
     {
       "time": "2026-12-03T12:00:00+01:00",
       "baseline": 212.46,
-      "predicted": 211.69,
-      "predicted_raw": 211.69,
-      "lower": 145.26,
-      "upper": 278.12,
+      "predicted": 211.72,
+      "predicted_raw": 211.72,
+      "lower": 145.29,
+      "upper": 278.15,
       "uncertainty_pct": 0.3138,
       "total_points": 0,
       "days_ahead": 4,
@@ -7262,9 +7262,9 @@
         },
         {
           "name": "zon",
-          "eur": 9.21,
+          "eur": 9.32,
           "points": 1,
-          "reason": "instraling 118 W/m² (normaal 198 W/m² op dit uur)"
+          "reason": "instraling 118 W/m² (normaal 199 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
@@ -7298,21 +7298,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -13.9,
+          "eur": -13.96,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 3.34,
+          "eur": 3.32,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 4,
-      "predicted_v50": 222.26,
-      "predicted_v53": 208.35,
+      "predicted_v50": 222.37,
+      "predicted_v53": 208.41,
       "event_plausibility_score": 1.0,
       "event_plausibility_label": "HIGH",
       "analog_sample_size": 84
@@ -7320,10 +7320,10 @@
     {
       "time": "2026-12-03T13:00:00+01:00",
       "baseline": 215.22,
-      "predicted": 214.88,
-      "predicted_raw": 214.88,
-      "lower": 147.7,
-      "upper": 282.06,
+      "predicted": 214.9,
+      "predicted_raw": 214.9,
+      "lower": 147.71,
+      "upper": 282.09,
       "uncertainty_pct": 0.3127,
       "total_points": 0,
       "days_ahead": 4,
@@ -7348,7 +7348,7 @@
         },
         {
           "name": "zon",
-          "eur": 9.65,
+          "eur": 9.71,
           "points": 1,
           "reason": "instraling 133 W/m² (normaal 208 W/m² op dit uur)"
         },
@@ -7384,21 +7384,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -19.84,
+          "eur": -19.87,
           "points": -2,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 1.12,
+          "eur": 1.11,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 4,
-      "predicted_v50": 233.6,
-      "predicted_v53": 213.76,
+      "predicted_v50": 233.66,
+      "predicted_v53": 213.79,
       "event_plausibility_score": 0.5289,
       "event_plausibility_label": "NORMAL",
       "analog_sample_size": 7
@@ -7434,7 +7434,7 @@
         },
         {
           "name": "zon",
-          "eur": 6.9,
+          "eur": 6.89,
           "points": 1,
           "reason": "instraling 133 W/m² (normaal 185 W/m² op dit uur)"
         },
@@ -7520,7 +7520,7 @@
         },
         {
           "name": "zon",
-          "eur": 4.43,
+          "eur": 4.42,
           "points": 0,
           "reason": "instraling 96 W/m² (normaal 134 W/m² op dit uur)"
         },
@@ -7827,8 +7827,8 @@
       ],
       "model": "5.4",
       "lead_days": 4,
-      "predicted_v50": 298.2,
-      "predicted_v53": 267.26,
+      "predicted_v50": 298.21,
+      "predicted_v53": 267.27,
       "event_plausibility_score": 1.0,
       "event_plausibility_label": "HIGH",
       "analog_sample_size": 83
@@ -7858,7 +7858,7 @@
         },
         {
           "name": "wind",
-          "eur": -1.29,
+          "eur": -1.28,
           "points": 0,
           "reason": "meer wind dan normaal (8,2 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
@@ -8343,7 +8343,7 @@
       ],
       "model": "5.4",
       "lead_days": 5,
-      "predicted_v50": 203.66,
+      "predicted_v50": 203.67,
       "predicted_v53": 188.22,
       "event_plausibility_score": 0.7975,
       "event_plausibility_label": "HIGH",
@@ -8422,7 +8422,7 @@
         },
         {
           "name": "fundamentmodel",
-          "eur": 2.11,
+          "eur": 2.1,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
@@ -8546,7 +8546,7 @@
         },
         {
           "name": "wind",
-          "eur": 8.57,
+          "eur": 8.58,
           "points": 1,
           "reason": "minder wind dan normaal (6,5 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
@@ -8954,10 +8954,10 @@
     {
       "time": "2026-12-04T08:00:00+01:00",
       "baseline": 299.81,
-      "predicted": 266.86,
-      "predicted_raw": 266.86,
+      "predicted": 266.87,
+      "predicted_raw": 266.87,
       "lower": 183.15,
-      "upper": 350.58,
+      "upper": 350.59,
       "uncertainty_pct": 0.3137,
       "total_points": 0,
       "days_ahead": 5,
@@ -9104,7 +9104,7 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -25.08,
+          "eur": -25.09,
           "points": -3,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
@@ -9126,10 +9126,10 @@
     {
       "time": "2026-12-04T10:00:00+01:00",
       "baseline": 239.09,
-      "predicted": 246.52,
-      "predicted_raw": 246.52,
-      "lower": 167.89,
-      "upper": 325.15,
+      "predicted": 246.53,
+      "predicted_raw": 246.53,
+      "lower": 167.9,
+      "upper": 325.16,
       "uncertainty_pct": 0.319,
       "total_points": 0,
       "days_ahead": 5,
@@ -9154,13 +9154,13 @@
         },
         {
           "name": "zon",
-          "eur": 4.17,
+          "eur": 4.18,
           "points": 0,
-          "reason": "instraling 53 W/m² (normaal 97 W/m² op dit uur)"
+          "reason": "instraling 53 W/m² (normaal 98 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
-          "eur": 3.88,
+          "eur": 3.89,
           "points": 0,
           "reason": "0,5 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -9203,7 +9203,7 @@
       ],
       "model": "5.4",
       "lead_days": 5,
-      "predicted_v50": 267.11,
+      "predicted_v50": 267.13,
       "predicted_v53": 245.22,
       "event_plausibility_score": 1.0,
       "event_plausibility_label": "HIGH",
@@ -9240,7 +9240,7 @@
         },
         {
           "name": "zon",
-          "eur": 5.37,
+          "eur": 5.38,
           "points": 1,
           "reason": "instraling 102 W/m² (normaal 156 W/m² op dit uur)"
         },
@@ -9276,21 +9276,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -23.1,
+          "eur": -23.11,
           "points": -2,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 3.98,
+          "eur": 3.97,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 5,
-      "predicted_v50": 252.57,
-      "predicted_v53": 229.47,
+      "predicted_v50": 252.59,
+      "predicted_v53": 229.48,
       "event_plausibility_score": 0.995,
       "event_plausibility_label": "HIGH",
       "analog_sample_size": 49
@@ -9298,10 +9298,10 @@
     {
       "time": "2026-12-04T12:00:00+01:00",
       "baseline": 212.46,
-      "predicted": 222.88,
-      "predicted_raw": 222.88,
-      "lower": 150.16,
-      "upper": 295.6,
+      "predicted": 222.91,
+      "predicted_raw": 222.91,
+      "lower": 150.18,
+      "upper": 295.64,
       "uncertainty_pct": 0.3263,
       "total_points": 0,
       "days_ahead": 5,
@@ -9326,13 +9326,13 @@
         },
         {
           "name": "zon",
-          "eur": 6.62,
+          "eur": 6.71,
           "points": 1,
-          "reason": "instraling 137 W/m² (normaal 198 W/m² op dit uur)"
+          "reason": "instraling 137 W/m² (normaal 199 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
-          "eur": 4.54,
+          "eur": 4.55,
           "points": 0,
           "reason": "0,5 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -9362,21 +9362,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -24.35,
+          "eur": -24.4,
           "points": -2,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 4.65,
+          "eur": 4.64,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 5,
-      "predicted_v50": 242.58,
-      "predicted_v53": 218.23,
+      "predicted_v50": 242.67,
+      "predicted_v53": 218.28,
       "event_plausibility_score": 0.8382,
       "event_plausibility_label": "HIGH",
       "analog_sample_size": 26
@@ -9384,10 +9384,10 @@
     {
       "time": "2026-12-04T13:00:00+01:00",
       "baseline": 215.22,
-      "predicted": 224.6,
-      "predicted_raw": 224.6,
-      "lower": 151.45,
-      "upper": 297.75,
+      "predicted": 224.62,
+      "predicted_raw": 224.62,
+      "lower": 151.47,
+      "upper": 297.77,
       "uncertainty_pct": 0.3257,
       "total_points": 0,
       "days_ahead": 5,
@@ -9412,7 +9412,7 @@
         },
         {
           "name": "zon",
-          "eur": 6.74,
+          "eur": 6.79,
           "points": 1,
           "reason": "instraling 153 W/m² (normaal 208 W/m² op dit uur)"
         },
@@ -9448,21 +9448,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -31.96,
+          "eur": -31.98,
           "points": -3,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 2.81,
+          "eur": 2.8,
           "points": 0,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 5,
-      "predicted_v50": 253.75,
-      "predicted_v53": 221.79,
+      "predicted_v50": 253.8,
+      "predicted_v53": 221.82,
       "event_plausibility_score": 0.6524,
       "event_plausibility_label": "NORMAL",
       "analog_sample_size": 12
@@ -9492,7 +9492,7 @@
         },
         {
           "name": "wind",
-          "eur": 5.47,
+          "eur": 5.48,
           "points": 1,
           "reason": "minder wind dan normaal (6,5 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
@@ -9676,7 +9676,7 @@
         },
         {
           "name": "temperatuur",
-          "eur": 3.54,
+          "eur": 3.55,
           "points": 0,
           "reason": "0,5 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -9750,7 +9750,7 @@
         },
         {
           "name": "wind",
-          "eur": 6.19,
+          "eur": 6.2,
           "points": 1,
           "reason": "minder wind dan normaal (6,5 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
@@ -10996,7 +10996,7 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -15.52,
+          "eur": -15.53,
           "points": -2,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
@@ -11132,7 +11132,7 @@
         },
         {
           "name": "zon",
-          "eur": 2.25,
+          "eur": 2.26,
           "points": 0,
           "reason": "instraling 9 W/m² (normaal 37 W/m² op dit uur)"
         },
@@ -11174,7 +11174,7 @@
         },
         {
           "name": "fundamentmodel",
-          "eur": 5.15,
+          "eur": 5.14,
           "points": 1,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
@@ -11220,7 +11220,7 @@
           "name": "zon",
           "eur": 3.56,
           "points": 0,
-          "reason": "instraling 54 W/m² (normaal 97 W/m² op dit uur)"
+          "reason": "instraling 54 W/m² (normaal 98 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
@@ -11254,7 +11254,7 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -15.96,
+          "eur": -15.97,
           "points": -2,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
@@ -11267,7 +11267,7 @@
       ],
       "model": "5.4",
       "lead_days": 6,
-      "predicted_v50": 207.13,
+      "predicted_v50": 207.14,
       "predicted_v53": 191.17,
       "event_plausibility_score": 0.1763,
       "event_plausibility_label": "VERY_RARE_EVENT",
@@ -11304,7 +11304,7 @@
         },
         {
           "name": "zon",
-          "eur": 4.62,
+          "eur": 4.63,
           "points": 0,
           "reason": "instraling 101 W/m² (normaal 156 W/m² op dit uur)"
         },
@@ -11340,7 +11340,7 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -14.58,
+          "eur": -14.59,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
@@ -11353,8 +11353,8 @@
       ],
       "model": "5.4",
       "lead_days": 6,
-      "predicted_v50": 200.61,
-      "predicted_v53": 186.03,
+      "predicted_v50": 200.63,
+      "predicted_v53": 186.04,
       "event_plausibility_score": 0.2794,
       "event_plausibility_label": "LOW",
       "analog_sample_size": 2
@@ -11362,10 +11362,10 @@
     {
       "time": "2026-12-05T12:00:00+01:00",
       "baseline": 173.14,
-      "predicted": 186.78,
-      "predicted_raw": 186.78,
-      "lower": 123.09,
-      "upper": 250.47,
+      "predicted": 186.81,
+      "predicted_raw": 186.81,
+      "lower": 123.11,
+      "upper": 250.51,
       "uncertainty_pct": 0.341,
       "total_points": 0,
       "days_ahead": 6,
@@ -11390,13 +11390,13 @@
         },
         {
           "name": "zon",
-          "eur": 5.99,
+          "eur": 6.07,
           "points": 1,
-          "reason": "instraling 132 W/m² (normaal 198 W/m² op dit uur)"
+          "reason": "instraling 132 W/m² (normaal 199 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
-          "eur": 3.71,
+          "eur": 3.72,
           "points": 0,
           "reason": "0,7 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -11426,21 +11426,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -13.31,
+          "eur": -13.35,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 6.25,
+          "eur": 6.23,
           "points": 1,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 6,
-      "predicted_v50": 193.84,
-      "predicted_v53": 180.53,
+      "predicted_v50": 193.92,
+      "predicted_v53": 180.57,
       "event_plausibility_score": 0.2794,
       "event_plausibility_label": "LOW",
       "analog_sample_size": 2
@@ -11448,10 +11448,10 @@
     {
       "time": "2026-12-05T13:00:00+01:00",
       "baseline": 176.38,
-      "predicted": 189.69,
-      "predicted_raw": 189.69,
-      "lower": 125.27,
-      "upper": 254.11,
+      "predicted": 189.71,
+      "predicted_raw": 189.71,
+      "lower": 125.28,
+      "upper": 254.14,
       "uncertainty_pct": 0.3396,
       "total_points": 0,
       "days_ahead": 6,
@@ -11476,7 +11476,7 @@
         },
         {
           "name": "zon",
-          "eur": 6.65,
+          "eur": 6.7,
           "points": 1,
           "reason": "instraling 141 W/m² (normaal 208 W/m² op dit uur)"
         },
@@ -11512,21 +11512,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -17.55,
+          "eur": -17.57,
           "points": -2,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 5.04,
+          "eur": 5.03,
           "points": 1,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 6,
-      "predicted_v50": 202.19,
-      "predicted_v53": 184.65,
+      "predicted_v50": 202.24,
+      "predicted_v53": 184.67,
       "event_plausibility_score": 0.0,
       "event_plausibility_label": "VERY_RARE_EVENT",
       "analog_sample_size": 0
@@ -11562,7 +11562,7 @@
         },
         {
           "name": "zon",
-          "eur": 4.93,
+          "eur": 4.92,
           "points": 0,
           "reason": "instraling 137 W/m² (normaal 185 W/m² op dit uur)"
         },
@@ -11648,7 +11648,7 @@
         },
         {
           "name": "zon",
-          "eur": 3.32,
+          "eur": 3.31,
           "points": 0,
           "reason": "instraling 96 W/m² (normaal 134 W/m² op dit uur)"
         },
@@ -11814,7 +11814,7 @@
         },
         {
           "name": "wind",
-          "eur": 2.54,
+          "eur": 2.55,
           "points": 0,
           "reason": "minder wind dan normaal (6,5 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
@@ -11826,7 +11826,7 @@
         },
         {
           "name": "temperatuur",
-          "eur": 2.09,
+          "eur": 2.1,
           "points": 0,
           "reason": "0,7 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -11942,7 +11942,7 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -13.36,
+          "eur": -13.37,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
@@ -11955,7 +11955,7 @@
       ],
       "model": "5.4",
       "lead_days": 6,
-      "predicted_v50": 239.64,
+      "predicted_v50": 239.65,
       "predicted_v53": 226.28,
       "event_plausibility_score": 0.1763,
       "event_plausibility_label": "VERY_RARE_EVENT",
@@ -12028,7 +12028,7 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -10.24,
+          "eur": -10.25,
           "points": -1,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
@@ -12471,7 +12471,7 @@
       ],
       "model": "5.4",
       "lead_days": 7,
-      "predicted_v50": 190.86,
+      "predicted_v50": 190.87,
       "predicted_v53": 175.76,
       "event_plausibility_score": 0.7743,
       "event_plausibility_label": "HIGH",
@@ -12557,7 +12557,7 @@
       ],
       "model": "5.4",
       "lead_days": 7,
-      "predicted_v50": 187.69,
+      "predicted_v50": 187.7,
       "predicted_v53": 172.28,
       "event_plausibility_score": 0.7743,
       "event_plausibility_label": "HIGH",
@@ -12716,7 +12716,7 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -15.54,
+          "eur": -15.55,
           "points": -2,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
@@ -13018,7 +13018,7 @@
         },
         {
           "name": "wind",
-          "eur": 9.16,
+          "eur": 9.17,
           "points": 1,
           "reason": "minder wind dan normaal (5,4 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
@@ -13159,7 +13159,7 @@
       ],
       "model": "5.4",
       "lead_days": 7,
-      "predicted_v50": 208.97,
+      "predicted_v50": 208.98,
       "predicted_v53": 191.08,
       "event_plausibility_score": 0.7743,
       "event_plausibility_label": "HIGH",
@@ -13202,7 +13202,7 @@
         },
         {
           "name": "temperatuur",
-          "eur": 4.19,
+          "eur": 4.2,
           "points": 0,
           "reason": "-0,1 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -13245,7 +13245,7 @@
       ],
       "model": "5.4",
       "lead_days": 7,
-      "predicted_v50": 214.66,
+      "predicted_v50": 214.67,
       "predicted_v53": 195.61,
       "event_plausibility_score": 0.2794,
       "event_plausibility_label": "LOW",
@@ -13254,10 +13254,10 @@
     {
       "time": "2026-12-06T10:00:00+01:00",
       "baseline": 182.17,
-      "predicted": 191.28,
-      "predicted_raw": 191.28,
-      "lower": 126.46,
-      "upper": 256.1,
+      "predicted": 191.29,
+      "predicted_raw": 191.29,
+      "lower": 126.47,
+      "upper": 256.11,
       "uncertainty_pct": 0.3389,
       "total_points": 0,
       "days_ahead": 7,
@@ -13282,13 +13282,13 @@
         },
         {
           "name": "zon",
-          "eur": 4.15,
+          "eur": 4.16,
           "points": 0,
-          "reason": "instraling 44 W/m² (normaal 97 W/m² op dit uur)"
+          "reason": "instraling 44 W/m² (normaal 98 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
-          "eur": 4.25,
+          "eur": 4.26,
           "points": 0,
           "reason": "-0,1 °C gemiddeld (normaal 3,3 °C)"
         },
@@ -13331,8 +13331,8 @@
       ],
       "model": "5.4",
       "lead_days": 7,
-      "predicted_v50": 205.75,
-      "predicted_v53": 185.46,
+      "predicted_v50": 205.76,
+      "predicted_v53": 185.47,
       "event_plausibility_score": 0.2794,
       "event_plausibility_label": "LOW",
       "analog_sample_size": 2
@@ -13340,11 +13340,11 @@
     {
       "time": "2026-12-06T11:00:00+01:00",
       "baseline": 176.57,
-      "predicted": 191.11,
-      "predicted_raw": 191.11,
-      "lower": 126.33,
-      "upper": 255.89,
-      "uncertainty_pct": 0.339,
+      "predicted": 191.12,
+      "predicted_raw": 191.12,
+      "lower": 126.34,
+      "upper": 255.9,
+      "uncertainty_pct": 0.3389,
       "total_points": 0,
       "days_ahead": 7,
       "regime": "normaal",
@@ -13368,7 +13368,7 @@
         },
         {
           "name": "zon",
-          "eur": 5.36,
+          "eur": 5.37,
           "points": 1,
           "reason": "instraling 90 W/m² (normaal 156 W/m² op dit uur)"
         },
@@ -13404,7 +13404,7 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -23.73,
+          "eur": -23.74,
           "points": -2,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
@@ -13417,7 +13417,7 @@
       ],
       "model": "5.4",
       "lead_days": 7,
-      "predicted_v50": 207.75,
+      "predicted_v50": 207.77,
       "predicted_v53": 184.03,
       "event_plausibility_score": 0.1763,
       "event_plausibility_label": "VERY_RARE_EVENT",
@@ -13426,10 +13426,10 @@
     {
       "time": "2026-12-06T12:00:00+01:00",
       "baseline": 173.14,
-      "predicted": 193.55,
-      "predicted_raw": 193.55,
-      "lower": 128.16,
-      "upper": 258.94,
+      "predicted": 193.58,
+      "predicted_raw": 193.58,
+      "lower": 128.19,
+      "upper": 258.98,
       "uncertainty_pct": 0.3378,
       "total_points": 0,
       "days_ahead": 7,
@@ -13448,15 +13448,15 @@
         },
         {
           "name": "wind",
-          "eur": 5.67,
+          "eur": 5.68,
           "points": 1,
           "reason": "minder wind dan normaal (5,4 m/s op 100 m boven NL en DE, normaal 7,7)"
         },
         {
           "name": "zon",
-          "eur": 6.98,
+          "eur": 7.06,
           "points": 1,
-          "reason": "instraling 117 W/m² (normaal 198 W/m² op dit uur)"
+          "reason": "instraling 117 W/m² (normaal 199 W/m² op dit uur)"
         },
         {
           "name": "temperatuur",
@@ -13490,21 +13490,21 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -19.65,
+          "eur": -19.69,
           "points": -2,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
         {
           "name": "fundamentmodel",
-          "eur": 6.53,
+          "eur": 6.52,
           "points": 1,
           "reason": "derde rekenmodel dat de prijs alleen uit weer, gasprijs en kalender schat, zonder de prijzen van de afgelopen weken; telt voor een derde mee"
         }
       ],
       "model": "5.4",
       "lead_days": 7,
-      "predicted_v50": 206.66,
-      "predicted_v53": 187.02,
+      "predicted_v50": 206.75,
+      "predicted_v53": 187.06,
       "event_plausibility_score": 0.7619,
       "event_plausibility_label": "HIGH",
       "analog_sample_size": 19
@@ -13512,10 +13512,10 @@
     {
       "time": "2026-12-06T13:00:00+01:00",
       "baseline": 176.38,
-      "predicted": 200.03,
-      "predicted_raw": 200.03,
-      "lower": 133.02,
-      "upper": 267.04,
+      "predicted": 200.05,
+      "predicted_raw": 200.05,
+      "lower": 133.04,
+      "upper": 267.06,
       "uncertainty_pct": 0.335,
       "total_points": 0,
       "days_ahead": 7,
@@ -13540,7 +13540,7 @@
         },
         {
           "name": "zon",
-          "eur": 7.73,
+          "eur": 7.77,
           "points": 1,
           "reason": "instraling 126 W/m² (normaal 208 W/m² op dit uur)"
         },
@@ -13576,7 +13576,7 @@
         },
         {
           "name": "patroonmodel",
-          "eur": -28.51,
+          "eur": -28.54,
           "points": -3,
           "reason": "tweede rekenmodel dat wind, zon, gasprijs en recente prijzen samen bekijkt; telt voor de helft mee"
         },
@@ -13589,8 +13589,8 @@
       ],
       "model": "5.4",
       "lead_days": 7,
-      "predicted_v50": 225.95,
-      "predicted_v53": 197.44,
+      "predicted_v50": 226.0,
+      "predicted_v53": 197.46,
       "event_plausibility_score": 0.7489,
       "event_plausibility_label": "HIGH",
       "analog_sample_size": 18
@@ -13675,7 +13675,7 @@
       ],
       "model": "5.4",
       "lead_days": 7,
-      "predicted_v50": 246.36,
+      "predicted_v50": 246.37,
       "predicted_v53": 215.31,
       "event_plausibility_score": 0.7351,
       "event_plausibility_label": "HIGH",
