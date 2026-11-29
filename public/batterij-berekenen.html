@@ -279,12 +279,12 @@ table.ex td.num,table.ex th.num{white-space:nowrap}
             <div><label for="afname" class="sub-label">Afname <span class="hint">kWh</span></label><input type="number" inputmode="numeric" id="afname" min="0" max="30000" step="50" value="2200" /></div>
             <div><label for="terug" class="sub-label">Teruglevering <span class="hint">kWh</span></label><input type="number" inputmode="numeric" id="terug" min="0" max="30000" step="50" value="2100" /></div>
           </div>
-          <p class="muted small-note">Totalen van je jaarafrekening, normaal plus dal. <span id="afrUit"></span></p>
+          <p class="muted small-note">Totalen van je jaarafrekening, normaal plus dal. Je huishoudverbruik rekenen we zelf uit: afname + je zonopwek hierboven &#8722; teruglevering. <span id="afrUit"></span></p>
         </div>
         <div id="verbruikP1" style="display:none;margin-top:10px">
-          <label for="p1File" class="sub-label">CSV-bestand met je meterdata <span class="hint">per kwartier of per uur</span></label>
+          <label for="p1File" class="sub-label">Je eigen stroomgegevens <span class="hint">CSV-bestand, per kwartier of per uur</span></label>
           <input type="file" id="p1File" accept=".csv,.txt,text/csv" />
-          <p class="muted small-note">Exporteer je meterdata uit de app van je P1-dongel, Home Assistant of de site van je netbeheerder. Het bestand blijft op je eigen apparaat: de tool leest het in je browser en stuurt niets door.</p>
+          <p class="muted small-note">Bijvoorbeeld een export uit de app van je P1-meter, uit Home Assistant of van de site van je netbeheerder. Het bestand blijft op je eigen apparaat: de tool leest het in je browser en stuurt niets door.</p>
           <div id="p1Map" style="display:none"></div>
           <p class="small-note" id="p1Status" role="status" aria-live="polite"></p>
         </div>
@@ -487,8 +487,8 @@ table.ex td.num,table.ex th.num{white-space:nowrap}
     <table class="bd ex">
       <thead><tr><th>Batterij</th><th class="num">Richtprijs</th><th class="num">Bespaart/jaar</th><th class="num">Terugverdientijd</th></tr></thead>
       <tbody id="exBody">
-      <tr><td>2,7 kWh stekker</td><td class="num">&#8364;1.195</td><td class="num">&#8364;166</td><td class="num">7,7 jaar</td></tr>
-      <tr><td>5,1 kWh stekker</td><td class="num">&#8364;1.400</td><td class="num">&#8364;172</td><td class="num">8,8 jaar</td></tr>
+      <tr><td>2,7 kWh stekker</td><td class="num">&#8364;1.195</td><td class="num">&#8364;166</td><td class="num">8 jaar</td></tr>
+      <tr><td>5,1 kWh stekker</td><td class="num">&#8364;1.400</td><td class="num">&#8364;172</td><td class="num">9 jaar</td></tr>
       <tr><td>5 kWh</td><td class="num">&#8364;4.000</td><td class="num">&#8364;235</td><td class="num">&gt; 15 jaar</td></tr>
       <tr><td>10 kWh</td><td class="num">&#8364;6.000</td><td class="num">&#8364;285</td><td class="num">&gt; 15 jaar</td></tr>
       <tr><td>15 kWh</td><td class="num">&#8364;7.500</td><td class="num">&#8364;312</td><td class="num">&gt; 15 jaar</td></tr>
@@ -801,7 +801,7 @@ async function renderBand(p){
   const lo=Math.min(...rows.map(r=>r.jaar)), hi=Math.max(...rows.map(r=>r.jaar));
   const pbs=rows.map(r=>r.pb), pbLo=Math.min(...pbs), pbHi=Math.max(...pbs);
   const pbTxt= !isFinite(pbLo)? 'in geen van de drie jaren binnen '+BAT_LIFESPAN+' jaar terugverdiend'
-    : 'terugverdiend in '+fmtPb(pbLo,'')+(pbHi!==pbLo? 'tot '+fmtPb(pbHi,'jaar') : 'jaar');
+    : 'terugverdiend in '+fmtPb(pbLo,'')+(isFinite(pbHi)&&Math.round(pbHi)!==Math.round(pbLo)? 'tot '+fmtPb(pbHi,'jaar') : !isFinite(pbHi)? 'tot meer dan '+BAT_LIFESPAN+' jaar' : 'jaar');
   box.innerHTML='<p>Met de prijzen van een ander jaar bespaart deze batterij <b>'+eur(Math.max(0,lo))+' tot '+eur(Math.max(0,hi))+' per jaar</b>, '+pbTxt+'.</p>'
     +'<table><thead><tr><th>Prijzen van</th><th class="num">Bespaart/jaar</th><th class="num">Terug in</th></tr></thead><tbody>'
     +rows.map(r=>'<tr><td>'+kortMnd(r.j.wm[r.j.wm.length-1])+' – '+kortMnd(r.j.wm[0])+(r.j.off?'':' (hierboven)')+'</td><td class="num">'+eur(Math.max(0,r.jaar))+'</td><td class="num">'+(r.jaar>0? fmtPb(r.pb,'jr') : '&#8211;')+'</td></tr>').join('')
@@ -908,7 +908,8 @@ function batPrice(s){
   return richtprijs(s);
 }
 const sizeTxt=s=> stek(s)? nl(s)+' kWh stekker' : nl(s)+' kWh';
-const fmtPb=(pb,unit)=> isFinite(pb)? pb.toFixed(1).replace('.',',')+' '+unit : '> '+BAT_LIFESPAN+' '+unit;
+// hele jaren: een decimaal suggereert een precisie die er met onbekende toekomstige prijzen niet is
+const fmtPb=(pb,unit)=> isFinite(pb)? Math.max(1,Math.round(pb))+' '+unit : '> '+BAT_LIFESPAN+' '+unit;
 const BE_JAREN=10;
 // bijkomende kosten: eenmalig (meterkast, 3-fase; niet bij een stekkerbatterij) en een abonnement per maand
 const extraEen=s=> stek(s)? 0 : Math.max(0,parseFloat(v('extraEen'))||0);
@@ -939,10 +940,10 @@ function renderResult(p){
         (isFinite(pb)? 'na <strong>'+fmtPb(pb,'jaar')+'</strong> terugverdiend.' : '<strong>niet binnen '+BAT_LIFESPAN+' jaar</strong> terugverdiend.');
   $('rJaar').textContent= eur(Math.max(0,batYear));
   $('rJaarSub').textContent= (p.p1
-    ? 'bovenop je zonnepanelen, op jouw meterdata van '+p.p1.nDays+' dagen, omgerekend naar een jaar'
-    : 'gemiddeld over de laatste 12 maanden')
+    ? 'na laadverlies en sluipverbruik, op jouw meterdata van '+p.p1.nDays+' dagen, omgerekend naar een jaar'
+    : (p.solarKwh>0? 'bovenop je zonnepanelen, ' : '')+'na laadverlies en sluipverbruik, zonder saldering; op de prijzen van de laatste 12 maanden')
     + (abo>0? '; het abonnement van '+eur(abo)+' per jaar is er al af' : '');
-  $('rPayback').textContent= batYear<=0? '–' : fmtPb(pb,'jaar');
+  $('rPayback').textContent= batYear<=0? '–' : (isFinite(pb)? 'ca. ' : '')+fmtPb(pb,'jaar');
   const extraTxt= extra>0? ' plus '+eur(extra)+' bijkomende kosten' : '';
   $('rPaybackSub').innerHTML= userPr>0
     ? 'bij jouw prijs van '+eur(basis)+extraTxt
