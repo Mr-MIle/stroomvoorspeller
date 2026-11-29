@@ -13,18 +13,68 @@
 // Upstash-tegoed te blijven. Een installatie met de standaard scan_interval
 // van 30 min komt 48x per dag langs; de kans dat die een hele dag gemist
 // wordt is (5/6)^48 ≈ 0,02%. Totalen worden in /api/ha-stats teruggeschaald.
+//
+// Daarnaast: wie haalt /data/forecast.json op? Gewone browsers (de eigen
+// site) worden met dezelfde steekproef als één getal geteld. Alles wat geen
+// gewone browser is (bots, scripts, andere sites) wordt volledig geteld per
+// user-agent, zodat te zien is welke partijen de voorspelling ophalen.
+// Ook hier geen IP-adressen. Uitlezen via /api/data-stats.
 
-export const config = { matcher: '/data/ha.json' };
+export const config = { matcher: ['/data/ha.json', '/data/forecast.json'] };
 
 export const SAMPLE = 6;
 const TTL = 400 * 86400; // sleutels verlopen na ruim een jaar
+const UA_MAX = 160; // user-agent ingekort opslaan
 
 export default function middleware(request, context) {
-  if (Math.random() * SAMPLE >= 1) return;
   if (!process.env.KV_REST_API_URL || !process.env.KV_REST_API_TOKEN) return;
 
-  const task = tel(request).catch(() => {});
+  let task;
+  if (new URL(request.url).pathname === '/data/forecast.json') {
+    const ua = request.headers.get('user-agent') || '';
+    const browser = isBrowser(ua);
+    if (browser && Math.random() * SAMPLE >= 1) return;
+    task = telForecast(ua, browser).catch(() => {});
+  } else {
+    if (Math.random() * SAMPLE >= 1) return;
+    task = tel(request).catch(() => {});
+  }
   if (context && typeof context.waitUntil === 'function') context.waitUntil(task);
+}
+
+// Gewone browser = Mozilla-UA met een bekende engine en zonder bot-/scriptkenmerk.
+// Een scraper die zich als browser voordoet valt hier ook onder; dat is niet
+// te onderscheiden.
+export function isBrowser(ua) {
+  if (!/^Mozilla\/5\.0 /.test(ua)) return false;
+  if (!/(Chrome|Safari|Firefox|Edg)\//.test(ua)) return false;
+  return !/bot|crawl|spider|slurp|headless|lighthouse|python|curl|wget|httpx|axios|node|go-http|java|okhttp|scrapy|preview|monitor/i.test(ua);
+}
+
+export async function telForecast(ua, browser, now = new Date()) {
+  const dag = now.toISOString().slice(0, 10);
+  let cmds;
+  if (browser) {
+    const k = `fc:browser:${dag}`;
+    cmds = [['INCR', k], ['EXPIRE', k, TTL]];
+  } else {
+    const k = `fc:ua:${dag}`;
+    const naam = (ua || '(geen user-agent)').slice(0, UA_MAX);
+    cmds = [['HINCRBY', k, naam, 1], ['EXPIRE', k, TTL]];
+  }
+  await upstash(cmds);
+  return cmds;
+}
+
+async function upstash(cmds) {
+  await fetch(`${process.env.KV_REST_API_URL}/pipeline`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.KV_REST_API_TOKEN}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(cmds),
+  });
 }
 
 export async function tel(request, now = new Date()) {
@@ -59,14 +109,7 @@ export async function tel(request, now = new Date()) {
     ];
   }
 
-  await fetch(`${process.env.KV_REST_API_URL}/pipeline`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${process.env.KV_REST_API_TOKEN}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(cmds),
-  });
+  await upstash(cmds);
   return cmds;
 }
 
