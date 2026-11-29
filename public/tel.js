@@ -49,6 +49,22 @@
     stuur();
   }
 
+  // Losse tellingen vanuit de pagina zelf, bijvoorbeeld welke invoer iemand kiest:
+  // window.svTel("batterij-p1-ingelezen") -> event "rekentool-batterij-p1-ingelezen".
+  // Elke naam telt één keer per paginabezoek; er gaan geen ingevulde waarden mee.
+  var los = {};
+  window.svTel = function (naam) {
+    if (!/^[a-z0-9-]{1,30}$/.test(naam) || los[naam]) return;
+    los[naam] = true;
+    try {
+      fetch("/api/klik", {
+        method: "POST",
+        body: JSON.stringify({ e: "rekentool-" + naam, t: "Rekentool " + naam }),
+        keepalive: true,
+      }).catch(function () {});
+    } catch (e) {}
+  };
+
   document.addEventListener("input", tel, true);
   document.addEventListener("change", tel, true);
   document.addEventListener("click", tel, true);

@@ -171,6 +171,12 @@ h3{font-size:.95rem;margin:22px 0 6px}
 .est-note{font-size:.8rem;color:var(--c-text-mute);margin:10px 0 0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #rBreak:empty{display:none}
+/* beter alternatief dan de gekozen capaciteit */
+.beter{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:0 0 14px;padding:12px 14px;border:1.5px solid var(--c-cheap);border-radius:var(--radius-sm);background:var(--c-cheap-bg);font-size:.92rem;line-height:1.4}
+.beter[hidden]{display:none}
+.beter p{margin:0;flex:1 1 220px}
+.beter .bb-knop{border-color:var(--c-cheap);font-weight:600;white-space:nowrap}
+.bd-noot{font-size:.8rem;margin:8px 0 0}
 #rBreak{margin-top:6px}
 #meerBtn{display:block;margin:-4px 0 6px}
 details.uitleg{font-size:.8rem;color:var(--c-text-mute);margin:6px 0 0}
@@ -233,7 +239,7 @@ table.ex td.num,table.ex th.num{white-space:nowrap}
   <div class="grid">
     <!-- ============ INPUT ============ -->
     <form class="card" id="form" onsubmit="return false">
-      <script>try { if (localStorage.getItem("sv.batterij") || location.search.length > 1) document.getElementById("form").classList.add("dicht"); } catch (e) {}</script>
+      <script>try { if (localStorage.getItem("sv.batterij") || location.search.length > 1 || matchMedia("(max-width:820px)").matches) document.getElementById("form").classList.add("dicht"); } catch (e) {}</script>
       <div class="sit-kop">
         <div>
           <h2>Jouw situatie</h2>
@@ -392,6 +398,7 @@ table.ex td.num,table.ex th.num{white-space:nowrap}
           <div class="res-kpi" id="kpiJaar"><div class="lbl">Batterij bespaart per jaar</div><div class="val" id="rJaar"></div><div class="sub" id="rJaarSub">bovenop je zonnepanelen, gemiddeld over de laatste 12 maanden</div></div>
           <div class="res-kpi" id="kpiPb"><div class="lbl">Terugverdientijd</div><div class="val" id="rPayback"></div><div class="sub" id="rPaybackSub"></div><div class="sub" id="rBreak"></div></div>
         </div>
+        <div class="beter" id="rBeter" hidden></div>
         <button type="button" class="adv-toggle" id="detBtn" aria-expanded="false" aria-controls="resDetails">+ meer details: grafiek en bandbreedte</button>
         <div class="adv" id="resDetails">
           <div id="cumWrap">
@@ -434,6 +441,7 @@ table.ex td.num,table.ex th.num{white-space:nowrap}
           <tbody id="bdBody"></tbody>
         </table>
         </div>
+        <p class="muted bd-noot">De laatste regel is wat overblijft: winst uit slim laden en terugleveren, min wat de batterij verliest bij laden en ontladen en in rust gebruikt. Hij kan dus negatief zijn, vooral in de winter.</p>
       </div>
 
       <div class="card" style="margin-top:22px">
@@ -845,12 +853,12 @@ function renderMonth(p){
   const rows= p.p1? [
     ['Teruglevering opgeslagen en zelf gebruikt', a.batToLoad, a.batSave],
     ['Teruggeleverd op het moment zelf', a.expKwh, a.expRev],
-    ['Slim terugleveren in dure uren &amp; schuiven', null, a.arbProfit],
+    ['Handelen, laadverlies en sluipverbruik (saldo)', null, a.arbProfit],
   ] : [
     ['Zonnestroom &#8211; direct gebruikt', a.solToLoad, a.solSave],
     ['Zonnestroom &#8211; opgeslagen voor later (batterij)', a.batToLoad, a.batSave],
     ['Teruggeleverd op het moment zelf', a.expKwh, a.expRev],
-    ['Slim terugleveren in dure uren &amp; schuiven', null, a.arbProfit],
+    ['Handelen, laadverlies en sluipverbruik (saldo)', null, a.arbProfit],
   ];
   const tot= p.p1? (a.batSave+a.expRev+a.arbProfit) : saving;
   $('bdBody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]==null?'&#8211;':kwh(r[1])}</td><td class="num">${eur2(r[2])}</td></tr>`).join('')
@@ -1015,10 +1023,13 @@ function renderAdvisor(p){
   let recHtml;
   const netTxt=r=>eur(Math.floor(r.net/50)*50);
   if(rec!=null&&stek(rec)){
-    recHtml=`Financieel houdt een <b>stekkerbatterij van ${nl(rec)} kWh</b> je over ${BAT_LIFESPAN} jaar het meeste over: ongeveer <b>${eur(recRow.batSave)} per jaar</b>${p.p1?'':' bovenop je zonnepanelen'}, netto zo&#8217;n ${netTxt(recRow)} na aftrek van de aanschaf. Dat komt vooral door de lage prijs.`
-      +`<br><span style="font-weight:400;font-size:.92em">Reken op de grenzen: hij laadt en levert hooguit 800 watt via het stopcontact, dus een waterkoker, oven of warmtepomp vangt hij maar voor een klein deel op. Hij levert niet terug aan het net en verliest meer bij laden en ontladen dan een vaste batterij. `
-      +(vastRow? `De beste vaste batterij voor jou is <b>${nl(vastRow.s)} kWh</b>: ~${eur(vastRow.batSave)} per jaar, netto zo&#8217;n ${netTxt(vastRow)}. Die dekt veel meer van je verbruik, maar kost meer dan hij extra oplevert.`
-                : `Een vaste batterij verdient zich bij jouw verbruik niet binnen ${BAT_LIFESPAN} jaar terug.`)+`</span>`;
+    // conclusie in één zin; de grenzen van een stekkerbatterij achter een uitklapper
+    recHtml=`Financieel houdt een <b>stekkerbatterij van ${nl(rec)} kWh</b> je het meeste over: ongeveer <b>${eur(recRow.batSave)} per jaar</b>, netto zo&#8217;n ${netTxt(recRow)} over ${BAT_LIFESPAN} jaar.`
+      +`<br><span style="font-weight:400;font-size:.92em">`
+      +(vastRow? `Beste vaste batterij: ${nl(vastRow.s)} kWh, ~${eur(vastRow.batSave)} per jaar, netto zo&#8217;n ${netTxt(vastRow)}.`
+                : `Een vaste batterij verdient zich bij jouw verbruik niet binnen ${BAT_LIFESPAN} jaar terug.`)+`</span>`
+      +`<details class="uitleg"><summary>Waarom, en de grenzen van een stekkerbatterij</summary><p>Hij wint vooral door de lage prijs. Hij laadt en levert hooguit 800 watt via het stopcontact, dus een waterkoker, oven of warmtepomp vangt hij maar voor een klein deel op. Hij levert niet terug aan het net en verliest meer bij laden en ontladen dan een vaste batterij.`
+      +(vastRow? ` Een vaste batterij dekt veel meer van je verbruik, maar kost meer dan hij extra oplevert.` : '')+`</p></details>`;
   }
   else if(rec!=null){ recHtml=`Een batterij van <b>${nl(rec)} kWh</b> houdt je over ${BAT_LIFESPAN} jaar netto het meeste over: ongeveer <b>${eur(recRow.batSave)} per jaar</b>${p.p1?'':' bovenop je zonnepanelen'}, netto zo&#8217;n ${netTxt(recRow)} na aftrek van de aanschaf. Een grotere capaciteit kost meer dan hij extra oplevert.`; }
   else if(bestPb.batSave>5){ recHtml=`Bij de huidige batterijprijzen verdient geen enkele capaciteit zich binnen ~${BAT_LIFESPAN} jaar terug. Een batterij van ${sizeTxt(bestPb.s)} bespaart het meeste per euro (~${eur(bestPb.batSave)} per jaar), maar is financieel nog niet rond &#8211; nu interessanter voor onafhankelijkheid dan voor puur rendement.`; }
@@ -1028,6 +1039,14 @@ function renderAdvisor(p){
     recHtml += `<br><span style="font-weight:400;font-size:.92em">Jouw keuze: <b>${sizeTxt(userKwh)}</b> voor ${eur(pr)} &#8211; bespaart ~${eur(userRow.batSave)}/jaar, terugverdientijd ${yrs}.</span>`;
   }
   $('advRec').innerHTML=recHtml;
+  // in de resultaatkaart: een capaciteit die netto duidelijk meer overhoudt dan wat je gekozen hebt
+  const beter= recRow&&userRow&&recRow!==userRow&&Math.abs(recRow.s-userKwh)>0.01&&(recRow.net-Math.max(0,userRow.net))>=100 ? recRow : null;
+  if(beter){
+    const wat= stek(beter.s)? 'een stekkerbatterij van '+nl(beter.s)+' kWh' : 'een batterij van '+nl(beter.s)+' kWh';
+    $('rBeter').innerHTML=`<p>Voor jou houdt <b>${wat}</b> meer over: ${eur(beter.batSave)} per jaar, terug in ${fmtPb(beter.payback,'jaar')}.</p>`
+      +`<button type="button" class="bb-knop" data-cap="${beter.s}">Reken met ${nl(beter.s)} kWh</button>`;
+    $('rBeter').hidden=false;
+  } else { $('rBeter').hidden=true; $('rBeter').innerHTML=''; }
   $('advNote').innerHTML=`&#8220;Bespaart per jaar&#8221; is wat de batterij <b>bovenop</b> alleen zonnepanelen oplevert, ${p.p1?'op jouw meterdata, omgerekend naar een jaar':'gemiddeld over 12 maanden'}. De stekkerbatterijen rekenen we met 800 watt, 80% rendement heen en terug (een vaste batterij 90%) en zonder terugleveren uit de batterij. Het sluipverbruik van de batterij is er al af. ${hasPrice?`Gerekend met jouw prijs (${eur(pr)} voor ${sizeTxt(userKwh)}); de andere capaciteiten schalen we in dezelfde verhouding tot de richtprijs mee.`:'Richtprijzen 2026 incl. installatie (0% btw met zon); vul je eigen prijs in bij &#8220;Wat kost deze batterij&#8221;.'}${extraEen(10)>0?` Daar tellen we ${eur(extraEen(10))} aan bijkomende kosten bij op (niet bij de stekkerbatterij).`:''}${abo>0?` Het abonnement (${eur(abo)} per jaar) is van elke besparing al af.`:''}`;
 }
 
@@ -1056,7 +1075,7 @@ function p1Apply(){
   if(!imp.length&&!exp.length){ state.p1=null; p1Status('Kies hierboven welke kolommen afname en teruglevering zijn.',true); applyMode(); render(); return; }
   const r=p1Build(an,imp,exp,v('p1Kind'));
   if(r.error){ state.p1=null; p1Status(r.error,true); applyMode(); render(); return; }
-  state.p1=r;
+  state.p1=r; tel('p1-ingelezen');
   p1Status(`<b>Ingelezen:</b> ${r.nDays} complete dagen, van ${dayTxt(r.first)} tot en met ${dayTxt(r.last)}. Afname ${kwh(r.impTot)}, teruglevering ${kwh(r.expTot)} (${r.kind==='cum'?'uit meterstanden':'per '+(r.step>=60?'uur':r.step+' minuten')}). Klopt dat niet met je jaarafrekening, kijk dan of de kolommen goed staan.`+(r.nDays<300?' Met minder dan een jaar aan data rekenen we om naar een jaar; seizoenen tellen dan niet evenwichtig mee.':''));
   applyMode(); render();
 }
@@ -1121,6 +1140,9 @@ function applyMode(){
 // Alleen gemak op dit apparaat (localStorage); de pagina werkt ook zonder.
 const OPSLAG='sv.batterij';
 const lees=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
+const MOBIEL=()=>{ try{ return matchMedia('(max-width:820px)').matches; }catch(e){ return false; } };
+// extra tellingen (GoatCounter via /tel.js): elk soort één keer per bezoek, zonder invoerwaarden
+const tel=naam=>{ try{ if(window.svTel) window.svTel('batterij-'+naam); }catch(e){} };
 let sitBron=null;
 // alleen ?mod=... (een link vanaf /batterijen-vergelijken): je eigen situatie blijft staan, alleen de batterij wisselt
 const alleenModel=()=>{ const k=[...new URLSearchParams(location.search).keys()]; return k.length===1&&k[0]==='mod'; };
@@ -1168,9 +1190,12 @@ function samenvatting(){
   el.innerHTML=h;
   $('sitSub').textContent= sitBron==='aanbieders'
     ? 'Overgenomen uit je situatie bij Aanbieders. Kijk je zonopwek even na.'
-    : 'Alle bedragen rekenen hiermee.';
+    : sitBron==='voorbeeld'
+      ? 'Een voorbeeldhuis. Vul jouw huis in voor jouw bedragen.'
+      : 'Alle bedragen rekenen hiermee.';
 }
 function klap(dicht,focusId){
+  if(!dicht&&sitBron==='voorbeeld'){ sitBron=null; $('sitWijzig').lastChild.textContent='Aanpassen'; samenvatting(); }
   $('form').classList.toggle('dicht',dicht);
   $('sitWijzig').setAttribute('aria-expanded',String(!dicht));
   if(dicht){ state.touched=true; writeUrl(); $('sitWijzig').focus(); }
@@ -1191,9 +1216,8 @@ function wireSituatie(){
   $('form').addEventListener('input',raak,true);
   $('form').addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#sitVelden button')) raak(); },true);
   // capaciteitskaart: kies die capaciteit (en schaal een eigen prijs mee)
-  $('advKaarten').addEventListener('click',e=>{
-    const k=e.target.closest&&e.target.closest('[data-cap]'); if(!k) return;
-    const s=+k.dataset.cap, m=modelSel();
+  const kiesCap=s=>{
+    const m=modelSel();
     if(m&&Math.abs(s-m.u.kwh)<0.01) return;                  // dit is je gekozen model al
     if(m) modelWeg();                                        // andere capaciteit: niet meer dit model
     if(parseFloat(v('prijs'))>0) $('prijs').value=Math.round(batPrice(s)/50)*50;
@@ -1201,9 +1225,21 @@ function wireSituatie(){
     const chip=[...document.querySelectorAll('#capChips button')].some(b=>b.dataset.c!=='other'&&Math.abs(+b.dataset.c-s)<0.01);
     $('capOther').style.display= chip? 'none' : 'block';
     state.touched=true; applyMode(); render();
+  };
+  $('advKaarten').addEventListener('click',e=>{
+    const k=e.target.closest&&e.target.closest('[data-cap]'); if(!k) return;
+    kiesCap(+k.dataset.cap); tel('kaart');
     $('resultCard').scrollIntoView({behavior:'smooth',block:'start'});
   });
-  if(!sitBron&&location.search.length<=1) $('form').classList.remove('dicht');
+  $('rBeter').addEventListener('click',e=>{
+    const k=e.target.closest&&e.target.closest('[data-cap]'); if(!k) return;
+    kiesCap(+k.dataset.cap); tel('beter');
+  });
+  if(!sitBron&&location.search.length<=1){
+    // mobiel, eerste bezoek: situatie ingeklapt als voorbeeldhuis, zodat het resultaat in het eerste scherm staat
+    if(MOBIEL()){ sitBron='voorbeeld'; $('form').classList.add('dicht'); $('sitWijzig').lastChild.textContent='Vul jouw huis in'; }
+    else $('form').classList.remove('dicht');
+  }
 }
 
 // ---------- wiring ----------
@@ -1214,11 +1250,13 @@ async function init(){
   try{ const bd=await BATS_P; if(bd&&Array.isArray(bd.batterijen)) BATS=bd.batterijen; }catch(e){}
   vulModellen();
   for(const id of Object.values(URL_KEYS)) DEFAULTS[id]=v(id);
+  // je leverancier van de rest van de site (prijzen, aanbieders); een gedeelde link of je bewaarde situatie gaat voor
+  { const sid=lees('sv.supplierId'); if(sid&&sid!=='average'&&SUPPLIERS.some(x=>x.id===sid)) $('aanbieder').value=sid; }
   herstelSituatie();
   if(alleenModel()){ readUrl(); modelInvullen(); state.touched=true; }   // link vanaf de vergelijkpagina
   else { readUrl(); state.modelFilled=!!modelSel(); }
   modelNoot();
-  $('modelKeuze').addEventListener('change',()=>{ if(modelSel()) modelInvullen(); else modelWeg(); modelNoot(); applyMode(); render(); });
+  $('modelKeuze').addEventListener('change',()=>{ if(modelSel()){ modelInvullen(); tel('model'); } else modelWeg(); modelNoot(); applyMode(); render(); });
   document.querySelectorAll('#capChips button').forEach(b=>b.onclick=()=>{
     press('#capChips',b);
     modelWeg(); modelNoot();
@@ -1230,11 +1268,11 @@ async function init(){
     $('bandBox').classList.toggle('show',bandOpen);
     $('bandBtn').setAttribute('aria-expanded',bandOpen?'true':'false');
     $('bandBtn').textContent= bandOpen? '− verberg de bandbreedte' : '+ toon de bandbreedte over 3 jaar';
-    if(bandOpen) renderBand(currentParams());
+    if(bandOpen){ renderBand(currentParams()); tel('bandbreedte'); }
   };
   $('advBtn').onclick=()=>{ const open=$('advBox').classList.toggle('show'); $('advBtn').setAttribute('aria-expanded',open?'true':'false'); };
   $('meerBtn').onclick=()=>{ const open=$('meerBox').classList.toggle('show'); $('meerBtn').setAttribute('aria-expanded',open?'true':'false'); };
-  $('detBtn').onclick=()=>{ const open=$('resDetails').classList.toggle('show'); $('detBtn').setAttribute('aria-expanded',open?'true':'false'); $('detBtn').textContent=open?'− minder details':'+ meer details: grafiek en bandbreedte'; if(open&&cumChart) cumChart.resize(); };
+  $('detBtn').onclick=()=>{ const open=$('resDetails').classList.toggle('show'); $('detBtn').setAttribute('aria-expanded',open?'true':'false'); $('detBtn').textContent=open?'− minder details':'+ meer details: grafiek en bandbreedte'; if(open&&cumChart) cumChart.resize(); if(open) tel('details'); };
   $('extraBtn').onclick=()=>{ const open=$('extraBox').classList.toggle('show'); $('extraBtn').setAttribute('aria-expanded',open?'true':'false'); };
   if(parseFloat(v('extraEen'))>0||parseFloat(v('extraMnd'))>0){ $('extraBox').classList.add('show'); $('extraBtn').setAttribute('aria-expanded','true'); }
   document.querySelectorAll('#modus button').forEach(b=>b.onclick=()=>{ state.mode=b.dataset.m; applyMode(); render(); });
@@ -1244,7 +1282,7 @@ async function init(){
     if(b.dataset.z==='pan'&&state.zonMode==='kwh') $('panelen').value=Math.round((+v('opwek')||0)/SOLAR_PER_PANEL);
     state.zonMode=b.dataset.z; applyMode(); render();
   });
-  document.querySelectorAll('#verbruikMode button').forEach(b=>b.onclick=()=>{ state.verbruikMode=b.dataset.v; applyMode(); render(); });
+  document.querySelectorAll('#verbruikMode button').forEach(b=>b.onclick=()=>{ state.verbruikMode=b.dataset.v; tel('invoer-'+b.dataset.v); applyMode(); render(); });
   $('p1File').addEventListener('change',e=>p1Load(e.target.files&&e.target.files[0]));
   // typen in een getalveld: pas rekenen als je even stopt (een jaar doorrekenen kost tijd)
   let tRender=null;
