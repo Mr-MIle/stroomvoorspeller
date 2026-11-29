@@ -174,6 +174,8 @@ h3{font-size:.95rem;margin:22px 0 6px}
 /* beter alternatief dan de gekozen capaciteit */
 .beter{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:0 0 14px;padding:12px 14px;border:1.5px solid var(--c-cheap);border-radius:var(--radius-sm);background:var(--c-cheap-bg);font-size:.92rem;line-height:1.4}
 .beter[hidden]{display:none}
+.beter.neutraal{border-color:var(--c-border-strong);background:var(--c-surface-soft)}
+.beter.neutraal .bb-knop{border-color:var(--c-brand)}
 .beter p{margin:0;flex:1 1 220px}
 .beter .bb-knop{border-color:var(--c-cheap);font-weight:600;white-space:nowrap}
 .bd-noot{font-size:.8rem;margin:8px 0 0}
@@ -339,7 +341,7 @@ table.ex td.num,table.ex th.num{white-space:nowrap}
             <select id="modelKeuze"><option value="">Geen model, zelf invullen</option></select>
             <p class="muted small-note" id="modelNote" style="display:none"></p>
           </div>
-          <p class="muted small-note" id="stekkerNote" style="display:none">Een stekkerbatterij steek je zelf in het stopcontact. We rekenen met 800 watt laad- en ontlaadvermogen, 80% rendement heen en terug en zonder terugleveren uit de batterij: zo werken de meeste stekkerbatterijen met een P1-meter. Meer in <a href="/kennisbank/stekker-thuisbatterij-vergelijken">stekkerbatterijen vergelijken</a>.</p>
+          <p class="muted small-note" id="stekkerNote" style="display:none">Een stekkerbatterij steek je zelf in het stopcontact. We rekenen met 800 watt laad- en ontlaadvermogen, 80% rendement (van elke 10 kWh die erin gaat, komt er 8 terug) en zonder terugleveren uit de batterij: zo werken de meeste stekkerbatterijen met een P1-meter. Meer in <a href="/kennisbank/stekker-thuisbatterij-vergelijken">stekkerbatterijen vergelijken</a>.</p>
           <button type="button" class="adv-toggle" id="advBtn" style="margin-top:8px" aria-expanded="false" aria-controls="advBox">+ vermogen en sluipverbruik</button>
           <div class="adv" id="advBox">
             <label for="batkw" style="font-weight:600;font-size:.82rem">Laad- en ontlaadvermogen (kW)
@@ -477,8 +479,8 @@ table.ex td.num,table.ex th.num{white-space:nowrap}
     <p>Wil je zien hoeveel de uitkomst per jaar schommelt, klik dan in je resultaat op &#8220;toon de bandbreedte&#8221;. Dan reken je dezelfde batterij door op de prijzen van de 2 jaren ervoor.</p>
 
     <h2 id="hoe-we-rekenen">Hoe we rekenen</h2>
-    <p>Per paneel rekenen we met ongeveer 350 kWh zonnestroom per jaar, gericht op het zuiden. Weet je je opwek, vul die dan zelf in. Laad je je eigen meterdata, dan rekenen we niet met gemiddelde patronen maar met jouw afname en teruglevering per kwartier; de rest van deze alinea geldt dan niet. Je verbruik volgt een gemiddeld dagpatroon; zet je een warmtepomp aan, dan komt dat verbruik er winterzwaar bovenop, precies wanneer je panelen weinig leveren. De batterij verliest wat stroom bij laden en ontladen (ruwweg 1 op de 10 kWh) en gebruikt 90% van zijn opgegeven capaciteit. In rust gebruikt hij ook wat stroom: zonder opgave van de fabrikant rekenen we met 15 watt voor een vaste batterij en 10 watt voor een stekkerbatterij. Dat is 131 en 88 kWh per jaar. Gemeten waarden lopen van onder 1 tot ruim 60 watt; weet je het voor jouw batterij, vul het dan in.</p>
-    <p>Voor stroom die je inkoopt betaal je de marktprijs plus belasting; voor teruglevering krijg je de kale marktprijs, minus de terugleverkosten van je leverancier. Sinds 1 oktober 2025 heeft de stroombeurs een prijs per kwartier; vanaf die maand rekenen we ook per kwartier. Daarvoor per uur. De batterij plant elke dag opnieuw, zoals een slimme besturing: met de prijzen van vandaag en morgenochtend, want die zijn vanaf ongeveer 13:15 bekend. Hij laadt nooit sneller dan zijn vermogen en nooit voller dan hij is. Bij &#8220;Gebalanceerd&#8221; laadt hij alleen uit het net als dat minstens 6 cent per kWh oplevert, om slijtage te sparen. Bij &#8220;Volop handelen&#8221; is dat 1 cent. Een stekkerbatterij rekenen we met 800 watt, zonder terugleveren uit de batterij en met 2 op de 10 kWh verlies bij laden en ontladen, want de kleine omvormer werkt minder efficiënt. We rekenen zonder salderingsregeling; zolang die nog geldt (tot 2027) levert terugleveren iets meer op. De werkelijke opbrengst kan afwijken en aan deze uitkomsten kun je geen rechten ontlenen.</p>
+    <p>Per paneel rekenen we met ongeveer 350 kWh zonnestroom per jaar, gericht op het zuiden. Weet je je opwek, vul die dan zelf in. Laad je je eigen meterdata, dan rekenen we niet met gemiddelde patronen maar met jouw afname en teruglevering per kwartier; de rest van deze alinea geldt dan niet. Je verbruik volgt een gemiddeld dagpatroon; zet je een warmtepomp aan, dan komt dat verbruik er winterzwaar bovenop, precies wanneer je panelen weinig leveren. De batterij verliest wat stroom bij laden en ontladen: 90% rendement, dus van elke 10 kWh die erin gaat komt er 9 terug. Hij gebruikt 90% van zijn opgegeven capaciteit. In rust gebruikt hij ook wat stroom: zonder opgave van de fabrikant rekenen we met 15 watt voor een vaste batterij en 10 watt voor een stekkerbatterij. Dat is 131 en 88 kWh per jaar. Gemeten waarden lopen van onder 1 tot ruim 60 watt; weet je het voor jouw batterij, vul het dan in.</p>
+    <p>Voor stroom die je inkoopt betaal je de marktprijs plus belasting; voor teruglevering krijg je de kale marktprijs, minus de terugleverkosten van je leverancier. Sinds 1 oktober 2025 heeft de stroombeurs een prijs per kwartier; vanaf die maand rekenen we ook per kwartier. Daarvoor per uur. De batterij plant elke dag opnieuw, zoals een slimme besturing: met de prijzen van vandaag en morgenochtend, want die zijn vanaf ongeveer 13:15 bekend. Hij laadt nooit sneller dan zijn vermogen en nooit voller dan hij is. Bij &#8220;Gebalanceerd&#8221; laadt hij alleen uit het net als dat minstens 6 cent per kWh oplevert, om slijtage te sparen. Bij &#8220;Volop handelen&#8221; is dat 1 cent. Een stekkerbatterij rekenen we met 800 watt, zonder terugleveren uit de batterij en met 80% rendement (8 van de 10 kWh komt terug), want de kleine omvormer werkt minder efficiënt. We rekenen zonder salderingsregeling; zolang die nog geldt (tot 2027) levert terugleveren iets meer op. De werkelijke opbrengst kan afwijken en aan deze uitkomsten kun je geen rechten ontlenen.</p>
     <p>Wat we er bewust <b>niet</b> in stoppen: de zonnebonus van Frank, NextEnergy en Zonneplan. Die drie betalen een flinke opslag boven op de marktprijs &#8211; 15, 50 en 10 procent &#8211; maar alleen over stroom die rechtstreeks van je zonnepanelen komt. Over stroom die je batterij teruglevert krijg je hem niet; dat staat in hun eigen voorwaarden. Zou de tool die bonus toch meerekenen, dan zou hij je opbrengst bij precies die drie aanbieders te rooskleurig voorstellen. Hoe het per aanbieder zit staat in <a href="/kennisbank/teruglevertarief-vergelijken">teruglevertarief vergelijken</a>.</p>
 
     <h2 id="rekenvoorbeeld">Rekenvoorbeeld</h2>
@@ -1046,9 +1048,14 @@ function renderAdvisor(p){
     const wat= stek(beter.s)? 'een stekkerbatterij van '+nl(beter.s)+' kWh' : 'een batterij van '+nl(beter.s)+' kWh';
     $('rBeter').innerHTML=`<p>Voor jou houdt <b>${wat}</b> meer over: ${eur(beter.batSave)} per jaar, terug in ${fmtPb(beter.payback,'jaar')}.</p>`
       +`<button type="button" class="bb-knop" data-cap="${beter.s}">Reken met ${nl(beter.s)} kWh</button>`;
-    $('rBeter').hidden=false;
+    $('rBeter').className='beter'; $('rBeter').hidden=false;
+  } else if(!hasPrice&&rec==null&&userRow&&userRow.batSave>0&&!isFinite(userRow.payback)){
+    // niets verdient zich terug met de richtprijzen: een eigen offerte kan het beeld veranderen
+    $('rBeter').innerHTML=`<p>Met de richtprijzen verdient geen enkele maat zich binnen ${BAT_LIFESPAN} jaar terug. Heb je een offerte? Met jouw prijs rekenen we het precies uit.</p>`
+      +`<button type="button" class="bb-knop" data-prijs="1">Vul je prijs in</button>`;
+    $('rBeter').className='beter neutraal'; $('rBeter').hidden=false;
   } else { $('rBeter').hidden=true; $('rBeter').innerHTML=''; }
-  $('advNote').innerHTML=`&#8220;Bespaart per jaar&#8221; is wat de batterij <b>bovenop</b> alleen zonnepanelen oplevert, ${p.p1?'op jouw meterdata, omgerekend naar een jaar':'gemiddeld over 12 maanden'}. De stekkerbatterijen rekenen we met 800 watt, 80% rendement heen en terug (een vaste batterij 90%) en zonder terugleveren uit de batterij. Het sluipverbruik van de batterij is er al af. ${hasPrice?`Gerekend met jouw prijs (${eur(pr)} voor ${sizeTxt(userKwh)}); de andere capaciteiten schalen we in dezelfde verhouding tot de richtprijs mee.`:'Richtprijzen 2026 incl. installatie (0% btw met zon); vul je eigen prijs in bij &#8220;Wat kost deze batterij&#8221;.'}${extraEen(10)>0?` Daar tellen we ${eur(extraEen(10))} aan bijkomende kosten bij op (niet bij de stekkerbatterij).`:''}${abo>0?` Het abonnement (${eur(abo)} per jaar) is van elke besparing al af.`:''}`;
+  $('advNote').innerHTML=`&#8220;Bespaart per jaar&#8221; is wat de batterij <b>bovenop</b> alleen zonnepanelen oplevert, ${p.p1?'op jouw meterdata, omgerekend naar een jaar':'gemiddeld over 12 maanden'}. De stekkerbatterijen rekenen we met 800 watt, 80% rendement (van elke 10 kWh komt er 8 terug; bij een vaste batterij 9) en zonder terugleveren uit de batterij. Het sluipverbruik van de batterij is er al af. ${hasPrice?`Gerekend met jouw prijs (${eur(pr)} voor ${sizeTxt(userKwh)}); de andere capaciteiten schalen we in dezelfde verhouding tot de richtprijs mee.`:'Richtprijzen 2026 incl. installatie (0% btw met zon); vul je eigen prijs in bij &#8220;Wat kost deze batterij&#8221;.'}${extraEen(10)>0?` Daar tellen we ${eur(extraEen(10))} aan bijkomende kosten bij op (niet bij de stekkerbatterij).`:''}${abo>0?` Het abonnement (${eur(abo)} per jaar) is van elke besparing al af.`:''}`;
 }
 
 // ---------- meterdata inlezen ----------
@@ -1186,8 +1193,9 @@ function samenvatting(){
   const pr=parseFloat(v('prijs'));
   const mod=modelSel();
   h+=blokje('bat', (mod? modelNaam(mod)+' '+nl(+v('batkwh')||0)+' kWh' : 'batterij '+sizeTxt(+v('batkwh')||0))+(pr>0? ' · '+eur(pr) : '')+(extraEen(+v('batkwh')||0)>0? ' + '+eur(extraEen(+v('batkwh')||0))+' extra' : '')+(aboMnd()>0? ' · '+eurMnd(aboMnd())+'/mnd' : ''));
-  const lev=$('aanbieder'); if(lev&&lev.selectedIndex>=0) h+=blokje('lev', lev.options[lev.selectedIndex].text);
-  h+=blokje('modus', {self:'Eigen stroom',balanced:'Gebalanceerd',max:'Volop handelen'}[state.mode]);
+  // leverancier en strategie alleen als ze afwijken van de standaard: scheelt regels op een telefoon
+  const lev=$('aanbieder'); if(lev&&lev.selectedIndex>=0&&lev.value!=='average') h+=blokje('lev', lev.options[lev.selectedIndex].text);
+  if(state.mode!=='balanced') h+=blokje('modus', {self:'Eigen stroom',balanced:'Gebalanceerd',max:'Volop handelen'}[state.mode]);
   el.innerHTML=h;
   $('sitSub').textContent= sitBron==='aanbieders'
     ? 'Overgenomen uit je situatie bij Aanbieders. Kijk je zonopwek even na.'
@@ -1233,6 +1241,7 @@ function wireSituatie(){
     $('resultCard').scrollIntoView({behavior:'smooth',block:'start'});
   });
   $('rBeter').addEventListener('click',e=>{
+    if(e.target.closest&&e.target.closest('[data-prijs]')){ klap(false,'prijs'); $('prijs').scrollIntoView({behavior:'smooth',block:'center'}); tel('offerte'); return; }
     const k=e.target.closest&&e.target.closest('[data-cap]'); if(!k) return;
     kiesCap(+k.dataset.cap); tel('beter');
   });
