@@ -47,6 +47,11 @@ function epexFor(y, m, d) {
 const EURO = "&euro;";
 function nl(n) { return Math.round(n).toLocaleString("nl-NL"); }
 function eur(x) { return (x < 0 ? "-" : "") + EURO + nl(Math.abs(x)); }
+// rekening: rood = je betaalt, groen = je krijgt geld terug (min-bedrag); gelijk aan bedragCel() in de pagina
+function bedragCel(x) {
+  const r = Math.round(x);
+  return '<td class="num' + (r < 0 ? " terug" : r > 0 ? " kost" : "") + '">' + eur(x) + (r < 0 ? '<span class="sr"> (je krijgt geld terug)</span>' : "") + "</td>";
+}
 function ct(x) { return (x * 100).toLocaleString("nl-NL", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " ct"; }
 
 // ---------- rekenen ----------
@@ -69,7 +74,7 @@ const tabel = '<table class="res" id="tabel"><thead><tr><th>Per jaar</th><th cla
   '<tr><td>Van het net</td><td class="num">' + nl(r.afname) + ' kWh</td><td class="num">' + nl(r.afname) + " kWh</td></tr>" +
   '<tr><td>Teruggeleverd</td><td class="num">' + nl(r.terug) + ' kWh</td><td class="num">' + nl(r.terug) + " kWh</td></tr>" +
   '<tr><td>Weggestreept (saldering)</td><td class="num">' + nl(r.gesaldeerd) + ' kWh</td><td class="num">0 kWh</td></tr>' +
-  '<tr class="som"><td>Jouw stroomrekening</td><td class="num">' + eur(r.k2026) + '</td><td class="num">' + eur(r.k2027) + "</td></tr></tbody></table>";
+  '<tr class="som"><td>Jouw stroomrekening</td>' + bedragCel(r.k2026) + bedragCel(r.k2027) + "</tr></tbody></table>";
 const opties =
   '<li><b>Meer stroom gebruiken als de zon schijnt.</b> Wasmachine, vaatwasser en droger overdag aanzetten scheelt in dit voorbeeld ongeveer <b class="bedrag">' + eur(o.overdag) + " per jaar</b>.</li>" +
   '<li><b>Een thuisbatterij.</b> Een batterij van 5 kWh bewaart zonnestroom voor de avond. In dit voorbeeld scheelt dat ongeveer <b class="bedrag">' + eur(o.batterij5) +
