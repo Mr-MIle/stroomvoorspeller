@@ -103,6 +103,10 @@
     .ere-situatie input[type=number] { width: 6em; min-height: 44px; padding: 6px 10px; font: inherit; color: var(--c-text); background: var(--c-bg); border: 1px solid var(--c-border-strong); border-radius: var(--radius-sm); }
     #ere-klaar { margin-left: auto; }
     .ere-page .ere-hint { font-size: 0.8rem; color: var(--c-text-mute); margin: 6px 0 0; line-height: 1.5; }
+    .ere-zon { margin-top: 10px; }
+    .ere-zon input[type=checkbox] { width: 18px; height: 18px; margin: 0 6px 0 0; vertical-align: -3px; accent-color: var(--c-accent); }
+    .ere-zon .ere-inv label { font-weight: 400; color: var(--c-text-mute); }
+    .ere-page .ere-cap { font-size: 0.9rem; line-height: 1.5; margin: 8px 2px; padding: 8px 12px; border-left: 3px solid var(--c-accent); background: var(--c-surface); border-radius: var(--radius-sm); max-width: none; }
 
     /* verschil en filter */
     .ere-page .ere-verschil { font-size: 0.95rem; margin: 8px 2px; max-width: none; }
@@ -278,15 +282,21 @@
           <button type="button" class="ere-knop" id="ere-klaar">Klaar</button>
         </div>
         <p class="ere-hint" id="ere-hint">Dat is ongeveer 12.000 km op thuisstroom. Weet je alleen je kilometers? Deel ze door 6. Het precieze getal staat in de app van je laadpaal.</p>
+        <div class="ere-veld ere-zon">
+          <label><input type="checkbox" id="ere-zon"> Ik heb zonnepanelen</label>
+          <span class="ere-inv" id="ere-net-wrap" hidden><label for="ere-net">netto van het net</label><input type="number" id="ere-net" min="-100000" max="100000" step="100" inputmode="numeric" placeholder="1500"> kWh per jaar</span>
+        </div>
+        <p class="ere-hint" id="ere-zon-hint" hidden>Afname min teruglevering over een heel jaar; beide staan op je jaarafrekening. Sinds eind oktober 2026 mag je niet meer kWh laten inboeken dan dit.</p>
       </div>
     </form>
+    <p class="ere-cap" id="ere-cap" aria-live="polite" hidden></p>
 
     <p class="ere-verschil" id="ere-verschil" aria-live="polite"><!-- BUILD:VERSCHIL:START — automatisch gegenereerd door build-ere.js; niet handmatig bewerken -->
         Bij 2.000 kWh thuisladen scheelt het <strong>€ 57 per jaar</strong> tussen de hoogste en de laagste opbrengst. Of je laadpaal meedoet, maakt meer uit: <a href="#ere-checks">3 dingen om eerst te checken ↓</a>
         <!-- BUILD:VERSCHIL:END --></p>
     <fieldset class="ere-chips">
       <legend class="sr">Welke inboekers wil je zien?</legend>
-      <label class="ere-chip"><input type="radio" name="ere-filter" value="alle" checked><span>Alle 10</span></label>
+      <label class="ere-chip"><input type="radio" name="ere-filter" value="alle" checked><span>Alle 11</span></label>
       <label class="ere-chip"><input type="radio" name="ere-filter" value="vrij"><span>Zonder klant te worden</span></label>
       <label class="ere-chip"><input type="radio" name="ere-filter" value="betaald"><span>Al uitbetaald</span></label>
     </fieldset>
@@ -315,7 +325,7 @@
     <div class="ere-checks">
       <div class="ere-check"><strong>1. Heeft je laadpaal een MID-meter?</strong><p>Die moet in de paal zelf zitten, met een M en een jaartal op het typeplaatje. Een meter in de meterkast telt niet. <a href="#ere-laadpaal">Welke modellen meedoen ↓</a></p></div>
       <div class="ere-check"><strong>2. Wil je per 1 januari wisselen?</strong><p>Je hebt één inboeker per aansluiting, per kalenderjaar. Bij de meeste moet je vóór eind november opzeggen.</p></div>
-      <div class="ere-check"><strong>3. Heb je zonnepanelen?</strong><p>Sinds eind oktober mag je niet meer kWh laten inboeken dan je over het jaar netto van het net haalt. Lever je meer terug dan je afneemt, dan krijg je minder ERE's.</p></div>
+      <div class="ere-check"><strong>3. Heb je zonnepanelen?</strong><p>Sinds eind oktober mag je niet meer kWh laten inboeken dan je over het jaar netto van het net haalt. Lever je meer terug dan je afneemt, dan krijg je minder ERE's. Vink bovenaan &#8220;Ik heb zonnepanelen&#8221; aan, dan rekent de lijst daarmee.</p></div>
     </div>
 
     <h2 id="ere-uitleg">Hoe je bedrag ontstaat</h2>
@@ -448,14 +458,21 @@
     var $ = function (id) { return document.getElementById(id); };
     var OPSLAG = "sv.ere";            // eigen laadgedrag op dit apparaat (alleen gemak; mag leeg of geblokkeerd zijn)
     var data = null, kwh = 2000, bron = null;
-    var invoer = $("ere-kwh"), sit = $("ere-situatie");
+    // Zonnepanelen: NEa-regel sinds eind oktober 2026, je laat niet meer kWh inboeken
+    // dan je over het jaar netto van het net haalt (afname min teruglevering).
+    var zon = false, netto = null;
+    var invoer = $("ere-kwh"), sit = $("ere-situatie"), zonInv = $("ere-zon"), netInv = $("ere-net");
 
     function lees(sleutel) { try { return JSON.parse(localStorage.getItem(sleutel) || "null"); } catch (e) { return null; } }
-    function bewaar() { try { localStorage.setItem(OPSLAG, JSON.stringify({ kwh: kwh })); } catch (e) { /* geen opslag: niets aan de hand */ } }
+    function bewaar() { try { localStorage.setItem(OPSLAG, JSON.stringify({ kwh: kwh, zon: zon, netto: netto })); } catch (e) { /* geen opslag: niets aan de hand */ } }
+    function begrensd() { return zon && netto != null && netto < kwh; }
+    // Wat je mag laten inboeken: je thuisladen, maar nooit meer dan je netto afname.
+    function inboek() { return begrensd() ? Math.max(0, netto) : kwh; }
 
     // Eerst wat je hier invulde, anders het thuisladen uit je situatie bij Aanbieders, anders de standaard.
     function startKwh(d) {
       var e = lees(OPSLAG);
+      if (e && e.zon) { zon = true; netto = typeof e.netto === "number" ? e.netto : null; }
       if (e && e.kwh > 0) { bron = "eigen"; return Math.min(e.kwh, 100000); }
       var a = lees("sv.aanbieders");
       if (a && a.ev && a.evKwh > 0) { bron = "aanbieders"; return Math.min(a.evKwh, 100000); }
@@ -465,7 +482,8 @@
     // ── situatie als blokjes, inklappen ──
     var ICOON = {
       kwh: '<path d="M13 3 4 14h7l-1 7 9-11h-7l1-7z"/>',
-      km: '<path d="M5 17h14v-5l-2-5H7l-2 5v5z"/><circle cx="8" cy="17" r="1.5"/><circle cx="16" cy="17" r="1.5"/><path d="M5 12h14"/>'
+      km: '<path d="M5 17h14v-5l-2-5H7l-2 5v5z"/><circle cx="8" cy="17" r="1.5"/><circle cx="16" cy="17" r="1.5"/><path d="M5 12h14"/>',
+      zon: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'
     };
     function blokje(soort, tekst) {
       return '<button type="button" class="sit-blok">' +
@@ -474,7 +492,8 @@
     }
     function samenvatting() {
       var km = Math.round(kwh * data.aannames.km_per_kwh / 500) * 500;
-      $("ere-sit-tekst").innerHTML = blokje("kwh", R.getal(kwh) + " kWh thuis laden") + blokje("km", "≈ " + R.getal(km) + " km per jaar");
+      $("ere-sit-tekst").innerHTML = blokje("kwh", R.getal(kwh) + " kWh thuis laden") + blokje("km", "≈ " + R.getal(km) + " km per jaar") +
+        (zon ? blokje("zon", netto == null ? "zonnepanelen" : R.getal(inboek()) + " kWh in te boeken") : "");
       $("ere-sit-sub").textContent = bron === "aanbieders"
         ? "Overgenomen uit je situatie bij Aanbieders. Alle bedragen rekenen hiermee."
         : "Alle bedragen hieronder rekenen hiermee.";
@@ -488,6 +507,23 @@
     $("ere-sit-tekst").addEventListener("click", function () { klap(false); });
     $("ere-klaar").addEventListener("click", function () { klap(true); });
     invoer.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); klap(true); } });
+    netInv.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); klap(true); } });
+    function toonZon() {
+      zonInv.checked = zon;
+      $("ere-net-wrap").hidden = !zon;
+      $("ere-zon-hint").hidden = !zon;
+      netInv.value = netto == null ? "" : netto;
+    }
+    // Uitleg als het inboekbare aantal lager is dan wat je laadt.
+    function capTekst() {
+      var el = $("ere-cap");
+      if (!begrensd()) { el.hidden = true; el.textContent = ""; return; }
+      el.hidden = false;
+      el.textContent = netto <= 0
+        ? "Je levert over het jaar meer terug dan je van het net haalt. Dan mag je geen laadstroom laten inboeken, en levert ERE je niets op. De bedragen hieronder staan daarom op nul."
+        : "Je haalt netto " + R.getal(netto) + " kWh van het net. Daarom mag je maar " + R.getal(netto) + " van je " + R.getal(kwh) +
+          " kWh laadstroom laten inboeken. De bedragen hieronder rekenen daarmee.";
+    }
 
     // ── uitklappen en snelkoppelingen (werkt ook op de statisch ingebakken lijst) ──
     function zet(knop, open) {
@@ -515,10 +551,12 @@
 
     function render() {
       var gekozen = document.querySelector('input[name="ere-filter"]:checked');
-      $("ere-lijst").innerHTML = R.lijstHtml(data, kwh, gekozen ? gekozen.value : "alle");
-      $("ere-verschil").innerHTML = R.verschilHtml(data, kwh);
-      $("ere-kort").innerHTML = R.kortHtml(data, kwh);
+      var v = inboek();
+      $("ere-lijst").innerHTML = R.lijstHtml(data, v, gekozen ? gekozen.value : "alle");
+      $("ere-verschil").innerHTML = R.verschilHtml(data, v);
+      $("ere-kort").innerHTML = R.kortHtml(data, v);
       $("ere-hint").textContent = R.hintTekst(data, kwh);
+      capTekst();
       samenvatting();
     }
 
@@ -536,6 +574,22 @@
           if (kwh > 0) bewaar();
           render();
         });
+        toonZon();
+        zonInv.addEventListener("change", function () {
+          zon = this.checked;
+          toonZon();
+          if (zon) netInv.focus();
+          bewaar();
+          render();
+        });
+        netInv.addEventListener("input", function () {
+          var v = parseInt(this.value, 10);
+          netto = isNaN(v) ? null : Math.max(-100000, Math.min(v, 100000));
+          bewaar();
+          render();
+        });
+        var alle = document.querySelector('input[name="ere-filter"][value="alle"] + span');
+        if (alle) alle.textContent = "Alle " + d.inboekers.length;
         var keuzes = document.querySelectorAll('input[name="ere-filter"]');
         for (var i = 0; i < keuzes.length; i++) keuzes[i].addEventListener("change", render);
         $("ere-voet").textContent = R.voetTekst(d);
