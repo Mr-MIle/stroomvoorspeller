@@ -1135,7 +1135,8 @@
       `<strong>Teruglevering:</strong> ${regel} Over teruglevering betaal je geen energiebelasting en geen btw. ` +
       `Zakt de lijn onder nul, dan betaal je op dat moment bij als je teruglevert — ontlaad je batterij dan liever in huis. ` +
       `De lijn rekent zonder zonnebonus: Frank, NextEnergy en Zonneplan betalen die alleen over zonnestroom, niet over stroom uit een thuisbatterij. ` +
-      `<a href="/kennisbank/teruglevertarief-vergelijken">Hoe zit dat per aanbieder?</a>${staat}`;
+      `<a href="/kennisbank/teruglevertarief-vergelijken">Hoe zit dat per aanbieder?</a>${staat} ` +
+      `<a href="/salderen-berekenen">Wat kost het einde van salderen jou?</a>`;
   }
 
   function toggleFeedin() {

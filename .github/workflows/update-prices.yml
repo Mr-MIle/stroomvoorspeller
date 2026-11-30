@@ -167,6 +167,12 @@ jobs:
         continue-on-error: true
         run: node build-batterij-effect.js
 
+      - name: Voorbeeld in /salderen-berekenen
+        # Zelfde model als de pagina, met de standaardinvoer (vast contract, 10 panelen).
+        # Verandert alleen als er een maand bij komt. Mag falen.
+        continue-on-error: true
+        run: node build-salderen.js
+
       - name: Genereer maandpagina's
         # Statische pagina per afgeronde maand: public/historisch/YYYY-MM.html
         # (/historisch/2026-09). Vóór het jaaroverzicht, zodat de jaarpagina's
@@ -199,6 +205,7 @@ jobs:
           git add public/data/batterij-effect.json 2>/dev/null || true
           git add public/index.html public/morgen.html public/over/performance.html 2>/dev/null || true
           git add public/aanbieders.html public/historisch.html 2>/dev/null || true
+          git add public/salderen-berekenen.html 2>/dev/null || true
           git add data/forecast_archive/ 2>/dev/null || true
           git add public/data/voorspelarchief/ 2>/dev/null || true
           git add data/benchmark_archive/ 2>/dev/null || true

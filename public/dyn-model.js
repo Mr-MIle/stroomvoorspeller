@@ -245,11 +245,20 @@
     var avgImp = tot.impKwh > 0 ? tot.impCost / tot.impKwh : 0;
     var avgExp = tot.expKwh > 0 ? tot.expRev / tot.expKwh : 0;
     var jaarkosten;
-    if (opts.saldering) {
-      // Salderen = de teruggeleverde kWh gaan van je afname af op de jaarrekening.
-      // We rekenen dat op jaarbasis: de gesaldeerde kWh krijg je terug tegen je eigen
-      // gemiddelde inkoopprijs, wat je meer terugleverde krijgt de marktvergoeding.
-      // Terugleverkosten betaal je ook over gesaldeerde kWh.
+    if (opts.saldering && opts.contract === "dyn") {
+      // Dynamisch contract met saldering (t/m 2026): de stroom zelf wordt per uur verrekend,
+      // afname tegen de beursprijs van dat uur en teruglevering ook. Salderen geldt voor de
+      // energiebelasting: die betaal je alleen over afname min teruglevering. Btw gaat over
+      // het netto totaal, dus ook over de beursprijs van je teruglevering (zo staat het op de
+      // Tibber-factuur van okt 2026). Terugleverkosten over elke teruggeleverde kWh.
+      var gesD = Math.min(tot.expKwh, tot.impKwh);
+      var beursTerug = tot.expRev + tot.expKwh * tlv;   // som van teruglevering x kale beursprijs
+      jaarkosten = tot.impCost - beursTerug * BTW - gesD * EB * BTW + tot.expKwh * tlv;
+      tot.gesaldeerd = gesD;
+    } else if (opts.saldering) {
+      // Vast contract met saldering: de teruggeleverde kWh gaan van je afname af op de
+      // jaarrekening, tegen je eigen kWh-prijs. Wat je meer terugleverde krijgt de
+      // terugleververgoeding.
       var gesaldeerd = Math.min(tot.expKwh, tot.impKwh);
       var overschot = tot.expKwh - gesaldeerd;
       jaarkosten = tot.impCost - gesaldeerd * avgImp + gesaldeerd * tlv - overschot * avgExp;

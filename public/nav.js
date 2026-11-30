@@ -18,6 +18,7 @@
     { href: "/kennisbank/", label: "Kennisbank" },
     { href: "/bespaarplan", label: "Bespaarplan" },
     { label: "Slim thuis", children: [
+      { href: "/salderen-berekenen", label: "Einde salderen" },
       { href: "/batterij", label: "Thuisbatterij" },
       { href: "/batterij-berekenen", label: "Batterij berekenen" },
       { href: "/batterijen-vergelijken", label: "Batterijen vergelijken" },
