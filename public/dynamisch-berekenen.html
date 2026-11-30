@@ -273,7 +273,7 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
   <details class="aannames card">
     <summary>Waar deze bedragen op gebaseerd zijn</summary>
     <p>De uurprijzen komen uit ons eigen ENTSO-E-archief, over <span id="periode"><!-- BUILD:PERIODE:START -->september 2025 tot en met augustus 2026<!-- BUILD:PERIODE:END --></span>. Dat zijn <!-- BUILD:UREN:START -->8.760<!-- BUILD:UREN:END --> uurprijzen, waarvan er <!-- BUILD:NEG:START -->463<!-- BUILD:NEG:END --> onder nul lagen.</p>
-    <p>De prijs die je bij een dynamisch contract betaalt is de marktprijs van dat uur, plus de opslag van je aanbieder, plus 9,16 cent energiebelasting, en over dat alles 21 procent btw. Teruglevering levert de kale marktprijs op, min de terugleverkosten van je aanbieder.</p>
+    <p>De prijs die je bij een dynamisch contract betaalt is de marktprijs van dat uur, plus de opslag van je aanbieder, plus <span class="eb-ct">9,16</span> cent energiebelasting, en over dat alles 21 procent btw. Teruglevering levert de kale marktprijs op, min de terugleverkosten van je aanbieder.</p>
     <p>Vastrecht en netbeheerkosten staan buiten de berekening. Die betaal je bij elk contract en ze schelen tussen vast en dynamisch nauwelijks.</p>
     <p>Je verbruik wordt over de uren verdeeld met een gemiddeld huishoudprofiel, met een ochtend- en avondpiek. Een warmtepomp krijgt een winterzwaar profiel dat vlak over de dag loopt. Een auto die slim laadt, laadt in de goedkoopste uren tussen 16:00 en 08:00 met maximaal 3,7 kW. Zonopwek volgt een dagboog per maand, goed voor 350 kWh per paneel per jaar.</p>
     <p>Salderen rekenen we op jaarbasis: de teruggeleverde kWh gaan van je afname af tegen je eigen gemiddelde inkoopprijs, en wat je meer teruglevert dan je afneemt krijgt de terugleververgoeding. Vanaf 2027 vervalt dat wegstrepen.</p>
@@ -346,6 +346,7 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
     return a;
   }
 
+  document.querySelectorAll('.eb-ct').forEach(function(e){ e.textContent=(DynModel.EB*100).toFixed(2).replace('.',','); });
   var MONTHS=DynModel.lastTwelveMonths(new Date());
   var CRISIS=[]; (function(){ var y=2021,m=9; for(var i=0;i<12;i++){ CRISIS.push({y:y,m:m}); m++; if(m>11){m=0;y++;} } })();
 

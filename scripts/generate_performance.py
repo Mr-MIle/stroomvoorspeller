@@ -158,11 +158,24 @@ def load_archive(prefix="forecast", directory=None):
     return archives
 
 
+def _eb_uit_config() -> float:
+    """Energiebelasting excl. btw uit config.json (taxes); valt terug op het tarief van 2026."""
+    try:
+        pad = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public", "data", "config.json")
+        with open(pad, encoding="utf-8") as f:
+            return float(json.load(f)["taxes"]["energiebelasting_per_kwh"])
+    except Exception:
+        return 0.0916
+
+
+_EB = _eb_uit_config()
+
+
 def classify(epex_eur_mwh):
     """Klassificeer EPEX-prijs naar bucket (zelfde logica als app.js classify())."""
     # Omreken naar ct/kWh incl. belasting (gem. opslag + EB + btw)
-    # Aanname: gem. opslag = 0.021 EUR/kWh, EB = 0.0916, btw = 1.21
-    inclusive_ct = (epex_eur_mwh / 1000 + 0.021 + 0.0916) * 1.21 * 100
+    # Aanname: gem. opslag = 0.021 EUR/kWh, EB uit config.json (taxes), btw = 1.21
+    inclusive_ct = (epex_eur_mwh / 1000 + 0.021 + _EB) * 1.21 * 100
     if inclusive_ct < 0:
         return "negatief"
     elif inclusive_ct < 14:

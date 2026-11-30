@@ -15,7 +15,9 @@
   "use strict";
 
   // ---------- vaste aannames ----------
-  var EB = 0.0916;                 // energiebelasting per kWh, excl. btw (2026, tot 10.000 kWh)
+  // energiebelasting per kWh, excl. btw, tot 10.000 kWh; schakelt op 1 januari 2027 vanzelf om
+  // (zelfde bedragen als config.json: taxes en taxes.per_jaar)
+  var EB = new Date() >= new Date(2027, 0, 1) ? 0.088 : 0.0916;
   var BTW = 1.21;
   var SOLAR_PER_PANEL = 350;       // kWh per paneel per jaar
   var SOLAR_MONTH = [.02,.04,.08,.12,.14,.14,.13,.11,.09,.06,.04,.03];

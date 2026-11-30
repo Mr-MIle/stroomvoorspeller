@@ -21,16 +21,16 @@
     return lijst.map(function (s) { return { s: s, k: R.kosten(s, c) }; })
       .sort(function (a, b) { return a.k.totaal - b.k.totaal; });
   }
-  function rijHtml(x) {
+  function rijHtml(x, c) {
     var s = x.s;
     return '<tr><th scope="row">' + R.esc(s.name) + '</th>' +
       '<td class="vier-bedrag"><b>' + R.bedragTekst(x.k.totaal) + '</b></td>' +
       '<td class="vier-sub">opslag ' + R.ct(s.markup_per_kwh * R.BTW) + ' ct · vast ' + R.eur2(s.fixed_per_month * R.BTW) + '/mnd</td>' +
-      '<td class="vier-sub"><span class="vier-m">teruglevering: </span>' + R.terugKort(s) + '</td>' +
+      '<td class="vier-sub"><span class="vier-m">teruglevering: </span>' + R.terugKort(s, c && c.jaar) + '</td>' +
       '<td class="vier-sub"><span class="vier-m">Home Assistant: </span>' + R.esc(s.ha) + '</td></tr>';
   }
   function rijenHtml(lijst, c) {
-    return gesorteerd(lijst, c).map(rijHtml).join("\n");
+    return gesorteerd(lijst, c).map(function (x) { return rijHtml(x, c); }).join("\n");
   }
   function verschilZin(lijst, c) {
     var l = gesorteerd(lijst, c), a = l[0], z = l[l.length - 1];

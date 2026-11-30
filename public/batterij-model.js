@@ -9,13 +9,23 @@
 // tlvProv = bedrag nog een aanname (teruglevering.voorlopig in config.json).
 let SUPPLIERS=[{id:"average",name:"Algemeen gemiddelde",markup:0.017,tlv:0.0133}];   // terugval
 let EB=0.0916, BTW=1.21, TAX_YEAR=2026, CONFIG_OK=false;
+// Het model rekent zonder saldering, dus met de regels vanaf 2027. Staan er in config.json al
+// tarieven voor dat jaar klaar (per_jaar), dan gelden die; na de jaarovergang de gewone waarden.
+const MODEL_YEAR_MIN=2027;
+function blokVoor(basis,jaar){
+  if(!basis||!basis.per_jaar) return basis||{};
+  const k=Object.keys(basis.per_jaar).filter(j=>/^\d{4}$/.test(j)&&+j<=jaar).sort().pop();
+  return k?{...basis,...basis.per_jaar[k]}:basis;
+}
 function applyConfig(c){
-  const t=(c&&c.taxes)||{};
+  const t0=(c&&c.taxes)||{};
+  const jaar=Math.max(MODEL_YEAR_MIN,+t0.year||0);
+  const t=blokVoor(t0,jaar);
   if(+t.energiebelasting_per_kwh>0) EB=+t.energiebelasting_per_kwh;
   if(+t.btw_factor>0) BTW=+t.btw_factor;
-  if(t.year) TAX_YEAR=t.year;
+  TAX_YEAR=(t!==t0||!t0.year)?jaar:t0.year;
   const list=((c&&c.suppliers)||[]).filter(s=>s.id!=='custom'&&s.markup_per_kwh!=null&&s.zonnepanelen_dynamisch!==false).map(s=>{
-    const tl=s.teruglevering||{};
+    const tl=blokVoor(s.teruglevering,jaar);
     return {id:s.id,name:s.name,markup:+s.markup_per_kwh,tlv:-(+tl.opslag_per_kwh||0),tlvProv:!!tl.voorlopig};
   });
   if(list.length){ SUPPLIERS=list; CONFIG_OK=true; }

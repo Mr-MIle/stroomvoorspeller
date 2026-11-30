@@ -200,22 +200,47 @@ def supplier_for(day: str) -> str:
     return current
 
 
+def block_for_year(base: dict, year: int) -> dict:
+    """Blok met eventueel klaarstaande regels uit base['per_jaar'] voor dit jaar (nieuwste <= jaar).
+
+    Na de jaarovergang (scripts/jaarovergang.js) staat de regel van het nieuwe jaar op de
+    gewone plek; oudere dagen krijgen dan die regel. Voor Tibber maakt dat niet uit: binnen de
+    saldering (t/m 2026) telt de teruglever-opslag met methode jaaroverschot toch als 0.
+    """
+    base = base or {}
+    pj = base.get("per_jaar") or {}
+    keys = sorted(k for k in pj if k.isdigit() and int(k) <= year)
+    if not keys:
+        return base
+    return {**{k: v for k, v in base.items() if k != "per_jaar"}, **pj[keys[-1]]}
+
+
+def eb_for_year(cfg: dict, year: int) -> float:
+    """Energiebelasting excl. btw van dat jaar: belasting_per_jaar, anders taxes (+ per_jaar)."""
+    r = ((cfg.get("belasting_per_jaar") or {}).get("jaren") or {}).get(str(year))
+    if r is not None:
+        return float(r["eb"])
+    return float(block_for_year(cfg["taxes"], year).get("energiebelasting_per_kwh", 0.0))
+
+
 def load_tariff(day: str):
     """Tarief voor één dag: aanbieder volgens het schema, saldering t/m 2026."""
     sid = supplier_for(day)
     cfg = json.loads(CONFIG_FILE.read_text())
     t = cfg["taxes"]
+    year = int(day[:4])
     sup = next((s for s in cfg.get("suppliers", []) if s.get("id") == sid), None)
     if sup is None or sup.get("markup_per_kwh") is None:
         raise RuntimeError(f"Aanbieder '{sid}' niet in config.json gevonden.")
+    tl = block_for_year(sup.get("teruglevering"), year)
     return {
         "supplier_id": sid,
         "supplier": sup.get("name", sid),
         "markup": sup["markup_per_kwh"],
-        "feedin_markup": (sup.get("teruglevering") or {}).get("opslag_per_kwh", 0.0),
-        "feedin_method": (sup.get("teruglevering") or {}).get("methode", ""),
+        "feedin_markup": tl.get("opslag_per_kwh", 0.0),
+        "feedin_method": tl.get("methode", ""),
         "saldering": day < SALDERING_END,
-        "energiebelasting": t.get("energiebelasting_per_kwh", 0.0),
+        "energiebelasting": eb_for_year(cfg, year),
         "btw": t.get("btw_factor", 1.0),
         "grid_rewards": grid_rewards_for(day, t.get("btw_factor", 1.0)),
     }

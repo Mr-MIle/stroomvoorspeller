@@ -46,6 +46,11 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Jaarovergang tarieven (alleen rond 1 januari actief)
+        # Zet klaarstaande tarieven uit config.json (taxes.per_jaar, teruglevering.per_jaar)
+        # op de gewone plek zodra het nieuwe jaar begint. Anders doet dit niets.
+        run: node scripts/jaarovergang.js
+
       - name: Check of morgen-prijzen al aanwezig waren (voor de fetch)
         # Vastleggen of prices.json morgen al had voor deze run. Zo weten we straks of
         # deze run de morgen-prijzen voor het eerst toevoegt (= tweet-aanleiding) of dat
@@ -185,6 +190,7 @@ jobs:
         run: |
           git config user.name "stroomvoorspeller-bot"
           git config user.email "bot@stroomvoorspeller.nl"
+          git add public/data/config.json 2>/dev/null || true
           git add public/data/prices.json public/data/forecast.json 2>/dev/null || true
           git add public/data/feed.xml 2>/dev/null || true
           git add public/data/ha.json 2>/dev/null || true

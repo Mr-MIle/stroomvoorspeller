@@ -221,7 +221,8 @@ function buildArtikel(cfg, lijst) {
   if (Math.max(...drieK) - Math.min(...drieK) > 5) waarschuw("Zonneplan, Tibber en Frank liggen zonder zonnepanelen meer dan € 5 uit elkaar.");
   const zonVolg = V.gesorteerd(vier, zon).map((x) => x.s.id);
   if (zonVolg.slice(0, 2).sort().join() !== "frank,zonneplan") waarschuw("Met zonnepanelen (2027) zijn Zonneplan en Frank niet meer de goedkoopste twee.");
-  if (zonVolg[3] !== "tibber") waarschuw("Met zonnepanelen (2027) is Tibber niet meer de duurste.");
+  // Het korte antwoord noemt Tibber met zonnepanelen duurder dan Zonneplan en Frank (niet per se de duurste van de vier).
+  if (zonVolg.indexOf("tibber") < 2) waarschuw("Met zonnepanelen (2027) is Tibber niet meer duurder dan Zonneplan en Frank.");
   if (VIER.some((v) => v.id === laagste.id)) waarschuw("De goedkoopste van alle aanbieders is nu een van de vier.");
 
   const kort = "\n" +
@@ -229,7 +230,7 @@ function buildArtikel(cfg, lijst) {
     "      <ul>\n" +
     "        <li><strong>Geen zonnepanelen:</strong> het maakt weinig uit. Zonneplan, Tibber en Frank zitten binnen " +
     eur(Math.max(...drieK) - Math.min(...drieK)) + " per jaar van elkaar. ANWB is " + range(anwb - Math.max(...drieK), anwb - Math.min(...drieK)) + " duurder.</li>\n" +
-    "        <li><strong>Wel zonnepanelen:</strong> Zonneplan of Frank. Zij leggen iets bij voor elke kWh die je teruglevert, Tibber houdt er iets af. Bij " +
+    "        <li><strong>Wel zonnepanelen:</strong> Zonneplan of Frank. Zij leggen iets bij voor elke kWh die je teruglevert, Tibber niet. Bij " +
     R.duizend(zon.terug) + " kWh teruglevering is Tibber vanaf 2027 " + range(tib - k(by("frank"), zon), tib - k(by("zonneplan"), zon)) + " per jaar duurder.</li>\n" +
     "        <li><strong>Veel automatiseren</strong> (Home Assistant, auto, batterij): Tibber. Van de vier heeft alleen Tibber een officiële koppeling.</li>\n" +
     "      </ul>\n" +
