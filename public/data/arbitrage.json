@@ -1,21 +1,21 @@
 {
- "generated_at": "2026-11-29T12:47:49+00:00",
+ "generated_at": "2026-11-30T14:43:49+00:00",
  "currency": "EUR",
  "supplier": "Tibber",
  "markup_per_kwh": 0.014876,
  "method": "Verbruik = homeLoad. Kosten actueel = inkoop x consumentenprijs - teruglevering x terugleverprijs. Kosten zonder = verbruik x consumentenprijs. Terugleverprijs t/m 2026 (saldering) = (EPEX + energiebelasting) incl. btw + teruglever-opslag aanbieder (0 bij methode jaaroverschot); vanaf 2027 EPEX + opslag. Grid Rewards (grid-rewards.json, per factuurperiode gelijk verdeeld, incl. btw) tellen als batterij-opbrengst. Laden uit zon = gemiste teruglevering; laden uit net (import boven huisverbruik) = consumentenprijs. Ontladen naar huis = vermeden inkoop; naar net = inkomsten tegen terugleverprijs. Besparing geschat gesplitst in batterij (arbitrage) en zon. Voorraad FIFO: ontladen kWh krijgen de kostprijs van het laadmoment (net = consumentenprijs, zon = gemiste teruglevering). Kosten en besparing zijn gerealiseerd; wat nog in de batterij zit staat als reserve buiten de totalen. De voorraad is begrensd op laadniveau x capaciteit; het teveel telt als verlies van de batterij. Aanbieder per dag staat in days[].supplier.",
  "totals": {
-  "days": 410,
-  "consumption_kwh": 6550.0,
-  "cost_actual_eur": 811.8,
-  "cost_without_eur": 1646.23,
-  "saving_eur": 834.52,
-  "battery_saving_eur": 559.74,
-  "solar_saving_eur": 274.8,
-  "battery_home_kwh": 2250.4,
-  "arbitrage_income_eur": 1176.72,
+  "days": 411,
+  "consumption_kwh": 6641.5,
+  "cost_actual_eur": 843.95,
+  "cost_without_eur": 1677.57,
+  "saving_eur": 833.71,
+  "battery_saving_eur": 559.68,
+  "solar_saving_eur": 274.06,
+  "battery_home_kwh": 2255.1,
+  "arbitrage_income_eur": 1181.83,
   "grid_rewards_eur": 25.8,
-  "solar_charged_kwh": 1503.2
+  "solar_charged_kwh": 1504.3
  },
  "days": [
   {
@@ -80369,6 +80369,167 @@
     [
      0.1,
      0.31639
+    ]
+   ],
+   "price_coverage": 1.0,
+   "grid_data_ok": true,
+   "n_points": 288
+  },
+  {
+   "date": "2026-11-29",
+   "supplier": "Tibber",
+   "saldering": true,
+   "consumption_kwh": 91.5,
+   "cost_actual_eur": 32.15,
+   "cash_cost_eur": 29.92,
+   "cost_without_eur": 31.34,
+   "saving_eur": -0.81,
+   "battery_home_kwh": 4.7,
+   "battery_home_value_eur": 1.88,
+   "arbitrage_kwh": 13.7,
+   "arbitrage_income_eur": 5.11,
+   "grid_rewards_eur": 0.0,
+   "reserve_kwh": 5.25,
+   "reserve_value_eur": 1.75,
+   "unknown_kwh": 0.0,
+   "loss_kwh": 1.3,
+   "loss_eur": 0.42,
+   "solar_charged_kwh": 1.1,
+   "grid_charged_kwh": 13.6,
+   "grid_charge_cost_eur": 4.46,
+   "battery_saving_eur": -0.06,
+   "solar_saving_eur": -0.74,
+   "charged_kwh": 14.7,
+   "discharged_kwh": 18.4,
+   "import_kwh": 103.1,
+   "export_kwh": 14.3,
+   "battery_to_grid_kwh": 13.7,
+   "soc_start_pct": 41,
+   "soc_end_pct": 21,
+   "lots_end": [
+    [
+     0.05,
+     0.32746
+    ],
+    [
+     0.2,
+     0.32746
+    ],
+    [
+     0.2,
+     0.31738
+    ],
+    [
+     0.2,
+     0.31738
+    ],
+    [
+     0.2,
+     0.31738
+    ],
+    [
+     0.1,
+     0.29938
+    ],
+    [
+     0.2,
+     0.31738
+    ],
+    [
+     0.2,
+     0.31738
+    ],
+    [
+     0.2,
+     0.31738
+    ],
+    [
+     0.3,
+     0.31738
+    ],
+    [
+     0.2,
+     0.31738
+    ],
+    [
+     0.2,
+     0.31738
+    ],
+    [
+     0.2,
+     0.33906
+    ],
+    [
+     0.2,
+     0.33906
+    ],
+    [
+     0.1,
+     0.32106
+    ],
+    [
+     0.2,
+     0.33906
+    ],
+    [
+     0.2,
+     0.33906
+    ],
+    [
+     0.2,
+     0.33906
+    ],
+    [
+     0.2,
+     0.33906
+    ],
+    [
+     0.1,
+     0.32106
+    ],
+    [
+     0.2,
+     0.35388
+    ],
+    [
+     0.2,
+     0.35388
+    ],
+    [
+     0.2,
+     0.35388
+    ],
+    [
+     0.2,
+     0.36191
+    ],
+    [
+     0.2,
+     0.36191
+    ],
+    [
+     0.1,
+     0.34391
+    ],
+    [
+     0.1,
+     0.36191
+    ],
+    [
+     0.1,
+     0.34391
+    ],
+    [
+     0.1,
+     0.36139
+    ],
+    [
+     0.1,
+     0.34339
+    ],
+    [
+     0.1,
+     0.34094
     ]
    ],
    "price_coverage": 1.0,
