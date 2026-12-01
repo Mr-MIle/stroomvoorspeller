@@ -15,17 +15,21 @@
       { href: "/records", label: "Records" }
     ] },
     { href: "/aanbieders", label: "Aanbieders" },
-    { href: "/kennisbank/", label: "Kennisbank" },
-    { href: "/bespaarplan", label: "Bespaarplan" },
-    { label: "Slim thuis", children: [
+    // Rekentools: vragen over je eigen huis. Bespaarplan staat bovenaan als
+    // startpunt voor wie nog niet weet waar te beginnen.
+    { label: "Rekentools", children: [
+      { href: "/bespaarplan", label: "Bespaarplan: waar begin ik?" },
+      { href: "/dynamisch-berekenen", label: "Dynamisch contract" },
       { href: "/salderen-berekenen", label: "Einde salderen" },
-      { href: "/batterij", label: "Thuisbatterij" },
-      { href: "/batterij-berekenen", label: "Batterij berekenen" },
-      { href: "/batterijen-vergelijken", label: "Batterijen vergelijken" },
-      { href: "/ere-vergelijken", label: "ERE-vergelijker" },
-      { href: "/integraties", label: "Integraties" },
-      { href: "/home-assistant", label: "Home Assistant" }
-    ] }
+      { href: "/batterij", label: "Batterij: dag voor dag" },
+      { href: "/batterij-berekenen", label: "Batterij: terugverdientijd" }
+    ] },
+    { label: "Vergelijken", children: [
+      { href: "/batterijen-vergelijken", label: "Thuisbatterijen" },
+      { href: "/ere-vergelijken", label: "ERE-certificaten" }
+    ] },
+    { href: "/kennisbank/", label: "Kennisbank" }
+    // Integraties en Home Assistant staan in de footer (Koppelingen).
   ];
 
   function norm(p) {

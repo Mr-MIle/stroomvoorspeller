@@ -2799,7 +2799,9 @@ body.has-neg-alert .site-header { top: 56px; }
   color: var(--c-text-soft);
   font-weight: 500;
   font-size: 0.9rem;
-  padding: 8px 8px;
+  /* 6px opzij: met vijf items en "Algemeen gemiddelde" in de leveranciersknop
+     past de kop op desktop dan nog op één regel (1 dec 2026). */
+  padding: 8px 6px;
   background: none;
   border: 0;
   cursor: pointer;
@@ -3465,8 +3467,9 @@ p a, li a, td a, p code, li code, .aanbieder-meta span {
   .nav-burger[aria-expanded="true"] .nav-burger-icon::after { transform: translateY(-5px) rotate(-45deg); }
 
   /* Menu dicht: weg. Open: paneel in twee kolommen onder de kop.
-     Kolom 1: Prijzen-groep, Aanbieders, Kennisbank. Kolom 2: Slim thuis.
-     (Volgt de volgorde van NAV in nav.js.) */
+     Kolom 1: Prijzen-groep, Aanbieders, Kennisbank. Kolom 2: Rekentools en
+     Vergelijken. (Volgt de volgorde van NAV in nav.js: Prijzen, Aanbieders,
+     Rekentools, Vergelijken, Kennisbank.) */
   .has-js .primary-nav { display: none; }
   .has-js .primary-nav.is-open {
     display: grid;
@@ -3481,7 +3484,11 @@ p a, li a, td a, p code, li code, .aanbieder-meta span {
     border-top: 1px solid var(--c-border);
   }
   .has-js .primary-nav.is-open > * { grid-column: 1; }
-  .has-js .primary-nav.is-open > .nav-group:last-child { grid-column: 2; grid-row: 1 / span 3; }
+  .has-js .primary-nav.is-open > :nth-child(1) { grid-row: 1; }
+  .has-js .primary-nav.is-open > :nth-child(2) { grid-row: 2; }
+  .has-js .primary-nav.is-open > :nth-child(3) { grid-column: 2; grid-row: 1 / span 2; }
+  .has-js .primary-nav.is-open > :nth-child(4) { grid-column: 2; grid-row: 3 / span 2; }
+  .has-js .primary-nav.is-open > :nth-child(5) { grid-row: 3; }
   .has-js .primary-nav .nav-group { display: block; }
   .has-js .primary-nav .nav-toggle {
     display: block;
