@@ -973,7 +973,8 @@
       const tl = document.getElementById('version-timeline');
       tl.innerHTML = '';
       // Nieuwste bovenaan
-      const sorted = [...history].sort((a, b) => b.date.localeCompare(a.date));
+      const sorted = [...history].sort((a, b) =>
+        b.date.localeCompare(a.date) || b.version.localeCompare(a.version, 'nl', { numeric: true }));
       for (const v of sorted) {
         const div = document.createElement('div');
         div.className = 'version-item';
