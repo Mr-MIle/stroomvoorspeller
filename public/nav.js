@@ -12,7 +12,9 @@
       { href: "/", label: "Nu" },
       { href: "/morgen", label: "Morgen" },
       { href: "/historisch", label: "Historisch" },
-      { href: "/records", label: "Records" }
+      { href: "/records", label: "Records" },
+      // Widget, Home Assistant en open data: dezelfde prijzen in je eigen systeem.
+      { href: "/integraties", label: "Koppelingen" }
     ] },
     { href: "/aanbieders", label: "Aanbieders" },
     // Rekentools: vragen over je eigen huis. Bespaarplan staat bovenaan als
@@ -29,7 +31,6 @@
       { href: "/ere-vergelijken", label: "ERE-certificaten" }
     ] },
     { href: "/kennisbank/", label: "Kennisbank" }
-    // Integraties en Home Assistant staan in de footer (Koppelingen).
   ];
 
   function norm(p) {
