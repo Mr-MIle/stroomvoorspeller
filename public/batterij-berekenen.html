@@ -410,6 +410,7 @@ table.ex td.num,table.ex th.num{white-space:nowrap}
           <button type="button" class="adv-toggle" id="bandBtn" aria-expanded="false" aria-controls="bandBox">+ toon de bandbreedte over 3 jaar</button>
           <div class="adv band" id="bandBox" aria-live="polite"></div>
         </div>
+        <div class="deel-uitkomst" data-deel-tool="batterij"></div>
         <p class="est-note">Een schatting, geen garantie. <a href="#hoe-we-rekenen">Zo rekenen we</a> &#183; <a href="#andere-tools">waarom andere tools hoger uitkomen</a></p>
       </div>
       <div class="card" id="advCard" style="margin-top:22px">
@@ -556,6 +557,7 @@ table.ex td.num,table.ex th.num{white-space:nowrap}
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "b0c666a71b274ee7b092122def7755e8"}'></script>
   <script src="/nav.js" defer></script>
   <script src="/tel.js" data-tool="batterij" defer></script>
+  <script src="/deel-uitkomst.js" defer></script>
   <script src="/batterij-model.js?v=5"></script>
   <script>
 // Het rekenmodel (prijzen, profielen, dagplanner, jaarberekening) staat in /batterij-model.js.
@@ -1087,6 +1089,13 @@ function p1Apply(){
   p1Status(`<b>Ingelezen:</b> ${r.nDays} complete dagen, van ${dayTxt(r.first)} tot en met ${dayTxt(r.last)}. Afname ${kwh(r.impTot)}, teruglevering ${kwh(r.expTot)} (${r.kind==='cum'?'uit meterstanden':'per '+(r.step>=60?'uur':r.step+' minuten')}). Klopt dat niet met je jaarafrekening, kijk dan of de kolommen goed staan.`+(r.nDays<300?' Met minder dan een jaar aan data rekenen we om naar een jaar; seizoenen tellen dan niet evenwichtig mee.':''));
   applyMode(); render();
 }
+
+// deeltekst voor deel-uitkomst.js: de uitkomst die nu op het scherm staat
+window.svDeelTekst=()=>{
+  const j=$('rJaar').textContent.trim(), pb=$('rPayback').textContent.trim().replace(/^>\s*/,'meer dan ');
+  if(!j||j==='…'||j==='€0') return 'Levert een thuisbatterij jou iets op? Reken het uit met de echte uurprijzen:';
+  return 'Een thuisbatterij bespaart mij ongeveer '+j+' per jaar'+(pb&&pb!=='–'?', terugverdientijd '+pb:'')+'. Wat levert hij jou op?';
+};
 
 // ---------- instellingen in het adres, zodat je een uitkomst kunt delen ----------
 // Meterdata gaat nooit in het adres: die blijft in je browser.

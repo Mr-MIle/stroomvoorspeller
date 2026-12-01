@@ -685,6 +685,7 @@
     renderSettingsToggle();
     renderModeBadges();
     renderNowCard();
+    renderToolTips();
     renderSupplierTable();
     renderMoments();
     renderFooterMeta();
@@ -693,6 +694,65 @@
     renderChart();
     renderForecastHighlights();
     renderForecastChart();
+  }
+
+  // ---- Rekentool-tips onder de nu-kaart (dec 2026) ----
+  // Eén of twee regels die naar de passende rekentool wijzen. Zonder 'Mijn situatie':
+  // wat een thuisbatterij vandaag uit het prijsverschil haalt, zodat de regel met de
+  // dag meebeweegt. Met situatie: zon → einde salderen, EV → ERE, batterij → batterijtool.
+  function batterijVandaag() {
+    const nu = new Date();
+    const uren = state.dayPrices.filter((p) => {
+      const t = new Date(p.time);
+      return t.getFullYear() === nu.getFullYear() && t.getMonth() === nu.getMonth() && t.getDate() === nu.getDate();
+    }).map((p) => priceCents(p.price, "inclusive"));
+    if (uren.length < 20) return null;
+    const spread = Math.max(...uren) - Math.min(...uren);
+    // Batterij van 5 kWh, gelijk aan /batterij-berekenen: 4,5 kWh bruikbaar, 95% rendement
+    // per richting, laden in twee uur. Eerst de goedkoopste twee uur, later de duurste twee.
+    const blok = (i) => (uren[i] + uren[i + 1]) / 2;
+    let best = 0;
+    for (let i = 0; i + 1 < uren.length; i++) {
+      for (let j = i + 2; j + 1 < uren.length; j++) {
+        const w = 4.5 * 0.95 * blok(j) - (4.5 / 0.95) * blok(i);
+        if (w > best) best = w;
+      }
+    }
+    return { spread, euro: best / 100 };
+  }
+
+  function renderToolTips() {
+    const el = document.getElementById("tool-tips");
+    if (!el) return;
+    const p = state.profile || {};
+    const b = batterijVandaag();
+    const verschil = b && b.spread >= 5 ? `Vandaag zit er ${fmtNum(b.spread, 0)} ct tussen het goedkoopste en het duurste uur.` : "";
+    const regels = [];
+    if (p.solar) {
+      const voor2027 = new Date() < new Date(2027, 0, 1);
+      regels.push(["salderen", "/salderen-berekenen",
+        voor2027 ? "Op 1 januari 2027 stopt salderen." : "Sinds 1 januari is salderen gestopt.",
+        "Zie wat dat jou per jaar kost"]);
+    }
+    if (p.ev) {
+      regels.push(["ere", "/ere-vergelijken", "Laad je je auto thuis? Daar krijg je ERE-certificaten voor.",
+        "Vergelijk wat de inboekers betalen"]);
+    }
+    if (p.battery) {
+      regels.push(["batterij", "/batterij-berekenen", verschil || "Haal je genoeg uit je thuisbatterij?",
+        "Zie wat je batterij per jaar oplevert"]);
+    }
+    if (!regels.length && verschil && b.euro >= 0.1) {
+      const euro = "€ " + fmtNum(b.euro, 2);
+      regels.push(["batterij", "/batterij-berekenen",
+        `${verschil} Een thuisbatterij van 5 kWh haalt daar met een dynamisch contract ongeveer ${euro} uit.`,
+        "Reken het door voor jouw huis"]);
+    }
+    if (!regels.length) { el.hidden = true; el.innerHTML = ""; return; }
+    el.innerHTML = regels.slice(0, 2).map(([tip, href, tekst, link]) =>
+      `<p class="tool-tip">${tekst} <a href="${href}" data-tip="${tip}">${link} <span aria-hidden="true">→</span></a></p>`
+    ).join("");
+    el.hidden = false;
   }
 
   function renderModeBadges() {
@@ -2205,6 +2265,24 @@
         renderAll();
       });
     });
+
+    // Rekentool-tips: tel per tip hoe vaak iemand doorklikt (GoatCounter via /api/klik,
+    // zonder cookies of invoer). Eén keer per tip per paginabezoek.
+    const toolTips = document.getElementById("tool-tips");
+    if (toolTips) {
+      const geteld = {};
+      toolTips.addEventListener("click", (e) => {
+        const a = e.target.closest && e.target.closest("a[data-tip]");
+        if (!a) return;
+        const naam = "tip-" + a.dataset.tip + (profileEmpty() ? "" : "-profiel");
+        if (geteld[naam]) return;
+        geteld[naam] = true;
+        try {
+          fetch("/api/klik", { method: "POST", keepalive: true,
+            body: JSON.stringify({ e: naam, t: "Tip onder nu-kaart: " + a.dataset.tip }) }).catch(() => {});
+        } catch (err) {}
+      });
+    }
 
     // Aanbiederstabel op de home: top 8 ↔ alles
     const suppliersMoreBtn = document.getElementById("suppliers-more");

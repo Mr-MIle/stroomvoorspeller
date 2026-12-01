@@ -17,7 +17,7 @@ const API = 'https://stroomvoorspeller.goatcounter.com/api/v0/count';
 
 // Alleen eigen eventnamen; de rest weigeren we, zodat niemand rommel in de
 // statistieken kan schieten.
-const TOEGESTAAN = /^(bp-[a-z0-9-]{1,60}|rekentool-[a-z0-9-]{1,30}|interesse-[a-z0-9-]{1,30})$/;
+const TOEGESTAAN = /^(bp-[a-z0-9-]{1,60}|rekentool-[a-z0-9-]{1,30}|interesse-[a-z0-9-]{1,30}|tip-[a-z0-9-]{1,30})$/;
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {

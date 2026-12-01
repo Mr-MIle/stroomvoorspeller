@@ -298,6 +298,14 @@
           <span class="hero-lint-context">Nog geen dynamisch contract?</span>
           <a href="/dynamisch-berekenen">Check of het bij je past <span aria-hidden="true">→</span></a>
         </nav>
+        <!-- Rekentool-tips (dec 2026): regels uit renderToolTips() in app.js. Zonder 'Mijn situatie'
+             wat een batterij vandaag uit het prijsverschil haalt, met situatie de passende tool. -->
+        <style>
+        .tool-tips{margin:2px 0 6px}
+        .tool-tip{margin:4px 0;font-size:.88rem;line-height:1.45;color:var(--c-text-soft)}
+        .tool-tip a{color:var(--c-brand);font-weight:600;white-space:nowrap}
+        </style>
+        <div id="tool-tips" class="tool-tips" hidden></div>
 
         <!-- Scroll-nudge: subtiele ↓ richting grafiek, alleen mobiel (#61) -->
         <div class="scroll-nudge" aria-hidden="true">

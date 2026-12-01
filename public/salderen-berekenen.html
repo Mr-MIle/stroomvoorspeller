@@ -48,6 +48,9 @@ h1{font-size:1.6rem;margin:.2em 0 .1em}
 .grid>*{min-width:0}
 .naar-invoer{display:none;margin:8px 0 0;font-size:.9rem;font-weight:600}
 @media(max-width:820px){.grid{grid-template-columns:1fr}.uitkomst-kol{order:-1}.naar-invoer{display:block}}
+.gedeeld-note{margin:10px 0 0;font-size:.88rem;line-height:1.45;background:var(--c-bg);border:1px solid var(--c-border);border-radius:var(--radius-sm);padding:8px 12px}
+.gedeeld-note a{font-weight:600}
+.gedeeld-note:not([hidden]) + .naar-invoer{display:none}
 .field{margin-bottom:15px}
 .field label,.field .lbl{display:block;font-weight:600;font-size:.88rem;margin-bottom:5px}
 .field .hint{font-weight:400;color:var(--c-text-mute);font-size:.78rem}
@@ -189,6 +192,7 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
     <div class="uitkomst-kol">
       <div class="card" aria-live="polite">
         <p class="uitkomst" id="uitkomst"><!-- BUILD:UITKOMST:START -->Zonder saldering betaal je<span class="groot">&euro;368 per jaar meer</span><span class="per-maand">Dat is ongeveer &euro;31 per maand.</span><!-- BUILD:UITKOMST:END --></p>
+        <p class="gedeeld-note" id="gedeeldNote" hidden>Dit is de uitkomst van iemand die de link met je deelde. <a href="#form">Vul je eigen situatie in &#8595;</a></p>
         <p class="naar-invoer"><a href="#form">Vul je eigen situatie in &#8595;</a></p>
         <p class="uitleg" id="uitleg"><!-- BUILD:UITLEG:START -->Je panelen leveren ongeveer 2.072 kWh terug. Tot en met 2026 streep je daarvan 1.472 kWh weg tegen de stroom die je van het net haalt, en die zijn dan 30,0 ct per kWh waard. Vanaf 2027 krijg je voor elke teruggeleverde kWh 5,0 ct. Over de 600 kWh die je meer teruglevert dan je afneemt, krijg je ook nu al alleen de terugleververgoeding.<!-- BUILD:UITLEG:END --></p>
         <div class="table-wrap">
@@ -196,6 +200,7 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
         </div>
         <p class="muted kleine" style="margin-top:10px">Alleen de stroom zelf, met belasting en btw. Vastrecht, netbeheer en de vermindering energiebelasting blijven in 2027 gelijk en staan er niet in. Een min-bedrag betekent dat je over het jaar geld terugkrijgt.</p>
         <p class="check" id="check">Klopt dit met je jaarafrekening? Daar staan je afname en teruglevering. Wijken die veel af van de tabel, pas dan je verbruik of je opwek aan.</p>
+        <div class="deel-uitkomst" data-deel-tool="salderen"></div>
       </div>
 
       <div class="card">
@@ -265,6 +270,7 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
   <script src="/tel.js" data-tool="salderen" defer></script>
   <script src="/dyn-model.js"></script>
   <script src="/salderen-model.js"></script>
+  <script src="/deel-uitkomst.js" defer></script>
   <script>
 (function(){
   "use strict";
@@ -356,9 +362,54 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
     };
   }
   var VELDEN=['panelen','opwek','verbruik','evKwh','hpKwh','prijs','terug'];
+
+  // ---------- invoer in het adres, zodat je een uitkomst kunt delen ----------
+  // Korte sleutels; alleen wat afwijkt van de standaard. Gaat nooit naar een server.
+  var URL_VELD={pan:'panelen',opw:'opwek',vb:'verbruik',prijs:'prijs',terug:'terug'};
+  var STANDAARD={};
+  VELDEN.forEach(function(id){ STANDAARD[id]=$(id).value; });
+  function schrijfUrl(){
+    var q=new URLSearchParams(), k;
+    if(keuze.contract!=='vast') q.set('c',keuze.contract);
+    for(k in URL_VELD){
+      var id=URL_VELD[k], x=$(id).value;
+      if(keuze.contract==='dyn' && (id==='prijs'||id==='terug')) continue;
+      if(x!=='' && x!==STANDAARD[id]) q.set(k,x);
+    }
+    if(keuze.profiel!=='avond') q.set('prof',keuze.profiel);
+    if($('qEv').checked) q.set('ev',$('evKwh').value||'0');
+    if($('qWp').checked) q.set('wp',$('hpKwh').value||'0');
+    if(keuze.contract==='dyn' && $('aanbieder').value && $('aanbieder').value!=='average') q.set('lev',$('aanbieder').value);
+    var s=q.toString();
+    try{ history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash); }catch(e){}
+  }
+  function leesUrl(){
+    var q=new URLSearchParams(location.search), k, gelezen=false;
+    var getal=/^-?\d+([.,]\d+)?$/;
+    for(k in URL_VELD){
+      if(q.has(k) && getal.test(q.get(k))){ $(URL_VELD[k]).value=q.get(k).replace(',','.'); gelezen=true; }
+    }
+    if(q.get('c')==='dyn'){ zetSeg('contract','contract','dyn'); $('aanbieder').setAttribute('data-bewaard','average'); gelezen=true; }
+    if(q.get('prof')==='dag'){ zetSeg('profiel','profiel','dag'); gelezen=true; }
+    if(q.has('ev')){ $('qEv').checked=true; if(getal.test(q.get('ev'))) $('evKwh').value=q.get('ev').replace(',','.'); gelezen=true; }
+    if(q.has('wp')){ $('qWp').checked=true; if(getal.test(q.get('wp'))) $('hpKwh').value=q.get('wp').replace(',','.'); gelezen=true; }
+    if(/^[a-z0-9_-]{1,40}$/.test(q.get('lev')||'')){ $('aanbieder').setAttribute('data-bewaard',q.get('lev')); gelezen=true; }
+    toonExtra();
+    return gelezen;
+  }
+  // deeltekst voor deel-uitkomst.js, uit de laatste berekening
+  var laatsteVerschil=null;
+  window.svDeelTekst=function(){
+    if(laatsteVerschil!=null && laatsteVerschil>=0.5)
+      return 'Zonder saldering betaal ik vanaf 2027 ongeveer '+eur(laatsteVerschil)+' per jaar meer voor stroom. Wat kost het jou?';
+    return 'Wat kost het einde van salderen jou? Reken het uit met je eigen zonnepanelen:';
+  };
+  function eigenInvoer(){ $('gedeeldNote').hidden=true; }
+
   function bewaar(){
+    eigenInvoer(); schrijfUrl();
     try{
-      var o={contract:keuze.contract,profiel:keuze.profiel,ev:$('qEv').checked,wp:$('qWp').checked,aanbieder:$('aanbieder').value};
+      var o={q:location.search,contract:keuze.contract,profiel:keuze.profiel,ev:$('qEv').checked,wp:$('qWp').checked,aanbieder:$('aanbieder').value};
       VELDEN.forEach(function(id){ o[id]=$(id).value; });
       localStorage.setItem(OPSLAG,JSON.stringify(o));
     }catch(e){}
@@ -400,8 +451,10 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
   var klaar=false;
   function render(){
     if(!klaar) return;
+    schrijfUrl();
     var p=params(), c=p.contract;
     if(c.soort==='dyn') aanbiederInfo(c);
+    laatsteVerschil=null;
     if(p.panelen<=0){
       $('uitkomst').innerHTML='Zonder zonnepanelen<span class="groot">verandert er niets</span><span class="per-maand">Het einde van salderen raakt alleen wie stroom teruglevert.</span>';
       $('uitleg').textContent='Vul het aantal panelen of je opwek in om te zien wat het jou kost.';
@@ -410,6 +463,7 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
       return;
     }
     var r=SM.bereken(p), o=SM.opties(p,r), v=r.verschil;
+    laatsteVerschil=v;
     if(v>=0.5){
       $('uitkomst').innerHTML='Zonder saldering betaal je<span class="groot">'+eur(v)+' per jaar meer</span><span class="per-maand">Dat is ongeveer '+eur(v/12)+' per maand.</span>';
     } else {
@@ -469,7 +523,11 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
   $('opties').addEventListener('click',function(e){
     var a=e.target.closest&&e.target.closest('a[data-tel]'); if(a) tel(a.getAttribute('data-tel'));
   });
-  herstel();
+  // een gedeelde link gaat voor je bewaarde invoer; herlaad je je eigen adres, dan is het geen gedeelde link
+  var eigenAdres=false;
+  try{ eigenAdres=(JSON.parse(localStorage.getItem(OPSLAG)||'null')||{}).q===location.search; }catch(e){}
+  var vanLink=location.search.length>1 && leesUrl() && !eigenAdres;
+  if(vanLink) $('gedeeldNote').hidden=false; else if(location.search.length<=1) herstel();
 
   var cfgP=fetch('/data/config.json',{cache:'no-cache'}).then(function(r){ return r.ok?r.json():null; }).then(function(c){ if(c) vulAanbieders(c); }).catch(function(){});
   Promise.all([cfgP].concat(MONTHS.map(function(o){ return loadMonth(o.y,o.m); }))).then(function(res){
@@ -481,6 +539,7 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
       ? '<b>Echte prijzen.</b> Gerekend met de uurprijzen van '+periode+'. Je verbruik en zonopwek zijn een schatting.'
       : '<b>Niet alle maanden geladen.</b> '+ok+' van de 12 maanden kwamen binnen; de rest vullen we met een gemiddelde prijs. Herlaad de pagina voor een scherpere uitkomst.';
     klaar=true;
+    if(vanLink) tel('salderen-via-link');
     render();
   });
 })();
