@@ -382,11 +382,11 @@
         "gecontroleerd": "2026-09-30"
       },
       "teruglevering": {
-        "opslag_per_kwh": 0.0,
+        "opslag_per_kwh": 0,
         "methode": "geen",
-        "uitleg": "Kale uurprijs, niets erbij en niets eraf.",
-        "bron": "Zonneplan-vergelijking dynamische contracten (30 mrt 2026) + keuze.nl 'drie smaken' (19 jun 2026)",
-        "verified": "2026-09-21"
+        "uitleg": "Binnen de saldering krijg je per teruggeleverde kWh de beursprijs plus belastingen en inkoopvergoeding; over een jaaroverschot alleen de beursprijs. Geen verkoopvergoeding op de supportpagina.",
+        "bron": "support.energyzero.nl 'Welke terugleververgoeding ontvang ik?' (gelezen 2 dec 2026). Let op: het kenniscentrum-artikel over salderen noemt in algemene zin 'beursprijs min de verkoopvergoeding' voor een overschot.",
+        "verified": "2026-12-02"
       }
     },
     {
@@ -420,7 +420,11 @@
           "gecontroleerd": "2026-09-30"
         },
         "batterij": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "de ANWB-webwinkel verkoopt batterijen die zelf op de prijs laden; ANWB Energie stuurt ze niet aan",
+          "herkomst": "aanbieder",
+          "bron": "anwb.nl/energie/thuisbatterij-zonnepanelen",
+          "gecontroleerd": "2026-12-03"
         },
         "kwartier": {
           "status": "nee",
@@ -430,7 +434,11 @@
           "gecontroleerd": "2026-09-30"
         },
         "api": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen openbare API voor klanten gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         }
       },
       "stroometiket": {
@@ -441,11 +449,11 @@
         "gecontroleerd": "2026-12-02"
       },
       "teruglevering": {
-        "opslag_per_kwh": 0.0,
+        "opslag_per_kwh": 0,
         "methode": "geen",
-        "uitleg": "Kale uurprijs, niets erbij en niets eraf.",
-        "bron": "Zonneplan-vergelijking dynamische contracten (30 mrt 2026) + keuze.nl 'drie smaken' (19 jun 2026)",
-        "verified": "2026-09-21"
+        "uitleg": "Bij ANWB Energie betaal je geen aparte terugleverkosten; je krijgt de marktprijs.",
+        "bron": "anwb.nl/energie/terugleverkosten-met-zonnepanelen (gelezen 2 dec 2026)",
+        "verified": "2026-12-02"
       }
     },
     {
@@ -471,10 +479,19 @@
       "omschrijving": "Je kiest zelf van welke Nederlandse producent je stroom komt. App met verbruik en herkomst.",
       "kenmerken": {
         "ev": {
-          "status": "onbekend"
+          "status": "ja",
+          "hoe": "laden op de goedkoopste uren; per laadsessie kies je of je meedoet",
+          "voorwaarde": "alleen met een dynamisch contract van Vandebron",
+          "herkomst": "aanbieder",
+          "bron": "vandebron.nl/elektrisch-rijden/slim-laden",
+          "gecontroleerd": "2026-12-03"
         },
         "batterij": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "Vandebron noemt thuisbatterijen als een latere koppeling van zijn energiemanagementsysteem",
+          "herkomst": "aanbieder",
+          "bron": "vandebron.nl/blog/wat-is-home-energy-management-systeem",
+          "gecontroleerd": "2026-12-03"
         },
         "kwartier": {
           "status": "nee",
@@ -484,7 +501,11 @@
           "gecontroleerd": "2026-09-30"
         },
         "api": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen openbare API voor klanten gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         }
       },
       "stroometiket": {
@@ -497,9 +518,10 @@
       "teruglevering": {
         "opslag_per_kwh": -0.0136,
         "methode": "jaaroverschot",
-        "uitleg": "Verkoopvergoeding, alleen over het jaaroverschot.",
-        "bron": "Zonneplan-vergelijking dynamische contracten (30 mrt 2026) + keuze.nl 'drie smaken' (19 jun 2026)",
-        "verified": "2026-09-21"
+        "uitleg": "Boven het saldeerplafond krijg je de marktprijs min een verkoopvergoeding. Het bedrag vonden we niet op de site.",
+        "herkomst": "tweede_bron",
+        "bron": "Werkwijze: vandebron.nl, uitleg dynamisch contract (gelezen 2 dec 2026). Bedrag: Zonneplan-vergelijking dynamische contracten (30 mrt 2026) + keuze.nl 'drie smaken' (19 jun 2026)",
+        "verified": "2026-12-02"
       }
     },
     {
@@ -548,7 +570,11 @@
           "gecontroleerd": "2026-09-30"
         },
         "api": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen openbare API voor klanten gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         }
       },
       "stroometiket": {
@@ -596,10 +622,19 @@
       "omschrijving": "Kleine leverancier met een eenvoudige app voor prijzen en verbruik.",
       "kenmerken": {
         "ev": {
-          "status": "onbekend"
+          "status": "ja",
+          "hoe": "easyLaden: via de auto of een ondersteunde laadpaal, gepland op kwartierprijzen (software van ev.energy)",
+          "voorwaarde": "bij sommige automerken alleen met een betaald abonnement van de fabrikant",
+          "herkomst": "aanbieder",
+          "bron": "easyenergy.com/klantenservice/easyladen",
+          "gecontroleerd": "2026-12-03"
         },
         "batterij": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "de app leest een deel van de thuisbatterijen uit; actief aansturen breidt easyEnergy stap voor stap uit",
+          "herkomst": "aanbieder",
+          "bron": "community.easyenergy.com (Sparky en de easyEnergy-app)",
+          "gecontroleerd": "2026-12-03"
         },
         "kwartier": {
           "status": "ja",
@@ -609,7 +644,11 @@
           "gecontroleerd": "2026-09-30"
         },
         "api": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen openbare API voor klanten gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         }
       },
       "stroometiket": {
@@ -620,11 +659,11 @@
         "gecontroleerd": "2026-12-02"
       },
       "teruglevering": {
-        "opslag_per_kwh": -0.0218,
-        "methode": "per_kwh",
-        "uitleg": "Verkoopvergoeding over elke teruggeleverde kWh.",
-        "bron": "Zonneplan-vergelijking dynamische contracten (30 mrt 2026) + keuze.nl 'drie smaken' (19 jun 2026)",
-        "verified": "2026-09-21"
+        "opslag_per_kwh": 0,
+        "methode": "geen",
+        "uitleg": "easyEnergy rekent geen terugleveropslag: je krijgt de beursprijs van het kwartier. De inkoopvergoeding (2,178 ct incl. btw) betaal je alleen over wat je per maand netto afneemt. Dat laatste rekenen wij niet mee, dus voor easyEnergy is de schatting iets te hoog.",
+        "bron": "easyenergy.com/terugleveren-dynamische-energie (\"Geen terugleveropslag\") + easyenergy.com/dynamische-energie/prijzen (gelezen 2 dec 2026). Tot 2 dec 2026 stond hier een verkoopvergoeding van 2,18 ct uit een tweede bron; dat was de inkoopvergoeding.",
+        "verified": "2026-12-02"
       }
     },
     {
@@ -673,7 +712,11 @@
           "gecontroleerd": "2026-09-30"
         },
         "api": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen openbare API voor klanten gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         }
       },
       "stroometiket": {
@@ -721,10 +764,18 @@
       "omschrijving": "Onderdeel van Budget Thuis, dat ook internet en mobiel levert. App met de prijzen van morgen en je uurverbruik.",
       "kenmerken": {
         "ev": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen dienst voor slim laden gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         },
         "batterij": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "Budget Thuis verkoopt een eigen kleine thuisbatterij die zelf op de prijs laadt; dat het energiecontract daar iets aan stuurt, staat er niet bij",
+          "herkomst": "aanbieder",
+          "bron": "budgetthuis.nl/energie/thuisbatterij",
+          "gecontroleerd": "2026-12-03"
         },
         "kwartier": {
           "status": "nee",
@@ -734,7 +785,11 @@
           "gecontroleerd": "2026-09-30"
         },
         "api": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen openbare API voor klanten gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         }
       },
       "stroometiket": {
@@ -745,11 +800,19 @@
         "gecontroleerd": "2026-09-30"
       },
       "teruglevering": {
-        "opslag_per_kwh": 0.0,
+        "opslag_per_kwh": 0,
         "methode": "geen",
-        "uitleg": "Kale uurprijs, niets erbij en niets eraf.",
-        "bron": "Zonneplan-vergelijking dynamische contracten (30 mrt 2026) + keuze.nl 'drie smaken' (19 jun 2026)",
-        "verified": "2026-09-21"
+        "bonus": {
+          "naam": "ZonneBonus (vanaf 2027)",
+          "pct": 0.3,
+          "venster": "zonsopkomst tot zonsondergang",
+          "max_kwh": 5000,
+          "geldt_voor_batterij": null,
+          "eis": "Bonus over de beursprijs tot €0,20 per kWh (dus hoogstens 6 ct), niet bij een prijs van €0 of lager"
+        },
+        "uitleg": "Budget Energie rekent op dynamisch geen terugleverkosten. Vanaf 1 januari 2027 krijg je overdag 30% ZonneBonus bovenop de beursprijs, over de eerste 5.000 kWh per leveringsjaar.",
+        "bron": "budgetthuis.nl/energie/ZonneBonus (gelezen 2 dec 2026)",
+        "verified": "2026-12-02"
       }
     },
     {
@@ -797,7 +860,11 @@
           "gecontroleerd": "2026-09-30"
         },
         "api": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen openbare API voor klanten gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         }
       },
       "stroometiket": {
@@ -810,9 +877,10 @@
       "teruglevering": {
         "opslag_per_kwh": -0.0292,
         "methode": "jaaroverschot",
-        "uitleg": "Verkoopvergoeding, alleen over het jaaroverschot.",
-        "bron": "Zonneplan-vergelijking dynamische contracten (30 mrt 2026) + keuze.nl 'drie smaken' (19 jun 2026)",
-        "verified": "2026-09-21"
+        "uitleg": "Eneco rekent een verkoopvergoeding incl. btw: in 2026 over je jaaroverschot, vanaf 2027 over alle teruglevering. Het bedrag staat alleen in de app.",
+        "herkomst": "tweede_bron",
+        "bron": "Werkwijze: eneco.nl, uitleg verkoopvergoeding dynamisch (gelezen 2 dec 2026). Bedrag: Zonneplan-vergelijking dynamische contracten (30 mrt 2026) + keuze.nl 'drie smaken' (19 jun 2026)",
+        "verified": "2026-12-02"
       }
     },
     {
@@ -837,10 +905,18 @@
       "omschrijving": "Coöperatie van lokale energiecoöperaties, zonder winstoogmerk.",
       "kenmerken": {
         "ev": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen dienst voor slim laden gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         },
         "batterij": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen aansturing van thuisbatterijen gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         },
         "kwartier": {
           "status": "ja",
@@ -850,7 +926,11 @@
           "gecontroleerd": "2026-12-02"
         },
         "api": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen openbare API voor klanten gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         }
       },
       "stroometiket": {
@@ -898,7 +978,11 @@
           "gecontroleerd": "2026-09-30"
         },
         "batterij": {
-          "status": "onbekend"
+          "status": "nee",
+          "noot": "Vattenfall biedt actieve aansturing van je batterij nog niet aan",
+          "herkomst": "aanbieder",
+          "bron": "vattenfall.nl/thuisbatterij/dynamisch-energiecontract",
+          "gecontroleerd": "2026-12-03"
         },
         "kwartier": {
           "status": "nee",
@@ -908,7 +992,11 @@
           "gecontroleerd": "2026-09-30"
         },
         "api": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen openbare API voor klanten gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         }
       },
       "stroometiket": {
@@ -949,10 +1037,18 @@
       "let_op": "Levert alleen stroom, geen gas.",
       "kenmerken": {
         "ev": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "Slim Laden in de Coolblue-app stuurt een laadpaal van Coolblue op een laadschema dat je zelf instelt; dat Coolblue op de prijs stuurt, staat er niet bij",
+          "herkomst": "aanbieder",
+          "bron": "coolblue.nl/energiecontracten/advies/coolblue-energie-in-de-coolblue-app",
+          "gecontroleerd": "2026-12-03"
         },
         "batterij": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen aansturing van thuisbatterijen gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         },
         "kwartier": {
           "status": "ja",
@@ -962,7 +1058,11 @@
           "gecontroleerd": "2026-09-30"
         },
         "api": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen openbare API voor klanten gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         }
       },
       "stroometiket": {
@@ -973,11 +1073,11 @@
         "gecontroleerd": "2026-12-02"
       },
       "teruglevering": {
-        "opslag_per_kwh": 0.0,
-        "methode": "geen",
-        "uitleg": "Kale uurprijs, niets erbij en niets eraf.",
-        "bron": "Zonneplan-vergelijking dynamische contracten (30 mrt 2026) + keuze.nl 'drie smaken' (19 jun 2026)",
-        "verified": "2026-09-21"
+        "opslag_per_kwh": -0.01877,
+        "methode": "per_kwh",
+        "uitleg": "Coolblue rekent op dynamisch geen terugleverkosten, maar volgens de eigen veelgestelde vragen krijg je voor teruglevering het kwartiertarief min de inkoopvergoeding (1,88 ct excl. btw). Of dat binnen de saldering terugkomt, staat er niet bij; wij rekenen het over elke kWh.",
+        "bron": "coolblue.nl/energiecontracten/dynamische-energie, vraag 'Ik heb zonnepanelen. Hoe werkt dat bij een dynamisch energiecontract?' (gelezen 2 dec 2026)",
+        "verified": "2026-12-02"
       }
     },
     {
@@ -1006,10 +1106,18 @@
       },
       "kenmerken": {
         "ev": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen dienst voor slim laden gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         },
         "batterij": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "Pure verkoopt thuisbatterijen waarvan de eigen software kiest wanneer ze laden; dat Pure ze aanstuurt, staat er niet bij",
+          "herkomst": "aanbieder",
+          "bron": "pure-energie.nl/zelfconsumptie/slimme-thuisbatterij",
+          "gecontroleerd": "2026-12-03"
         },
         "kwartier": {
           "status": "nee",
@@ -1019,7 +1127,11 @@
           "gecontroleerd": "2026-12-02"
         },
         "api": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen openbare API voor klanten gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         }
       },
       "stroometiket": {
@@ -1032,9 +1144,10 @@
       "teruglevering": {
         "opslag_per_kwh": -0.037,
         "methode": "per_kwh",
-        "uitleg": "Hoogste verkoopvergoeding van het veld, over elke teruggeleverde kWh.",
-        "bron": "Zonneplan-vergelijking dynamische contracten (30 mrt 2026) + keuze.nl 'drie smaken' (19 jun 2026)",
-        "verified": "2026-09-21"
+        "uitleg": "Pure Energie rekent een verkoopvergoeding per kWh over wat je per uur netto teruglevert. Het bedrag staat alleen in de app.",
+        "herkomst": "tweede_bron",
+        "bron": "Werkwijze: pure-energie.nl, uitleg dynamisch contract (gelezen 2 dec 2026). Bedrag: Zonneplan-vergelijking dynamische contracten (30 mrt 2026) + keuze.nl 'drie smaken' (19 jun 2026)",
+        "verified": "2026-12-02"
       }
     },
     {
@@ -1081,7 +1194,11 @@
           "gecontroleerd": "2026-09-30"
         },
         "api": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen openbare API voor klanten gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         }
       },
       "stroometiket": {
@@ -1094,9 +1211,10 @@
       "teruglevering": {
         "opslag_per_kwh": -0.0253,
         "methode": "jaaroverschot",
-        "uitleg": "Verkoopvergoeding, alleen over het jaaroverschot.",
-        "bron": "Zonneplan-vergelijking dynamische contracten (30 mrt 2026) + keuze.nl 'drie smaken' (19 jun 2026)",
-        "verified": "2026-09-21"
+        "uitleg": "Essent rekent een verkoopvergoeding alleen over het terugleveroverschot. Het bedrag staat in de leveringsovereenkomst, niet op de site.",
+        "herkomst": "tweede_bron",
+        "bron": "Werkwijze: essent.nl productvoorwaarden Dynamisch 202601 (pdf, gelezen 2 dec 2026). Bedrag: Zonneplan-vergelijking dynamische contracten (30 mrt 2026) + keuze.nl 'drie smaken' (19 jun 2026)",
+        "verified": "2026-12-02"
       }
     },
     {
@@ -1121,10 +1239,18 @@
       "omschrijving": "Gevestigde leverancier van groene stroom met een eigen app.",
       "kenmerken": {
         "ev": {
-          "status": "onbekend"
+          "status": "nee",
+          "noot": "Slim Laden van Greenchoice werkt nog niet met een dynamisch contract; Greenchoice werkt eraan",
+          "herkomst": "aanbieder",
+          "bron": "greenchoice.nl/mobiliteit/slim-laden",
+          "gecontroleerd": "2026-12-03"
         },
         "batterij": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "Greenchoice verkoopt thuisbatterijen met aansturing via een app; dat die op de dynamische prijs stuurt, staat er niet bij",
+          "herkomst": "aanbieder",
+          "bron": "greenchoice.nl/thuisbatterij",
+          "gecontroleerd": "2026-12-03"
         },
         "kwartier": {
           "status": "onbekend",
@@ -1134,7 +1260,11 @@
           "gecontroleerd": "2026-09-30"
         },
         "api": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen openbare API voor klanten gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         }
       },
       "stroometiket": {
@@ -1145,11 +1275,12 @@
         "gecontroleerd": "2026-09-30"
       },
       "teruglevering": {
-        "opslag_per_kwh": 0.0,
-        "methode": "geen",
-        "uitleg": "Geen terugleverkosten op dynamisch, bevestigd juni 2026.",
-        "bron": "energievergelijk-lijst jan 2026, bevestigd juni 2026",
-        "verified": "2026-09-21"
+        "opslag_per_kwh": -0.02,
+        "methode": "per_kwh",
+        "uitleg": "Greenchoice rekent op dynamisch een verkoopvergoeding: een vast bedrag per teruggeleverde kWh. Het bedrag staat niet op de site; hier een aanname gelijk aan het veld.",
+        "voorlopig": true,
+        "bron": "greenchoice.nl/stroom-en-gas/dynamisch-energiecontract (kop 'Verkoopvergoeding voor klanten met zonnepanelen', gelezen 2 dec 2026). Tot 2 dec 2026 stond hier 'geen terugleverkosten' uit een tweede bron.",
+        "verified": "2026-12-02"
       }
     },
     {
@@ -1174,10 +1305,19 @@
       "omschrijving": "Grote internationale leverancier met een dynamisch contract.",
       "kenmerken": {
         "ev": {
-          "status": "onbekend"
+          "status": "ja",
+          "hoe": "Slim Laden in de ENGIE-app, gekoppeld aan je auto",
+          "voorwaarde": "eigen laadpaal en een geschikte auto",
+          "herkomst": "aanbieder",
+          "bron": "engie.nl/product-advies/slim-laden",
+          "gecontroleerd": "2026-12-03"
         },
         "batterij": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen aansturing van thuisbatterijen gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         },
         "kwartier": {
           "status": "nee",
@@ -1187,7 +1327,11 @@
           "gecontroleerd": "2026-09-30"
         },
         "api": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen openbare API voor klanten gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         }
       },
       "stroometiket": {
@@ -1227,31 +1371,48 @@
       "omschrijving": "Coöperatie met stroom uit lokale projecten, vooral in Noord-Nederland.",
       "kenmerken": {
         "ev": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen dienst voor slim laden gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         },
         "batterij": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen aansturing van thuisbatterijen gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         },
         "kwartier": {
           "status": "nee",
-          "hoe": "prijs per uur",
-          "herkomst": "tweede_bron",
-          "bron": "jeroen.nl/dynamische-energie/aanbieders (30 sep 2026)",
-          "gecontroleerd": "2026-09-30"
+          "hoe": "prijs per uur (gemiddelde van de vier kwartieren)",
+          "herkomst": "aanbieder",
+          "bron": "energie.vanons.org/vernieuwd-dynamisch-contract (\"Voorlopig hanteren wij voor ons dynamische contract uurprijzen\")",
+          "gecontroleerd": "2026-12-03"
         },
         "api": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen openbare API voor klanten gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         }
       },
       "stroometiket": {
-        "status": "onbekend"
+        "status": "ja",
+        "tekst": "100% uit Nederland: 93% zon, 7% wind (2025)",
+        "herkomst": "aanbieder",
+        "bron": "energie.vanons.org/stroom-gas/stroometiket (stroometiket 2025)",
+        "gecontroleerd": "2026-12-03"
       },
       "teruglevering": {
-        "opslag_per_kwh": 0.0,
-        "methode": "geen",
-        "uitleg": "Geen terugleverkosten op dynamisch, bevestigd juni 2026.",
-        "bron": "energievergelijk-lijst jan 2026, bevestigd juni 2026",
-        "verified": "2026-09-21"
+        "opslag_per_kwh": -0.02,
+        "methode": "per_kwh",
+        "uitleg": "Energie VanOns rekent op dynamisch geen vaste terugleverkosten, maar haalt een vergoeding voor de verkoop van je stroom van de marktprijs af. Het bedrag staat niet op de site; hier een aanname gelijk aan het veld.",
+        "voorlopig": true,
+        "bron": "energie.vanons.org/vernieuwd-dynamisch-contract (vraag 'Moet ik ook vaste terugleverkosten betalen?', gelezen 2 dec 2026). Tot 2 dec 2026 stond hier 'geen terugleverkosten' uit een tweede bron.",
+        "verified": "2026-12-02"
       }
     },
     {
@@ -1276,10 +1437,18 @@
       "omschrijving": "Leverancier van vaste en dynamische contracten met een app voor je verbruik.",
       "kenmerken": {
         "ev": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen dienst voor slim laden gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         },
         "batterij": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen aansturing van thuisbatterijen gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         },
         "kwartier": {
           "status": "nee",
@@ -1289,18 +1458,27 @@
           "gecontroleerd": "2026-12-02"
         },
         "api": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen openbare API voor klanten gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         }
       },
       "stroometiket": {
-        "status": "onbekend"
+        "status": "ja",
+        "tekst": "100% wind en zon, uit Nederland of elders in Europa, afhankelijk van het product (verdeling in het etiket van 2025 niet leesbaar)",
+        "herkomst": "aanbieder",
+        "bron": "innovaenergie.nl/stroometiket (stroometiket 2025, pdf)",
+        "gecontroleerd": "2026-12-03"
       },
       "teruglevering": {
         "opslag_per_kwh": -0.0306,
         "methode": "per_kwh",
-        "uitleg": "Verkoopvergoeding over elke teruggeleverde kWh.",
-        "bron": "Zonneplan-vergelijking dynamische contracten (30 mrt 2026) + keuze.nl 'drie smaken' (19 jun 2026)",
-        "verified": "2026-09-21"
+        "uitleg": "Innova verrekent per uur alleen het netto resultaat. Over teruglevering betaal je een eigen inkoopvergoeding, hoger dan die voor verbruik; het bedrag staat niet op de site.",
+        "herkomst": "tweede_bron",
+        "bron": "Werkwijze: innovaenergie.nl/dynamisch-energiecontract + klantenservice/termijnnota-uitleg-dynamisch, punt 11 'Service fee (teruglevering)' (gelezen 2 dec 2026). Bedrag: Zonneplan-vergelijking dynamische contracten (30 mrt 2026) + keuze.nl 'drie smaken' (19 jun 2026)",
+        "verified": "2026-12-02"
       }
     },
     {
@@ -1325,10 +1503,18 @@
       "omschrijving": "Dochter van Vattenfall, sinds najaar 2025 gericht op dynamische contracten.",
       "kenmerken": {
         "ev": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen dienst voor slim laden gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         },
         "batterij": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen aansturing van thuisbatterijen gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         },
         "kwartier": {
           "status": "ja",
@@ -1338,7 +1524,11 @@
           "gecontroleerd": "2026-09-30"
         },
         "api": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen openbare API voor klanten gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         }
       },
       "stroometiket": {
@@ -1349,12 +1539,11 @@
         "gecontroleerd": "2026-09-30"
       },
       "teruglevering": {
-        "opslag_per_kwh": -0.02,
+        "opslag_per_kwh": -0.01,
         "methode": "per_kwh",
-        "uitleg": "Powerpeers rekent geen terugleverkosten maar wel een kleine verkoopvergoeding; het bedrag staat alleen op de tarievenkaart in de app.",
-        "voorlopig": true,
-        "bron": "powerpeers.nl/dynamische-energie/terugleverkosten-en-dynamische-energie",
-        "verified": "2026-09-21"
+        "uitleg": "Powerpeers rekent geen terugleverkosten. Voor alle teruggeleverde stroom krijg je de marktprijs min een verkoopvergoeding van €0,01 per kWh. Of dat bedrag incl. of excl. btw is, staat er niet bij.",
+        "bron": "powerpeers.nl/blog salderen-stopt-je-krijgt-meer-met-dynamisch (\"bij ons nu €0,01 per kWh\") + hoe-werkt-salderen-bij-een-dynamisch-energiecontract (gelezen 2 dec 2026)",
+        "verified": "2026-12-02"
       }
     },
     {
@@ -1379,10 +1568,18 @@
       "omschrijving": "Heette tot medio 2026 Vrijopnaam. Levert zonnestroom uit Nederland en verkoopt zonnepanelen in eigen zonneparken (Paneelopnaam).",
       "kenmerken": {
         "ev": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen dienst voor slim laden gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         },
         "batterij": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen aansturing van thuisbatterijen gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         },
         "kwartier": {
           "status": "nee",
@@ -1392,7 +1589,11 @@
           "gecontroleerd": "2026-12-02"
         },
         "api": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen openbare API voor klanten gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         }
       },
       "stroometiket": {
@@ -1428,10 +1629,18 @@
       "omschrijving": "Zeeuwse leverancier. Teruglevering tegen de volle beursprijs, hogere vaste kosten.",
       "kenmerken": {
         "ev": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen dienst voor slim laden gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         },
         "batterij": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen aansturing van thuisbatterijen gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         },
         "kwartier": {
           "status": "nee",
@@ -1441,7 +1650,11 @@
           "gecontroleerd": "2026-12-02"
         },
         "api": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen openbare API voor klanten gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         }
       },
       "stroometiket": {
@@ -1490,7 +1703,11 @@
           "gecontroleerd": "2026-09-30"
         },
         "batterij": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "Energiedirect verkoopt een SolaX-batterij die zelf op dynamische prijzen kan sturen; de Regelneef-app stuurt alleen je auto",
+          "herkomst": "aanbieder",
+          "bron": "energiedirect.nl/thuisbatterij",
+          "gecontroleerd": "2026-12-03"
         },
         "kwartier": {
           "status": "nee",
@@ -1500,18 +1717,37 @@
           "gecontroleerd": "2026-09-30"
         },
         "api": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen openbare API voor klanten gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         }
       },
       "stroometiket": {
-        "status": "onbekend"
+        "status": "ja",
+        "tekst": "100% wind uit Europa (eigen opgave; de cijfers in het etiket van 2025 zijn niet leesbaar)",
+        "herkomst": "aanbieder",
+        "bron": "energiedirect.nl/energie/stroom/groene-stroom + stroometiket 2025 (pdf)",
+        "gecontroleerd": "2026-12-03"
       },
       "teruglevering": {
         "opslag_per_kwh": -0.0205,
         "methode": "jaaroverschot",
-        "uitleg": "Verkoopvergoeding, alleen over het jaaroverschot.",
-        "bron": "Zonneplan-vergelijking dynamische contracten (30 mrt 2026) + keuze.nl 'drie smaken' (19 jun 2026)",
-        "verified": "2026-09-21"
+        "uitleg": "In 2026 krijg je per uur hetzelfde bedrag als je voor afname betaalt; over een jaaroverschot de uurprijs min de verkoopvergoeding. Het bedrag van die vergoeding staat op de jaarrekening, niet op de site.",
+        "herkomst": "tweede_bron",
+        "bron": "Methode: energiedirect.nl/klantenservice/contract/terugleveren-en-salderen (gelezen 2 dec 2026). Bedrag: Zonneplan-vergelijking dynamische contracten (30 mrt 2026) + keuze.nl 'drie smaken' (19 jun 2026)",
+        "verified": "2026-12-02",
+        "per_jaar": {
+          "2027": {
+            "opslag_per_kwh": 0,
+            "methode": "per_kwh",
+            "uitleg": "Vanaf 1 januari 2027 is de verkoopvergoeding €0 per kWh; Energiedirect meldt dat dit kan veranderen.",
+            "herkomst": "aanbieder",
+            "bron": "energiedirect.nl/zonnepanelen/salderen/salderingsregeling-2027 (gelezen 2 dec 2026)",
+            "verified": "2026-12-02"
+          }
+        }
       }
     },
     {
@@ -1537,10 +1773,18 @@
       "let_op": "Bij teruglevering houdt Oxxio ±2,2 ct/kWh (incl. btw) in op de beursprijs.",
       "kenmerken": {
         "ev": {
-          "status": "onbekend"
+          "status": "nee",
+          "noot": "Oxxio biedt geen extra's zoals laadpalen en thuisbatterijen; de app geeft wel een seintje bij heel lage of hoge prijzen",
+          "herkomst": "aanbieder",
+          "bron": "oxxio.nl",
+          "gecontroleerd": "2026-12-03"
         },
         "batterij": {
-          "status": "onbekend"
+          "status": "nee",
+          "noot": "Oxxio biedt geen extra's zoals thuisbatterijen of slimme aansturing",
+          "herkomst": "aanbieder",
+          "bron": "oxxio.nl",
+          "gecontroleerd": "2026-12-03"
         },
         "kwartier": {
           "status": "nee",
@@ -1550,7 +1794,11 @@
           "gecontroleerd": "2026-09-30"
         },
         "api": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen openbare API voor klanten gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         }
       },
       "stroometiket": {
@@ -1596,10 +1844,18 @@
       },
       "kenmerken": {
         "ev": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "Mega schrijft dat het verschillende systemen voor slim laden test; een dienst vonden we niet",
+          "herkomst": "aanbieder",
+          "bron": "mega.nl",
+          "gecontroleerd": "2026-12-03"
         },
         "batterij": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen aansturing van thuisbatterijen gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         },
         "kwartier": {
           "status": "ja",
@@ -1609,7 +1865,11 @@
           "gecontroleerd": "2026-12-02"
         },
         "api": {
-          "status": "onbekend"
+          "status": "onbekend",
+          "noot": "geen openbare API voor klanten gevonden op de eigen site",
+          "herkomst": "aanbieder",
+          "bron": "eigen website, gezocht 3 dec 2026",
+          "gecontroleerd": "2026-12-03"
         }
       },
       "stroometiket": {

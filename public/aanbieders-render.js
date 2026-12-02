@@ -176,7 +176,10 @@
   function herkomstVan(s, veld) {
     if ((veld === "opslag" || veld === "vast") && verouderd(s)) return "nakijken";
     if (s.nakijken && (s.nakijken.veld === veld || (s.nakijken.veld === "tarief" && (veld === "opslag" || veld === "vast")))) return "nakijken";
-    if (veld === "teruglevering") return s.teruglevering && s.teruglevering.voorlopig ? "aanname" : "aanbieder";
+    if (veld === "teruglevering") {
+      var tl = s.teruglevering;
+      return !tl ? "aanbieder" : tl.voorlopig ? "aanname" : (tl.herkomst || "aanbieder");
+    }
     return (s.herkomst && s.herkomst[veld]) || "aanbieder";
   }
   // In de lijst krijgt alleen de uitzondering een teken; in de details altijd.
@@ -224,7 +227,7 @@
       r += " Daarbovenop " + Math.round(t.bonus.pct * 100) + "% " + esc(t.bonus.naam) + " over zonnestroom (" + esc(t.bonus.venster) +
            (t.bonus.max_kwh ? ", tot " + duizend(t.bonus.max_kwh) + " kWh per jaar" : "") + ")" +
            (t.bonus.eis ? "; voorwaarde: " + esc(t.bonus.eis.charAt(0).toLowerCase() + t.bonus.eis.slice(1)) : "") +
-           ". Geldt niet voor stroom uit een thuisbatterij.";
+           "." + (t.bonus.geldt_voor_batterij === false ? " Geldt niet voor stroom uit een thuisbatterij." : "");
     }
     if (t.voorlopig) r += " Dit bedrag maakt de aanbieder niet openbaar; we rekenen met een aanname.";
     return r;
@@ -489,7 +492,7 @@
     }));
     r("Teruglevering", "Zonnebonus", sel.map(function (s) {
       var b = s.teruglevering && s.teruglevering.bonus;
-      return b ? Math.round(b.pct * 100) + "% " + esc(b.naam) + ", niet voor batterijstroom" : "geen";
+      return b ? Math.round(b.pct * 100) + "% " + esc(b.naam) + (b.geldt_voor_batterij === false ? ", niet voor batterijstroom" : "") : "geen";
     }));
     ["ev", "batterij", "kwartier", "api"].forEach(function (fk) {
       r("Slim sturen", KENMERK_LABEL[fk].lang, sel.map(function (s) {
