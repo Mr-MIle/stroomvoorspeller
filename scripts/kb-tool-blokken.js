@@ -43,6 +43,7 @@ const KOPPELING = {
   "dynamisch-of-vast-contract": ["dynamisch", "aanbieders"],
   "eigen-verbruik-zonne-energie": ["batterij", "dynamisch"],
   "elektrische-auto-laden-zonneoverschot": ["ere", "morgen"],
+  "elektrische-auto-winter": ["morgen", "ere"],
   "elektrische-auto-of-benzine-kosten": ["ere", "dynamisch"],
   "energiebelasting-2027": ["dynamisch", "aanbieders"],
   "energiebelasting-vaste-kosten-uitgelegd": ["aanbieders", "dynamisch"],
