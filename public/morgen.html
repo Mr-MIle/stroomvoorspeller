@@ -85,7 +85,7 @@
         "isPartOf": {
           "@id": "https://stroomvoorspeller.nl/#website"
         },
-        "dateModified": "2026-12-03T02:19:12+00:00"
+        "dateModified": "2026-12-03T12:25:53+00:00"
       }
     ]
   }
@@ -261,8 +261,45 @@
 
     <!-- ── Wanneer is stroom morgen het goedkoopst? ── -->
     <!-- STATIC:TOMORROW:START -->
-    <section class="static-prices container">
-      <p>De stroomprijzen voor morgen zijn nog niet gepubliceerd. EPEX Spot maakt ze doorgaans rond 14:00 Nederlandse tijd bekend.</p>
+    <section class="static-prices container is-secondary" aria-labelledby="morgen-cijfers-h2">
+      <h2 id="morgen-cijfers-h2">De prijzen van morgen in cijfers</h2>
+      <p>Morgen (vrijdag 4 december 2026) is de gemiddelde all-in stroomprijs <strong>70,7 ct/kWh</strong>. Het goedkoopste uur is <strong>04:00&ndash;05:00 met 44,1 ct/kWh</strong>, het duurste <strong>16:00&ndash;17:00 met 98,7 ct/kWh</strong>.</p>
+      <details class="static-details" open>
+        <summary>Alle uurprijzen van morgen in een tabel</summary>
+      <div class="static-table-wrap">
+        <table class="static-price-table">
+          <caption>Stroomprijs per uur op vrijdag 4 december 2026</caption>
+          <thead><tr><th scope="col">Uur</th><th scope="col">All-in (ct/kWh)</th><th scope="col">Kale EPEX (ct/kWh)</th></tr></thead>
+          <tbody>
+          <tr><td>00:00&ndash;01:00</td><td class="num">47,9</td><td class="num">28,7</td></tr>
+          <tr><td>01:00&ndash;02:00</td><td class="num">47,2</td><td class="num">28,2</td></tr>
+          <tr><td>02:00&ndash;03:00</td><td class="num">46,6</td><td class="num">27,7</td></tr>
+          <tr><td>03:00&ndash;04:00</td><td class="num">45,7</td><td class="num">26,9</td></tr>
+          <tr><td>04:00&ndash;05:00</td><td class="num">44,1</td><td class="num">25,6</td></tr>
+          <tr><td>05:00&ndash;06:00</td><td class="num">44,6</td><td class="num">26,0</td></tr>
+          <tr><td>06:00&ndash;07:00</td><td class="num">49,5</td><td class="num">30,1</td></tr>
+          <tr><td>07:00&ndash;08:00</td><td class="num">78,9</td><td class="num">54,4</td></tr>
+          <tr><td>08:00&ndash;09:00</td><td class="num">94,0</td><td class="num">66,8</td></tr>
+          <tr><td>09:00&ndash;10:00</td><td class="num">94,1</td><td class="num">66,9</td></tr>
+          <tr><td>10:00&ndash;11:00</td><td class="num">92,5</td><td class="num">65,6</td></tr>
+          <tr><td>11:00&ndash;12:00</td><td class="num">84,1</td><td class="num">58,6</td></tr>
+          <tr><td>12:00&ndash;13:00</td><td class="num">78,8</td><td class="num">54,3</td></tr>
+          <tr><td>13:00&ndash;14:00</td><td class="num">82,9</td><td class="num">57,6</td></tr>
+          <tr><td>14:00&ndash;15:00</td><td class="num">87,2</td><td class="num">61,2</td></tr>
+          <tr><td>15:00&ndash;16:00</td><td class="num">95,9</td><td class="num">68,4</td></tr>
+          <tr><td>16:00&ndash;17:00</td><td class="num">98,7</td><td class="num">70,7</td></tr>
+          <tr><td>17:00&ndash;18:00</td><td class="num">93,6</td><td class="num">66,5</td></tr>
+          <tr><td>18:00&ndash;19:00</td><td class="num">91,6</td><td class="num">64,8</td></tr>
+          <tr><td>19:00&ndash;20:00</td><td class="num">84,0</td><td class="num">58,6</td></tr>
+          <tr><td>20:00&ndash;21:00</td><td class="num">65,4</td><td class="num">43,2</td></tr>
+          <tr><td>21:00&ndash;22:00</td><td class="num">54,3</td><td class="num">34,0</td></tr>
+          <tr><td>22:00&ndash;23:00</td><td class="num">50,1</td><td class="num">30,6</td></tr>
+          <tr><td>23:00&ndash;00:00</td><td class="num">45,8</td><td class="num">27,0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      </details>
+      <p class="static-prices-meta">Bron: EPEX Spot via ENTSO-E Transparency (NL bidding zone). Bijgewerkt op 2026-12-03 12:25 UTC.</p>
     </section>
     <!-- STATIC:TOMORROW:END -->
 
