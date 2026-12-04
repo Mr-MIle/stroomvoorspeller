@@ -213,6 +213,10 @@
 
   // ---- No-data state ----
   function showNoDataState() {
+    // De pushknop (push.js) hoort juist hier zichtbaar te blijven: wie vóór 13:00
+    // kijkt, wil een seintje als de prijzen er zijn. Het blok verhuist mee, met
+    // de koppelingen van push.js erop.
+    const push = document.querySelector(".push-balk-wrap");
     setHTML("morgen-content", `
       <div class="morgen-no-data container">
         <p class="morgen-no-data-icon" aria-hidden="true">⏳</p>
@@ -221,6 +225,8 @@
            gepubliceerd door ENTSO-E; deze pagina toont ze vanaf ongeveer 13:15 uur. Kom dan terug voor het volledige overzicht.</p>
         <p><a href="/">← Bekijk de huidige stroomprijzen voor vandaag</a></p>
       </div>`);
+    const main = document.getElementById("morgen-content");
+    if (push && main) main.appendChild(push);
   }
 
   // ---- Render: datumlabels ----
