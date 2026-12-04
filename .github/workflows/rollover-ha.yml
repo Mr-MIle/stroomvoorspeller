@@ -13,7 +13,7 @@ name: Home Assistant-feed naar nieuwe dag
 # run een no-op zonder commit. De :35-run vangt een vertraagde of overgeslagen
 # :05-run op; GitHub laat geplande runs bij drukte soms vallen.
 #
-# Raakt alleen ha.json. Nieuwe prijzen en de voorspelling komen uit
+# Raakt alleen ha.json en de nieuwe HA-feeds (generate_ha_v2.py). Nieuwe prijzen en de voorspelling komen uit
 # check-prices.yml en update-forecast.yml.
 
 on:
@@ -58,12 +58,18 @@ jobs:
         if: steps.check.outputs.nodig == 'ja'
         run: python scripts/generate_ha.py
 
+      - name: Nieuwe HA-feeds naar nieuwe dag (v2, kwartier, evcc, agenda)
+        if: steps.check.outputs.nodig == 'ja'
+        continue-on-error: true
+        run: python scripts/generate_ha_v2.py
+
       - name: Commit en push
         if: steps.check.outputs.nodig == 'ja'
         run: |
           git config user.name "stroomvoorspeller-bot"
           git config user.email "bot@stroomvoorspeller.nl"
           git add public/data/ha.json
+          git add public/data/ha-v2.json public/data/ha-kwartier.json public/data/tarief-markt.json public/data/stroomprijs.ics 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "Geen wijzigingen, niets te committen."
             exit 0

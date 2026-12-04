@@ -43,6 +43,11 @@
     .int-card-desc { color: var(--c-text, #2a3340); font-size: 0.95rem; line-height: 1.55; margin: 0 0 12px; }
     .int-card-cta { margin-top: auto; color: var(--c-brand, #1D2B53); font-weight: 600; font-size: 0.92rem; }
     .int-card-full { grid-column: 1 / -1; }
+    .int-new {
+      display: inline-block; vertical-align: middle; margin-left: 4px;
+      background: var(--c-brand-fill, #1D2B53); color: #fff; font-size: 0.7rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.04em; border-radius: 999px; padding: 1px 8px;
+    }
     .int-data-links { margin: 6px 0 0; font-size: 0.92rem; }
     .int-data-links code { background: var(--c-surface-alt); padding: 1px 6px; border-radius: 4px; font-size: 0.9em; }
   </style>
@@ -122,6 +127,27 @@
         <span class="int-card-cta">Naar de koppeling →</span>
       </a>
 
+      <a class="int-card" href="/home-assistant#blueprints">
+        <span class="int-card-icon" aria-hidden="true">⚡</span>
+        <p class="int-card-title">Blueprints voor Home Assistant <span class="int-new">nieuw</span></p>
+        <p class="int-card-desc">
+          Vijf automatiseringen die je met één knop importeert: auto laden voor vertrek, vaatwasser in
+          het goedkoopste blok, thuisbatterij, teruglevering stoppen bij een negatieve prijs (vanaf 2027)
+          en een melding met de prijzen van morgen.
+        </p>
+        <span class="int-card-cta">Naar de blueprints →</span>
+      </a>
+
+      <a class="int-card" href="/home-assistant#planners">
+        <span class="int-card-icon" aria-hidden="true">🔌</span>
+        <p class="int-card-title">evcc, laadplanners en agenda <span class="int-new">nieuw</span></p>
+        <p class="int-card-desc">
+          Een tarief voor evcc en Node-RED, een prijssensor voor EV Smart Charging, kwartierprijzen en
+          een agenda met de goedkoopste 3 uur per dag voor Google, Apple of Outlook.
+        </p>
+        <span class="int-card-cta">Naar de uitleg →</span>
+      </a>
+
       <div class="int-card int-card-full">
         <span class="int-card-icon" aria-hidden="true">📂</span>
         <p class="int-card-title">Ruwe open data</p>
@@ -133,7 +159,19 @@
           <code><a href="/data/ha.json">/data/ha.json</a></code> — vandaag, morgen &amp; voorspelling (zie het
           <a href="/data/ha.schema.json">schema</a>)<br>
           <code><a href="/data/forecast.json">/data/forecast.json</a></code> — meerdaagse voorspelling met onzekerheid; uren waarvan de day-ahead prijs al bekend is hebben die als <code>actual</code> (<code>predicted</code> blijft de modelvoorspelling)<br>
-          <code><a href="/data/feed.xml">/data/feed.xml</a></code> — RSS-feed met de dagelijkse prijzen
+          <code><a href="/data/feed.xml">/data/feed.xml</a></code> — RSS-feed met de dagelijkse prijzen<br>
+          <code><a href="/data/ha-v2.json">/data/ha-v2.json</a></code> — uurprijzen met prijsniveau, uurvoorspelling tot 144 uur en tarieven van 25 leveranciers (zie het
+          <a href="/data/ha-v2.schema.json">schema</a>)<br>
+          <code><a href="/data/ha-kwartier.json">/data/ha-kwartier.json</a></code> — kwartierprijzen van vandaag en morgen<br>
+          <code><a href="/data/tarief-markt.json">/data/tarief-markt.json</a></code> — kale beursprijs als lijst <code>{start, end, value}</code> (evcc, Node-RED)<br>
+          <code><a href="/data/stroomprijs.ics">/data/stroomprijs.ics</a></code> — agenda met de goedkoopste en duurste uren
+        </p>
+        <p class="int-data-links">
+          <strong>Wat blijft hetzelfde?</strong> Bestaande velden in deze bestanden veranderen niet van
+          naam of betekenis; nieuwe gegevens komen in nieuwe velden of nieuwe bestanden. In
+          <code>forecast.json</code> zijn <code>time</code>, <code>predicted</code>, <code>lower</code>,
+          <code>upper</code>, <code>actual</code> en <code>P_negative</code> vast. De overige velden daar
+          (zoals <code>factors</code>) zijn uitleg bij het model en kunnen veranderen als het model verandert.
         </p>
       </div>
     </div>

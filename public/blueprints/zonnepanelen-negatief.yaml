@@ -1,0 +1,98 @@
+blueprint:
+  name: Teruglevering stoppen bij een negatieve prijs (stroomvoorspeller.nl)
+  description: >-
+    Vanaf 1 januari 2027 stopt de salderingsregeling. Met een dynamisch
+    contract betaal je dan als je teruglevert terwijl de marktprijs plus de
+    terugleverkosten van je leverancier onder nul ligt. Deze automatisering
+    kijkt elk uur of dat zo is en voert dan jouw actie uit, bijvoorbeeld de
+    teruglevering van je omvormer op 0 zetten. Zodra terugleveren weer geld
+    oplevert, voert hij de actie voor weer aanzetten uit.
+
+
+    Kan je omvormer de teruglevering begrenzen (exportlimiet 0)? Gebruik dat
+    liever dan de panelen helemaal uit te zetten: dan gebruik je je eigen
+    stroom nog wel zelf. De terugleverkosten per leverancier staan op
+    https://stroomvoorspeller.nl/home-assistant
+  domain: automation
+  source_url: https://stroomvoorspeller.nl/blueprints/zonnepanelen-negatief.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    bron:
+      name: Databron
+      default: sensor.stroomprijzen_data
+      selector:
+        entity:
+          domain: sensor
+    kosten:
+      name: Terugleverkosten van je leverancier (ct/kWh, excl. btw)
+      description: >-
+        Wat je leverancier per teruggeleverde kWh inhoudt. Krijg je juist een
+        vergoeding bovenop de marktprijs, vul dan een negatief getal in.
+        Gemiddeld 2027: 1,33 ct.
+      default: 1.33
+      selector:
+        number:
+          min: -10
+          max: 10
+          step: 0.01
+          unit_of_measurement: ct/kWh
+          mode: box
+    stoppen:
+      name: Teruglevering stoppen
+      description: Bijvoorbeeld de exportlimiet van je omvormer op 0 zetten.
+      selector:
+        action: {}
+    hervatten:
+      name: Teruglevering weer aanzetten
+      selector:
+        action: {}
+
+mode: queued
+max: 3
+
+triggers:
+  - trigger: time_pattern
+    minutes: "0"
+    seconds: "10"
+    id: uur
+  - trigger: homeassistant
+    event: start
+    id: start
+
+variables:
+  bron: !input bron
+  kosten: !input kosten
+  oordeel: >-
+    {%- set da = state_attr(bron, 'day_ahead') -%}
+    {%- if da -%}{%- set hrs = da -%}
+    {%- else -%}
+      {%- set t1 = state_attr(bron, 'today') -%}{%- set t2 = state_attr(bron, 'tomorrow') -%}
+      {%- set hrs = (t1.hours if t1 and t1.hours is defined else [])
+                  + (t2.hours if t2 and t2.hours is defined else []) -%}
+    {%- endif -%}
+    {%- set uur = as_timestamp(now()) // 3600 * 3600 -%}
+    {%- set ns = namespace(nu=none, vorig=none) -%}
+    {%- for h in hrs -%}
+      {%- set t = as_timestamp(h.start) -%}
+      {%- set opbrengst = h.market - (kosten | float(0)) / 100 -%}
+      {%- if t == uur -%}{%- set ns.nu = 'stop' if opbrengst < 0 else 'lever' -%}{%- endif -%}
+      {%- if t == uur - 3600 -%}{%- set ns.vorig = 'stop' if opbrengst < 0 else 'lever' -%}{%- endif -%}
+    {%- endfor -%}
+    {{ (ns.nu or 'onbekend') ~ '|' ~ (ns.vorig or 'onbekend') }}
+
+conditions:
+  # Alleen iets doen als het oordeel verandert (of na een herstart): zo krijgt
+  # de omvormer niet elk uur een opdracht.
+  - condition: template
+    value_template: >-
+      {%- set nu, vorig = oordeel.split('|') -%}
+      {{ nu != 'onbekend' and (trigger.id == 'start' or nu != vorig) }}
+
+actions:
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ oordeel.startswith('stop|') }}"
+        sequence: !input stoppen
+    default: !input hervatten

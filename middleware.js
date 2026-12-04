@@ -19,8 +19,27 @@
 // gewone browser is (bots, scripts, andere sites) wordt volledig geteld per
 // user-agent, zodat te zien is welke partijen de voorspelling ophalen.
 // Ook hier geen IP-adressen. Uitlezen via /api/data-stats.
+//
+// Sinds dec 2026 ook de nieuwe feeds (ha-v2.json, ha-kwartier.json,
+// tarief-markt.json, stroomprijs.ics) en de blueprints in /blueprints/: per
+// bestand een HyperLogLog van het gehashte IP (schatting unieke gebruikers) en
+// een teller per user-agent, met dezelfde steekproef van 1 op SAMPLE (blueprints
+// volledig: die worden alleen bij het importeren opgehaald).
+// Uitlezen via /api/data-stats?bestand=<naam>.
 
-export const config = { matcher: ['/data/ha.json', '/data/forecast.json'] };
+export const NIEUW = ['ha-v2.json', 'ha-kwartier.json', 'tarief-markt.json', 'stroomprijs.ics'];
+
+export const config = {
+  matcher: [
+    '/data/ha.json',
+    '/data/forecast.json',
+    '/data/ha-v2.json',
+    '/data/ha-kwartier.json',
+    '/data/tarief-markt.json',
+    '/data/stroomprijs.ics',
+    '/blueprints/:path*',
+  ],
+};
 
 export const SAMPLE = 6;
 const TTL = 400 * 86400; // sleutels verlopen na ruim een jaar
@@ -30,7 +49,13 @@ export default function middleware(request, context) {
   if (!process.env.KV_REST_API_URL || !process.env.KV_REST_API_TOKEN) return;
 
   let task;
-  if (new URL(request.url).pathname === '/data/forecast.json') {
+  const pad = new URL(request.url).pathname;
+  const naam = bestandsnaam(pad);
+  if (naam) {
+    // Blueprints worden zelden opgehaald (alleen bij importeren): volledig tellen.
+    if (!naam.startsWith('blueprint:') && Math.random() * SAMPLE >= 1) return;
+    task = telBestand(request, naam).catch(() => {});
+  } else if (pad === '/data/forecast.json') {
     const ua = request.headers.get('user-agent') || '';
     const browser = isBrowser(ua);
     if (browser && Math.random() * SAMPLE >= 1) return;
@@ -40,6 +65,34 @@ export default function middleware(request, context) {
     task = tel(request).catch(() => {});
   }
   if (context && typeof context.waitUntil === 'function') context.waitUntil(task);
+}
+
+// Naam waaronder een nieuw bestand geteld wordt, of null voor ha.json/forecast.json.
+export function bestandsnaam(pad) {
+  const m = pad.match(/^\/data\/([\w.-]+)$/);
+  if (m && NIEUW.includes(m[1])) return m[1];
+  const b = pad.match(/^\/blueprints\/([\w-]+\.yaml)$/);
+  return b ? 'blueprint:' + b[1] : null;
+}
+
+export async function telBestand(request, naam, now = new Date()) {
+  const ua = (request.headers.get('user-agent') || '(geen user-agent)').slice(0, UA_MAX);
+  const ip =
+    request.headers.get('x-real-ip') ||
+    (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() ||
+    'onbekend';
+  const dag = now.toISOString().slice(0, 10);
+  const hash = await sha256(`${process.env.HA_SALT || process.env.KV_REST_API_TOKEN}|${dag}|${ip}`);
+  const kUniek = `nf:${naam}:uniek:${dag}`;
+  const kUa = `nf:${naam}:ua:${dag}`;
+  const cmds = [
+    ['PFADD', kUniek, hash.slice(0, 32)],
+    ['HINCRBY', kUa, ua, 1],
+    ['EXPIRE', kUniek, TTL],
+    ['EXPIRE', kUa, TTL],
+  ];
+  await upstash(cmds);
+  return cmds;
 }
 
 // Gewone browser = Mozilla-UA met een bekende engine en zonder bot-/scriptkenmerk.

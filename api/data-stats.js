@@ -7,8 +7,18 @@
 //   browsers   geschat aantal verzoeken van gewone browsers (steekproef x SAMPLE)
 //   overig     alle andere verzoeken, volledig geteld, per user-agent
 // Plus een totaal per user-agent over de hele periode, hoogste eerst.
+//
+// GET /api/data-stats?token=...&dagen=14&bestand=ha-v2.json
+// Telling van een nieuw bestand (ha-v2.json, ha-kwartier.json, tarief-markt.json,
+// stroomprijs.ics) of een blueprint (bestand=blueprint:auto-laden.yaml, of
+// bestand=blueprints voor alle blueprints samen): per dag de geschatte unieke
+// gebruikers en verzoeken per user-agent. Zonder 'bestand' is de uitvoer gelijk
+// aan vroeger (forecast.json).
 
 const SAMPLE = 6; // moet gelijk zijn aan SAMPLE in middleware.js
+const NIEUW = ['ha-v2.json', 'ha-kwartier.json', 'tarief-markt.json', 'stroomprijs.ics'];
+const BLUEPRINTS = ['goedkoopste-blok.yaml', 'auto-laden.yaml', 'zonnepanelen-negatief.yaml',
+  'batterij-signaal.yaml', 'melding-morgen.yaml'];
 
 export default async function handler(req, res) {
   const url = new URL(req.url, 'http://x');
@@ -31,6 +41,58 @@ export default async function handler(req, res) {
   const vandaag = Date.now();
   for (let i = 0; i < n; i++) {
     dagen.push(new Date(vandaag - i * 86400000).toISOString().slice(0, 10));
+  }
+
+  const bestand = url.searchParams.get('bestand');
+  if (bestand) {
+    const namen = bestand === 'blueprints' ? BLUEPRINTS.map((b) => 'blueprint:' + b) : [bestand];
+    const geldig = namen.every((x) => NIEUW.includes(x) || BLUEPRINTS.includes(x.replace(/^blueprint:/, '')));
+    if (!geldig) {
+      res.status(400).json({ error: 'onbekend bestand', bestanden: [...NIEUW, 'blueprints', ...BLUEPRINTS.map((b) => 'blueprint:' + b)] });
+      return;
+    }
+    // PFCOUNT telt Redis als schrijfcommando: hier de schrijfsleutel (zoals /api/ha-stats).
+    const schrijf = process.env.KV_REST_API_TOKEN;
+    const uit = [];
+    for (const naam of namen) {
+      const c = dagen.flatMap((d) => [['PFCOUNT', `nf:${naam}:uniek:${d}`], ['HGETALL', `nf:${naam}:ua:${d}`]]);
+      const rr = await fetch(`${kvUrl}/pipeline`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${schrijf}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(c),
+      });
+      if (!rr.ok) {
+        res.status(502).json({ error: `Upstash gaf ${rr.status}` });
+        return;
+      }
+      const o = await rr.json();
+      const schaal = naam.startsWith('blueprint:') ? 1 : SAMPLE;
+      const tot = {};
+      const rij = dagen.map((dag, i) => {
+        const [uniek, ua] = o.slice(i * 2, i * 2 + 2).map((x) => x.result);
+        const per = {};
+        const l = Array.isArray(ua) ? ua : [];
+        for (let j = 0; j < l.length; j += 2) {
+          const a = (Number(l[j + 1]) || 0) * schaal;
+          per[l[j]] = a;
+          tot[l[j]] = (tot[l[j]] || 0) + a;
+        }
+        return { dag, uniek: Number(uniek) || 0, verzoeken: Object.values(per).reduce((a, b) => a + b, 0), per_user_agent: per };
+      });
+      uit.push({
+        bestand: naam,
+        per_user_agent: Object.entries(tot).sort((a, b) => b[1] - a[1]).map(([user_agent, verzoeken]) => ({ user_agent, verzoeken })),
+        dagen: rij,
+      });
+    }
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(200).json({
+      toelichting:
+        'Dag = UTC. uniek = geschat aantal verschillende IP-adressen (ondergrens: meerdere gebruikers achter één IP tellen als één). ' +
+        'Verzoeken van de feeds zijn geschat uit een steekproef van 1 op ' + SAMPLE + '; blueprints zijn volledig geteld.',
+      bestanden: uit,
+    });
+    return;
   }
 
   const cmds = dagen.flatMap((d) => [

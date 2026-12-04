@@ -1,0 +1,143 @@
+blueprint:
+  name: Auto laden in de goedkoopste uren (stroomvoorspeller.nl)
+  description: >-
+    Laadt je auto in de goedkoopste uren tussen het moment dat hij thuis staat
+    en je vertrektijd. Je geeft op hoeveel kWh erbij moet en hoe snel je
+    laadpaal laadt; de automatisering kiest het aantal uren dat daarvoor nodig
+    is (afgerond naar boven) en zet het laden aan en uit.
+
+
+    Rekent alleen met vaste day-ahead-prijzen, niet met de voorspelling. Werkt
+    met de sensor op ha.json (sensor.stroomprijzen_data) of op ha-v2.json.
+    Uitleg: https://stroomvoorspeller.nl/home-assistant
+  domain: automation
+  source_url: https://stroomvoorspeller.nl/blueprints/auto-laden.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    bron:
+      name: Databron
+      default: sensor.stroomprijzen_data
+      selector:
+        entity:
+          domain: sensor
+    kwh:
+      name: Hoeveel kWh moet erbij?
+      default: 20
+      selector:
+        number:
+          min: 1
+          max: 150
+          step: 1
+          unit_of_measurement: kWh
+    kw:
+      name: Laadvermogen
+      description: Hoeveel kW je laadpaal levert (1-fase 16 A is 3,7 kW, 3-fase 16 A is 11 kW).
+      default: 11
+      selector:
+        number:
+          min: 1
+          max: 22
+          step: 0.1
+          unit_of_measurement: kW
+    vanaf:
+      name: Auto staat thuis vanaf
+      default: "18:00:00"
+      selector:
+        time: {}
+    vertrek:
+      name: Vertrektijd
+      default: "07:00:00"
+      selector:
+        time: {}
+    aangesloten:
+      name: Auto aangesloten (optioneel)
+      description: Sensor of schakelaar die aan is als de auto aan de laadpaal hangt. Leeg laten als je die niet hebt.
+      default:
+      selector:
+        entity:
+          filter:
+            - domain: binary_sensor
+            - domain: input_boolean
+            - domain: switch
+    laden_aan:
+      name: Laden starten
+      selector:
+        action: {}
+    laden_uit:
+      name: Laden stoppen
+      selector:
+        action: {}
+
+mode: queued
+max: 3
+
+triggers:
+  - trigger: time_pattern
+    minutes: "0"
+    seconds: "10"
+    id: uur
+  - trigger: time
+    at: !input vertrek
+    id: vertrek
+  - trigger: homeassistant
+    event: start
+    id: uur
+
+variables:
+  bron: !input bron
+  kwh: !input kwh
+  kw: !input kw
+  vanaf: !input vanaf
+  vertrek: !input vertrek
+  aangesloten: !input aangesloten
+  besluit: >-
+    {%- set da = state_attr(bron, 'day_ahead') -%}
+    {%- if da -%}{%- set hrs = da -%}
+    {%- else -%}
+      {%- set t1 = state_attr(bron, 'today') -%}{%- set t2 = state_attr(bron, 'tomorrow') -%}
+      {%- set hrs = (t1.hours if t1 and t1.hours is defined else [])
+                  + (t2.hours if t2 and t2.hours is defined else []) -%}
+    {%- endif -%}
+    {%- set nu = now() -%}
+    {%- set uur = as_timestamp(nu) // 3600 * 3600 -%}
+    {%- set a = today_at(vanaf) -%}{%- set b = today_at(vertrek) -%}
+    {%- if a < b -%}
+      {%- set w0, w1 = a, b -%}
+    {%- elif nu >= a -%}
+      {%- set w0, w1 = a, b + timedelta(days=1) -%}
+    {%- else -%}
+      {%- set w0, w1 = a - timedelta(days=1), b -%}
+    {%- endif -%}
+    {%- set w0 = as_timestamp(w0) // 3600 * 3600 -%}{%- set w1 = as_timestamp(w1) -%}
+    {%- if not (w0 <= as_timestamp(nu) < w1) -%}buiten
+    {%- elif aangesloten not in [none, ''] and not is_state(aangesloten, 'on') -%}buiten
+    {%- else -%}
+      {%- set n = ((kwh | float(0)) / (kw | float(1))) | round(0, 'ceil') | int -%}
+      {%- set ns = namespace(uren=[]) -%}
+      {%- for h in hrs -%}
+        {%- set t = as_timestamp(h.start) -%}
+        {%- if w0 <= t < w1 -%}{%- set ns.uren = ns.uren + [[h.market, t]] -%}{%- endif -%}
+      {%- endfor -%}
+      {#- Zijn nog niet alle uren tot vertrek bekend (de prijzen van morgen komen
+          rond 13:15)? Dan wachten, behalve als er nog maar n uur over is. -#}
+      {%- set nodig = ((w1 - w0) / 3600) | round(0, 'floor') | int -%}
+      {%- if ns.uren | count >= nodig - 1 -%}
+        {%- set gekozen = (ns.uren | sort)[:n] | map(attribute=1) | list -%}
+        {{ 'aan' if uur in gekozen else 'uit' }}
+      {%- else -%}
+        {{ 'aan' if (w1 - uur) / 3600 <= n else 'uit' }}
+      {%- endif -%}
+    {%- endif -%}
+
+conditions:
+  - condition: template
+    value_template: "{{ trigger.id == 'vertrek' or besluit in ['aan', 'uit'] }}"
+
+actions:
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ trigger.id == 'uur' and besluit == 'aan' }}"
+        sequence: !input laden_aan
+    default: !input laden_uit

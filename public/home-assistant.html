@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Home Assistant koppeling — Stroomvoorspeller.nl</title>
-  <meta name="description" content="Koppel de day-ahead stroomprijzen aan Home Assistant. Open JSON-feed, kant-en-klare RESTful sensor en drie automatiseringen. Gratis, geen API-key." />
+  <meta name="description" content="Koppel de day-ahead stroomprijzen aan Home Assistant. Open JSON-feed, kant-en-klare RESTful sensor en vijf blueprints: auto laden, vaatwasser, thuisbatterij, zonnepanelen bij negatieve prijs. Gratis, geen API-key." />
   <meta name="theme-color" content="#1D2B53" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="canonical" href="https://stroomvoorspeller.nl/home-assistant" />
@@ -83,6 +83,34 @@
       color: #fff; font-size: 0.85rem; font-weight: 700;
       display: flex; align-items: center; justify-content: center;
     }
+    /* December 2026: nieuw-blok, inhoudsopgave en blueprint-kaarten */
+    .ha-new {
+      background: var(--c-surface-soft); border: 1px solid var(--c-border, #e1e5ef);
+      border-radius: var(--radius-sm, 10px); padding: 14px 18px; margin: 18px 0;
+    }
+    .ha-new-label {
+      display: inline-block; background: var(--c-brand-fill, #1D2B53); color: #fff;
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+      border-radius: 999px; padding: 2px 10px; margin-bottom: 6px;
+    }
+    .ha-new ul, .ha-toc ul { margin: 6px 0 0; padding-left: 20px; }
+    .ha-new li, .ha-toc li { margin: 3px 0; }
+    .ha-toc { font-size: 0.95rem; margin: 10px 0 4px; }
+    .ha-bp {
+      border: 1px solid var(--c-border, #e1e5ef); border-radius: var(--radius-sm, 10px);
+      padding: 16px 18px; margin: 16px 0; background: var(--c-surface);
+    }
+    .ha-bp h3 { margin: 0 0 6px; font-size: 1.08rem; }
+    .ha-bp p { margin: 6px 0; }
+    .ha-bp-actions { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 10px; }
+    .ha-btn {
+      display: inline-block; background: var(--c-brand-fill, #1D2B53); color: #fff !important;
+      text-decoration: none; font-weight: 600; font-size: 0.92rem;
+      border-radius: 8px; padding: 8px 14px;
+    }
+    .ha-btn:hover, .ha-btn:focus-visible { opacity: 0.9; text-decoration: underline; }
+    .ha-bp-url { font-size: 0.82rem; color: var(--c-text-mute); word-break: break-all; }
+    .ha-small { font-size: 0.88rem; color: var(--c-text-mute); }
   </style>
 
   <script type="application/ld+json">
@@ -130,7 +158,7 @@
           "@id": "https://stroomvoorspeller.nl/#organization"
         },
         "datePublished": "2026-06-06",
-        "dateModified": "2026-09-29",
+        "dateModified": "2026-12-04",
         "inLanguage": "nl-NL",
         "image": "https://stroomvoorspeller.nl/og-image.png",
         "mainEntityOfPage": "https://stroomvoorspeller.nl/home-assistant",
@@ -163,7 +191,7 @@
   <main class="legal-page container">
     <p class="legal-breadcrumb"><a href="/">← terug naar de homepage</a></p>
     <h1>Stroomprijzen in Home Assistant</h1>
-    <p class="legal-meta">Gratis open data · geen account · bijgewerkt 29 september 2026</p>
+    <p class="legal-meta">Gratis open data · geen account · bijgewerkt 4 december 2026</p>
 
     <p class="legal-summary">
       Stroomvoorspeller.nl publiceert een vast JSON-bestand met de day-ahead stroomprijzen van
@@ -171,6 +199,30 @@
       <strong>ingebouwde RESTful sensor</strong> van Home Assistant — geen custom integratie, geen
       account, geen API-sleutel. Kopieer de YAML hieronder, pas eventueel de namen aan, klaar.
     </p>
+
+    <div class="ha-new">
+      <span class="ha-new-label">Nieuw · 4 december 2026</span>
+      <ul>
+        <li><a href="#blueprints">Vijf blueprints</a> die je met één knop importeert: auto laden, vaatwasser of wasmachine in het goedkoopste blok, thuisbatterij, teruglevering stoppen bij een negatieve prijs (vanaf 2027) en een melding met de prijzen van morgen.</li>
+        <li><a href="#v2">Een tweede bestand</a> met de verwachte prijs per uur voor de komende dagen, een prijsniveau per uur en de tarieven van 25 leveranciers.</li>
+        <li><a href="#planners">Koppelingen</a> voor EV Smart Charging en evcc, <a href="#kwartier">kwartierprijzen</a> en een <a href="#agenda">agenda</a> met de goedkoopste uren.</li>
+      </ul>
+      <p class="ha-small">Je bestaande configuratie blijft gewoon werken: <code>ha.json</code> verandert niet. De blueprints gebruiken dezelfde sensor die je al hebt.</p>
+    </div>
+
+    <nav class="ha-toc" aria-label="Op deze pagina">
+      <strong>Op deze pagina:</strong>
+      <ul>
+        <li><a href="#basis">1. De basis: sensoren op ha.json</a></li>
+        <li><a href="#huidige-prijs">2. De huidige prijs</a></li>
+        <li><a href="#blueprints">3. Blueprints: automatiseringen met één knop</a></li>
+        <li><a href="#zelf">4. Zelf schrijven: voorbeeld-automatiseringen</a></li>
+        <li><a href="#v2">5. Meer data: uurvoorspelling, prijsniveau en tarieven</a></li>
+        <li><a href="#planners">6. EV Smart Charging en evcc</a></li>
+        <li><a href="#kwartier">7. Kwartierprijzen</a> · <a href="#agenda">8. Agenda</a></li>
+        <li><a href="#velden">Welke waarden kun je ophalen?</a></li>
+      </ul>
+    </nav>
 
     <section>
       <h2>De data-URL</h2>
@@ -203,7 +255,7 @@
       </ol>
     </section>
 
-    <section>
+    <section id="basis">
       <h2>1. De basis: één ophaalactie, meerdere sensoren</h2>
       <p>
         Met het top-level <code>rest:</code>-platform haal je het bestand <strong>één keer</strong> op
@@ -260,7 +312,7 @@
       </div>
     </section>
 
-    <section>
+    <section id="huidige-prijs">
       <h2>2. De huidige prijs (altijd actueel)</h2>
       <p>
         Het bestand verandert maar een paar keer per dag. Toch wil je een sensor die <em>elk
@@ -315,8 +367,124 @@
       </div>
     </section>
 
-    <section>
-      <h2>3. Voorbeeld-automatiseringen</h2>
+    <section id="blueprints">
+      <h2>3. Blueprints: automatiseringen met één knop</h2>
+      <p>
+        Een blueprint is een kant-en-klare automatisering. Je importeert hem met de knop, kiest je
+        apparaat en een paar instellingen, en Home Assistant doet de rest. Je hebt alleen de sensor uit
+        <a href="#basis">stap 1</a> nodig (<code>sensor.stroomprijzen_data</code>). De sensor op
+        <a href="#v2">ha-v2.json</a> werkt ook.
+      </p>
+      <p class="ha-small">
+        De knop opent My Home Assistant. Daar vul je één keer het adres van je eigen Home Assistant in.
+        Lukt dat niet? Ga dan naar <em>Instellingen → Automatiseringen en scènes → Blueprints →
+        Blueprint importeren</em> en plak het adres dat onder de knop staat. Daarna maak je met
+        <em>Automatisering maken</em> een automatisering van de blueprint.
+      </p>
+
+      <div class="ha-bp" id="bp-zonnepanelen">
+        <h3>Teruglevering stoppen bij een negatieve prijs</h3>
+        <p>
+          Op 1 januari 2027 stopt de salderingsregeling. Heb je zonnepanelen en een dynamisch contract,
+          dan betaal je vanaf dan als je teruglevert terwijl de beursprijs min de terugleverkosten van
+          je leverancier onder nul ligt. Deze blueprint kijkt elk uur of dat zo is en voert dan jouw
+          actie uit, bijvoorbeeld de exportlimiet van je omvormer op 0 zetten. Levert terugleveren weer
+          iets op, dan zet hij alles terug. Je omvormer krijgt alleen een opdracht als er iets verandert.
+        </p>
+        <p>
+          Kan je omvormer de teruglevering begrenzen? Gebruik dat liever dan de panelen helemaal uit te
+          zetten. Dan gebruik je je eigen stroom nog wel zelf, en die is ook bij een negatieve beursprijs
+          meestal goedkoper dan stroom van het net (je betaalt energiebelasting over wat je afneemt).
+        </p>
+        <div class="ha-bp-actions">
+          <a class="ha-btn" href="https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fstroomvoorspeller.nl%2Fblueprints%2Fzonnepanelen-negatief.yaml" rel="noopener" target="_blank">Importeer in Home Assistant</a>
+          <span class="ha-bp-url">https://stroomvoorspeller.nl/blueprints/zonnepanelen-negatief.yaml</span>
+        </div>
+        <p class="ha-code-label">Terugleverkosten per leverancier in 2027 (vul dit getal in bij de blueprint)</p>
+        <div class="table-wrap">
+          <table class="ha-table" id="ha-tlv-tabel">
+            <thead><tr><th>Leverancier</th><th>Terugleverkosten (ct/kWh, excl. btw)</th></tr></thead>
+            <tbody><tr><td colspan="2">Tarieven laden…</td></tr></tbody>
+          </table>
+        </div>
+        <p class="ha-small">
+          Een min-getal betekent dat je juist een vergoeding bovenop de beursprijs krijgt. Bij sommige
+          leveranciers hangt dat af van voorwaarden; die staan bij <a href="/aanbieders">de aanbieders</a>.
+          Stuurt je leverancier je omvormer zelf aan, dan heb je deze blueprint niet nodig.
+        </p>
+      </div>
+
+      <div class="ha-bp" id="bp-blok">
+        <h3>Vaatwasser of wasmachine in het goedkoopste blok</h3>
+        <p>
+          Je kiest hoe lang het programma duurt en hoe laat het klaar moet zijn. De blueprint zoekt elk
+          uur het goedkoopste aaneengesloten blok vanaf nu tot die tijd, en start het apparaat aan het
+          begin van dat blok. Zolang de prijzen van morgen nog niet bekend zijn, wacht hij daarop. Wordt
+          het krap, dan start hij op het laatste moment dat het nog op tijd klaar is. Optioneel: een
+          schakelaar "apparaat staat klaar" die je aanzet als het apparaat gevuld is.
+        </p>
+        <div class="ha-bp-actions">
+          <a class="ha-btn" href="https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fstroomvoorspeller.nl%2Fblueprints%2Fgoedkoopste-blok.yaml" rel="noopener" target="_blank">Importeer in Home Assistant</a>
+          <span class="ha-bp-url">https://stroomvoorspeller.nl/blueprints/goedkoopste-blok.yaml</span>
+        </div>
+      </div>
+
+      <div class="ha-bp" id="bp-auto">
+        <h3>Auto laden in de goedkoopste uren</h3>
+        <p>
+          Je geeft op hoeveel kWh erbij moet, hoeveel kW je laadpaal levert, vanaf wanneer de auto thuis
+          staat en hoe laat je vertrekt. De blueprint rekent uit hoeveel uur laden nodig is en kiest de
+          goedkoopste uren in die periode. Voorbeeld: 30 kWh bij 11 kW is 3 uur. Op je vertrektijd stopt
+          het laden altijd. Heb je een sensor die ziet of de auto aangesloten is, dan kun je die meegeven.
+        </p>
+        <div class="ha-bp-actions">
+          <a class="ha-btn" href="https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fstroomvoorspeller.nl%2Fblueprints%2Fauto-laden.yaml" rel="noopener" target="_blank">Importeer in Home Assistant</a>
+          <span class="ha-bp-url">https://stroomvoorspeller.nl/blueprints/auto-laden.yaml</span>
+        </div>
+      </div>
+
+      <div class="ha-bp" id="bp-batterij">
+        <h3>Thuisbatterij laden en ontladen op prijs</h3>
+        <p>
+          Een eenvoudig signaal: in de goedkoopste uren van de dag "laden", in de duurste "ontladen", de
+          rest van de tijd "normaal". Alleen als het prijsverschil na het verlies bij laden en ontladen
+          groot genoeg is (standaard 5 ct/kWh). Wat "laden" en "ontladen" doen, bepaal je zelf.
+        </p>
+        <p class="ha-small">
+          De blueprint kent de laadtoestand van je batterij niet en let niet op de volgorde van laden en
+          ontladen. Voor echte sturing met laadtoestand, verbruik en zonnestroom zijn
+          <a href="https://emhass.readthedocs.io/" rel="noopener">EMHASS</a> en
+          <a href="https://evcc.io/" rel="noopener">evcc</a> beter. Die kun je met onze prijzen voeden
+          (<a href="#planners">stap 6</a>).
+        </p>
+        <div class="ha-bp-actions">
+          <a class="ha-btn" href="https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fstroomvoorspeller.nl%2Fblueprints%2Fbatterij-signaal.yaml" rel="noopener" target="_blank">Importeer in Home Assistant</a>
+          <span class="ha-bp-url">https://stroomvoorspeller.nl/blueprints/batterij-signaal.yaml</span>
+        </div>
+      </div>
+
+      <div class="ha-bp" id="bp-melding">
+        <h3>Melding met de prijzen van morgen</h3>
+        <p>
+          Zodra de prijzen van morgen bekend zijn (meestal tussen 13:15 en 14:30) krijg je op je telefoon
+          het daggemiddelde, het goedkoopste en het duurste uur, en het aantal uren met een beursprijs
+          onder nul. Je kunt ook kiezen voor alleen een melding bij negatieve uren of een dure piek.
+        </p>
+        <div class="ha-bp-actions">
+          <a class="ha-btn" href="https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fstroomvoorspeller.nl%2Fblueprints%2Fmelding-morgen.yaml" rel="noopener" target="_blank">Importeer in Home Assistant</a>
+          <span class="ha-bp-url">https://stroomvoorspeller.nl/blueprints/melding-morgen.yaml</span>
+        </div>
+      </div>
+      <p class="ha-small">
+        Alle blueprints zijn getest op Home Assistant 2026.12 en werken vanaf versie 2024.10. Iets
+        gevonden dat niet klopt? Mail me via
+        <a href="mailto:contactstroomvoorspeller@gmail.com">contactstroomvoorspeller@gmail.com</a>.
+      </p>
+    </section>
+
+    <section id="zelf">
+      <h2>4. Zelf schrijven: voorbeeld-automatiseringen</h2>
+      <p>Liever zelf aan de slag? Deze drie voorbeelden laten zien hoe je de sensoren uit stap 1 en 2 gebruikt.</p>
 
       <p class="ha-code-label">Apparaat starten op het goedkoopste uur van de dag</p>
       <div class="ha-code"><code>alias: Wasmachine op goedkoopste uur
@@ -367,13 +535,205 @@ trigger:
 action:
   - service: notify.mobile_app_jouw_telefoon
     data:
-      title: "Gratis stroom morgen ⚡"
+      title: "Beursprijs morgen onder nul"
       message: >
         Morgen zijn er {{ states('sensor.stroom_negatieve_uren_morgen') }}
         uren met een negatieve marktprijs.</code></div>
     </section>
 
-    <section>
+    <section id="v2">
+      <h2>5. Meer data: uurvoorspelling, prijsniveau en tarieven</h2>
+      <p>
+        Sinds december 2026 staat er naast <code>ha.json</code> een tweede bestand:
+      </p>
+      <p><span class="ha-url">https://stroomvoorspeller.nl/data/ha-v2.json</span></p>
+      <p>
+        <code>ha.json</code> blijft precies zoals het is. Je hoeft dus niets om te bouwen; dit bestand
+        is er voor wie meer wil. Er staan drie dingen in:
+      </p>
+      <ul>
+        <li><code>day_ahead</code>: de vaste uurprijzen van vandaag en morgen in één lijst, met per uur
+          een prijsniveau (<code>level</code>) ten opzichte van het gemiddelde van de afgelopen week.
+          Dat is dezelfde indeling als de kleuren op de homepage: <code>very_cheap</code>,
+          <code>cheap</code>, <code>normal</code>, <code>pricey</code>, <code>very_pricey</code> en
+          <code>negative</code>.</li>
+        <li><code>forecast</code>: de verwachte beursprijs per uur voor de dagen daarna (tot 144 uur),
+          met een onder- en bovengrens (<code>low</code>, <code>high</code>) en de kans op een negatieve
+          prijs (<code>p_negative</code>).</li>
+        <li><code>tariffs</code>: opslag, vaste kosten en terugleverkosten van 25 leveranciers, en de
+          energiebelasting van dit en volgend jaar.</li>
+      </ul>
+      <p>
+        Home Assistant bewaart de extra gegevens (attributen) van een sensor tot 16 kB. Daarom staan de
+        drie onderdelen in drie sensoren die het bestand samen één keer ophalen.
+      </p>
+      <p class="ha-code-label">configuration.yaml</p>
+      <div class="ha-code"><code>rest:
+  - resource: https://stroomvoorspeller.nl/data/ha-v2.json
+    scan_interval: 1800
+    sensor:
+      - name: "Stroomprijzen v2"
+        unique_id: sv2_data
+        value_template: "{{ value_json.generated }}"
+        device_class: timestamp
+        json_attributes:
+          - day_ahead
+          - day_ahead_until
+          - week_average_all_in
+          - tax
+      - name: "Stroomprijzen voorspelling"
+        unique_id: sv2_forecast
+        value_template: "{{ value_json.forecast_info.model_version }}"
+        json_attributes:
+          - forecast
+          - forecast_info
+      - name: "Stroomprijzen tarieven"
+        unique_id: sv2_tariffs
+        value_template: "{{ value_json.tariffs.year }}"
+        json_attributes:
+          - tariffs
+
+template:
+  - sensor:
+      # Prijsniveau van dit uur (very_cheap ... very_pricey)
+      - name: "Stroom prijsniveau"
+        unique_id: sv2_level
+        state: >
+          {% set ns = namespace(v='unknown') %}
+          {% for h in state_attr('sensor.stroomprijzen_v2', 'day_ahead') or [] %}
+            {% if as_timestamp(h.start) <= as_timestamp(now()) < as_timestamp(h.start) + 3600 %}
+              {% set ns.v = h.level %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.v }}
+      # Jouw eigen prijs per kWh: vervang 'tibber' door de id van je leverancier
+      - name: "Stroom mijn prijs"
+        unique_id: sv2_mijn_prijs
+        unit_of_measurement: "EUR/kWh"
+        state: >
+          {% set t = state_attr('sensor.stroomprijzen_tarieven', 'tariffs') %}
+          {% set lev = (t.suppliers | selectattr('id', 'eq', 'tibber') | list | first) if t else none %}
+          {% set ns = namespace(p=none) %}
+          {% for h in state_attr('sensor.stroomprijzen_v2', 'day_ahead') or [] %}
+            {% if lev and as_timestamp(h.start) <= as_timestamp(now()) < as_timestamp(h.start) + 3600 %}
+              {% set ns.p = ((h.market + lev.markup_per_kwh + t.energy_tax_per_kwh) * t.vat_factor) | round(4) %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.p }}</code></div>
+      <p class="ha-small">
+        De id's van de leveranciers staan in het bestand zelf, bijvoorbeeld <code>tibber</code>,
+        <code>frank</code>, <code>anwb</code>, <code>zonneplan</code> en <code>vandebron</code>.
+        Op 1 januari schuift de energiebelasting vanzelf naar het nieuwe jaar. De volledige structuur staat in het
+        <a href="/data/ha-v2.schema.json">JSON Schema</a>.
+      </p>
+      <div class="ha-warn">
+        <code>forecast</code> is een modelvoorspelling met onzekerheid. Stuur apparaten op
+        <code>day_ahead</code>; gebruik de voorspelling voor planning over een paar dagen, bijvoorbeeld:
+        wordt het overmorgen goedkoper om de auto vol te laden?
+      </div>
+    </section>
+
+    <section id="planners">
+      <h2>6. EV Smart Charging en evcc</h2>
+      <p>
+        <strong>EV Smart Charging</strong> (een integratie in HACS die je auto in de goedkoopste uren
+        laadt) en vergelijkbare planners verwachten een prijssensor met de attributen
+        <code>current_price</code>, <code>raw_today</code> en <code>raw_tomorrow</code>. Deze
+        template-sensor maakt die uit de sensor van stap 5. Kies hem daarna als prijssensor in de planner.
+      </p>
+      <p class="ha-code-label">configuration.yaml</p>
+      <div class="ha-code"><code>template:
+  - sensor:
+      - name: "Stroomprijs voor laadplanners"
+        unique_id: sv_prijs_planners
+        unit_of_measurement: "EUR/kWh"
+        availability: "{{ state_attr('sensor.stroomprijzen_v2', 'day_ahead') is not none }}"
+        state: >
+          {% set ns = namespace(p=none) %}
+          {% for h in state_attr('sensor.stroomprijzen_v2', 'day_ahead') or [] %}
+            {% if as_timestamp(h.start) <= as_timestamp(now()) < as_timestamp(h.start) + 3600 %}
+              {% set ns.p = h.all_in %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.p }}
+        attributes:
+          current_price: "{{ this.state | float(none) }}"
+          raw_today: >
+            {% set dag = now().strftime('%Y-%m-%d') %}
+            {% set ns = namespace(l=[]) %}
+            {% for h in state_attr('sensor.stroomprijzen_v2', 'day_ahead') or [] if h.start[:10] == dag %}
+              {% set ns.l = ns.l + [{'start': h.start, 'value': h.all_in}] %}
+            {% endfor %}
+            {{ ns.l }}
+          raw_tomorrow: >
+            {% set dag = (now() + timedelta(days=1)).strftime('%Y-%m-%d') %}
+            {% set ns = namespace(l=[]) %}
+            {% for h in state_attr('sensor.stroomprijzen_v2', 'day_ahead') or [] if h.start[:10] == dag %}
+              {% set ns.l = ns.l + [{'start': h.start, 'value': h.all_in}] %}
+            {% endfor %}
+            {{ ns.l }}</code></div>
+
+      <p>
+        <strong>evcc</strong> (laadpaalsturing, los van Home Assistant) leest een tarief als lijst met
+        begin, eind en prijs. Daarvoor staat de kale beursprijs per kwartier klaar in
+        <code>/data/tarief-markt.json</code>. In evcc tel je je opslag en de energiebelasting op bij
+        <code>charges</code> en de btw bij <code>tax</code>:
+      </p>
+      <p class="ha-code-label">evcc.yaml</p>
+      <div class="ha-code"><code>tariffs:
+  currency: EUR
+  grid:
+    type: custom
+    forecast:
+      source: http
+      uri: https://stroomvoorspeller.nl/data/tarief-markt.json
+    charges: 0.1086   # gemiddelde opslag 0,017 + energiebelasting 0,0916 (2026), excl. btw
+    tax: 0.21         # 21% btw</code></div>
+      <p class="ha-small">
+        Vanaf 1 januari 2027 is de energiebelasting 0,088. Met de gemiddelde opslag wordt
+        <code>charges</code> dan 0,105. Het tariefbestand bevat alleen vaste day-ahead-prijzen, geen
+        voorspelling. Dezelfde lijst werkt ook in Node-RED.
+      </p>
+    </section>
+
+    <section id="kwartier">
+      <h2>7. Kwartierprijzen</h2>
+      <p>
+        Sinds oktober 2025 heeft de day-ahead-markt een prijs per kwartier. De uurprijzen hierboven zijn
+        het gemiddelde van vier kwartieren. Rekent je leverancier per kwartier af, of stuur je een batterij
+        nauwkeurig aan, dan staan de kwartierprijzen van vandaag en morgen in
+        <code>/data/ha-kwartier.json</code>, met dezelfde velden <code>market</code> en
+        <code>all_in</code>.
+      </p>
+      <p class="ha-code-label">configuration.yaml</p>
+      <div class="ha-code"><code>rest:
+  - resource: https://stroomvoorspeller.nl/data/ha-kwartier.json
+    scan_interval: 1800
+    sensor:
+      - name: "Stroomprijzen kwartier"
+        unique_id: sv_kwartier
+        value_template: "{{ value_json.generated }}"
+        device_class: timestamp
+        json_attributes:
+          - quarters</code></div>
+    </section>
+
+    <section id="agenda">
+      <h2>8. Agenda met de goedkoopste uren</h2>
+      <p>
+        Wil je de goedkoopste en duurste 3 uur van elke dag in je agenda zien? Abonneer je dan op deze
+        agenda in Google Agenda, Apple Agenda of Outlook (kies "agenda toevoegen via URL"). Uren met een
+        beursprijs onder nul staan er ook in. In Home Assistant voeg je hem toe met de integratie
+        <em>Remote calendar</em>.
+      </p>
+      <p><span class="ha-url">https://stroomvoorspeller.nl/data/stroomprijs.ics</span></p>
+      <p class="ha-small">
+        De prijzen in de agenda zijn inclusief belasting en een gemiddelde leverancieropslag. De agenda
+        toont de afgelopen week, vandaag en (vanaf ongeveer 13:15) morgen.
+      </p>
+    </section>
+
+    <section id="velden">
       <h2>Welke waarden kun je ophalen?</h2>
       <p>Dit zijn de meest gebruikte velden. Het pad begint telkens met <code>value_json.</code> (in een RESTful sensor) of je leest het uit de attributen van de drager-sensor.</p>
       <div class="table-wrap">
@@ -387,7 +747,7 @@ action:
           <tr><td><code>today.most_expensive.start</code></td><td>Begintijd duurste uur vandaag</td><td>2026-04-30T19:00:00+02:00</td></tr>
           <tr><td><code>today.average_all_in</code></td><td>Daggemiddelde all-in (EUR/kWh)</td><td>0.2054</td></tr>
           <tr><td><code>today.average_market</code></td><td>Daggemiddelde marktprijs (EUR/kWh)</td><td>0.0604</td></tr>
-          <tr><td><code>today.negative_hours_market</code></td><td>Aantal uren met negatieve <em>marktprijs</em> ('gratis stroom')</td><td>1</td></tr>
+          <tr><td><code>today.negative_hours_market</code></td><td>Aantal uren met negatieve <em>marktprijs</em> (beursprijs onder nul)</td><td>1</td></tr>
           <tr><td><code>today.negative_hours_all_in</code></td><td>Aantal uren met negatieve <em>consumentenprijs</em> (incl. belasting)</td><td>0</td></tr>
           <tr><td><code>today.hours[].market</code> / <code>.all_in</code></td><td>Volledige uurlijst (24 stuks)</td><td>array</td></tr>
           <tr><td><code>tomorrow.available</code></td><td>true zodra de prijzen van morgen bekend zijn (vanaf ongeveer 13:15)</td><td>true / false</td></tr>
@@ -458,5 +818,39 @@ action:
   <!-- Cloudflare Web Analytics -->
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "b0c666a71b274ee7b092122def7755e8"}'></script>
   <script src="/nav.js" defer></script>
+  <script>
+    // Terugleverkosten 2027 per leverancier uit ha-v2.json (bron: config.json).
+    // Blueprint-invoer is "kosten": het omgekeerde teken van feed_in_per_kwh.
+    (function () {
+      var tabel = document.getElementById("ha-tlv-tabel");
+      if (!tabel || !window.fetch) return;
+      var body = tabel.querySelector("tbody");
+      function rij(a, b) {
+        var tr = document.createElement("tr");
+        [a, b].forEach(function (t) { var td = document.createElement("td"); td.textContent = t; tr.appendChild(td); });
+        body.appendChild(tr);
+      }
+      fetch("/data/ha-v2.json").then(function (r) { return r.json(); }).then(function (d) {
+        var t = d && d.tariffs, jaar = "2027";
+        if (!t || !t.suppliers) throw new Error("geen tarieven");
+        var lijst = t.suppliers.filter(function (s) { return s.feed_in_per_kwh && s.feed_in_per_kwh[jaar] != null; });
+        lijst.sort(function (a, b) {
+          if (a.id === "average") return -1;
+          if (b.id === "average") return 1;
+          return a.name.localeCompare(b.name, "nl");
+        });
+        body.textContent = "";
+        lijst.forEach(function (s) {
+          var ct = -s.feed_in_per_kwh[jaar] * 100;
+          var tekst = (Math.round(ct * 100) / 100).toFixed(2).replace(".", ",");
+          if (tekst === "-0,00") tekst = "0,00";
+          rij(s.name, tekst);
+        });
+      }).catch(function () {
+        body.textContent = "";
+        rij("Tarieven konden niet geladen worden", "zie /aanbieders");
+      });
+    })();
+  </script>
 </body>
 </html>

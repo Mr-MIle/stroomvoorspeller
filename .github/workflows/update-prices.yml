@@ -138,6 +138,12 @@ jobs:
         run: |
           python scripts/generate_ha.py
 
+      - name: Genereer nieuwe HA-feeds (v2, kwartier, evcc, agenda)
+        # Schrijft ha-v2.json, ha-kwartier.json, tarief-markt.json en stroomprijs.ics.
+        # Raakt ha.json niet aan. Mag falen zonder dat de rest stopt.
+        continue-on-error: true
+        run: python scripts/generate_ha_v2.py
+
       - name: Genereer prijsduiding
         # Schrijft public/data/duiding.json: uitleg in gewone taal bij de morgen-prijzen.
         # Leest ha.json (prijzen) + forecast.json (gemeten wind/zon). Draait na
@@ -200,6 +206,7 @@ jobs:
           git add public/data/prices.json public/data/forecast.json 2>/dev/null || true
           git add public/data/feed.xml 2>/dev/null || true
           git add public/data/ha.json 2>/dev/null || true
+          git add public/data/ha-v2.json public/data/ha-kwartier.json public/data/tarief-markt.json public/data/stroomprijs.ics 2>/dev/null || true
           git add public/data/duiding.json 2>/dev/null || true
           git add public/data/performance.json 2>/dev/null || true
           git add public/data/batterij-effect.json 2>/dev/null || true

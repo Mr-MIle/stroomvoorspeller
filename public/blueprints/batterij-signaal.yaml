@@ -1,0 +1,144 @@
+blueprint:
+  name: Thuisbatterij laden en ontladen op prijs (stroomvoorspeller.nl)
+  description: >-
+    Een eenvoudig signaal voor je thuisbatterij. In de goedkoopste uren van de
+    dag voert de automatisering je actie "laden" uit, in de duurste uren
+    "ontladen", de rest van de tijd "normaal". Alleen als het prijsverschil
+    na het rendementsverlies groot genoeg is; anders blijft alles op normaal.
+
+
+    Dit kent de laadtoestand van je batterij niet en let niet op de volgorde
+    van laden en ontladen. Wil je dat wel, gebruik dan een planner als EMHASS
+    of evcc met de prijzen van stroomvoorspeller.nl. Uitleg:
+    https://stroomvoorspeller.nl/home-assistant
+  domain: automation
+  source_url: https://stroomvoorspeller.nl/blueprints/batterij-signaal.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    bron:
+      name: Databron
+      default: sensor.stroomprijzen_data
+      selector:
+        entity:
+          domain: sensor
+    laaduren:
+      name: Aantal laaduren per dag
+      description: Capaciteit gedeeld door laadvermogen, afgerond naar boven (10 kWh bij 5 kW = 2 uur).
+      default: 2
+      selector:
+        number:
+          min: 1
+          max: 8
+          step: 1
+          unit_of_measurement: uur
+    ontlaaduren:
+      name: Aantal ontlaaduren per dag
+      default: 3
+      selector:
+        number:
+          min: 1
+          max: 8
+          step: 1
+          unit_of_measurement: uur
+    rendement:
+      name: Rendement heen en terug
+      default: 85
+      selector:
+        number:
+          min: 50
+          max: 100
+          step: 1
+          unit_of_measurement: "%"
+    min_verschil:
+      name: Minimaal voordeel (ct/kWh)
+      description: Pas laden en ontladen als het verschil na rendementsverlies minstens dit is. Hoger = minder slijtage.
+      default: 5
+      selector:
+        number:
+          min: 0
+          max: 50
+          step: 0.5
+          unit_of_measurement: ct/kWh
+    laden:
+      name: Laden
+      selector:
+        action: {}
+    ontladen:
+      name: Ontladen
+      selector:
+        action: {}
+    normaal:
+      name: Normaal
+      description: Terug naar de gewone stand van je batterij (bijvoorbeeld zelfverbruik).
+      selector:
+        action: {}
+
+mode: queued
+max: 3
+
+triggers:
+  - trigger: time_pattern
+    minutes: "0"
+    seconds: "10"
+    id: uur
+  - trigger: homeassistant
+    event: start
+    id: start
+
+variables:
+  bron: !input bron
+  laaduren: !input laaduren
+  ontlaaduren: !input ontlaaduren
+  rendement: !input rendement
+  min_verschil: !input min_verschil
+  stand: >-
+    {%- set da = state_attr(bron, 'day_ahead') -%}
+    {%- if da -%}{%- set hrs = da -%}
+    {%- else -%}
+      {%- set t1 = state_attr(bron, 'today') -%}{%- set t2 = state_attr(bron, 'tomorrow') -%}
+      {%- set hrs = (t1.hours if t1 and t1.hours is defined else [])
+                  + (t2.hours if t2 and t2.hours is defined else []) -%}
+    {%- endif -%}
+    {%- macro stand_op(ts) -%}
+      {%- set dag = (ts | timestamp_local)[:10] -%}
+      {%- set ns = namespace(uren=[]) -%}
+      {%- for h in hrs -%}
+        {%- if (as_timestamp(h.start) | timestamp_local)[:10] == dag -%}
+          {%- set ns.uren = ns.uren + [[h.all_in, as_timestamp(h.start)]] -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- set n = laaduren | int(2) -%}{%- set m = ontlaaduren | int(3) -%}
+      {%- if ns.uren | count < n + m -%}onbekend
+      {%- else -%}
+        {%- set op = ns.uren | sort -%}
+        {%- set laag = op[:n] -%}{%- set hoog = op[-m:] -%}
+        {%- set gem_laag = (laag | map(attribute=0) | sum) / n -%}
+        {%- set gem_hoog = (hoog | map(attribute=0) | sum) / m -%}
+        {%- set voordeel = gem_hoog * (rendement | float(85)) / 100 - gem_laag -%}
+        {%- if voordeel * 100 < min_verschil | float(5) -%}normaal
+        {%- elif ts in laag | map(attribute=1) | list -%}laden
+        {%- elif ts in hoog | map(attribute=1) | list -%}ontladen
+        {%- else -%}normaal{%- endif -%}
+      {%- endif -%}
+    {%- endmacro -%}
+    {%- set uur = as_timestamp(now()) // 3600 * 3600 -%}
+    {{ stand_op(uur) ~ '|' ~ stand_op(uur - 3600) }}
+
+conditions:
+  - condition: template
+    value_template: >-
+      {%- set nu, vorig = stand.split('|') -%}
+      {{ nu != 'onbekend' and (trigger.id == 'start' or nu != vorig) }}
+
+actions:
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ stand.startswith('laden|') }}"
+        sequence: !input laden
+      - conditions:
+          - condition: template
+            value_template: "{{ stand.startswith('ontladen|') }}"
+        sequence: !input ontladen
+    default: !input normaal

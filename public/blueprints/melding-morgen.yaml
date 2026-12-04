@@ -1,0 +1,106 @@
+blueprint:
+  name: Melding met de stroomprijzen van morgen (stroomvoorspeller.nl)
+  description: >-
+    Stuurt een melding naar je telefoon zodra de prijzen van morgen bekend
+    zijn (meestal tussen 13:15 en 14:30): het daggemiddelde, het goedkoopste en
+    het duurste uur, en het aantal uren met een negatieve beursprijs. Je kunt
+    ook kiezen voor alleen een melding bij negatieve uren of een hele dure piek.
+
+
+    Werkt met de sensor op ha.json (sensor.stroomprijzen_data) of op
+    ha-v2.json. Uitleg: https://stroomvoorspeller.nl/home-assistant
+  domain: automation
+  source_url: https://stroomvoorspeller.nl/blueprints/melding-morgen.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    bron:
+      name: Databron
+      default: sensor.stroomprijzen_data
+      selector:
+        entity:
+          domain: sensor
+    telefoon:
+      name: Telefoon
+      description: Een apparaat met de Home Assistant-app.
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    alleen_bijzonder:
+      name: Alleen bij negatieve uren of een dure piek
+      default: false
+      selector:
+        boolean: {}
+    piek:
+      name: Wat is een dure piek? (ct/kWh, incl. belasting)
+      default: 50
+      selector:
+        number:
+          min: 10
+          max: 200
+          step: 1
+          unit_of_measurement: ct/kWh
+
+mode: single
+
+triggers:
+  - trigger: state
+    entity_id: !input bron
+
+variables:
+  bron: !input bron
+  alleen_bijzonder: !input alleen_bijzonder
+  piek: !input piek
+  morgen: "{{ (now() + timedelta(days=1)).strftime('%Y-%m-%d') }}"
+  oud: >-
+    {%- set s = trigger.from_state -%}
+    {%- set ns = namespace(n=0) -%}
+    {%- if s -%}
+      {%- set hrs = s.attributes.day_ahead if s.attributes.day_ahead is defined and s.attributes.day_ahead
+          else ((s.attributes.today.hours if s.attributes.today is defined and s.attributes.today and s.attributes.today.hours is defined else [])
+              + (s.attributes.tomorrow.hours if s.attributes.tomorrow is defined and s.attributes.tomorrow and s.attributes.tomorrow.hours is defined else [])) -%}
+      {%- for h in hrs if h.start[:10] == morgen -%}{%- set ns.n = ns.n + 1 -%}{%- endfor -%}
+    {%- endif -%}
+    {{ ns.n }}
+  info: >-
+    {%- set s = trigger.to_state -%}
+    {%- set hrs = s.attributes.day_ahead if s.attributes.day_ahead is defined and s.attributes.day_ahead
+        else ((s.attributes.today.hours if s.attributes.today is defined and s.attributes.today and s.attributes.today.hours is defined else [])
+            + (s.attributes.tomorrow.hours if s.attributes.tomorrow is defined and s.attributes.tomorrow and s.attributes.tomorrow.hours is defined else [])) -%}
+    {%- set m = hrs | selectattr('start', 'match', morgen) | list -%}
+    {%- if m | count < 23 -%}{}
+    {%- else -%}
+      {%- set laag = m | sort(attribute='all_in') | first -%}
+      {%- set hoog = m | sort(attribute='all_in') | last -%}
+      {{ {'n': m | count,
+          'gem': ((m | map(attribute='all_in') | sum) / (m | count) * 100) | round(1),
+          'laag_uur': laag.start[11:16], 'laag': (laag.all_in * 100) | round(1),
+          'hoog_uur': hoog.start[11:16], 'hoog': (hoog.all_in * 100) | round(1),
+          'negatief': m | selectattr('market', 'lt', 0) | list | count,
+          'gratis': m | selectattr('all_in', 'lt', 0) | list | count} }}
+    {%- endif -%}
+
+conditions:
+  # Geen melding na een herstart of als de sensor even onbereikbaar was:
+  # alleen als de vorige toestand echte data had zonder de prijzen van morgen.
+  - condition: template
+    value_template: >-
+      {{ trigger.from_state is not none
+         and trigger.from_state.state not in ['unavailable', 'unknown']
+         and oud | int(0) < 23 and info.n is defined }}
+  - condition: template
+    value_template: >-
+      {{ not alleen_bijzonder or info.negatief > 0 or info.hoog >= piek | float(50) }}
+
+actions:
+  - domain: mobile_app
+    type: notify
+    device_id: !input telefoon
+    title: "Stroomprijs morgen: gemiddeld {{ info.gem | string | replace('.', ',') }} ct"
+    message: >-
+      Goedkoopst om {{ info.laag_uur }} ({{ info.laag | string | replace('.', ',') }} ct),
+      duurst om {{ info.hoog_uur }} ({{ info.hoog | string | replace('.', ',') }} ct).
+      {%- if info.negatief > 0 %} {{ info.negatief }} uur met een beursprijs onder nul
+      {%- if info.gratis > 0 %}, waarvan {{ info.gratis }} uur gratis stroom (ook incl. belasting onder nul){% endif %}.
+      {%- endif %}

@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stroomvoorspeller.nl/data/ha-v2.schema.json",
+  "title": "Stroomvoorspeller feed v2 (Home Assistant en andere huisautomatisering)",
+  "description": "Structuur van https://stroomvoorspeller.nl/data/ha-v2.json. Alle prijzen in EUR/kWh, tijdstempels ISO 8601 met Europe/Amsterdam-offset. Nieuwe velden kunnen erbij komen; bestaande velden veranderen niet zonder nieuwe schema_version. ha.json (schema 1) blijft ongewijzigd bestaan.",
+  "type": "object",
+  "required": ["schema_version", "generated", "price_unit", "tax", "day_ahead", "forecast", "tariffs"],
+  "properties": {
+    "schema_version": { "const": 2 },
+    "generated": { "type": "string", "format": "date-time" },
+    "source": { "type": "string" },
+    "docs": { "type": "string", "format": "uri" },
+    "license": { "type": "string" },
+    "price_unit": { "const": "EUR/kWh" },
+    "timezone": { "const": "Europe/Amsterdam" },
+    "price_types": { "type": "object" },
+    "tax": {
+      "type": "object",
+      "description": "Waarmee all_in is berekend: (market + average_markup_per_kwh + energy_tax_per_kwh) x vat_factor.",
+      "required": ["energy_tax_per_kwh", "vat_factor", "average_markup_per_kwh"],
+      "properties": {
+        "energy_tax_per_kwh": { "type": "number" },
+        "vat_factor": { "type": "number" },
+        "average_markup_per_kwh": { "type": "number" },
+        "year": { "type": "integer" }
+      }
+    },
+    "week_average_all_in": {
+      "type": ["number", "null"],
+      "description": "Gemiddelde all_in over de 7 dagen voor vandaag. null bij te weinig historie; level gebruikt dan vaste drempels (14/22/28/38 ct)."
+    },
+    "day_ahead_until": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "Einde van het laatste uur met een vaste day-ahead-prijs."
+    },
+    "day_ahead": {
+      "type": "array",
+      "description": "Vaste day-ahead-uurprijzen van vandaag en (vanaf ongeveer 13:15) morgen, op tijd gesorteerd.",
+      "items": {
+        "type": "object",
+        "required": ["start", "market", "all_in", "level"],
+        "properties": {
+          "start": { "type": "string", "format": "date-time" },
+          "market": { "type": "number" },
+          "all_in": { "type": "number" },
+          "level": { "enum": ["negative", "very_cheap", "cheap", "normal", "pricey", "very_pricey"] }
+        }
+      }
+    },
+    "forecast_info": {
+      "type": "object",
+      "properties": {
+        "available": { "type": "boolean" },
+        "model_version": { "type": "string" },
+        "generated_at": { "type": ["string", "null"] },
+        "disclaimer": { "type": "string" }
+      }
+    },
+    "forecast": {
+      "type": "array",
+      "description": "Modelvoorspelling per uur na day_ahead_until, maximaal 144 uur. Onzeker: low/high is de band.",
+      "maxItems": 144,
+      "items": {
+        "type": "object",
+        "required": ["start", "market", "low", "high"],
+        "properties": {
+          "start": { "type": "string", "format": "date-time" },
+          "market": { "type": "number", "description": "Verwachte marktprijs, EUR/kWh." },
+          "low": { "type": "number" },
+          "high": { "type": "number" },
+          "p_negative": { "type": "number", "minimum": 0, "maximum": 1, "description": "Kans op een negatieve marktprijs." }
+        }
+      }
+    },
+    "tariffs": {
+      "type": "object",
+      "description": "Tarieven om je eigen prijs uit market te berekenen. Excl. btw.",
+      "required": ["year", "energy_tax_per_kwh", "vat_factor", "suppliers"],
+      "properties": {
+        "year": { "type": "integer" },
+        "energy_tax_per_kwh": { "type": "number" },
+        "vat_factor": { "type": "number" },
+        "next_year": {
+          "type": ["object", "null"],
+          "properties": { "year": { "type": "integer" }, "energy_tax_per_kwh": { "type": "number" } }
+        },
+        "note": { "type": "string" },
+        "suppliers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "markup_per_kwh"],
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "markup_per_kwh": { "type": "number" },
+              "fixed_per_month": { "type": "number" },
+              "feed_in_per_kwh": {
+                "type": "object",
+                "description": "Per jaar: > 0 krijg je bovenop de marktprijs per teruggeleverde kWh, < 0 betaal je. null = onbekend.",
+                "additionalProperties": { "type": ["number", "null"] }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

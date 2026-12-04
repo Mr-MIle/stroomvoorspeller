@@ -1,0 +1,124 @@
+blueprint:
+  name: Apparaat starten in het goedkoopste blok (stroomvoorspeller.nl)
+  description: >-
+    Start een apparaat (vaatwasser, wasmachine, droger) in het goedkoopste
+    aaneengesloten blok van een paar uur, zodat het klaar is voor een tijdstip
+    dat jij kiest. Het blok wordt elk uur opnieuw gezocht vanaf nu, dus nooit
+    in een uur dat al voorbij is.
+
+
+    Werkt met de databron uit de Home Assistant-handleiding van
+    stroomvoorspeller.nl: de sensor op ha.json (sensor.stroomprijzen_data) of
+    die op ha-v2.json. Uitleg: https://stroomvoorspeller.nl/home-assistant
+  domain: automation
+  source_url: https://stroomvoorspeller.nl/blueprints/goedkoopste-blok.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    bron:
+      name: Databron
+      description: De sensor met de uurprijzen als attributen.
+      default: sensor.stroomprijzen_data
+      selector:
+        entity:
+          domain: sensor
+    duur:
+      name: Duur van het programma (uren)
+      default: 2
+      selector:
+        number:
+          min: 1
+          max: 8
+          step: 1
+          unit_of_measurement: uur
+    klaar_voor:
+      name: Klaar vóór
+      description: Het programma moet uiterlijk dan klaar zijn.
+      default: "07:00:00"
+      selector:
+        time: {}
+    gereed:
+      name: Apparaat staat klaar (optioneel)
+      description: >-
+        Een schakelaar (bijvoorbeeld input_boolean) die je aanzet als het
+        apparaat gevuld is. De automatisering start alleen als deze aan staat
+        en zet hem daarna uit. Leeg laten: elke dag één keer starten.
+      default:
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+            - domain: binary_sensor
+            - domain: switch
+    start_actie:
+      name: Wat moet er gebeuren bij de start?
+      description: Bijvoorbeeld een slimme stekker aanzetten of een programma starten.
+      selector:
+        action: {}
+
+mode: single
+
+triggers:
+  - trigger: time_pattern
+    minutes: "0"
+    seconds: "10"
+
+variables:
+  bron: !input bron
+  duur: !input duur
+  klaar_voor: !input klaar_voor
+  gereed: !input gereed
+  plan: >-
+    {%- set da = state_attr(bron, 'day_ahead') -%}
+    {%- if da -%}{%- set hrs = da -%}
+    {%- else -%}
+      {%- set t1 = state_attr(bron, 'today') -%}{%- set t2 = state_attr(bron, 'tomorrow') -%}
+      {%- set hrs = (t1.hours if t1 and t1.hours is defined else [])
+                  + (t2.hours if t2 and t2.hours is defined else []) -%}
+    {%- endif -%}
+    {%- set n = duur | int(2) -%}
+    {%- set nu = now() -%}
+    {%- set uur = as_timestamp(nu) // 3600 * 3600 -%}
+    {%- set kv = today_at(klaar_voor) -%}
+    {%- set deadline = as_timestamp(kv if kv > nu else kv + timedelta(days=1)) -%}
+    {%- set ns = namespace(best=none, som=0, bekend=0, cnt=0) -%}
+    {%- set ts = hrs | map(attribute='start') | map('as_timestamp') | list -%}
+    {%- for i in range(hrs | count) -%}
+      {%- if ts[i] >= uur and ts[i] < deadline -%}{%- set ns.bekend = ns.bekend + 1 -%}{%- endif -%}
+      {%- if ts[i] >= uur and ts[i] + n * 3600 <= deadline and i + n <= hrs | count
+            and ts[i + n - 1] - ts[i] == (n - 1) * 3600 -%}
+        {%- set s = hrs[i:i + n] | map(attribute='market') | sum -%}
+        {%- if ns.best is none or s < ns.som -%}
+          {%- set ns.best = ts[i] -%}{%- set ns.som = s -%}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- set compleet = ns.bekend >= ((deadline - uur) / 3600) | round(0, 'floor') | int - 1 -%}
+    {%- set laatste_kans = uur + n * 3600 >= deadline - 3600 and uur + n * 3600 <= deadline + 3599 -%}
+    {%- if ns.best is not none and compleet -%}{{ 'start' if ns.best == uur else 'wacht' }}
+    {%- elif laatste_kans -%}start
+    {%- else -%}wacht{%- endif -%}
+  cyclus_begin: >-
+    {%- set kv = today_at(klaar_voor) -%}
+    {{ as_timestamp(kv if kv > now() else kv + timedelta(days=1)) - 86400 }}
+
+conditions:
+  - condition: template
+    value_template: "{{ plan == 'start' }}"
+  - condition: template
+    value_template: >-
+      {{ gereed in [none, ''] or is_state(gereed, 'on') }}
+  - condition: template
+    value_template: >-
+      {%- set lt = this.attributes.last_triggered if this is defined and this.attributes is defined else none -%}
+      {{ lt is none or as_timestamp(lt) < cyclus_begin | float(0) }}
+
+actions:
+  - sequence: !input start_actie
+  - if:
+      - condition: template
+        value_template: "{{ gereed not in [none, ''] and gereed.startswith('input_boolean.') }}"
+    then:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: "{{ gereed }}"
