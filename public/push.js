@@ -63,7 +63,7 @@
     knop.dataset.stand = "aan";
     knop.hidden = false;
     knop.disabled = false;
-    zeg("Meldingen staan aan. Je krijgt er één per dag, rond 14:00.");
+    zeg("Meldingen staan aan. Je krijgt één bericht per dag, zodra de prijzen van morgen bekend zijn.");
   }
 
   if (!kan) {
