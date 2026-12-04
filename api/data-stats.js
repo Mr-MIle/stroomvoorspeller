@@ -17,6 +17,8 @@
 
 const SAMPLE = 6; // moet gelijk zijn aan SAMPLE in middleware.js
 const NIEUW = ['ha-v2.json', 'ha-kwartier.json', 'tarief-markt.json', 'stroomprijs.ics'];
+// Volledig geteld sinds 4 dec 2026 (moet gelijk zijn aan VOLLEDIG in middleware.js).
+const VOLLEDIG = ['tarief-markt.json', 'stroomprijs.ics'];
 const BLUEPRINTS = ['goedkoopste-blok.yaml', 'auto-laden.yaml', 'zonnepanelen-negatief.yaml',
   'batterij-signaal.yaml', 'melding-morgen.yaml'];
 
@@ -66,7 +68,7 @@ export default async function handler(req, res) {
         return;
       }
       const o = await rr.json();
-      const schaal = naam.startsWith('blueprint:') ? 1 : SAMPLE;
+      const schaal = naam.startsWith('blueprint:') || VOLLEDIG.includes(naam) ? 1 : SAMPLE;
       const tot = {};
       const rij = dagen.map((dag, i) => {
         const [uniek, ua] = o.slice(i * 2, i * 2 + 2).map((x) => x.result);
@@ -89,7 +91,7 @@ export default async function handler(req, res) {
     res.status(200).json({
       toelichting:
         'Dag = UTC. uniek = geschat aantal verschillende IP-adressen (ondergrens: meerdere gebruikers achter één IP tellen als één). ' +
-        'Verzoeken van de feeds zijn geschat uit een steekproef van 1 op ' + SAMPLE + '; blueprints zijn volledig geteld.',
+        'Verzoeken van ha-v2.json en ha-kwartier.json zijn geschat uit een steekproef van 1 op ' + SAMPLE + '; ' + VOLLEDIG.join(', ') + ' (sinds 4 dec 2026) en blueprints zijn volledig geteld.',
       bestanden: uit,
     });
     return;

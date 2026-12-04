@@ -26,8 +26,24 @@
 // een teller per user-agent, met dezelfde steekproef van 1 op SAMPLE (blueprints
 // volledig: die worden alleen bij het importeren opgehaald).
 // Uitlezen via /api/data-stats?bestand=<naam>.
+//
+// Sinds 4 dec 2026 (backlog HA6) per integratie apart te tellen:
+// - Bij de nieuwe feeds een extra HyperLogLog voor HomeAssistant-user-agents
+//   (nf:<naam>:ha:<dag>) en een voor de HACS-integratie (nf:<naam>:hacs:<dag>,
+//   herkend aan "stroomvoorspeller-ha/<versie>" in de user-agent, met verdeling
+//   per versie in nf:hacs:versie:<dag>).
+// - Bij forecast.json een HyperLogLog voor HomeAssistant-user-agents
+//   (fc:ha:uniek:<dag>, steekproef 1 op SAMPLE).
+// - De agenda (stroomprijs.ics) en het evcc-tarief worden een paar keer per dag
+//   opgehaald; met een steekproef zouden we gebruikers missen. Die tellen volledig.
+// Alle HyperLogLogs gebruiken dezelfde hash (geheime sleutel|dag|IP), zodat
+// /api/ha-stats?overzicht=1 ze kan samentellen zonder dubbeltellingen.
 
 export const NIEUW = ['ha-v2.json', 'ha-kwartier.json', 'tarief-markt.json', 'stroomprijs.ics'];
+// Volledig geteld (geen steekproef); moet gelijk zijn aan VOLLEDIG in api/data-stats.js.
+export const VOLLEDIG = ['tarief-markt.json', 'stroomprijs.ics'];
+const HA_UA = /^HomeAssistant\//;
+const HACS_UA = /stroomvoorspeller-ha\/(\d+(?:\.\d+){0,2})/;
 
 export const config = {
   matcher: [
@@ -53,13 +69,16 @@ export default function middleware(request, context) {
   const naam = bestandsnaam(pad);
   if (naam) {
     // Blueprints worden zelden opgehaald (alleen bij importeren): volledig tellen.
-    if (!naam.startsWith('blueprint:') && Math.random() * SAMPLE >= 1) return;
+    if (!naam.startsWith('blueprint:') && !VOLLEDIG.includes(naam) && Math.random() * SAMPLE >= 1) return;
     task = telBestand(request, naam).catch(() => {});
   } else if (pad === '/data/forecast.json') {
     const ua = request.headers.get('user-agent') || '';
     const browser = isBrowser(ua);
-    if (browser && Math.random() * SAMPLE >= 1) return;
-    task = telForecast(ua, browser).catch(() => {});
+    const steekproef = Math.random() * SAMPLE < 1;
+    if (browser && !steekproef) return;
+    // HA-installaties uniek tellen met dezelfde steekproef als ha.json.
+    const ip = !browser && steekproef && HA_UA.test(ua) ? ipVan(request) : null;
+    task = telForecast(ua, browser, new Date(), ip).catch(() => {});
   } else {
     if (Math.random() * SAMPLE >= 1) return;
     task = tel(request).catch(() => {});
@@ -76,23 +95,44 @@ export function bestandsnaam(pad) {
 }
 
 export async function telBestand(request, naam, now = new Date()) {
-  const ua = (request.headers.get('user-agent') || '(geen user-agent)').slice(0, UA_MAX);
-  const ip =
-    request.headers.get('x-real-ip') ||
-    (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() ||
-    'onbekend';
+  const ruw = request.headers.get('user-agent') || '';
+  const ua = (ruw || '(geen user-agent)').slice(0, UA_MAX);
   const dag = now.toISOString().slice(0, 10);
-  const hash = await sha256(`${process.env.HA_SALT || process.env.KV_REST_API_TOKEN}|${dag}|${ip}`);
+  const h = await hashVan(ipVan(request), dag);
   const kUniek = `nf:${naam}:uniek:${dag}`;
   const kUa = `nf:${naam}:ua:${dag}`;
   const cmds = [
-    ['PFADD', kUniek, hash.slice(0, 32)],
+    ['PFADD', kUniek, h],
     ['HINCRBY', kUa, ua, 1],
     ['EXPIRE', kUniek, TTL],
     ['EXPIRE', kUa, TTL],
   ];
+  if (!naam.startsWith('blueprint:') && HA_UA.test(ruw)) {
+    const kHa = `nf:${naam}:ha:${dag}`;
+    cmds.push(['PFADD', kHa, h], ['EXPIRE', kHa, TTL]);
+    const hacs = ruw.match(HACS_UA);
+    if (hacs) {
+      const kHacs = `nf:${naam}:hacs:${dag}`;
+      const kVersie = `nf:hacs:versie:${dag}`;
+      cmds.push(['PFADD', kHacs, h], ['HINCRBY', kVersie, hacs[1], 1], ['EXPIRE', kHacs, TTL], ['EXPIRE', kVersie, TTL]);
+    }
+  }
   await upstash(cmds);
   return cmds;
+}
+
+export function ipVan(request) {
+  return (
+    request.headers.get('x-real-ip') ||
+    (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() ||
+    'onbekend'
+  );
+}
+
+// Zelfde hash voor alle tellingen, zodat HyperLogLogs samen te tellen zijn.
+export async function hashVan(ip, dag) {
+  const hash = await sha256(`${process.env.HA_SALT || process.env.KV_REST_API_TOKEN}|${dag}|${ip}`);
+  return hash.slice(0, 32);
 }
 
 // Gewone browser = Mozilla-UA met een bekende engine en zonder bot-/scriptkenmerk.
@@ -104,7 +144,9 @@ export function isBrowser(ua) {
   return !/bot|crawl|spider|slurp|headless|lighthouse|python|curl|wget|httpx|axios|node|go-http|java|okhttp|scrapy|preview|monitor/i.test(ua);
 }
 
-export async function telForecast(ua, browser, now = new Date()) {
+// ip alleen meegeven voor een HA-verzoek dat in de steekproef valt: dan telt
+// het ook als unieke installatie (fc:ha:uniek).
+export async function telForecast(ua, browser, now = new Date(), ip = null) {
   const dag = now.toISOString().slice(0, 10);
   let cmds;
   if (browser) {
@@ -114,6 +156,10 @@ export async function telForecast(ua, browser, now = new Date()) {
     const k = `fc:ua:${dag}`;
     const naam = (ua || '(geen user-agent)').slice(0, UA_MAX);
     cmds = [['HINCRBY', k, naam, 1], ['EXPIRE', k, TTL]];
+    if (ip) {
+      const kHa = `fc:ha:uniek:${dag}`;
+      cmds.push(['PFADD', kHa, await hashVan(ip, dag)], ['EXPIRE', kHa, TTL]);
+    }
   }
   await upstash(cmds);
   return cmds;
@@ -132,22 +178,17 @@ async function upstash(cmds) {
 
 export async function tel(request, now = new Date()) {
   const ua = request.headers.get('user-agent') || '';
-  const ip =
-    request.headers.get('x-real-ip') ||
-    (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() ||
-    'onbekend';
   const dag = now.toISOString().slice(0, 10); // UTC-dag
 
   const m = ua.match(/^HomeAssistant\/(\d+)\.(\d+)/);
   let cmds;
   if (m) {
     const versie = `${m[1]}.${m[2]}`;
-    const hash = await sha256(`${process.env.HA_SALT || process.env.KV_REST_API_TOKEN}|${dag}|${ip}`);
     const kUniek = `ha:uniek:${dag}`;
     const kReq = `ha:req:${dag}`;
     const kVersie = `ha:versie:${dag}`;
     cmds = [
-      ['PFADD', kUniek, hash.slice(0, 32)],
+      ['PFADD', kUniek, await hashVan(ipVan(request), dag)],
       ['INCR', kReq],
       ['HINCRBY', kVersie, versie, 1],
       ['EXPIRE', kUniek, TTL],
