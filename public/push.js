@@ -25,7 +25,17 @@
   var status = blok.querySelector("[data-push-status]");
   if (!knop || !status) return;
 
-  function zeg(tekst) { status.textContent = tekst; status.hidden = !tekst; }
+  function zeg(tekst, uitleg) {
+    status.textContent = tekst;
+    if (tekst && uitleg && location.pathname.indexOf("/meldingen") !== 0) {
+      var a = document.createElement("a");
+      a.href = "/meldingen#" + uitleg;
+      a.textContent = "Stap voor stap";
+      status.appendChild(document.createTextNode(" "));
+      status.appendChild(a);
+    }
+    status.hidden = !tekst;
+  }
 
   function sleutel(b64) {
     var pad = "=".repeat((4 - (b64.length % 4)) % 4);
@@ -69,7 +79,7 @@
   if (!kan) {
     knop.hidden = true;
     if (ios && !losStaand) {
-      zeg("Op iPhone en iPad werkt dit alleen vanaf je beginscherm: tik op Deel, kies 'Zet op beginscherm' en open de site vanaf daar.");
+      zeg("Op iPhone en iPad werkt dit alleen vanaf je beginscherm: tik op Deel, kies 'Zet op beginscherm' en open de site vanaf daar.", "iphone");
     } else {
       zeg("Je browser ondersteunt geen pushmeldingen.");
     }
@@ -78,7 +88,7 @@
 
   if (Notification.permission === "denied") {
     knop.hidden = true;
-    zeg("Meldingen van deze site staan geblokkeerd in je browser. Zet ze daar aan als je ze wilt.");
+    zeg("Meldingen van deze site staan geblokkeerd in je browser. Zet ze daar aan als je ze wilt.", ios ? "iphone" : "android");
     return;
   }
 
@@ -103,7 +113,7 @@
         knop.disabled = false;
         if (keuze === "denied") {
           knop.hidden = true;
-          zeg("Je hebt meldingen geweigerd. Wil je ze later toch, zet ze dan aan in de instellingen van je browser.");
+          zeg("Je hebt meldingen geweigerd. Wil je ze later toch, zet ze dan aan in de instellingen van je browser.", ios ? "iphone" : "android");
         }
         return;
       }
