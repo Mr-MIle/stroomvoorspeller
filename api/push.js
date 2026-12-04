@@ -41,6 +41,11 @@ async function sha256(tekst) {
   return Buffer.from(buf).toString('hex');
 }
 
+// Datum in Nederland (YYYY-MM-DD), zelfde als scripts/push_morgen.mjs logt.
+function nlDatum(d) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(d);
+}
+
 function geldigEndpoint(endpoint) {
   if (typeof endpoint !== 'string' || endpoint.length > 1000) return false;
   let u;
@@ -66,7 +71,7 @@ export default async function handler(req, res) {
       return;
     }
     const dagen = [];
-    for (let i = 0; i < 14; i++) dagen.push(new Date(Date.now() - i * 86400000).toISOString().slice(0, 10));
+    for (let i = 0; i < 14; i++) dagen.push(nlDatum(new Date(Date.now() - i * 86400000)));
     const uit = await redis([
       ['HLEN', HASH],
       ...dagen.map((d) => ['HGETALL', `push:log:${d}`]),
@@ -97,7 +102,7 @@ export default async function handler(req, res) {
     return;
   }
 
-  const dag = new Date().toISOString().slice(0, 10);
+  const dag = nlDatum(new Date());
 
   try {
     if (body.actie === 'uit') {
