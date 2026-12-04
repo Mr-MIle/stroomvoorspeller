@@ -14,6 +14,10 @@ on:
         description: "Alleen de tekst tonen, niets versturen"
         type: boolean
         default: true
+      test:
+        description: "Testmelding met de prijzen van vandaag (negeert dry_run)"
+        type: boolean
+        default: false
   workflow_call:
 
 permissions:
@@ -49,7 +53,9 @@ jobs:
           KV_REST_API_TOKEN: ${{ secrets.KV_REST_API_TOKEN }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
         run: |
-          if [ "${{ inputs.dry_run }}" = "true" ]; then
+          if [ "${{ inputs.test }}" = "true" ]; then
+            node scripts/push_morgen.mjs --test
+          elif [ "${{ inputs.dry_run }}" = "true" ]; then
             node scripts/push_morgen.mjs --dry-run
           else
             node scripts/push_morgen.mjs

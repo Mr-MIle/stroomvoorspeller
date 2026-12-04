@@ -4,6 +4,7 @@
 //   node scripts/push_morgen.mjs --dry-run     # alleen de tekst tonen, niets versturen
 //   node scripts/push_morgen.mjs               # versturen (workflow push-morgen.yml)
 //   node scripts/push_morgen.mjs --force       # opnieuw versturen, ook als het al gebeurd is
+//   node scripts/push_morgen.mjs --test        # testmelding met de prijzen van vandaag; raakt push_state.json niet
 //
 // Omgeving: KV_REST_API_URL, KV_REST_API_TOKEN (Upstash, dezelfde als op Vercel),
 // VAPID_PRIVATE_KEY (GitHub-secret). De publieke sleutel staat hieronder en in public/push.js.
@@ -30,6 +31,7 @@ const MAANDEN = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 
 const args = new Set(process.argv.slice(2));
 const DRY = args.has('--dry-run');
 const FORCE = args.has('--force');
+const TEST = args.has('--test');
 
 function lees(p) { return JSON.parse(fs.readFileSync(p, 'utf8')); }
 function ct(x) { return x.toFixed(1).replace('.', ','); }
@@ -39,8 +41,8 @@ function nlDatum(d) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(d);
 }
 
-export function bouwBericht(prijzen, config, nu = new Date()) {
-  const morgen = nlDatum(new Date(nu.getTime() + 86400000));
+export function bouwBericht(prijzen, config, nu = new Date(), dagenVooruit = 1) {
+  const morgen = nlDatum(new Date(nu.getTime() + dagenVooruit * 86400000));
   const venster = prijzen.filter((p) => p.time.slice(0, 10) === morgen);
   if (venster.length < 20) return null;
 
@@ -71,7 +73,7 @@ export function bouwBericht(prijzen, config, nu = new Date()) {
   return {
     datum: morgen,
     bericht: {
-      title: `Stroom morgen (${datum}): gemiddeld ${ct(gem)} ct`,
+      title: `Stroom ${dagenVooruit === 0 ? 'vandaag' : 'morgen'} (${datum}): gemiddeld ${ct(gem)} ct`,
       body,
       url: '/morgen?bron=push',
       tag: `morgen-${morgen}`,
@@ -90,7 +92,8 @@ async function redis(cmds) {
 }
 
 async function main() {
-  const uit = bouwBericht(lees(PRICES).prices || [], lees(CONFIG));
+  const uit = bouwBericht(lees(PRICES).prices || [], lees(CONFIG), new Date(), TEST ? 0 : 1);
+  if (uit && TEST) { uit.bericht.title = 'Test: ' + uit.bericht.title; uit.bericht.tag = 'test'; }
   if (!uit) {
     console.log('SKIP: prijzen van morgen nog niet compleet in prices.json.');
     return;
@@ -99,7 +102,7 @@ async function main() {
   if (DRY) return;
 
   const state = fs.existsSync(STATE) ? lees(STATE) : {};
-  if (!FORCE && state.laatst_verstuurd === uit.datum) {
+  if (!TEST && !FORCE && state.laatst_verstuurd === uit.datum) {
     console.log(`SKIP: al verstuurd voor ${uit.datum} (push_state.json).`);
     return;
   }
@@ -154,6 +157,7 @@ async function main() {
     process.exitCode = 1;
     return;
   }
+  if (TEST) { console.log(`Test klaar: ${ok} verstuurd, ${fout} mislukt, ${weg.length} verlopen.`); return; }
   fs.writeFileSync(STATE, JSON.stringify({ laatst_verstuurd: uit.datum, verstuurd: ok, mislukt: fout, verlopen: weg.length }, null, 2) + '\n');
   console.log(`Klaar: ${ok} verstuurd, ${fout} mislukt, ${weg.length} verlopen en verwijderd.`);
 }
