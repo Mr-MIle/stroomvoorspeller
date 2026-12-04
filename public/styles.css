@@ -2292,9 +2292,9 @@ body.has-neg-alert .site-header { top: 56px; }
 }
 
 /* Apparaten-tips grid */
-/* Interesse-teller (interesse.js): compacte balk boven de grafiek op /morgen */
-.interesse-balk-wrap { margin: 1rem 0 0.4rem; }
-.interesse-balk {
+/* Pushmelding (push.js): compacte balk boven de grafiek op /morgen */
+.push-balk-wrap { margin: 1rem 0 0.4rem; }
+.push-balk {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2304,9 +2304,9 @@ body.has-neg-alert .site-header { top: 56px; }
   border-radius: var(--radius-sm);
   padding: 10px 14px;
 }
-.interesse-vraag { margin: 0; flex: 1 1 280px; line-height: 1.45; }
-.interesse-noot { display: block; font-size: 0.85rem; color: var(--c-text-mute); }
-.interesse-knop {
+.push-vraag { margin: 0; flex: 1 1 280px; line-height: 1.45; }
+.push-noot { display: block; font-size: 0.85rem; color: var(--c-text-mute); }
+.push-knop {
   font: inherit;
   font-weight: 700;
   min-height: 44px;
@@ -2318,12 +2318,12 @@ body.has-neg-alert .site-header { top: 56px; }
   cursor: pointer;
   flex: 0 0 auto;
 }
-.interesse-knop:hover { background: var(--c-brand-fill-deep); }
-.interesse-knop:focus-visible { outline: 2px solid var(--c-brand); outline-offset: 2px; }
+.push-knop:hover { background: var(--c-brand-fill-deep); }
+.push-knop:focus-visible { outline: 2px solid var(--c-brand); outline-offset: 2px; }
 /* #104: scrollende tabellen zijn met tab bereikbaar (nav.js zet tabindex) */
 [data-scrollregio]:focus-visible { outline: 2px solid var(--c-brand); outline-offset: 2px; }
-.interesse-knop[hidden], .interesse-bedankt[hidden] { display: none; }
-.interesse-bedankt { margin: 0; font-weight: 700; flex: 1 1 100%; }
+.push-knop[hidden], .push-status[hidden] { display: none; }
+.push-status { margin: 0; font-size: 0.9rem; flex: 1 1 100%; }
 
 .morgen-apparaten-tips { margin-top: 32px; }
 .morgen-apparaten-tips h3 { margin: 0 0 14px; font-size: 1rem; }

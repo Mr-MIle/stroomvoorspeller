@@ -198,3 +198,11 @@ jobs:
     if: needs.check-and-update.outputs.nieuwe_prijzen == 'true'
     uses: ./.github/workflows/daily-tweet.yml
     secrets: inherit
+  push:
+    name: Pushmelding prijzen morgen
+    needs: check-and-update
+    # Zelfde voorwaarde als de tweet: alleen bij de eerste publicatie van de prijzen van morgen.
+    # push_state.json in push-morgen.yml vangt een dubbele melding af.
+    if: needs.check-and-update.outputs.nieuwe_prijzen == 'true'
+    uses: ./.github/workflows/push-morgen.yml
+    secrets: inherit

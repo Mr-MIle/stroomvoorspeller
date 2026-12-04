@@ -1,0 +1,70 @@
+name: Pushmelding prijzen morgen
+
+# Stuurt de pushmelding "prijzen van morgen" naar iedereen die hem op /morgen
+# heeft aangezet (backlog #101 stap 2). Zelfde moment als de dagelijkse X-post:
+# aangeroepen vanuit check-prices.yml en update-prices.yml zodra de prijzen van
+# morgen nieuw binnen zijn. push_state.json voorkomt een dubbele melding.
+#
+# Secrets: KV_REST_API_URL en KV_REST_API_TOKEN (Upstash, zelfde waarden als in
+# Vercel) en VAPID_PRIVATE_KEY.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Alleen de tekst tonen, niets versturen"
+        type: boolean
+        default: true
+  workflow_call:
+
+permissions:
+  contents: write  # push_state.json terugcommitten
+
+concurrency:
+  group: push-morgen
+  cancel-in-progress: false
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          # Zie daily-tweet.yml: bij workflow_call de actuele HEAD, met de nieuwe prijzen.
+          ref: ${{ github.ref_name }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Installeer web-push
+        run: npm install --no-save --no-package-lock web-push@3
+
+      - name: Verstuur melding
+        # Mag falen zonder alarm, net als de X-post. Een gemiste melding is geen incident.
+        continue-on-error: true
+        env:
+          KV_REST_API_URL: ${{ secrets.KV_REST_API_URL }}
+          KV_REST_API_TOKEN: ${{ secrets.KV_REST_API_TOKEN }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            node scripts/push_morgen.mjs --dry-run
+          else
+            node scripts/push_morgen.mjs
+          fi
+
+      - name: Commit push-markering
+        if: always()
+        run: |
+          git config user.name "stroomvoorspeller-bot"
+          git config user.email "bot@stroomvoorspeller.nl"
+          git add public/data/push_state.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "auto: push-markering bijgewerkt [skip ci]"
+            git pull --rebase --autostash || true
+            git push
+          else
+            echo "Geen nieuwe push-markering."
+          fi

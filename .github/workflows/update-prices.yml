@@ -279,3 +279,11 @@ jobs:
     if: (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && needs.update.outputs.morgen_nieuw == 'true'
     uses: ./.github/workflows/daily-tweet.yml
     secrets: inherit
+  push:
+    name: Pushmelding prijzen morgen
+    needs: update
+    # Zelfde voorwaarde als de tweet: alleen bij de eerste publicatie van de prijzen van morgen.
+    # push_state.json in push-morgen.yml vangt een dubbele melding af.
+    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && needs.update.outputs.morgen_nieuw == 'true'
+    uses: ./.github/workflows/push-morgen.yml
+    secrets: inherit

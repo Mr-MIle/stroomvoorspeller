@@ -61,7 +61,7 @@
   <main class="legal-page container">
     <p class="legal-breadcrumb"><a href="/">← terug naar de homepage</a></p>
     <h1>Privacyverklaring</h1>
-    <p class="legal-meta">Laatst bijgewerkt: 2 oktober 2026</p>
+    <p class="legal-meta">Laatst bijgewerkt: 4 december 2026</p>
 
     <section>
       <h2>Wie zijn we?</h2>
@@ -99,13 +99,25 @@
           <strong>Bezoekstatistieken.</strong> We tellen paginaweergaven met Vercel Web
           Analytics en Cloudflare Web Analytics, en op de drie rekentools met GoatCounter
           hoe vaak iemand de tool gebruikt. Op /morgen telt GoatCounter ook hoe vaak iemand
-          op de knop voor een dagelijkse mail drukt. Bij batterij berekenen telt het ook welke manier
+          de pushmelding aanzet. Bij batterij berekenen telt het ook welke manier
           van invullen je kiest (bijvoorbeeld je jaarafrekening of meterdata) en welke onderdelen je
           openklapt, zonder de getallen zelf. In het Bespaarplan telt GoatCounter welke
           stappen worden gebruikt en, na afloop, je antwoord op drie grove vragen (koop of huur,
           soort verwarming, wat je het belangrijkst vindt), elk los van elkaar. Geen van drieën plaatst cookies. Wat je in een
           rekentool invult, gaat niet mee. Details staan in de
           <a href="/cookies">cookieverklaring</a>.
+        </li>
+        <li id="push">
+          <strong>Pushmelding "prijzen van morgen".</strong> Zet je op /morgen de melding
+          aan, dan maakt je browser een push-adres aan: een lange, willekeurige link bij de
+          pushdienst van je browser (Google voor Chrome en Android, Apple voor Safari, Mozilla
+          voor Firefox, Microsoft voor Edge op Windows), plus twee sleutels waarmee het bericht
+          versleuteld wordt. Dat adres bewaren we met de datum waarop je de melding aanzette.
+          Verder niets: geen naam, geen mailadres, geen IP-adres. We gebruiken het alleen om
+          één keer per dag de prijzen van morgen te sturen. Zet je de melding uit, dan wissen
+          we het adres meteen. Meldt de pushdienst dat het adres niet meer bestaat, dan ook.
+          Om misbruik te beperken tellen we per uur hoe vaak er vanaf één IP-adres wordt
+          aangemeld. Dat gebeurt met een onherleidbare code die na een uur verdwijnt.
         </li>
       </ul>
       <p>We gebruiken <strong>geen tracking-cookies en geen advertentienetwerken</strong>.</p>
@@ -120,6 +132,8 @@
         en rekentools gebruikt worden, zodat we weten waar verbeteren zin heeft.
         Lokale voorkeuren worden door je eigen browser opgeslagen op basis van je impliciete
         toestemming bij het gebruiken van de instellingen.
+        Het push-adres bewaren we op basis van je toestemming (artikel 6 lid 1a AVG): je
+        zet de melding zelf aan, en je trekt die toestemming in door hem weer uit te zetten.
       </p>
     </section>
 
@@ -152,13 +166,26 @@
         </li>
         <li>
           <strong>GoatCounter</strong> (gebruik van de rekentools) krijgt alleen een seintje
-          als je een rekentool gebruikt, op /morgen op de knop voor een dagelijkse mail
-          drukt of het Bespaarplan invult, zonder je verbruik en zonder cookies. Dat seintje
+          als je een rekentool gebruikt, op /morgen de pushmelding aanzet of het
+          Bespaarplan invult, zonder je verbruik en zonder cookies. Dat seintje
           loopt via onze eigen server, die je IP-adres en browsertype doorgeeft zodat
           GoatCounter bots en dubbele tellingen kan filteren; GoatCounter slaat je IP-adres
           niet op. Zie de
           <a href="https://www.goatcounter.com/help/gdpr" rel="noopener" target="_blank">
             uitleg van GoatCounter</a>.
+        </li>
+        <li>
+          <strong>Upstash</strong> (opslag) bewaart de push-adressen van de pushmelding en de
+          tellingen van de Home Assistant-feeds (met een per dag wisselende, onherleidbare
+          code in plaats van een IP-adres). Upstash is een Amerikaans bedrijf; deze opslag
+          staat in de Verenigde Staten (Virginia). Zie de
+          <a href="https://upstash.com/trust/privacy.pdf" rel="noopener" target="_blank">
+            privacyverklaring van Upstash</a>.
+        </li>
+        <li>
+          <strong>De pushdienst van je browser</strong> (Google, Apple, Mozilla of Microsoft)
+          bezorgt de pushmelding. Het bericht zelf is versleuteld; de dienst ziet wel dat er
+          een melding van stroomvoorspeller.nl naar je browser gaat.
         </li>
         <li>
           <strong>MijnDomein / domeinregistratie</strong> — verwerkt geen gegevens van
@@ -178,6 +205,7 @@
         <li>Server-loggegevens: maximaal 30 dagen, daarna verwijderd door Vercel.</li>
         <li>Bezoekstatistieken: als tellingen per pagina en per dag, zonder IP-adressen.</li>
         <li>Lokale voorkeuren in je browser: zo lang jij ze laat staan; je kunt ze zelf wissen.</li>
+        <li>Push-adressen: tot je de melding uitzet of je browser het adres opheft.</li>
       </ul>
     </section>
 

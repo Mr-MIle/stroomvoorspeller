@@ -7,7 +7,7 @@
  *
  * Verhoog VERSIE bij elke wijziging aan dit bestand of aan de schil hieronder.
  */
-var VERSIE = "v15";
+var VERSIE = "v16";
 var SCHIL_CACHE = "schil-" + VERSIE;
 var DATA_CACHE = "data-" + VERSIE;
 var PAGINA_CACHE = "paginas-" + VERSIE;
@@ -51,6 +51,36 @@ self.addEventListener("activate", function (e) {
       }));
     }).then(function () { return self.clients.claim(); })
   );
+});
+
+// Pushmelding "prijzen van morgen" (push.js, scripts/push_morgen.mjs).
+// Het bericht is JSON: {title, body, url, tag}. Zonder geldige inhoud toch een
+// melding tonen; browsers straffen een push zonder melding af.
+self.addEventListener("push", function (e) {
+  var d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = {}; }
+  var titel = d.title || "Stroomprijzen van morgen";
+  e.waitUntil(self.registration.showNotification(titel, {
+    body: d.body || "De prijzen van morgen staan klaar.",
+    icon: "/icon-192.png",
+    badge: "/icon-192.png",
+    tag: d.tag || "morgen",
+    lang: "nl",
+    data: { url: d.url || "/morgen" }
+  }));
+});
+
+self.addEventListener("notificationclick", function (e) {
+  e.notification.close();
+  var doel = new URL((e.notification.data && e.notification.data.url) || "/morgen", self.location.origin);
+  if (doel.origin !== self.location.origin) doel = new URL("/morgen", self.location.origin);
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (vensters) {
+    for (var i = 0; i < vensters.length; i++) {
+      var v = vensters[i];
+      if (new URL(v.url).pathname === doel.pathname && "focus" in v) return v.focus();
+    }
+    return self.clients.openWindow(doel.href);
+  }));
 });
 
 // Handmatig verversen vanuit de pagina.
