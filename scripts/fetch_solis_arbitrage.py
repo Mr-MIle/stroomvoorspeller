@@ -23,7 +23,12 @@ Rekenmodel (met Emile vastgelegd):
     17-31 okt 2026. Grid Rewards (Tibber) uit grid-rewards.json, per factuur-
     periode gelijk over de dagen verdeeld, tellen als batterij-opbrengst.
     Min eventuele extra terugleverkosten SOLIS_FEEDIN_COST, standaard 0.
-  Aanbieder per dag volgt SUPPLIER_SCHEDULE (Frank tot 17 okt 2026, daarna Tibber).
+  Aanbieder per dag volgt SUPPLIER_SCHEDULE (Frank tot 17 okt 2026, daarna Tibber), met
+  eventuele afwijkingen van Emiles eigen contract (Frank: terugleverkosten 1,27 ct incl.
+  btw, gecontroleerd met de eindafrekening 13-10-2025 t/m 17-10-2026).
+  Net-tellers per meetinterval gesaldeerd (SOLIS_NET_INTERVAL, standaard aan): Solis
+  telt gelijktijdige afname en teruglevering (per fase) die de slimme meter wegstreept.
+  Prijzen per kwartier waar energy-charts die heeft, anders per uur.
 
 Draait in een GitHub Action. Sleutels uit env SOLIS_KEY_ID / SOLIS_KEY_SECRET.
 
@@ -53,7 +58,16 @@ BASE = os.environ.get("SOLIS_BASE", "https://www.soliscloud.com:13333").rstrip("
 
 SUPPLIER_ID = os.environ.get("SOLIS_SUPPLIER_ID", "").strip()  # forceert één aanbieder
 # Aanbieder per periode (vanaf-datum, id in config.json); daarvoor geldt de eerste.
-SUPPLIER_SCHEDULE = [("2000-01-01", "frank"), ("2026-10-17", "tibber")]
+# Derde veld: afwijkingen van Emiles eigen contract op het config-tarief.
+# Frank: Emile had geen "Slim terugleveren" aangevinkt. Dan rekent Frank over elke
+# teruggeleverde kWh een verkoopvergoeding van 1,2705 ct incl. btw (1,05 ct excl.) in plaats
+# van de +1,82 ct uit config.json (eindafrekening 2 dec 2026, regel "Inkoopvergoeding
+# (teruglevering)", alle 8 periodes van 13-10-2025 t/m 17-10-2026).
+SUPPLIER_SCHEDULE = [
+    ("2000-01-01", "frank", {"feedin_markup": -0.012705, "feedin_method": "bijbetaling"}),
+    ("2026-10-17", "tibber", {}),
+]
+NET_INTERVAL = os.environ.get("SOLIS_NET_INTERVAL", "1") != "0"  # afname/teruglevering per interval salderen
 SALDERING_END = os.environ.get("SOLIS_SALDERING_END", "2027-01-01")  # eerste dag zonder
 FEEDIN_COST = float(os.environ.get("SOLIS_FEEDIN_COST", "0"))  # terugleverkosten EUR/kWh
 BATTERY_KWH = float(os.environ.get("SOLIS_BATTERY_KWH", "25"))  # capaciteit bij 100% laadniveau
@@ -168,6 +182,7 @@ def fetch_history_prices(start: str, end: str) -> dict:
     achtervang vult dat gat. Geen API-key. energy-charts geeft kwartierwaarden in
     EUR/MWh op UTC-tijd; we middelen per uur en zetten om naar Amsterdam-lokale
     uursleutels 'YYYY-MM-DDTHH', zodat ze matchen met load_prices/compute_day.
+    Daarnaast kwartiersleutels 'YYYY-MM-DDTHH:MM'; price_at gebruikt die als ze er zijn.
     """
     params = urllib.parse.urlencode({"bzn": "NL", "start": start, "end": end})
     req = urllib.request.Request(
@@ -179,6 +194,7 @@ def fetch_history_prices(start: str, end: str) -> dict:
     seconds = data.get("unix_seconds", []) or []
     prices = data.get("price", []) or []
     buckets: dict = {}
+    quarters: dict = {}
     for ts, pr in zip(seconds, prices):
         if pr is None:
             continue
@@ -186,17 +202,39 @@ def fetch_history_prices(start: str, end: str) -> dict:
         local = utc + amsterdam_offset(utc)
         key = local.strftime("%Y-%m-%dT%H")
         buckets.setdefault(key, []).append(pr)
-    return {k: (sum(v) / len(v)) / 1000.0 for k, v in buckets.items()}
+        # kwartiersleutel 'YYYY-MM-DDTHH:MM' (sinds okt 2025 levert energy-charts kwartieren)
+        qkey = f"{key}:{local.minute // 15 * 15:02d}"
+        quarters.setdefault(qkey, []).append(pr)
+    out = {k: (sum(v) / len(v)) / 1000.0 for k, v in buckets.items()}
+    out.update({k: (sum(v) / len(v)) / 1000.0 for k, v in quarters.items()})
+    return out
 
 
-def supplier_for(day: str) -> str:
-    """Aanbieder-id die op deze dag (YYYY-MM-DD) leverde."""
+def price_at(prices: dict, prev: dict, cur: dict):
+    """EPEX (EUR/kWh) voor het interval tussen twee meetpunten.
+
+    Het midden van het interval bepaalt het kwartier; is daar geen kwartierprijs
+    voor, dan de uurprijs. timeStr is lokale tijd 'YYYY-MM-DD HH:MM:SS'.
+    """
+    try:
+        a = datetime.strptime(prev["timeStr"][:19], "%Y-%m-%d %H:%M:%S")
+        b = datetime.strptime(cur["timeStr"][:19], "%Y-%m-%d %H:%M:%S")
+        mid = a + (b - a) / 2 if b > a else b
+    except (KeyError, ValueError):
+        return prices.get(cur["timeStr"][:13].replace(" ", "T"))
+    hour = mid.strftime("%Y-%m-%dT%H")
+    q = prices.get(f"{hour}:{mid.minute // 15 * 15:02d}")
+    return q if q is not None else prices.get(hour)
+
+
+def supplier_for(day: str):
+    """(aanbieder-id, contractafwijkingen) op deze dag (YYYY-MM-DD)."""
     if SUPPLIER_ID:
-        return SUPPLIER_ID
-    current = SUPPLIER_SCHEDULE[0][1]
-    for start, sid in SUPPLIER_SCHEDULE:
+        return SUPPLIER_ID, {}
+    current = SUPPLIER_SCHEDULE[0][1:]
+    for start, sid, override in SUPPLIER_SCHEDULE:
         if day >= start:
-            current = sid
+            current = (sid, override)
     return current
 
 
@@ -225,7 +263,7 @@ def eb_for_year(cfg: dict, year: int) -> float:
 
 def load_tariff(day: str):
     """Tarief voor één dag: aanbieder volgens het schema, saldering t/m 2026."""
-    sid = supplier_for(day)
+    sid, override = supplier_for(day)
     cfg = json.loads(CONFIG_FILE.read_text())
     t = cfg["taxes"]
     year = int(day[:4])
@@ -243,6 +281,7 @@ def load_tariff(day: str):
         "energiebelasting": eb_for_year(cfg, year),
         "btw": t.get("btw_factor", 1.0),
         "grid_rewards": grid_rewards_for(day, t.get("btw_factor", 1.0)),
+        **override,
     }
 
 
@@ -337,6 +376,7 @@ def compute_day(points: list, prices: dict, tar: dict, day: str, lots_in=None) -
         return cost
 
     consumption = import_kwh = export_kwh = 0.0
+    import_raw = export_raw = 0.0   # zoals Solis ze telt, vóór salderen per interval
     charged = discharged = 0.0
     solar_charged = grid_charged = 0.0
     battery_home = arbitrage_kwh = 0.0
@@ -354,6 +394,13 @@ def compute_day(points: list, prices: dict, tar: dict, day: str, lots_in=None) -
             ddis = d(p, prev, "batteryTodayDischargeEnergy")
             dimp = d(p, prev, "gridPurchasedTodayEnergy")
             dsell = d(p, prev, "gridSellTodayEnergy")
+            import_raw += dimp
+            export_raw += dsell
+            if NET_INTERVAL:
+                # de slimme meter saldeert over de fasen: wat in hetzelfde interval
+                # tegelijk afgenomen en teruggeleverd is, valt tegen elkaar weg
+                net = dimp - dsell
+                dimp, dsell = max(0.0, net), max(0.0, -net)
             dload = d(p, prev, "homeLoadTodayEnergy")
             charged += dch
             discharged += ddis
@@ -361,8 +408,7 @@ def compute_day(points: list, prices: dict, tar: dict, day: str, lots_in=None) -
             export_kwh += dsell
             consumption += dload
             flow = dch + ddis + dimp + dsell + dload
-            hour_key = p["timeStr"][:13].replace(" ", "T")
-            epex = prices.get(hour_key)
+            epex = price_at(prices, prev, p)
             cons = consumer_price(epex, tar) if epex is not None else None
             exp_price = export_price(epex, tar) if epex is not None else 0.0
             # laden: net-stroom boven het huisverbruik die samenvalt met laden = net;
@@ -424,7 +470,7 @@ def compute_day(points: list, prices: dict, tar: dict, day: str, lots_in=None) -
     battery_saving = (battery_home_value + arbitrage_income + grid_rewards
                       - discharged_cost - loss_cost)
     solar_saving = saving - battery_saving
-    grid_data_ok = not (import_kwh == 0 and export_kwh == 0 and (charged or discharged or consumption))
+    grid_data_ok = not (import_raw == 0 and export_raw == 0 and (charged or discharged or consumption))
 
     def r(x, n=2):
         return round(x, n)
@@ -433,6 +479,7 @@ def compute_day(points: list, prices: dict, tar: dict, day: str, lots_in=None) -
         "date": day,
         "supplier": tar["supplier"],
         "saldering": tar["saldering"],
+        "feedin_markup": tar["feedin_markup"],
         # vier tegels (gerealiseerd)
         "consumption_kwh": r(consumption),
         "cost_actual_eur": r(realized_cost),
@@ -462,6 +509,8 @@ def compute_day(points: list, prices: dict, tar: dict, day: str, lots_in=None) -
         "discharged_kwh": r(discharged),
         "import_kwh": r(import_kwh),
         "export_kwh": r(export_kwh),
+        "import_solis_kwh": r(import_raw),
+        "export_solis_kwh": r(export_raw),
         "battery_to_grid_kwh": r(arbitrage_kwh),
         "soc_start_pct": soc_start,
         "soc_end_pct": soc_end,
@@ -624,6 +673,12 @@ def main():
         ams = now_utc + amsterdam_offset(now_utc)
         yesterday = (ams - timedelta(days=1)).date()
         todo = days_to_process(yesterday, CATCHUP_DAYS)
+        try:
+            hist = fetch_history_prices(todo[0], todo[-1])
+            # uursleutels uit prices.json winnen; kwartieren komen alleen uit energy-charts
+            prices = {**hist, **prices}
+        except Exception as exc:  # noqa: BLE001
+            print(f"[warn] kwartierprijzen ophalen mislukt, uurprijzen gebruikt: {exc}", file=sys.stderr)
         if len(todo) > 1:
             print(f"Inhalen: {len(todo)} dagen ({todo[0]} t/m {todo[-1]}).", file=sys.stderr)
         written = 0

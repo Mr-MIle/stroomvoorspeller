@@ -214,6 +214,12 @@
     if (!o) r = "Je krijgt de kale beursprijs, zonder opslag en zonder inhouding.";
     else if (o > 0) r = "Je krijgt de kale beursprijs plus " + ct(o) + " ct per kWh.";
     else r = "Je krijgt de kale beursprijs min " + ct(-o) + " ct per kWh.";
+    if (t.voorwaarde) {
+      var oz = t.zonder_voorwaarde_opslag_per_kwh;
+      r = r.replace(/\.$/, ", maar alleen " + esc(t.voorwaarde) + ".");
+      if (typeof oz === "number") r += " Anders " + (oz < 0 ? "betaal je " + ct(-oz) + " ct per teruggeleverde kWh, ook binnen de saldering."
+                                                         : oz > 0 ? "krijg je " + ct(oz) + " ct per kWh bovenop de beursprijs." : "krijg je de kale beursprijs.");
+    }
     var later = t.per_jaar && Object.keys(t.per_jaar).filter(function (k) { return /^\d{4}$/.test(k); }).sort()[0];
     var nieuw = later ? t.per_jaar[later] : null;
     if (t.methode === "jaaroverschot") r += nieuw ? " In 2026 geldt dat alleen voor wat je meer teruglevert dan je afneemt."
