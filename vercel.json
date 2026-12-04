@@ -100,6 +100,24 @@
       ]
     },
     {
+      "source": "/(favicon.svg|favicon.ico|logo.svg|apple-touch-icon.png|icon-192.png|icon-512.png|icon-maskable-512.png|og-image.png|manifest.webmanifest)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/(logos|brand)/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
       "source": "/(styles.css|app.js|nav.js|partner.js)",
       "headers": [
         {

@@ -1013,6 +1013,12 @@
         fetchJSON("/data/prices.json"),
       ]);
 
+      // Deelknoppen (share.js) rekenen met dezelfde data, zonder eigen fetch.
+      try {
+        window.svPrijsdata = { config: config, prices: pricesData.prices || [] };
+        document.dispatchEvent(new CustomEvent("sv:prijsdata"));
+      } catch (e) { /* deelrij blijft dan verborgen */ }
+
       state.config      = config;
       state.tomorrowDate = getTomorrow();
       const today        = getToday();

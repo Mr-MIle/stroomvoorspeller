@@ -1,6 +1,10 @@
 // share.js — deelknoppen voor stroomvoorspeller.nl
-// Bouwt een korte deeltekst (incl. link naar de juiste pagina) uit /data/ha.json
-// en bedraadt WhatsApp, X, Kopiëren en native delen (Web Share API).
+// Bouwt een korte deeltekst (incl. link naar de juiste pagina) uit de prijzen
+// die app.js of morgen.js al heeft opgehaald (event "sv:prijsdata"), en
+// bedraadt WhatsApp, X, Kopiëren en native delen (Web Share API).
+// Bewust geen eigen fetch van /data/ha.json meer: dat kostte per bezoek een
+// extra CDN-verzoek (Vercel Hobby-limiet, 4 dec 2026). De som is dezelfde als
+// build_day in scripts/generate_ha.py; pas die twee samen aan.
 // Zet daaronder ook de beginscherm-strip neer voor mobiele bezoekers (#84).
 (function () {
   "use strict";
@@ -57,26 +61,94 @@
     var container = document.querySelector(".share-tip");
     var day = row.getAttribute("data-share-day") === "tomorrow" ? "tomorrow" : "today";
 
-    fetch("/data/ha.json?v=" + Math.floor(Date.now() / 300000))
-      .then(function (r) { if (!r.ok) throw new Error("ha.json HTTP " + r.status); return r.json(); })
-      .then(function (data) {
-        var block = data[day];
-        // Geen (volledige) data → rij verbergen i.p.v. een leeg bericht delen.
-        if (!block || block.available === false || block.complete === false ||
-            !block.cheapest || !block.most_expensive) {
-          if (container) container.hidden = true;
-          return;
-        }
-
-        var text = buildText(day, block);
-        var url = day === "tomorrow" ? SITE + "/morgen" : SITE;
-
-        wire(row, text, url);
-        if (container) container.hidden = false;
-      })
-      .catch(function () {
+    wachtOpPrijzen(function (data) {
+      var block = null;
+      try { block = data && dagBlok(data.config, data.prices, day); } catch (e) { block = null; }
+      // Geen (volledige) data → rij verbergen i.p.v. een leeg bericht delen.
+      if (!block || block.complete === false || !block.cheapest || !block.most_expensive) {
         if (container) container.hidden = true;
+        return;
+      }
+
+      var text = buildText(day, block);
+      var url = day === "tomorrow" ? SITE + "/morgen" : SITE;
+
+      wire(row, text, url);
+      if (container) container.hidden = false;
+    });
+  }
+
+  // Prijsdata van de pagina zelf: app.js/morgen.js zetten window.svPrijsdata
+  // en sturen "sv:prijsdata". Komt er niets, dan blijft de rij verborgen.
+  function wachtOpPrijzen(cb) {
+    if (window.svPrijsdata) { cb(window.svPrijsdata); return; }
+    document.addEventListener("sv:prijsdata", function () { cb(window.svPrijsdata); }, { once: true });
+  }
+
+  // Zelfde som als build_day in scripts/generate_ha.py:
+  // all_in = (markt + gemiddelde opslag + energiebelasting) x btw, per heel uur.
+  function belasting(config) {
+    var t = (config && config.taxes) || {};
+    var opslag = 0.017;
+    var sups = (config && config.suppliers) || [];
+    for (var i = 0; i < sups.length; i++) {
+      if (sups[i].id === "average") {
+        if (typeof sups[i].markup_per_kwh === "number") opslag = sups[i].markup_per_kwh;
+        break;
+      }
+    }
+    return {
+      eb: typeof t.energiebelasting_per_kwh === "number" ? t.energiebelasting_per_kwh : 0.0916,
+      btw: typeof t.btw_factor === "number" ? t.btw_factor : 1.21,
+      opslag: opslag
+    };
+  }
+
+  function r5(x) { return Math.round(x * 1e5) / 1e5; }
+
+  // Datum (YYYY-MM-DD) in Amsterdam, eventueel een dag later.
+  function amsterdamDatum(plusDag) {
+    var d = new Date(Date.now() + (plusDag ? 86400000 : 0));
+    try {
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Europe/Amsterdam", year: "numeric", month: "2-digit", day: "2-digit"
+      }).format(d);
+    } catch (e) {
+      return d.toISOString().slice(0, 10);
+    }
+  }
+
+  function dagBlok(config, prices, day) {
+    if (!Array.isArray(prices)) return null;
+    var datum = amsterdamDatum(day === "tomorrow");
+    var tax = belasting(config);
+    var uren = prices
+      .filter(function (p) {
+        var t = String(p.time || "");
+        return t.slice(0, 10) === datum && t.slice(14, 16) === "00" && typeof p.price === "number";
+      })
+      .sort(function (a, b) { return a.time < b.time ? -1 : a.time > b.time ? 1 : 0; })
+      .map(function (p) {
+        return {
+          start: p.time,
+          market: p.price / 1000,
+          all_in: r5((p.price / 1000 + tax.opslag + tax.eb) * tax.btw)
+        };
       });
+    if (!uren.length) return null;
+    var goedkoop = uren[0], duur = uren[0], som = 0;
+    uren.forEach(function (h) {
+      if (h.market < goedkoop.market) goedkoop = h;
+      if (h.market > duur.market) duur = h;
+      som += h.all_in;
+    });
+    return {
+      date: datum,
+      complete: uren.length >= 23,   // 23 i.v.m. DST-dag met 23 uur
+      average_all_in: r5(som / uren.length),
+      cheapest: goedkoop,
+      most_expensive: duur
+    };
   }
 
   function wire(row, text, url) {
@@ -129,7 +201,7 @@
    * Mobiele bezoeker wijzen op de webapp. Android kan het in één tik via
    * beforeinstallprompt; iOS heeft daar geen API voor, dus daar tonen we de
    * ene handeling die wél werkt: het deelmenu.
-   * Onafhankelijk van ha.json — deze strip hangt niet aan de prijzen.
+   * Onafhankelijk van de prijsdata — deze strip hangt niet aan de prijzen.
    */
   var INSTALL_OPSLAG = "sv-install-weg";
   var INSTALL_DAGEN = 60;

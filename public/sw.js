@@ -7,25 +7,25 @@
  *
  * Verhoog VERSIE bij elke wijziging aan dit bestand of aan de schil hieronder.
  */
-var VERSIE = "v14";
+var VERSIE = "v15";
 var SCHIL_CACHE = "schil-" + VERSIE;
 var DATA_CACHE = "data-" + VERSIE;
 var PAGINA_CACHE = "paginas-" + VERSIE;
 
 // Statische bestanden die altijd nodig zijn om iets te kunnen tonen.
+// Alleen wat de pagina zelf al laadt: die komen bij installatie uit de
+// browsercache en kosten dan geen CDN-verzoek. Iconen, manifest en "/" staan
+// er sinds v15 niet meer in; elke nieuwe bezoeker haalde die anders een extra
+// keer op (Vercel Hobby-limiet, 4 dec 2026). Pagina's komen via netEerst
+// alsnog in PAGINA_CACHE zodra iemand ze bezoekt met de worker actief.
 var SCHIL = [
-  "/",
   "/styles.css",
   "/app.js",
   "/nav.js",
   "/share.js",
   "/favicon.svg",
   "/fonts/manrope-700.woff2",
-  "/fonts/manrope-800.woff2",
-  "/icon-192.png",
-  "/icon-512.png",
-  "/apple-touch-icon.png",
-  "/manifest.webmanifest"
+  "/fonts/manrope-800.woff2"
 ];
 
 var NET_TIMEOUT_MS = 5000;
@@ -34,8 +34,10 @@ self.addEventListener("install", function (e) {
   e.waitUntil(
     caches.open(SCHIL_CACHE).then(function (c) {
       // Per bestand, zodat één 404 niet de hele installatie sloopt.
+      // Gewone cachemodus (geen "reload"): wat de pagina net geladen heeft,
+      // komt uit de browsercache in plaats van opnieuw van de CDN.
       return Promise.all(SCHIL.map(function (u) {
-        return c.add(new Request(u, { cache: "reload" })).catch(function () {});
+        return c.add(new Request(u)).catch(function () {});
       }));
     }).then(function () { return self.skipWaiting(); })
   );

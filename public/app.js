@@ -2358,6 +2358,12 @@
     fetch("data/forecast.json" + dataV).then((r) => r.ok ? r.json() : null).catch(() => null),
   ])
     .then(([config, payload, forecastPayload]) => {
+      // Deelknoppen (share.js) rekenen met dezelfde data, zonder eigen fetch.
+      try {
+        window.svPrijsdata = { config: config, prices: payload.prices || [] };
+        document.dispatchEvent(new CustomEvent("sv:prijsdata"));
+      } catch (e) { /* deelrij blijft dan verborgen */ }
+
       state.config          = config;
       state.payload         = payload;
       state.forecastPayload = forecastPayload;
