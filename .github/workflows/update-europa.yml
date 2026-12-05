@@ -1,0 +1,61 @@
+name: Update Europa-kaart
+
+# Haalt elk uur de stroomcijfers van vandaag voor heel Europa op (ENTSO-E) en schrijft
+# public/data/europa.json voor de pagina /europa: prijs per land, vraag, opwek per bron
+# en de fysieke stroom over de vijf NL-grenzen. Geen historie: het bestand bevat alleen
+# de dag van vandaag en wordt elke run overschreven.
+#
+# Waarom elk uur: gemeten vraag, opwek en grensstromen komen bij ENTSO-E met ongeveer
+# een uur vertraging binnen. Vaker draaien levert weinig op en kost extra Vercel-deploys.
+# Minuut 41 ontloopt de drukte op het hele uur en update-prices.yml (minuut 17).
+#
+# Een mislukte run is geen incident: de pagina toont dan de vorige versie, met de tijd
+# van bijwerken erbij.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 * * * *"
+
+permissions:
+  contents: write   # nodig om europa.json terug te committen
+
+concurrency:
+  group: update-europa
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Haal Europa-cijfers op
+        env:
+          ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
+        run: node scripts/fetch_europa.mjs
+
+      - name: Commit en push als er iets veranderd is
+        # Andere workflows (update-prices, check-prices) pushen ook naar main. Daarom eerst
+        # rebasen en bij een race nog twee keer proberen.
+        run: |
+          git config user.name "stroomvoorspeller-bot"
+          git config user.email "bot@stroomvoorspeller.nl"
+          git add public/data/europa.json
+          if git diff --cached --quiet; then
+            echo "Geen wijzigingen - niets te committen."
+            exit 0
+          fi
+          git commit -m "auto: update Europa-kaart $(date -u +%Y-%m-%dT%H:%MZ)"
+          for poging in 1 2 3; do
+            git pull --rebase --autostash && git push && exit 0
+            echo "Push mislukt (poging $poging), opnieuw..."
+            sleep $((poging * 10))
+          done
+          exit 1
