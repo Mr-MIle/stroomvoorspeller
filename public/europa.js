@@ -156,10 +156,10 @@
         vul: svgEl("path", { "class": "eu-vul" }),
         glans: svgEl("path", { "class": "eu-glans" }),
         kop: svgEl("path", { "class": "eu-kop" }),
-        label: svgEl("text", { "class": "eu-stroom-label" }),
-        sub: svgEl("text", { "class": "eu-stroom-sub" })
+        pil: svgEl("rect", { "class": "eu-pil" }),
+        label: svgEl("text", { "class": "eu-stroom-label" })
       };
-      ["rand", "buis", "vul", "glans", "kop", "label", "sub"].forEach(function (n) { g.appendChild(laag[n]); });
+      ["rand", "buis", "vul", "glans", "kop", "pil", "label"].forEach(function (n) { g.appendChild(laag[n]); });
       gStroom.appendChild(g);
       stroomLagen[code] = laag;
     });
@@ -247,7 +247,7 @@
 
   function werkStromenOpKaartBij() {
     var px = perPixel();
-    var fLabel = 11.5 * px, fSub = 10 * px;
+    var fLabel = 11.5 * px, fPct = 9.5 * px;
     // Op "Heel Europa" is de kaart rond NL klein: buizen smaller, en een label dat nergens
     // vrij past laten we weg (het staat ook in het lijstje naast de kaart).
     var uitgezoomd = Math.min(1, Math.pow(zoomBox[2] / huidigBox[2], 0.7));
@@ -306,12 +306,13 @@
 
       // Label naast de buis, aan de buitenkant van de bocht. Botst het met een prijslabel,
       // dan schuiven we het langs de buis of naar de andere kant.
+      // Eén regel in een donker pilletje: "624 MW" en, bij de kabels, klein en gedempt "89%".
       var hoofd = stroomt ? fmtMw(abs) : "0 MW";
-      var sub = a.kabel && stroomt ? Math.round(abs / a.cap * 100) + "% vol" : "";
-      var regels = sub ? 2 : 1;
-      // Halve breedte en hoogte van het tekstblok; het midden ligt bij twee regels iets lager.
-      var halfB = hoofd.length * fLabel * 0.29, halfH = fLabel * (0.6 + (regels - 1) * 0.55);
-      var midOmlaag = (regels - 1) * fLabel * 0.55;
+      var pct = a.kabel && stroomt ? Math.round(abs / a.cap * 100) + "%" : "";
+      var halfB = (hoofd.length * fLabel * 0.6 + (pct ? 4 * px + pct.length * fPct * 0.6 : 0)) / 2 + 6 * px;
+      var halfH = fLabel * 0.6 + 3 * px;
+      var midOmlaag = 0;
+      var tekstVakPil = function (x, y) { return { x0: x - halfB, x1: x + halfB, y0: y - halfH, y1: y + halfH }; };
       var gekozenPos = null;
       var kanten = [a.krom >= 0 ? -1 : 1, a.krom >= 0 ? 1 : -1];
       var tWaarden = [a.label, a.label + 0.15, a.label - 0.12, a.label + 0.3];
@@ -320,7 +321,7 @@
         // Zo ver opzij dat het hele tekstblok naast de buis valt, ook bij een schuine buis.
         var afstand = (buisPx / 2 + 6) * px + halfB * Math.abs(n[0]) + halfH * Math.abs(n[1]);
         var x = lp[0] + n[0] * afstand, y = lp[1] + n[1] * afstand - midOmlaag;
-        return { x: x, y: y, vak: tekstVak(x, y, hoofd, fLabel, regels) };
+        return { x: x, y: y, vak: tekstVakPil(x, y) };
       };
       for (var ki = 0; ki < kanten.length && !gekozenPos; ki++) {
         for (var ti = 0; ti < tWaarden.length && !gekozenPos; ti++) {
@@ -332,17 +333,34 @@
       }
       var verbergen = !gekozenPos && uitgezoomd < 0.95;
       if (!gekozenPos) gekozenPos = plek(a.label, kanten[0]);
-      if (verbergen) { hoofd = ""; sub = ""; } else bezet.push(gekozenPos.vak);
-      s.label.textContent = hoofd;
+      if (!verbergen) bezet.push(gekozenPos.vak);
+      s.label.textContent = "";
+      s.pil.style.display = verbergen ? "none" : "";
+      if (verbergen) return;
       s.label.setAttribute("x", gekozenPos.x.toFixed(2));
       s.label.setAttribute("y", gekozenPos.y.toFixed(2));
       s.label.setAttribute("font-size", fLabel.toFixed(3));
-      s.label.setAttribute("stroke-width", (fLabel / 4).toFixed(3));
-      s.sub.textContent = sub;
-      s.sub.setAttribute("x", gekozenPos.x.toFixed(2));
-      s.sub.setAttribute("y", (gekozenPos.y + fLabel * 1.1).toFixed(2));
-      s.sub.setAttribute("font-size", fSub.toFixed(3));
-      s.sub.setAttribute("stroke-width", (fSub / 4).toFixed(3));
+      var tHoofd = document.createElementNS(NS, "tspan");
+      tHoofd.textContent = hoofd;
+      s.label.appendChild(tHoofd);
+      if (pct) {
+        var tPct = document.createElementNS(NS, "tspan");
+        tPct.setAttribute("class", "eu-stroom-pct");
+        tPct.setAttribute("dx", (4 * px).toFixed(3));
+        tPct.setAttribute("font-size", fPct.toFixed(3));
+        tPct.textContent = pct;
+        s.label.appendChild(tPct);
+      }
+      // Pilletje precies om de tekst heen.
+      var bb;
+      // Firefox gooit een fout zolang de kaart nog verborgen is; start() tekent daarna opnieuw.
+      try { bb = s.label.getBBox(); } catch (e) { return; }
+      var padX = 6 * px, padY = 2.5 * px;
+      s.pil.setAttribute("x", (bb.x - padX).toFixed(3));
+      s.pil.setAttribute("y", (bb.y - padY).toFixed(3));
+      s.pil.setAttribute("width", (bb.width + 2 * padX).toFixed(3));
+      s.pil.setAttribute("height", (bb.height + 2 * padY).toFixed(3));
+      s.pil.setAttribute("rx", ((bb.height + 2 * padY) / 2).toFixed(3));
     });
   }
 

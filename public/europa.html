@@ -74,10 +74,11 @@
     #eu-kaart .eu-glans { vector-effect: none; fill: none; stroke: #fff; stroke-opacity: .55; stroke-linecap: round; pointer-events: none; }
     #eu-kaart.eu-stil .eu-glans { display: none; }
     .eu-stroom { pointer-events: none; }
-    .eu-stroom-label, .eu-stroom-sub { font-family: var(--font-sans, system-ui); fill: var(--c-ink); text-anchor: middle;
-      dominant-baseline: middle; paint-order: stroke; stroke: #fff; stroke-linejoin: round; pointer-events: none; }
-    .eu-stroom-label { font-weight: 800; }
-    .eu-stroom-sub { font-weight: 600; }
+    /* Stroomlabel: witte tekst in een donker pilletje, leesbaar op elke prijskleur zonder rand om de letters. */
+    .eu-pil { fill: #0b1024; fill-opacity: .82; stroke: rgba(255,255,255,.22); stroke-width: 1px; }
+    .eu-stroom-label { font-family: var(--font-sans, system-ui); font-weight: 700; fill: #fff; text-anchor: middle;
+      dominant-baseline: central; font-variant-numeric: tabular-nums; pointer-events: none; stroke: none; }
+    .eu-stroom-pct { font-weight: 600; fill: #aeb8d4; }
 
     .eu-zoom { display: flex; gap: 6px; padding: 2px 2px 8px; }
     .eu-zoom .eu-knop[aria-pressed="true"] { background: var(--c-brand-fill); color: #fff; border-color: var(--c-brand-fill); }
@@ -120,7 +121,6 @@
 
     @media (prefers-color-scheme: dark) {
       .eu-prijs { stroke: rgba(14,19,37,.0); }
-      .eu-stroom-label { fill: #fff; stroke: #0e1325; }
       .eu-land-nl, .eu-land-gekozen { stroke: #fff; }
       .eu-land-data { stroke: rgba(14,19,37,.9); }
     }
@@ -290,6 +290,6 @@
   <!-- Cloudflare Web Analytics -->
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "b0c666a71b274ee7b092122def7755e8"}'></script>
   <script src="/nav.js" defer></script>
-  <script src="/europa.js?v=20261205" defer></script>
+  <script src="/europa.js?v=20261205b" defer></script>
 </body>
 </html>
