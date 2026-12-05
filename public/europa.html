@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Stroom in Europa vandaag: prijs per land en import/export van Nederland | Stroomvoorspeller.nl</title>
+  <meta name="description" content="Live kaart van Europa: de stroomprijs per land, vraag en opwek, en hoeveel stroom Nederland nu importeert uit of exporteert naar België, Duitsland, Noorwegen, Groot-Brittannië en Denemarken." />
+  <meta name="theme-color" content="#1D2B53" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="canonical" href="https://stroomvoorspeller.nl/europa" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="nl_NL" />
+  <meta property="og:site_name" content="Stroomvoorspeller.nl" />
+  <meta property="og:title" content="Stroom in Europa vandaag" />
+  <meta property="og:description" content="Stroomprijs per land en de stroom van en naar Nederland, per kwartier." />
+  <meta property="og:url" content="https://stroomvoorspeller.nl/europa" />
+  <meta property="og:image" content="https://stroomvoorspeller.nl/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Stroomvoorspeller.nl — stroom in Europa vandaag" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Stroom in Europa vandaag" />
+  <meta name="twitter:description" content="Stroomprijs per land en de stroom van en naar Nederland, per kwartier." />
+  <meta name="twitter:image" content="https://stroomvoorspeller.nl/og-image.png" />
+
+  <link rel="stylesheet" href="/styles.css" />
+
+  <style>
+    /* Alleen op deze pagina nodig */
+    .eu-page { padding-top: 8px; padding-bottom: 40px; }
+    .eu-page h1 { margin-bottom: 6px; }
+    .eu-lead { color: var(--c-text-soft); max-width: 62ch; margin-top: 0; }
+    .eu-oud { background: var(--c-normal-bg); border: 1px solid var(--c-normal-border); color: var(--c-normal-text);
+      border-radius: 10px; padding: 8px 12px; }
+
+    .eu-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
+    .eu-stat { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 14px; padding: 12px 14px; }
+    .eu-stat-label { font-size: .8rem; color: var(--c-text-mute); margin: 0; }
+    .eu-stat-waarde { font-size: 1.35rem; font-weight: 800; margin: 2px 0; line-height: 1.2; }
+    .eu-stat-noot { font-size: .82rem; color: var(--c-text-mute); margin: 0; }
+
+    .eu-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+    .eu-kaart-kaart, .eu-zijkant > section { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 16px; }
+    .eu-kaart-kaart { padding: 10px; }
+    .eu-zijkant { display: grid; gap: 16px; }
+    .eu-zijkant > section { padding: 14px 16px; }
+    .eu-zijkant h2, .eu-zijkant h3 { font-size: 1.05rem; margin: 0 0 8px; }
+
+    #eu-kaart { width: 100%; height: auto; display: block; }
+    /* Lijndiktes in schermpixels (non-scaling-stroke), zodat inzoomen ze niet opblaast.
+       Lettergrootte van de labels zet europa.js, mee met de zoom. */
+    #eu-kaart path { vector-effect: non-scaling-stroke; }
+    .eu-land { fill: var(--c-surface-alt); stroke: var(--c-surface); stroke-width: .6px; }
+    .eu-land-data { cursor: pointer; stroke: rgba(255,255,255,.85); transition: fill .25s; }
+    .eu-land-data:hover, .eu-land-data:focus { stroke: var(--c-brand); stroke-width: 1.5px; outline: none; }
+    .eu-land-geen { fill: var(--c-border-strong); }
+    .eu-land-nl { stroke: var(--c-ink); stroke-width: 1.6px; }
+    .eu-land-gekozen { stroke: var(--c-ink); stroke-width: 2px; }
+    .eu-prijs { font-weight: 700; font-family: var(--font-sans, system-ui); fill: #1a2340; text-anchor: middle; dominant-baseline: middle;
+      paint-order: stroke; stroke: rgba(255,255,255,.7); pointer-events: none; }
+    .eu-stroom-basis { fill: none; stroke: #1D2B53; stroke-opacity: .85; stroke-linecap: round; }
+    .eu-stroom-lijn { fill: none; stroke-linecap: round; stroke-dasharray: 2 8; animation: eu-stroom 1.4s linear infinite; }
+    /* Pijlkleuren moeten opvallen op elke prijskleur: lichtblauw en zongeel op een inktrand. */
+    .eu-import { stroke: #8fb4ff; }
+    .eu-export { stroke: #FFC83D; }
+    .eu-stroom-label { font-weight: 800; font-family: var(--font-sans, system-ui); fill: var(--c-ink); text-anchor: middle;
+      paint-order: stroke; stroke: #fff; pointer-events: none; }
+    @keyframes eu-stroom { to { stroke-dashoffset: -20; } }
+    @media (prefers-reduced-motion: reduce) { .eu-stroom-lijn { animation: none; stroke-dasharray: none; } }
+
+    .eu-zoom { display: flex; gap: 6px; padding: 2px 2px 8px; }
+    .eu-zoom .eu-knop[aria-pressed="true"] { background: var(--c-brand-fill); color: #fff; border-color: var(--c-brand-fill); }
+    .eu-tijdbalk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 4px 2px; }
+    .eu-tijdbalk input[type=range] { flex: 1 1 220px; accent-color: var(--c-brand); }
+    .eu-tijd { font-weight: 800; font-variant-numeric: tabular-nums; min-width: 6.5em; }
+    .eu-knop { border: 1px solid var(--c-border-strong); background: var(--c-surface); color: var(--c-text);
+      border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .9rem; cursor: pointer; }
+    .eu-knop:hover { background: var(--c-surface-hover); }
+
+    .eu-legenda { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 8px 4px 0; padding: 0; font-size: .8rem; color: var(--c-text-mute); }
+    .eu-legenda i, .eu-mix-legenda i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -2px; }
+    .eu-legenda .eu-geen { background: var(--c-border-strong); }
+    .eu-legenda-noot { font-size: .8rem; color: var(--c-text-mute); margin: 4px 4px 0; }
+
+    .eu-stromen-lijst { list-style: none; margin: 0; padding: 0; }
+    .eu-stromen-lijst li { display: flex; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--c-border); font-size: .95rem; }
+    .eu-stromen-lijst li:last-child { border-bottom: 0; }
+    .eu-kabel { font-size: .8rem; color: var(--c-text-mute); }
+    .eu-mute { color: var(--c-text-mute); font-weight: 400; font-size: .85em; }
+    .eu-tekst-import { color: var(--c-brand); font-weight: 700; }
+    .eu-tekst-export { color: var(--c-normal-text); font-weight: 700; }
+    .eu-pijl-import, .eu-pijl-export { display: inline-block; width: 18px; height: 6px; border-radius: 3px; vertical-align: 2px;
+      margin: 0 3px; border: 1.5px solid #1D2B53; }
+    .eu-pijl-import { background: #8fb4ff; }
+    .eu-pijl-export { background: #FFC83D; }
+
+    .eu-land-prijs { margin: 0 0 4px; }
+    .eu-spark { width: 100%; height: 70px; display: block; }
+    .eu-spark-nu { stroke: var(--c-coral); stroke-width: 1.5; }
+    .eu-spark-nul { stroke: var(--c-border-strong); stroke-dasharray: 3 3; }
+    .eu-cijfers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+    .eu-cijfers dt { font-size: .78rem; color: var(--c-text-mute); }
+    .eu-cijfers dd { margin: 0; font-weight: 700; font-size: .95rem; }
+    .eu-mix { display: flex; height: 14px; border-radius: 7px; overflow: hidden; margin-top: 6px; }
+    .eu-mix-legenda { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .82rem; }
+
+    .eu-uitleg { max-width: 70ch; margin-top: 28px; }
+    .eu-uitleg h2 { font-size: 1.2rem; }
+
+    @media (prefers-color-scheme: dark) {
+      .eu-prijs { stroke: rgba(14,19,37,.0); }
+      .eu-stroom-label { fill: #fff; stroke: #0e1325; }
+      .eu-land-nl, .eu-land-gekozen { stroke: #fff; }
+      .eu-land-data { stroke: rgba(14,19,37,.9); }
+    }
+    @media (max-width: 860px) {
+      .eu-grid { grid-template-columns: 1fr; }
+      .eu-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://stroomvoorspeller.nl/" },
+      { "@type": "ListItem", "position": 2, "name": "Stroom in Europa", "item": "https://stroomvoorspeller.nl/europa" }
+    ]
+  }
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/favicon.svg" width="28" height="28" alt="" aria-hidden="true" class="brand-mark">
+        <span class="brand-name">stroomvoorspeller<span class="brand-tld">.nl</span></span>
+      </a>
+      <nav class="primary-nav" aria-label="hoofdmenu">
+        <a href="/">Prijzen</a>
+        <a href="/morgen">Morgen</a>
+        <a href="/aanbieders">Aanbieders</a>
+        <a href="/kennisbank">Kennisbank</a>
+        <a href="/historisch">Historisch</a>
+        <a href="/batterij">Batterij</a>
+        <a href="/integraties">Integraties</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container eu-page">
+    <h1>Stroom in Europa vandaag</h1>
+    <p class="eu-lead">
+      Wat kost stroom op dit moment in de rest van Europa, en stroomt er elektriciteit Nederland in of
+      juist uit? De kaart toont de beursprijs per land per kwartier en de stroom over de vijf
+      verbindingen van Nederland met het buitenland.
+    </p>
+
+    <p id="eu-laden">Kaart laden…</p>
+    <p id="eu-oud" class="eu-oud" hidden></p>
+
+    <div id="eu-inhoud" hidden>
+      <div class="eu-stats">
+        <div class="eu-stat">
+          <p class="eu-stat-label">Nederland om <span id="eu-tijd"></span></p>
+          <p class="eu-stat-waarde" id="eu-nl-prijs">–</p>
+          <p class="eu-stat-noot" id="eu-nl-rang"></p>
+        </div>
+        <div class="eu-stat">
+          <p class="eu-stat-label">Stroom over de grens</p>
+          <p class="eu-stat-waarde" id="eu-nl-netto">–</p>
+          <p class="eu-stat-noot" id="eu-nl-netto-noot"></p>
+        </div>
+        <div class="eu-stat">
+          <p class="eu-stat-label">Goedkoopst</p>
+          <p class="eu-stat-waarde" id="eu-goedkoopst">–</p>
+          <p class="eu-stat-noot" id="eu-goedkoopst-noot"></p>
+        </div>
+        <div class="eu-stat">
+          <p class="eu-stat-label">Duurst</p>
+          <p class="eu-stat-waarde" id="eu-duurst">–</p>
+          <p class="eu-stat-noot" id="eu-duurst-noot"></p>
+        </div>
+      </div>
+
+      <div class="eu-grid">
+        <section class="eu-kaart-kaart" aria-label="Kaart van Europa met stroomprijzen">
+          <div class="eu-zoom" role="group" aria-label="Kaartweergave">
+            <button type="button" class="eu-knop" id="eu-zoom-nl" aria-pressed="true">Rond Nederland</button>
+            <button type="button" class="eu-knop" id="eu-zoom-eu" aria-pressed="false">Heel Europa</button>
+          </div>
+          <svg id="eu-kaart" role="group" aria-label="Kaart van Europa. Kies een land voor details."></svg>
+          <div class="eu-tijdbalk">
+            <button type="button" class="eu-knop" id="eu-speel" aria-pressed="false">▶ Speel de dag af</button>
+            <input type="range" id="eu-schuif" min="0" max="95" step="1" value="0" aria-label="Tijdstip van de dag" />
+            <button type="button" class="eu-knop" id="eu-nu">Nu</button>
+          </div>
+          <ul class="eu-legenda" id="eu-legenda" aria-label="Prijs in cent per kWh"></ul>
+          <p class="eu-legenda-noot">
+            Kale beursprijs (day-ahead) in cent per kWh, zonder belasting en opslag.
+            Lijnen: <span class="eu-pijl-import"></span> stroom naar Nederland,
+            <span class="eu-pijl-export"></span> stroom uit Nederland. Dikker is meer stroom.
+          </p>
+        </section>
+
+        <div class="eu-zijkant">
+          <section aria-labelledby="eu-stromen-kop">
+            <h2 id="eu-stromen-kop">Stroom van en naar Nederland</h2>
+            <ul class="eu-stromen-lijst" id="eu-stromen-lijst"></ul>
+          </section>
+          <section id="eu-land" aria-live="polite"></section>
+        </div>
+      </div>
+    </div>
+
+    <section class="eu-uitleg">
+      <h2>Waarom stroomt er stroom over de grens?</h2>
+      <p>
+        De stroomnetten van Europa zijn aan elkaar gekoppeld. Elke middag bepaalt één gezamenlijke
+        veiling de prijs voor de volgende dag, per kwartier en per prijszone. Stroom gaat dan van
+        waar hij goedkoop is naar waar hij duur is, zolang de kabels het aankunnen. Zitten de kabels
+        vol, dan lopen de prijzen tussen landen uit elkaar.
+      </p>
+      <p>
+        Exporteert Nederland veel, bijvoorbeeld naar België dat kerncentrales heeft gesloten, dan
+        moeten Nederlandse gascentrales bijspringen. Die zijn duur, en dat zie je terug in de
+        Nederlandse prijs. Waait het hard, dan stroomt er juist goedkope windstroom binnen uit
+        Denemarken en Duitsland, of waterkracht uit Noorwegen via de NorNed-kabel.
+      </p>
+      <h2>Hoe lees ik de cijfers?</h2>
+      <p>
+        De prijzen zijn al de hele dag bekend: ze komen uit de veiling van gisteren. Vraag, opwek en
+        de stroom over de grens zijn metingen. Die komen met ongeveer een uur vertraging binnen; bij
+        een tijdstip zonder meting tonen we de laatste meting met de tijd erbij. Landen met meer
+        prijszones (zoals Duitsland met Luxemburg, Noorwegen, Zweden, Denemarken en Italië) tonen de
+        zone die aan Nederland grenst of de grootste. Groot-Brittannië doet niet meer mee aan de
+        Europese veiling en heeft daarom geen prijs.
+      </p>
+      <p class="eu-mute">
+        Bron: <span id="eu-bron">ENTSO-E Transparency Platform</span>. Kaart: Natural Earth.
+        Bijgewerkt: <span id="eu-bijgewerkt">–</span>.
+      </p>
+    </section>
+
+    <p class="legal-related">
+      Zie ook: <a href="/">Prijzen van vandaag</a> ·
+      <a href="/morgen">Prijzen van morgen</a> ·
+      <a href="/historisch">Historische prijzen</a>
+    </p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <p class="footer-brand"><strong>stroomvoorspeller.nl</strong></p>
+        <p class="footer-tag">Onafhankelijk, eenvoudig, eerlijk over wat we wel en niet weten.</p>
+      </div>
+      <div>
+        <p class="footer-meta">
+          <a href="/privacy">Privacy</a> ·
+          <a href="/cookies">Cookies</a> ·
+          <a href="/disclaimer">Disclaimer</a> ·
+          <a href="/integraties">Integraties</a> ·
+          <a href="/aanbieders">Aanbieders</a>
+        </p>
+        <p class="footer-meta-small">Project van één persoon met een zwak voor tech, smart home en AI.</p>
+      </div>
+    </div>
+  </footer>
+  <!-- Cloudflare Web Analytics -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "b0c666a71b274ee7b092122def7755e8"}'></script>
+  <script src="/nav.js" defer></script>
+  <script src="/europa.js" defer></script>
+</body>
+</html>

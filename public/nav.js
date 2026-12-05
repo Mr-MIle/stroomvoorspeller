@@ -13,6 +13,8 @@
       { href: "/morgen", label: "Morgen" },
       { href: "/historisch", label: "Historisch" },
       { href: "/records", label: "Records" },
+      // Prijs per land en stroom van en naar Nederland, vandaag.
+      { href: "/europa", label: "Europa" },
       // Widget, Home Assistant en open data: dezelfde prijzen in je eigen systeem.
       { href: "/integraties", label: "Koppelingen" }
     ] },
