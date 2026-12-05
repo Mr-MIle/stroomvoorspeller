@@ -21,6 +21,9 @@
     DK: { van: [8.9, 55.9], naar: [6.95, 53.45], krom: 0.18, label: 0.35 }     // COBRAcable: Endrup - Eemshaven
   };
 
+  // De vijf verbindingen van Nederland, in vaste volgorde.
+  var GRENS_NAAM = { BE: "België", DE: "Duitsland", GB: "Groot-Brittannië", NO: "Noorwegen", DK: "Denemarken" };
+
   // Prijsschaal in ct/kWh (kale beursprijs = EUR/MWh / 10).
   var SCHAAL = [
     { tot: 0, kleur: "#7048e8", label: "≤ 0" },
@@ -215,8 +218,14 @@
     el("eu-nl-prijs").textContent = prijsNl === null ? "–" : fmtCt(prijsNl) + " ct";
 
     // Netto: het laatste kwartier (tot en met slot) waarop álle grenzen gemeten zijn,
-    // zodat we geen metingen van verschillende tijdstippen optellen.
-    var grenzen = Object.keys(data.stromen);
+    // zodat we geen metingen van verschillende tijdstippen optellen. Altijd over de vijf
+    // vaste grenzen: een grens zonder enige meting vandaag tellen we niet mee, maar dat
+    // zeggen we er dan wel bij, anders lijkt de som compleet.
+    var grenzen = Object.keys(GRENS_NAAM).filter(function (c) { return data.stromen[c]; });
+    var ontbreekt = Object.keys(GRENS_NAAM).filter(function (c) { return !data.stromen[c]; });
+    var zonder = ontbreekt.length
+      ? " (zonder " + ontbreekt.map(function (c) { return (data.grenzen && data.grenzen[c] && data.grenzen[c].kabel) || GRENS_NAAM[c]; }).join(", ") + ")"
+      : "";
     var som = null, laatste = -1;
     for (var j = slot; j >= 0 && grenzen.length; j--) {
       var compleet = grenzen.every(function (c) { return data.stromen[c][j] !== null && data.stromen[c][j] !== undefined; });
@@ -229,10 +238,11 @@
     var netEl = el("eu-nl-netto"), netNoot = el("eu-nl-netto-noot");
     if (som === null) {
       netEl.textContent = "–";
+      netEl.className = "eu-stat-waarde";
       netNoot.textContent = "nog geen meting";
     } else {
       netEl.textContent = fmtMw(Math.abs(som));
-      netNoot.textContent = (som >= 0 ? "netto import" : "netto export") + (laatste < slot ? " (gemeten " + tijdVan(laatste) + ")" : "");
+      netNoot.textContent = (som >= 0 ? "netto import" : "netto export") + (laatste < slot ? " (gemeten " + tijdVan(laatste) + ")" : "") + zonder;
       netEl.className = "eu-stat-waarde " + (som >= 0 ? "eu-tekst-import" : "eu-tekst-export");
     }
 
@@ -252,7 +262,7 @@
   function werkStromenBij() {
     var ul = el("eu-stromen-lijst");
     ul.innerHTML = "";
-    var namen = { BE: "België", DE: "Duitsland", GB: "Groot-Brittannië", NO: "Noorwegen", DK: "Denemarken" };
+    var namen = GRENS_NAAM;
     Object.keys(namen).forEach(function (c) {
       var r = totEnMet(data.stromen[c], slot);
       var li = document.createElement("li");

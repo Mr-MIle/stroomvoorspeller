@@ -223,6 +223,25 @@ async function vraagEntsoe(gebied, dag, n, token, processType) {
   return rond(naarKwartieren(reeksen.flatMap((r) => r.punten), dag, n));
 }
 
+// De laatste kwartieren zijn vaak maar door een deel van de centrales gemeld. Kijk in
+// het laatste uur met metingen naar de eerste daling van meer dan 10% ten opzichte van
+// het kwartier ervoor, en gooi dat kwartier en alles erna weg. Zo vallen ook twee of
+// drie onvolledige kwartieren op rij weg, niet alleen het allerlaatste.
+export function knipOnvolledigeStaart(totaal, mix, venster = 4) {
+  let laatste = totaal.length - 1;
+  while (laatste >= 0 && totaal[laatste] === null) laatste--;
+  for (let i = Math.max(1, laatste - venster + 1); i <= laatste; i++) {
+    if (totaal[i] === null || totaal[i - 1] === null) continue;
+    if (totaal[i] < 0.9 * totaal[i - 1]) {
+      for (let j = i; j <= laatste; j++) {
+        totaal[j] = null;
+        for (const b of Object.keys(mix)) mix[b][j] = null;
+      }
+      return;
+    }
+  }
+}
+
 async function opwekEntsoe(gebied, dag, n, token) {
   const xml = await haal(entsoeUrl({
     documentType: 'A75', processType: 'A16', in_Domain: gebied,
@@ -238,14 +257,7 @@ async function opwekEntsoe(gebied, dag, n, token) {
   }
   const totaal = new Array(n).fill(null);
   for (const b of BRONNEN) mix[b].forEach((v, i) => { if (v !== null) totaal[i] = (totaal[i] ?? 0) + v; });
-  // Het laatste kwartier is vaak maar door een deel van de centrales gemeld; tel een
-  // kwartier alleen mee als het minstens 90% van het vorige totaal haalt.
-  for (let i = 1; i < n; i++) {
-    if (totaal[i] !== null && totaal[i - 1] !== null && totaal[i] < 0.9 * totaal[i - 1] && totaal.slice(i + 1).every((v) => v === null)) {
-      totaal[i] = null;
-      for (const b of BRONNEN) mix[b][i] = null;
-    }
-  }
+  knipOnvolledigeStaart(totaal, mix);
   const leeg = totaal.every((v) => v === null);
   return leeg ? null : { totaal: rond(totaal), mix: Object.fromEntries(BRONNEN.map((b) => [b, rond(mix[b])])) };
 }
