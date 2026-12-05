@@ -44,6 +44,13 @@ jobs:
           ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
         run: node scripts/fetch_europa.mjs
 
+      - name: Concept Europa-tweet (proefweek vanaf 5 dec 2026)
+        # Vanaf 20:00 Amsterdamse tijd, één keer per dag: metingen en zo nodig een concept
+        # naar data/europa_tweet_drafts.md. Er wordt niets gepost. Doet de eerste avondrun
+        # het niet (GitHub-cron valt soms uit), dan pakt de volgende run het op.
+        continue-on-error: true
+        run: node scripts/europa_tweet_check.mjs
+
       - name: Commit en push als er iets veranderd is
         # Andere workflows (update-prices, check-prices) pushen ook naar main. Daarom eerst
         # rebasen en bij een race nog twee keer proberen.
@@ -51,6 +58,7 @@ jobs:
           git config user.name "stroomvoorspeller-bot"
           git config user.email "bot@stroomvoorspeller.nl"
           git add public/data/europa.json
+          git add data/europa_tweet_drafts.md 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "Geen wijzigingen - niets te committen."
             exit 0
