@@ -13,13 +13,18 @@
   // Ankerpunten (lon, lat) voor de stroomlijnen: waar de verbinding ongeveer aan land komt.
   // De lijnen eindigen op de rand van Nederland, zodat het prijslabel van NL vrij blijft.
   // krom: hoe sterk de lijn buigt; label: waar het MW-label staat (0 = buurland, 1 = NL).
+  // cap: capaciteit in MW, bepaalt hoe breed de buis is. Alleen de drie kabels hebben een
+  // vaste capaciteit (kabel: true), dus alleen daar tonen we "% vol". België en Duitsland
+  // vallen onder flow-based marktkoppeling: de ruimte op die grenzen verschilt per uur.
+  // Daar is cap alleen een maat voor de tekening (ongeveer het gewone maximum).
   var ANKERS = {
-    BE: { van: [4.2, 50.55], naar: [4.9, 51.45], krom: -0.12, label: 0.3 },
-    DE: { van: [9.2, 51.0], naar: [6.75, 52.0], krom: 0.1, label: 0.3 },
-    GB: { van: [-0.6, 51.75], naar: [4.05, 51.95], krom: 0.12, label: 0.35 },  // BritNed: Isle of Grain - Maasvlakte
-    NO: { van: [6.9, 58.6], naar: [6.55, 53.5], krom: -0.1, label: 0.25 },     // NorNed: Feda - Eemshaven
-    DK: { van: [8.9, 55.9], naar: [6.95, 53.45], krom: 0.18, label: 0.35 }     // COBRAcable: Endrup - Eemshaven
+    BE: { van: [4.2, 50.55], naar: [4.9, 51.45], krom: -0.12, label: 0.3, cap: 3400 },
+    DE: { van: [9.2, 51.0], naar: [6.75, 52.0], krom: 0.1, label: 0.3, cap: 5000 },
+    GB: { van: [-0.6, 51.75], naar: [4.05, 51.95], krom: 0.12, label: 0.35, cap: 1000, kabel: true },  // BritNed: Isle of Grain - Maasvlakte
+    NO: { van: [6.9, 58.6], naar: [6.55, 53.5], krom: -0.1, label: 0.25, cap: 700, kabel: true },      // NorNed: Feda - Eemshaven
+    DK: { van: [8.9, 55.9], naar: [6.95, 53.45], krom: 0.18, label: 0.35, cap: 700, kabel: true }      // COBRAcable: Endrup - Eemshaven
   };
+  var IMPORT_KLEUR = "#8fb4ff", EXPORT_KLEUR = "#FFC83D";
 
   // De vijf verbindingen van Nederland, in vaste volgorde.
   var GRENS_NAAM = { BE: "België", DE: "Duitsland", GB: "Groot-Brittannië", NO: "Noorwegen", DK: "Denemarken" };
@@ -130,7 +135,7 @@
     if (landPaden.NL) gLand.appendChild(landPaden.NL);
 
     // Labelposities: een paar handmatige correcties voor landen met verre eilanden of rare vormen.
-    var LABEL_LONLAT = { NO: [9.0, 61.0], SE: [15.0, 61.5], FI: [26.0, 62.5], GB: [-1.8, 52.6], FR: [2.4, 46.8], DK: [9.2, 56.1], IT: [11.5, 44.6], GR: [22.0, 39.6], HR: [16.0, 45.5], NL: [5.5, 52.5] };
+    var LABEL_LONLAT = { NO: [9.0, 61.0], SE: [15.0, 61.5], FI: [26.0, 62.5], GB: [-1.8, 52.6], FR: [2.4, 46.8], DK: [9.2, 56.1], IT: [11.5, 44.6], GR: [22.0, 39.6], HR: [16.0, 45.5], NL: [5.5, 52.5], BE: [5.1, 50.2] };  // BE: uit de weg van de buis naar België
     Object.keys(data.landen).forEach(function (code) {
       if (!kaart.landen[code] || code === "LU") return;
       var xy = LABEL_LONLAT[code] ? projecteer(LABEL_LONLAT[code][0], LABEL_LONLAT[code][1]) : [kaart.landen[code].x, kaart.landen[code].y];
@@ -139,27 +144,24 @@
       prijsLabels[code] = t;
     });
 
-    // Stroomlijnen: één pad per grens, getekend van buurland naar NL.
+    // Stroombuizen: per grens een donkere buis (capaciteit), een gekleurde vulling (wat er
+    // nu doorgaat), een pijlpunt aan het eind en een glans die met de stroom meeloopt.
     Object.keys(ANKERS).forEach(function (code) {
-      var a = ANKERS[code];
-      var p0 = projecteer(a.van[0], a.van[1]), p1 = projecteer(a.naar[0], a.naar[1]);
-      var mx = (p0[0] + p1[0]) / 2, my = (p0[1] + p1[1]) / 2;
-      var dx = p1[0] - p0[0], dy = p1[1] - p0[1];
-      var kr = a.krom || 0.08;
-      var cx = mx - dy * kr, cy = my + dx * kr;
-      var dHeen = "M" + p0.join(",") + "Q" + cx + "," + cy + " " + p1.join(",");
-      var dTerug = "M" + p1.join(",") + "Q" + cx + "," + cy + " " + p0.join(",");
+      var k = maakKromme(ANKERS[code]);
       var g = svgEl("g", { "class": "eu-stroom" });
-      var basis = svgEl("path", { d: dHeen, "class": "eu-stroom-basis" });
-      var beweeg = svgEl("path", { d: dHeen, "class": "eu-stroom-lijn" });
-      // Labelpunt op de kromme, dicht bij het buurland.
-      var t = a.label, u = 1 - t;
-      var lx = u * u * p0[0] + 2 * u * t * cx + t * t * p1[0];
-      var ly = u * u * p0[1] + 2 * u * t * cy + t * t * p1[1];
-      var label = svgEl("text", { x: lx.toFixed(1), y: ly.toFixed(1), "class": "eu-stroom-label" });
-      g.appendChild(basis); g.appendChild(beweeg); g.appendChild(label);
+      var laag = {
+        g: g, k: k,
+        rand: svgEl("path", { d: k.d, "class": "eu-buis-rand" }),
+        buis: svgEl("path", { d: k.d, "class": "eu-buis" }),
+        vul: svgEl("path", { "class": "eu-vul" }),
+        glans: svgEl("path", { "class": "eu-glans" }),
+        kop: svgEl("path", { "class": "eu-kop" }),
+        pil: svgEl("rect", { "class": "eu-pil" }),
+        label: svgEl("text", { "class": "eu-stroom-label" })
+      };
+      ["rand", "buis", "vul", "glans", "kop", "pil", "label"].forEach(function (n) { g.appendChild(laag[n]); });
       gStroom.appendChild(g);
-      stroomLagen[code] = { g: g, basis: basis, lijn: beweeg, label: label, ly: ly, dHeen: dHeen, dTerug: dTerug };
+      stroomLagen[code] = laag;
     });
 
     svg.appendChild(gLand);
@@ -182,31 +184,195 @@
       var prijs = l.prijs ? l.prijs[slot] : null;
       prijsLabels[code].textContent = prijs === null ? "" : fmtCt(prijs);
     });
+    werkStromenOpKaartBij();
+  }
+
+  // ------------------------------------------------------------ stroombuizen
+
+  // Kwadratische kromme van buurland (t = 0) naar NL (t = 1), in kaarteenheden, met een
+  // lengtetabel zodat we op afstand langs de kromme kunnen rekenen.
+  function maakKromme(a) {
+    var p0 = projecteer(a.van[0], a.van[1]), p1 = projecteer(a.naar[0], a.naar[1]);
+    var dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+    var c = [(p0[0] + p1[0]) / 2 - dy * a.krom, (p0[1] + p1[1]) / 2 + dx * a.krom];
+    function punt(t) {
+      var u = 1 - t;
+      return [u * u * p0[0] + 2 * u * t * c[0] + t * t * p1[0], u * u * p0[1] + 2 * u * t * c[1] + t * t * p1[1]];
+    }
+    function raak(t) {
+      var x = 2 * (1 - t) * (c[0] - p0[0]) + 2 * t * (p1[0] - c[0]);
+      var y = 2 * (1 - t) * (c[1] - p0[1]) + 2 * t * (p1[1] - c[1]);
+      var l = Math.sqrt(x * x + y * y) || 1;
+      return [x / l, y / l];
+    }
+    var N = 100, tabel = [0], vorig = p0;
+    for (var i = 1; i <= N; i++) {
+      var p = punt(i / N);
+      tabel.push(tabel[i - 1] + Math.sqrt((p[0] - vorig[0]) * (p[0] - vorig[0]) + (p[1] - vorig[1]) * (p[1] - vorig[1])));
+      vorig = p;
+    }
+    function tOpAfstand(d) {
+      d = Math.max(0, Math.min(tabel[N], d));
+      var lo = 0, hi = N;
+      while (hi - lo > 1) { var m = (lo + hi) >> 1; if (tabel[m] < d) lo = m; else hi = m; }
+      return (lo + (d - tabel[lo]) / ((tabel[hi] - tabel[lo]) || 1)) / N;
+    }
+    return { p0: p0, p1: p1, punt: punt, raak: raak, L: tabel[N], tOpAfstand: tOpAfstand,
+      d: "M" + p0.join(",") + "Q" + c.join(",") + " " + p1.join(",") };
+  }
+
+  // Stuk van de kromme tussen t0 en t1 als pad (t0 > t1 mag: dan loopt het pad terug).
+  function deelPad(k, t0, t1) {
+    var d = "";
+    for (var i = 0; i <= 40; i++) {
+      var p = k.punt(t0 + (t1 - t0) * i / 40);
+      d += (i ? "L" : "M") + p[0].toFixed(2) + "," + p[1].toFixed(2);
+    }
+    return d;
+  }
+
+  // Kaarteenheden per schermpixel. Buis, pijlpunt en labels houden zo dezelfde
+  // schermmaat, ook tijdens het zoomen.
+  function perPixel() {
+    var breed = el("eu-kaart").getBoundingClientRect().width;
+    return huidigBox[2] / (breed > 0 ? breed : 600);
+  }
+
+  // Ruwe schatting van een tekstvak, om botsingen met prijslabels te vermijden.
+  function tekstVak(x, y, tekst, f, regels) {
+    var b = tekst.length * f * 0.58;
+    return { x0: x - b / 2, x1: x + b / 2, y0: y - f * 0.6, y1: y + f * 0.6 + (regels - 1) * f * 1.1 };
+  }
+  function overlapt(a, b) { return a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1; }
+
+  function werkStromenOpKaartBij() {
+    var px = perPixel();
+    var fLabel = 11.5 * px, fPct = 9.5 * px;
+    // Op "Heel Europa" is de kaart rond NL klein: buizen smaller, en een label dat nergens
+    // vrij past laten we weg (het staat ook in het lijstje naast de kaart).
+    var uitgezoomd = Math.min(1, Math.pow(zoomBox[2] / huidigBox[2], 0.7));
+    var bezet = Object.keys(prijsLabels).filter(function (c) { return prijsLabels[c].textContent; }).map(function (c) {
+      var t = prijsLabels[c], f = (c === "NL" ? 13 : 11) * px;
+      return tekstVak(+t.getAttribute("x"), +t.getAttribute("y"), t.textContent, f, 1);
+    });
+    // De buizen zelf zijn ook obstakels voor de labels: punten langs elke zichtbare buis.
+    var buisPunten = [];
+    Object.keys(stroomLagen).forEach(function (code) {
+      if (totEnMet(data.stromen[code], slot).v === null) return;
+      var k = stroomLagen[code].k, rb = ((2 + ANKERS[code].cap / 760) * uitgezoomd + 3) * px;
+      for (var i = 0; i <= 30; i++) { var p = k.punt(i / 30); buisPunten.push({ x0: p[0] - rb, x1: p[0] + rb, y0: p[1] - rb, y1: p[1] + rb }); }
+    });
+
+    Object.keys(stroomLagen).forEach(function (code) {
+      var s = stroomLagen[code], k = s.k, a = ANKERS[code];
+      var mw = totEnMet(data.stromen[code], slot).v;
+      s.glansAan = false;
+      if (mw === null) { s.g.style.display = "none"; return; }
+      s.g.style.display = "";
+
+      var abs = Math.abs(mw), naarNl = mw > 0, stroomt = abs >= 1;
+      var buisPx = (4 + a.cap / 380) * uitgezoomd;                    // 700 MW ≈ 6 px, 5000 MW ≈ 17 px
+      var vulPx = Math.max(2, buisPx * Math.min(1, abs / a.cap));
+      s.rand.style.strokeWidth = (buisPx + 3) + "px";
+      s.buis.style.strokeWidth = buisPx + "px";
+      ["vul", "kop", "glans"].forEach(function (n) { s[n].style.display = stroomt ? "" : "none"; });
+
+      if (stroomt) {
+        // De vulling stopt waar de pijlpunt begint; de punt eindigt op het eind van de buis.
+        var kop = Math.max(9 * Math.sqrt(uitgezoomd), buisPx * 0.9) * px;
+        var dVul = naarNl ? deelPad(k, 0, k.tOpAfstand(k.L - kop)) : deelPad(k, 1, k.tOpAfstand(kop));
+        s.vul.setAttribute("d", dVul);
+        s.vul.style.strokeWidth = vulPx + "px";
+        var tip = naarNl ? k.p1 : k.p0, r = naarNl ? k.raak(1) : k.raak(0);
+        if (!naarNl) r = [-r[0], -r[1]];
+        var n = [-r[1], r[0]], hb = Math.max(vulPx * 1.25, 6 * Math.sqrt(uitgezoomd)) * px;
+        var bx = tip[0] - r[0] * kop, by = tip[1] - r[1] * kop;
+        s.kop.setAttribute("d", "M" + tip[0].toFixed(2) + "," + tip[1].toFixed(2) +
+          "L" + (bx + n[0] * hb).toFixed(2) + "," + (by + n[1] * hb).toFixed(2) +
+          "L" + (bx - n[0] * hb).toFixed(2) + "," + (by - n[1] * hb).toFixed(2) + "Z");
+        [s.vul, s.kop].forEach(function (e) {
+          e.classList.toggle("eu-import", naarNl);
+          e.classList.toggle("eu-export", !naarNl);
+        });
+        // Glans: een lichte streep van 18 px die elke 110 px terugkomt, in kaarteenheden
+        // omdat hij met stroke-dashoffset beweegt.
+        s.glans.setAttribute("d", dVul);
+        s.glans.setAttribute("stroke-width", (Math.max(1.2, vulPx * 0.45) * px).toFixed(3));
+        s.glans.setAttribute("stroke-dasharray", (18 * px).toFixed(3) + " " + (92 * px).toFixed(3));
+        s.periode = 110 * px;
+        s.px = px;
+        s.glansAan = true;
+      }
+
+      // Label naast de buis, aan de buitenkant van de bocht. Botst het met een prijslabel,
+      // dan schuiven we het langs de buis of naar de andere kant.
+      // Eén regel in een donker pilletje: "624 MW" en, bij de kabels, klein en gedempt "89%".
+      var hoofd = stroomt ? fmtMw(abs) : "0 MW";
+      var pct = a.kabel && stroomt ? Math.round(abs / a.cap * 100) + "%" : "";
+      var halfB = (hoofd.length * fLabel * 0.6 + (pct ? 4 * px + pct.length * fPct * 0.6 : 0)) / 2 + 6 * px;
+      var halfH = fLabel * 0.6 + 3 * px;
+      var midOmlaag = 0;
+      var tekstVakPil = function (x, y) { return { x0: x - halfB, x1: x + halfB, y0: y - halfH, y1: y + halfH }; };
+      var gekozenPos = null;
+      var kanten = [a.krom >= 0 ? -1 : 1, a.krom >= 0 ? 1 : -1];
+      var tWaarden = [a.label, a.label + 0.15, a.label - 0.12, a.label + 0.3];
+      var plek = function (t, kant) {
+        var lp = k.punt(t), rt = k.raak(t), n = [-rt[1] * kant, rt[0] * kant];
+        // Zo ver opzij dat het hele tekstblok naast de buis valt, ook bij een schuine buis.
+        var afstand = (buisPx / 2 + 6) * px + halfB * Math.abs(n[0]) + halfH * Math.abs(n[1]);
+        var x = lp[0] + n[0] * afstand, y = lp[1] + n[1] * afstand - midOmlaag;
+        return { x: x, y: y, vak: tekstVakPil(x, y) };
+      };
+      for (var ki = 0; ki < kanten.length && !gekozenPos; ki++) {
+        for (var ti = 0; ti < tWaarden.length && !gekozenPos; ti++) {
+          var kand = plek(Math.max(0.12, Math.min(0.85, tWaarden[ti])), kanten[ki]);
+          var vrij = !bezet.some(function (b) { return overlapt(kand.vak, b); }) &&
+            !buisPunten.some(function (b) { return overlapt(kand.vak, b); });
+          if (vrij) gekozenPos = kand;
+        }
+      }
+      var verbergen = !gekozenPos && uitgezoomd < 0.95;
+      if (!gekozenPos) gekozenPos = plek(a.label, kanten[0]);
+      if (!verbergen) bezet.push(gekozenPos.vak);
+      s.label.textContent = "";
+      s.pil.style.display = verbergen ? "none" : "";
+      if (verbergen) return;
+      s.label.setAttribute("x", gekozenPos.x.toFixed(2));
+      s.label.setAttribute("y", gekozenPos.y.toFixed(2));
+      s.label.setAttribute("font-size", fLabel.toFixed(3));
+      var tHoofd = document.createElementNS(NS, "tspan");
+      tHoofd.textContent = hoofd;
+      s.label.appendChild(tHoofd);
+      if (pct) {
+        var tPct = document.createElementNS(NS, "tspan");
+        tPct.setAttribute("class", "eu-stroom-pct");
+        tPct.setAttribute("dx", (4 * px).toFixed(3));
+        tPct.setAttribute("font-size", fPct.toFixed(3));
+        tPct.textContent = pct;
+        s.label.appendChild(tPct);
+      }
+      // Pilletje precies om de tekst heen.
+      var bb;
+      // Firefox gooit een fout zolang de kaart nog verborgen is; start() tekent daarna opnieuw.
+      try { bb = s.label.getBBox(); } catch (e) { return; }
+      var padX = 6 * px, padY = 2.5 * px;
+      s.pil.setAttribute("x", (bb.x - padX).toFixed(3));
+      s.pil.setAttribute("y", (bb.y - padY).toFixed(3));
+      s.pil.setAttribute("width", (bb.width + 2 * padX).toFixed(3));
+      s.pil.setAttribute("height", (bb.height + 2 * padY).toFixed(3));
+      s.pil.setAttribute("rx", ((bb.height + 2 * padY) / 2).toFixed(3));
+    });
+  }
+
+  // Eén animatielus voor alle glansstrepen: vaste snelheid van 40 px per seconde, los van
+  // het aantal MW. Zo springt er niets als de tijdschuif een ander kwartier kiest.
+  function glansLus(tijd) {
     Object.keys(stroomLagen).forEach(function (code) {
       var s = stroomLagen[code];
-      var mw = totEnMet(data.stromen[code], slot).v;
-      if (mw === null || Math.abs(mw) < 1) {
-        s.g.style.display = mw === null ? "none" : "";
-        s.lijn.style.display = "none";
-        s.label.textContent = mw === null ? "" : "0";
-        return;
-      }
-      s.g.style.display = "";
-      s.lijn.style.display = "";
-      var importNaarNl = mw > 0;
-      var d = importNaarNl ? s.dHeen : s.dTerug;
-      s.lijn.setAttribute("d", d);
-      s.basis.setAttribute("d", d);
-      // Schermpixels (non-scaling-stroke): 2 px tot ruim 10 px bij een paar GW.
-      var breedte = 2 + Math.min(9, Math.sqrt(Math.abs(mw)) / 8);
-      s.lijn.style.strokeWidth = breedte + "px";
-      s.basis.style.strokeWidth = (breedte + 2.5) + "px";
-      s.lijn.classList.toggle("eu-import", importNaarNl);
-      s.lijn.classList.toggle("eu-export", !importNaarNl);
-      // Meer MW = sneller stromen.
-      s.lijn.style.animationDuration = (2.6 - Math.min(1.8, Math.abs(mw) / 2500)).toFixed(2) + "s";
-      s.label.textContent = fmtMw(Math.abs(mw));
+      if (!s.glansAan) return;
+      s.glans.setAttribute("stroke-dashoffset", (-((tijd / 1000) * 40 * s.px) % s.periode).toFixed(3));
     });
+    requestAnimationFrame(glansLus);
   }
 
   // ------------------------------------------------------------ panelen
@@ -274,7 +440,12 @@
       else if (r.v > 0) tekst = "<span class=\"eu-tekst-import\">← " + fmtMw(r.v) + " naar NL</span>";
       else tekst = "<span class=\"eu-tekst-export\">→ " + fmtMw(-r.v) + " uit NL</span>";
       var oud = r.v !== null && r.i < slot ? " <span class=\"eu-mute\">(" + tijdVan(r.i) + ")</span>" : "";
-      li.innerHTML = "<span>" + naam + "</span><span>" + tekst + oud + "</span>";
+      // Bij de kabels uitgeschreven wat het percentage op de kaart betekent.
+      var a = ANKERS[c], vol = "";
+      if (a && a.kabel && r.v !== null && Math.abs(r.v) >= 1) {
+        vol = "<span class=\"eu-vol\">" + Math.round(Math.abs(r.v) / a.cap * 100) + "% vol · max " + fmtMw(a.cap) + "</span>";
+      }
+      li.innerHTML = "<span>" + naam + "</span><span style=\"text-align:right\">" + tekst + oud + vol + "</span>";
       ul.appendChild(li);
     });
   }
@@ -368,7 +539,7 @@
     var svg = el("eu-kaart");
     svg.setAttribute("viewBox", b.map(function (v) { return v.toFixed(1); }).join(" "));
     // Labels: vaste grootte op het scherm. De lettergrootte is in kaarteenheden, dus mee met de zoom.
-    var prijsPx = 11, stroomPx = 11.5;
+    var prijsPx = 11;
     var breed = svg.getBoundingClientRect().width;
     var schaal = breed > 0 ? volBox[2] / breed : 2;
     Object.keys(prijsLabels).forEach(function (c) {
@@ -376,13 +547,7 @@
       t.setAttribute("font-size", f.toFixed(2));
       t.setAttribute("stroke-width", (f / 5).toFixed(2));
     });
-    Object.keys(stroomLagen).forEach(function (c) {
-      var t = stroomLagen[c].label, f = stroomPx * schaal * k;
-      t.setAttribute("font-size", f.toFixed(2));
-      t.setAttribute("stroke-width", (f / 4).toFixed(2));
-      // Label iets boven de lijn, in schermmaat.
-      t.setAttribute("y", (stroomLagen[c].ly - f * 0.8).toFixed(1));
-    });
+    // Buizen, pijlpunten en stroomlabels krijgen hun schermmaat in werkStromenOpKaartBij().
   }
 
   function zoom(naarNl) {
@@ -461,11 +626,16 @@
     el("eu-inhoud").hidden = false;
     // Pas nu is de kaart zichtbaar en weten we hoe breed hij is: labelgrootte opnieuw zetten.
     zetBox(huidigBox);
+    werkKaartBij();
     var resizeTimer;
     window.addEventListener("resize", function () {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () { zetBox(huidigBox); }, 150);
+      resizeTimer = setTimeout(function () { zetBox(huidigBox); werkKaartBij(); }, 150);
     });
+    // Glans alleen bij gewone beweging; met "minder beweging" blijven buis en pijlpunt staan.
+    var minderBeweging = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (minderBeweging) el("eu-kaart").classList.add("eu-stil");
+    else requestAnimationFrame(glansLus);
   }
 
   Promise.all([
