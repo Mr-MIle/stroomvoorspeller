@@ -440,7 +440,12 @@
       else if (r.v > 0) tekst = "<span class=\"eu-tekst-import\">← " + fmtMw(r.v) + " naar NL</span>";
       else tekst = "<span class=\"eu-tekst-export\">→ " + fmtMw(-r.v) + " uit NL</span>";
       var oud = r.v !== null && r.i < slot ? " <span class=\"eu-mute\">(" + tijdVan(r.i) + ")</span>" : "";
-      li.innerHTML = "<span>" + naam + "</span><span>" + tekst + oud + "</span>";
+      // Bij de kabels uitgeschreven wat het percentage op de kaart betekent.
+      var a = ANKERS[c], vol = "";
+      if (a && a.kabel && r.v !== null && Math.abs(r.v) >= 1) {
+        vol = "<span class=\"eu-vol\">" + Math.round(Math.abs(r.v) / a.cap * 100) + "% vol · max " + fmtMw(a.cap) + "</span>";
+      }
+      li.innerHTML = "<span>" + naam + "</span><span style=\"text-align:right\">" + tekst + oud + vol + "</span>";
       ul.appendChild(li);
     });
   }
