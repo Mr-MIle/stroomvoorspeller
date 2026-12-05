@@ -60,15 +60,24 @@
     .eu-land-gekozen { stroke: var(--c-ink); stroke-width: 2px; }
     .eu-prijs { font-weight: 700; font-family: var(--font-sans, system-ui); fill: #1a2340; text-anchor: middle; dominant-baseline: middle;
       paint-order: stroke; stroke: rgba(255,255,255,.7); pointer-events: none; }
-    .eu-stroom-basis { fill: none; stroke: #1D2B53; stroke-opacity: .85; stroke-linecap: round; }
-    .eu-stroom-lijn { fill: none; stroke-linecap: round; stroke-dasharray: 2 8; animation: eu-stroom 1.4s linear infinite; }
-    /* Pijlkleuren moeten opvallen op elke prijskleur: lichtblauw en zongeel op een inktrand. */
-    .eu-import { stroke: #8fb4ff; }
-    .eu-export { stroke: #FFC83D; }
-    .eu-stroom-label { font-weight: 800; font-family: var(--font-sans, system-ui); fill: var(--c-ink); text-anchor: middle;
-      paint-order: stroke; stroke: #fff; pointer-events: none; }
-    @keyframes eu-stroom { to { stroke-dashoffset: -20; } }
-    @media (prefers-reduced-motion: reduce) { .eu-stroom-lijn { animation: none; stroke-dasharray: none; } }
+    /* Stroombuis: donkere buis = capaciteit, gekleurde vulling = wat er nu doorgaat.
+       Kleuren moeten opvallen op elke prijskleur: lichtblauw en zongeel op een inktrand. */
+    .eu-buis-rand { fill: none; stroke: #0b1024; stroke-opacity: .8; stroke-linecap: round; }
+    .eu-buis { fill: none; stroke: #2a3558; stroke-linecap: round; }
+    .eu-vul { fill: none; stroke-linecap: butt; }
+    .eu-vul.eu-import { stroke: #8fb4ff; }
+    .eu-vul.eu-export { stroke: #FFC83D; }
+    .eu-kop { stroke: #0b1024; stroke-width: 1.2px; stroke-linejoin: round; }
+    .eu-kop.eu-import { fill: #8fb4ff; }
+    .eu-kop.eu-export { fill: #FFC83D; }
+    /* De glans beweegt met stroke-dashoffset in kaarteenheden, dus zonder non-scaling-stroke. */
+    #eu-kaart .eu-glans { vector-effect: none; fill: none; stroke: #fff; stroke-opacity: .55; stroke-linecap: round; pointer-events: none; }
+    #eu-kaart.eu-stil .eu-glans { display: none; }
+    .eu-stroom { pointer-events: none; }
+    .eu-stroom-label, .eu-stroom-sub { font-family: var(--font-sans, system-ui); fill: var(--c-ink); text-anchor: middle;
+      dominant-baseline: middle; paint-order: stroke; stroke: #fff; stroke-linejoin: round; pointer-events: none; }
+    .eu-stroom-label { font-weight: 800; }
+    .eu-stroom-sub { font-weight: 600; }
 
     .eu-zoom { display: flex; gap: 6px; padding: 2px 2px 8px; }
     .eu-zoom .eu-knop[aria-pressed="true"] { background: var(--c-brand-fill); color: #fff; border-color: var(--c-brand-fill); }
@@ -202,8 +211,10 @@
           <ul class="eu-legenda" id="eu-legenda" aria-label="Prijs in cent per kWh"></ul>
           <p class="eu-legenda-noot">
             Kale beursprijs (day-ahead) in cent per kWh, zonder belasting en opslag.
-            Lijnen: <span class="eu-pijl-import"></span> stroom naar Nederland,
-            <span class="eu-pijl-export"></span> stroom uit Nederland. Dikker is meer stroom.
+            Buizen: <span class="eu-pijl-import"></span> stroom naar Nederland,
+            <span class="eu-pijl-export"></span> stroom uit Nederland. De pijlpunt wijst de richting aan.
+            Hoe breder de buis, hoe groter de verbinding; hoe voller, hoe meer stroom er nu doorgaat.
+            Bij de drie zeekabels staat erbij hoe vol ze zitten.
           </p>
         </section>
 
@@ -240,6 +251,11 @@
         zone die aan Nederland grenst of de grootste. Groot-Brittannië doet niet meer mee aan de
         Europese veiling en heeft daarom geen prijs.
       </p>
+      <p>
+        Bij NorNed (700 MW), COBRAcable (700 MW) en BritNed (1.000 MW) zie je hoe vol de kabel zit.
+        Bij België en Duitsland staat geen percentage. Hoeveel stroom daar over de grens kan,
+        rekent de veiling elk kwartier opnieuw uit, afhankelijk van hoe het net er die dag voor staat.
+      </p>
       <p class="eu-mute">
         Bron: <span id="eu-bron">ENTSO-E Transparency Platform</span>. Kaart: Natural Earth.
         Bijgewerkt: <span id="eu-bijgewerkt">–</span>.
@@ -274,6 +290,6 @@
   <!-- Cloudflare Web Analytics -->
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "b0c666a71b274ee7b092122def7755e8"}'></script>
   <script src="/nav.js" defer></script>
-  <script src="/europa.js" defer></script>
+  <script src="/europa.js?v=20261205" defer></script>
 </body>
 </html>
