@@ -198,6 +198,17 @@ jobs:
         continue-on-error: true
         run: node build-voorspelarchief.js
 
+      - name: Europa-kaart (/europa)
+        # Zelfde script als update-europa.yml: prijs per land, vraag, opwek en de
+        # stroom over de vijf NL-grenzen voor vandaag. Draait hier mee, zodat de kaart
+        # ook bijwerkt als de GitHub-cron van update-europa.yml uitvalt. Mag nooit de
+        # prijzen-update blokkeren: continue-on-error en een eigen tijdslimiet.
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
+        run: node scripts/fetch_europa.mjs
+
       - name: Commit en push als er iets veranderd is
         run: |
           git config user.name "stroomvoorspeller-bot"
@@ -220,9 +231,19 @@ jobs:
           git add public/data/archief15/ 2>/dev/null || true
           git add public/data/jaar/ public/historisch/ 2>/dev/null || true
           git add 03-data/prediction_log.json 2>/dev/null || true
+          git add public/data/europa.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "auto: update prijzen + voorspelling $(date -u +%Y-%m-%dT%H:%MZ)"
-            git push
+            # update-europa.yml pusht elk uur naar main. Loopt die tussendoor, dan eerst
+            # rebasen; bij een botsing op europa.json wint de versie van deze run (-X theirs).
+            gepusht=false
+            for poging in 1 2 3; do
+              if git pull --rebase --autostash -X theirs && git push; then gepusht=true; break; fi
+              git rebase --abort 2>/dev/null || true
+              echo "Push mislukt (poging $poging), opnieuw..."
+              sleep $((poging * 10))
+            done
+            $gepusht || { echo "Push na drie pogingen mislukt"; exit 1; }
           else
             echo "Geen wijzigingen - niets te committen."
           fi

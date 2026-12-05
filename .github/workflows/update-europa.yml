@@ -9,6 +9,9 @@ name: Update Europa-kaart
 # een uur vertraging binnen. Vaker draaien levert weinig op en kost extra Vercel-deploys.
 # Minuut 41 ontloopt de drukte op het hele uur en update-prices.yml (minuut 17).
 #
+# Daarnaast draait hetzelfde script mee in update-prices.yml en check-prices.yml (die
+# Pipedream aanstuurt), zodat de kaart ook bijwerkt als deze cron uitvalt.
+#
 # Een mislukte run is geen incident: de pagina toont dan de vorige versie, met de tijd
 # van bijwerken erbij.
 on:
@@ -54,7 +57,10 @@ jobs:
           fi
           git commit -m "auto: update Europa-kaart $(date -u +%Y-%m-%dT%H:%MZ)"
           for poging in 1 2 3; do
-            git pull --rebase --autostash && git push && exit 0
+            # update-prices en check-prices schrijven europa.json sinds 5 dec 2026 ook.
+            # Bij een botsing wint de versie van deze run (-X theirs); beide zijn vers.
+            git pull --rebase --autostash -X theirs && git push && exit 0
+            git rebase --abort 2>/dev/null || true
             echo "Push mislukt (poging $poging), opnieuw..."
             sleep $((poging * 10))
           done
