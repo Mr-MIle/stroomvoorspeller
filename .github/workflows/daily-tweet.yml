@@ -74,7 +74,15 @@ jobs:
           git add public/data/tweet_state.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "auto: tweet-markering bijgewerkt [skip ci]"
-            git push
+            # Andere bots (o.a. push-morgen) pushen op hetzelfde moment naar main:
+            # rebase en probeer de push een paar keer.
+            for i in 1 2 3; do
+              git pull --rebase --autostash origin main && git push && exit 0
+              echo "Push poging $i mislukt, opnieuw na rebase..." >&2
+              sleep 5
+            done
+            echo "Push na 3 pogingen mislukt." >&2
+            exit 1
           else
             echo "Geen nieuwe tweet-markering — niets te committen."
           fi
