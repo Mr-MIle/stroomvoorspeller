@@ -1,21 +1,21 @@
 {
- "generated_at": "2026-12-05T12:47:50+00:00",
+ "generated_at": "2026-12-06T12:45:30+00:00",
  "currency": "EUR",
  "supplier": "Tibber",
  "markup_per_kwh": 0.014876,
  "method": "Verbruik = homeLoad. Kosten actueel = inkoop x consumentenprijs - teruglevering x terugleverprijs. Kosten zonder = verbruik x consumentenprijs. Terugleverprijs t/m 2026 (saldering) = (EPEX + energiebelasting) incl. btw + teruglever-opslag aanbieder (0 bij methode jaaroverschot); vanaf 2027 EPEX + opslag. Grid Rewards (grid-rewards.json, per factuurperiode gelijk verdeeld, incl. btw) tellen als batterij-opbrengst. Laden uit zon = gemiste teruglevering; laden uit net (import boven huisverbruik) = consumentenprijs. Ontladen naar huis = vermeden inkoop; naar net = inkomsten tegen terugleverprijs. Besparing geschat gesplitst in batterij (arbitrage) en zon. Voorraad FIFO: ontladen kWh krijgen de kostprijs van het laadmoment (net = consumentenprijs, zon = gemiste teruglevering). Kosten en besparing zijn gerealiseerd; wat nog in de batterij zit staat als reserve buiten de totalen. De voorraad is begrensd op laadniveau x capaciteit; het teveel telt als verlies van de batterij. Aanbieder per dag staat in days[].supplier.",
  "totals": {
-  "days": 416,
-  "consumption_kwh": 6743.3,
-  "cost_actual_eur": 883.4,
-  "cost_without_eur": 1730.08,
-  "saving_eur": 846.71,
-  "battery_saving_eur": 593.53,
-  "solar_saving_eur": 253.11,
-  "battery_home_kwh": 2362.5,
-  "arbitrage_income_eur": 1215.96,
+  "days": 417,
+  "consumption_kwh": 6786.2,
+  "cost_actual_eur": 904.39,
+  "cost_without_eur": 1748.64,
+  "saving_eur": 844.28,
+  "battery_saving_eur": 591.88,
+  "solar_saving_eur": 252.33,
+  "battery_home_kwh": 2367.6,
+  "arbitrage_income_eur": 1222.69,
   "grid_rewards_eur": 25.8,
-  "solar_charged_kwh": 1556.9
+  "solar_charged_kwh": 1557.3
  },
  "days": [
   {
@@ -81084,6 +81084,82 @@
     [
      0.1,
      0.95338
+    ]
+   ],
+   "price_coverage": 1.0,
+   "grid_data_ok": true,
+   "n_points": 288
+  },
+  {
+   "date": "2026-12-05",
+   "supplier": "Tibber",
+   "saldering": true,
+   "feedin_markup": -0.0149,
+   "consumption_kwh": 42.9,
+   "cost_actual_eur": 20.99,
+   "cash_cost_eur": 18.06,
+   "cost_without_eur": 18.56,
+   "saving_eur": -2.43,
+   "battery_home_kwh": 5.1,
+   "battery_home_value_eur": 2.48,
+   "arbitrage_kwh": 15.6,
+   "arbitrage_income_eur": 6.73,
+   "grid_rewards_eur": 0.0,
+   "reserve_kwh": 4.0,
+   "reserve_value_eur": 1.59,
+   "unknown_kwh": 0.0,
+   "loss_kwh": 0.0,
+   "loss_eur": 0.0,
+   "solar_charged_kwh": 0.4,
+   "grid_charged_kwh": 18.8,
+   "grid_charge_cost_eur": 7.76,
+   "battery_saving_eur": -1.65,
+   "solar_saving_eur": -0.78,
+   "charged_kwh": 19.2,
+   "discharged_kwh": 20.7,
+   "import_kwh": 58.5,
+   "export_kwh": 15.7,
+   "import_solis_kwh": 59.5,
+   "export_solis_kwh": 16.7,
+   "battery_to_grid_kwh": 15.6,
+   "soc_start_pct": 22,
+   "soc_end_pct": 21,
+   "lots_end": [
+    [
+     0.4,
+     0.40245
+    ],
+    [
+     0.8,
+     0.40245
+    ],
+    [
+     0.8,
+     0.40245
+    ],
+    [
+     0.8,
+     0.39456
+    ],
+    [
+     0.7,
+     0.39456
+    ],
+    [
+     0.2,
+     0.39456
+    ],
+    [
+     0.1,
+     0.39281
+    ],
+    [
+     0.1,
+     0.37481
+    ],
+    [
+     0.1,
+     0.41514
     ]
    ],
    "price_coverage": 1.0,
