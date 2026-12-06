@@ -254,8 +254,33 @@ def quarters_for(prices_payload: dict, today: str, tomorrow: str) -> list[dict]:
                   key=lambda p: p["time"])
 
 
+def tomorrow_resolution(qs: list[dict], tomorrow: str) -> str | None:
+    """
+    Wat er voor morgen in de kwartierlijst staat (sinds 6 dec 2026):
+      "PT15M" -> elk uur heeft vier echte kwartieren (ENTSO-E)
+      "PT60M" -> alleen hele uren: morgen kwam van een achtervang (EnergyZero /
+                 energy-charts) en de echte kwartieren volgen later
+      "mixed" -> een deel van de uren heeft kwartieren, de rest alleen het uur
+      None    -> nog geen prijzen voor morgen
+    """
+    per_hour: dict[str, int] = {}
+    for p in qs:
+        t = p["time"]
+        if t[:10] == tomorrow:
+            per_hour[t[:13]] = per_hour.get(t[:13], 0) + 1
+    if not per_hour:
+        return None
+    counts = set(per_hour.values())
+    if counts == {4}:
+        return "PT15M"
+    if counts == {1}:
+        return "PT60M"
+    return "mixed"
+
+
 def build_kwartier(prices_payload, tax, today, tomorrow, now) -> dict:
     qs = quarters_for(prices_payload, today, tomorrow)
+    res = tomorrow_resolution(qs, tomorrow)
     return {
         "schema_version": 1,
         "generated": iso(now),
@@ -265,6 +290,11 @@ def build_kwartier(prices_payload, tax, today, tomorrow, now) -> dict:
         "price_unit": "EUR/kWh",
         "timezone": "Europe/Amsterdam",
         "available": bool(qs),
+        # Bron en resolutie van morgen (sinds 6 dec 2026). tomorrow_source komt
+        # uit prices.json: entsoe / energyzero / energy-charts, of null zonder morgen.
+        # Alleen bij "entsoe" + "PT15M" zijn het de definitieve kwartierprijzen.
+        "tomorrow_source": prices_payload.get("tomorrow_source") if res else None,
+        "tomorrow_resolution": res,
         "tax": tax,
         "quarters": [{"start": p["time"], "market": r4(market_kwh(p["price"])),
                       "all_in": r4(all_in_kwh(p["price"], tax))} for p in qs],
