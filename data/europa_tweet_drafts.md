@@ -22,3 +22,22 @@ Concept (235/280 tekens):
 > Om 12:45 was het gat het grootst: Finland 1,2 ct, Polen 43,8 ct.
 > 
 > Per kwartier terugkijken: stroomvoorspeller.nl/europa
+
+## 2026-12-06 (gemeten 21:59)
+
+- A spreiding daggemiddelde 28,3 ct (FI 0,5 – AT 28,8), grootste gat 36,4 ct om 20:00; NL plek 14/27
+- B NL duurste 0 u aaneen, goedkoopste 0 u aaneen
+- C NorNed vol 0 u, vol+gat 0 u; COBRAcable vol 1,5 u, vol+gat 0 u; BritNed vol 5 u
+- D max export 4,8 GW, max import 0,0 GW, ≥6 GW aaneen 0 u; netto export 86/86 gemeten kwartieren
+- E max 0 zones tegelijk negatief, ≥8 aaneen 0 u
+
+**Triggers:** A
+**Zou posten:** ja (A)
+
+Concept (240/280 tekens):
+
+> Stroom op de beurs vandaag: Finland 0,5 ct/kWh gemiddeld, Oostenrijk 28,8 ct. Nederland zat met 25,4 ct in het midden.
+> 
+> Om 20:00 was het gat het grootst: Finland 0,6 ct, Oostenrijk 37,0 ct.
+> 
+> Per kwartier terugkijken: stroomvoorspeller.nl/europa
