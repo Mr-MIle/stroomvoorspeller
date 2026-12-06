@@ -158,7 +158,7 @@
           "@id": "https://stroomvoorspeller.nl/#organization"
         },
         "datePublished": "2026-06-06",
-        "dateModified": "2026-12-04",
+        "dateModified": "2026-12-06",
         "inLanguage": "nl-NL",
         "image": "https://stroomvoorspeller.nl/og-image.png",
         "mainEntityOfPage": "https://stroomvoorspeller.nl/home-assistant",
@@ -191,7 +191,7 @@
   <main class="legal-page container">
     <p class="legal-breadcrumb"><a href="/">← terug naar de homepage</a></p>
     <h1>Stroomprijzen in Home Assistant</h1>
-    <p class="legal-meta">Gratis open data · geen account · bijgewerkt 4 december 2026</p>
+    <p class="legal-meta">Gratis open data · geen account · bijgewerkt 6 december 2026</p>
 
     <p class="legal-summary">
       Stroomvoorspeller.nl publiceert een vast JSON-bestand met de day-ahead stroomprijzen van
@@ -704,6 +704,15 @@ template:
         nauwkeurig aan, dan staan de kwartierprijzen van vandaag en morgen in
         <code>/data/ha-kwartier.json</code>, met dezelfde velden <code>market</code> en
         <code>all_in</code>.
+      </p>
+      <p>
+        Soms staan er voor morgen eerst alleen hele uren. Dat gebeurt als ENTSO-E later publiceert dan
+        andere bronnen. De echte kwartieren komen er dan bij zodra ENTSO-E ze heeft, meestal dezelfde middag.
+        Twee velden laten zien wat je hebt: <code>tomorrow_source</code> (<code>entsoe</code>,
+        <code>energyzero</code> of <code>energy-charts</code>) en <code>tomorrow_resolution</code>
+        (<code>PT15M</code> is vier kwartieren per uur, <code>PT60M</code> is alleen hele uren). Staat er
+        <code>entsoe</code> en <code>PT15M</code>, dan zijn de kwartierprijzen van morgen definitief. Zijn er
+        nog geen prijzen voor morgen, dan zijn beide velden <code>null</code>.
       </p>
       <p class="ha-code-label">configuration.yaml</p>
       <div class="ha-code"><code>rest:
