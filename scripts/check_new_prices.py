@@ -3,7 +3,9 @@ check_new_prices.py — Lichte check: heeft ENTSO-E morgen-prijzen die nog niet 
 prices.json staan?
 
 Exit 0  → nieuwe prijzen beschikbaar  → run de volledige pipeline
-Exit 1  → prices.json is al up-to-date, of ENTSO-E heeft nog niets → skip
+Exit 1  → nog niets nieuws; later opnieuw kijken kan zin hebben (wachten)
+Exit 2  → klaar voor vandaag: morgen staat er al via ENTSO-E, of er is geen token.
+          scripts/wacht_op_prijzen.sh stopt dan met pollen (sinds 6 dec 2026).
 
 Gebruik:
     ENTSOE_TOKEN=xxx python scripts/check_new_prices.py
@@ -13,7 +15,8 @@ Logica:
    starten), ongeacht morgen. Voorkomt dat een gat in vandaag (zoals 1 juli 2026, zie
    fetch_prices.py) de rest van de dag onopgemerkt blijft omdat morgen al compleet is.
 1. Bepaal "morgen" in Amsterdam-tijd.
-2. Als prices.json al ≥24 uurprijzen voor morgen heeft → exit 1.
+2. Als prices.json morgen al volledig via ENTSO-E heeft → exit 2. Staat morgen er via
+   een achtervang (uurprijzen), dan alleen exit 0 zodra ENTSO-E morgen heeft, anders 1.
 3. Vraag ENTSO-E om de eerste 2 uur van morgen (minimale API-call).
 4. Als ENTSO-E data teruggeeft → exit 0 (pipeline starten).
 5. Anders: vraag de achtervang op volgorde — EnergyZero (leverancier-API, vaak eerder),
@@ -268,7 +271,7 @@ def main() -> None:
     token = os.environ.get("ENTSOE_TOKEN", "").strip()
     if not token:
         print("[skip] Geen ENTSOE_TOKEN ingesteld — check overgeslagen.", file=sys.stderr)
-        sys.exit(1)
+        sys.exit(2)
 
     tomorrow = tomorrow_date_ams()
     print(f"[check] Morgen in Amsterdam-tijd = {tomorrow}", file=sys.stderr)
@@ -294,7 +297,7 @@ def main() -> None:
     if current_source == "entsoe":
         print(f"[skip] prices.json heeft al ENTSO-E-prijzen voor {tomorrow}. Niets te doen.",
               file=sys.stderr)
-        sys.exit(1)
+        sys.exit(2)
 
     # Morgen staat er, maar via een achtervang. ENTSO-E is leidend: zodra ENTSO-E de
     # data heeft, draaien we opnieuw zodat ENTSO-E de achtervang overschrijft (incl.
