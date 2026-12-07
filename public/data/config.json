@@ -1945,6 +1945,166 @@
       }
     },
     {
+      "id": "hegg",
+      "name": "Hegg Energy",
+      "markup_per_kwh": 0.022,
+      "fixed_per_month": 7.5,
+      "verified": "2026-12-07",
+      "source": "hegg.energy/dynamisch-energiecontract (tabel prijsopbouw, gelezen 7 dec 2026)",
+      "note": "Inkoopvergoeding €0,022/kWh, vaste kosten €7,50/maand. Btw staat er niet bij; de energiebelasting in dezelfde tabel (€0,092/kWh) is het tarief excl. btw, dus aangenomen excl. btw (incl. ≈ €0,0266 en €9,08). Met Hegg Intelligence-sturing €0,017/kWh. Wederverkoper van EnergyZero.",
+      "website": "https://www.hegg.energy/dynamisch-energiecontract",
+      "herkomst": {
+        "opslag": "aanbieder",
+        "vast": "aanbieder"
+      },
+      "gas": true,
+      "opzeg": "maandelijks opzegbaar, zonder boete",
+      "omschrijving": "Verkoopt het contract van EnergyZero door, zonder eigen leveringsvergunning. Zusterbedrijf van EnergyZero. Richt zich op huizen met zonnepanelen en een thuisbatterij; met hun aansturing (Hegg Intelligence) zakt de opslag naar 1,7 ct.",
+      "kenmerken": {
+        "ev": {
+          "status": "ja",
+          "hoe": "Slim Laden via Hegg Intelligence, ook bidirectioneel laden",
+          "herkomst": "aanbieder",
+          "bron": "hegg.energy/hegg-intelligence/slim-laden",
+          "gecontroleerd": "2026-12-07"
+        },
+        "batterij": {
+          "status": "ja",
+          "hoe": "Hegg Intelligence stuurt de thuisbatterij",
+          "voorwaarde": "met aansturing ook een lagere opslag (€0,017/kWh)",
+          "herkomst": "aanbieder",
+          "bron": "hegg.energy/hegg-intelligence/slim-aansturen-thuisbatterij",
+          "gecontroleerd": "2026-12-07"
+        },
+        "kwartier": {
+          "status": "ja",
+          "hoe": "prijs per kwartier",
+          "herkomst": "aanbieder",
+          "bron": "hegg.energy/dynamisch-energiecontract ('wisselend per kwartier')",
+          "gecontroleerd": "2026-12-07"
+        },
+        "api": {
+          "status": "onbekend"
+        }
+      },
+      "stroometiket": {
+        "status": "onbekend"
+      },
+      "teruglevering": {
+        "opslag_per_kwh": 0,
+        "methode": "geen",
+        "uitleg": "Hegg rekent geen terugleverkosten. Na het einde van salderen krijg je voor teruggeleverde stroom de beursprijs, zonder energiebelasting en btw.",
+        "bron": "hegg.energy/dynamisch-energiecontract (gelezen 7 dec 2026)",
+        "verified": "2026-12-07"
+      }
+    },
+    {
+      "id": "sunergy",
+      "name": "Sunergy",
+      "markup_per_kwh": 0.018529,
+      "fixed_per_month": 6.19008,
+      "verified": "2026-12-07",
+      "source": "sunergy.nl/dynamische-energie (gelezen 7 dec 2026)",
+      "note": "Inkoopkosten stroom €0,02242/kWh incl. btw = €0,01853 excl. Vaste leveringskosten €7,49/maand incl. btw = €6,19 excl. Gas €0,07495/m3. Wederverkoper van EnergyZero en OpenSource Energie.",
+      "website": "https://www.sunergy.nl/dynamische-energie",
+      "herkomst": {
+        "opslag": "aanbieder",
+        "vast": "aanbieder"
+      },
+      "gas": true,
+      "opzeg": "maandelijks opzegbaar, zonder boete",
+      "omschrijving": "Verkoopt door voor EnergyZero en OpenSource Energie, zonder eigen leveringsvergunning. Gevestigd in 's-Hertogenbosch (Fuse Energy B.V.). Eigen app SlimmeRik stuurt batterij, zonnepanelen en laadpaal.",
+      "kenmerken": {
+        "ev": {
+          "status": "ja",
+          "hoe": "SlimmeRik stuurt de laadpaal",
+          "herkomst": "aanbieder",
+          "bron": "sunergy.nl/slimmerik",
+          "gecontroleerd": "2026-12-07"
+        },
+        "batterij": {
+          "status": "ja",
+          "hoe": "SlimmeRik stuurt de thuisbatterij, merkonafhankelijk",
+          "herkomst": "aanbieder",
+          "bron": "sunergy.nl/slimmerik",
+          "gecontroleerd": "2026-12-07"
+        },
+        "kwartier": {
+          "status": "ja",
+          "hoe": "prijs per kwartier (de pagina noemt op één plek nog 'ieder uur')",
+          "herkomst": "aanbieder",
+          "bron": "sunergy.nl/dynamische-energie",
+          "gecontroleerd": "2026-12-07"
+        },
+        "api": {
+          "status": "onbekend"
+        }
+      },
+      "stroometiket": {
+        "status": "onbekend"
+      },
+      "teruglevering": {
+        "opslag_per_kwh": -0.018529,
+        "methode": "per_kwh",
+        "uitleg": "Sunergy rekent geen terugleverboete. Voor teruggeleverde stroom krijg je de beursprijs min een verkoopvergoeding van €0,02242 per kWh incl. btw (€0,01853 excl.), even hoog als de inkoopvergoeding.",
+        "bron": "sunergy.nl/dynamische-energie (gelezen 7 dec 2026)",
+        "verified": "2026-12-07"
+      }
+    },
+    {
+      "id": "solaredge",
+      "name": "SolarEdge Energie",
+      "markup_per_kwh": 0.009388,
+      "fixed_per_month": 6.19835,
+      "verified": "2026-12-07",
+      "source": "prijsopbouw in het aanbod van aanbod.energyzero.nl (SolarEdge Energie, na invullen postcode), afgelezen 7 dec 2026; niet op een openbare tariefpagina",
+      "note": "Inkoopvergoeding €0,01136/kWh incl. btw = €0,00939 excl. Vaste leveringskosten €7,50/maand incl. btw = €6,20 excl. Verkoopvergoeding €0. Geleverd door EnergyZero.",
+      "website": "https://solaredge-energie.energyzero.nl/dynamisch-contract",
+      "herkomst": {
+        "opslag": "aanbieder",
+        "vast": "aanbieder"
+      },
+      "gas": true,
+      "opzeg": "maandelijks opzegbaar, zonder boete",
+      "omschrijving": "Contract onder de naam van SolarEdge, geleverd door EnergyZero, sinds april 2026. Bedoeld voor huizen met een SolarEdge-omvormer of -batterij. Tarieven zie je pas na het invullen van je postcode.",
+      "kenmerken": {
+        "ev": {
+          "status": "onbekend",
+          "noot": "de site noemt slim laden als iets waar ze aan werken",
+          "herkomst": "aanbieder",
+          "bron": "solaredge-energie.energyzero.nl",
+          "gecontroleerd": "2026-12-07"
+        },
+        "batterij": {
+          "status": "ja",
+          "hoe": "BatterijBeter laadt de batterij op goedkope momenten",
+          "herkomst": "aanbieder",
+          "bron": "solaredge-energie.energyzero.nl/batterij",
+          "gecontroleerd": "2026-12-07"
+        },
+        "kwartier": {
+          "status": "ja",
+          "hoe": "prijs per kwartier",
+          "herkomst": "aanbieder",
+          "bron": "solaredge-energie.energyzero.nl/dynamisch-contract",
+          "gecontroleerd": "2026-12-07"
+        },
+        "api": {
+          "status": "onbekend"
+        }
+      },
+      "stroometiket": {
+        "status": "onbekend"
+      },
+      "teruglevering": {
+        "opslag_per_kwh": 0,
+        "methode": "geen",
+        "uitleg": "In de prijsopbouw staan verkoopvergoeding en korting op de verkoopvergoeding op €0,00 per kWh: je krijgt de kale beursprijs. De site noemt ook 'geen terugleverkosten'.",
+        "bron": "prijsopbouw aanbod.energyzero.nl (7 dec 2026) + solaredge-energie.energyzero.nl",
+        "verified": "2026-12-07"
+      }
+    },
+    {
       "id": "custom",
       "name": "Eigen waarde invullen",
       "markup_per_kwh": 0.02,
