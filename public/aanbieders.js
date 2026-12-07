@@ -121,7 +121,7 @@
     if (s.net != null && Array.prototype.some.call(netEl.options, function (o) { return o.value === s.net; })) netEl.value = s.net;
     if (s.jaar === 2026 || s.jaar === 2027) jaarEl.value = String(s.jaar);
     if (s.batAl === "ja" || s.batAl === "nee") batAlEl.value = s.batAl;
-    if (["5", "10", "15", "20"].indexOf(String(s.batKwh)) !== -1) batKwhEl.value = String(s.batKwh);
+    if (["5", "10", "15", "20", "25", "30", "40", "50"].indexOf(String(s.batKwh)) !== -1) batKwhEl.value = String(s.batKwh);
     chips.zon.checked = !!s.zon; chips.ev.checked = !!s.ev; chips.bat.checked = !!s.bat; chips.api.checked = !!s.api;
     return true;
   }
@@ -204,6 +204,8 @@
       state.open = snel.getAttribute("data-id");
       render();
       var doel = document.getElementById(snel.getAttribute("href").slice(1));
+      var sec = doel && doel.closest ? doel.closest("details") : null;
+      if (sec) sec.open = true;
       if (doel) { doel.setAttribute("tabindex", "-1"); doel.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); doel.focus({ preventScroll: true }); }
       return;
     }
