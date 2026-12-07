@@ -124,6 +124,7 @@
     if (!s || !cfg || !cfg.taxes || !cfg.netbeheer) return null;
     var g = c.bat && batKwh && s.groottes ? s.groottes[batKwh] : null;
     var mA = g ? g.markt_afname_ct : s.markt_afname_ct;
+    var mnd = (g && g.maanden) || s.maanden || null;
     var mT = g && g.markt_terug_ct != null ? g.markt_terug_ct : s.markt_terug_ct;
     if (mT == null) { var z = kiesScenario(data, { zon: true, terug: 1 }); mT = z ? z.markt_terug_ct : 0; }
     var lijst = cfg.netbeheer.per_jaar_incl, namen = Object.keys(lijst);
@@ -135,7 +136,7 @@
     var tx = taxesVoor(cfg, c.jaar);
     return { mA: mA / 100, mT: (mT || 0) / 100, eb: tx.energiebelasting_per_kwh, korting: tx.vermindering_eb_per_jaar,
              netIncl: net, netNaam: netNaam, panelen: s.panelen, batKwh: g ? batKwh : 0,
-             periode: data.periode, netBron: cfg.netbeheer.bron };
+             periode: data.periode, netBron: cfg.netbeheer.bron, maanden: mnd };
   }
 
   // Leverancierskosten per jaar, per onderdeel.
@@ -167,8 +168,113 @@
       uit.netbeheer = b0.netIncl / (c.btw ? 1 : BTW);
       uit.korting = -b0.korting * f;
       uit.rekening = uit.totaal + uit.stroom + uit.eb + uit.terugwaarde + uit.netbeheer + uit.korting;
+      uit.maanden = perMaand(uit, c, f);
     }
     return uit;
+  }
+
+  // ── per maand ────────────────────────────────────────────────────────
+  // Verdeelt de jaarrekening over de twaalf maanden van de rekenperiode. Afname en teruglevering
+  // volgen het maandpatroon uit het rekenmodel (zelfde scenario en batterij als de jaarprijs),
+  // thuisladen gaat gelijk over de dagen. Stroom en teruglevering rekenen met de beursprijs van
+  // die maand en worden daarna zo geschaald dat ze optellen tot de jaarbedragen; vaste kosten,
+  // netbeheer en vermindering gaan gelijk over de maanden. Saldering (2026) telt mee in de
+  // maanden waarin je teruglevert. Zo is de som van de maanden precies het jaarbedrag.
+  var MND_KORT = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+  function som(a) { var t = 0; for (var i = 0; i < a.length; i++) t += a[i] || 0; return t; }
+  function perMaand(u, c, f) {
+    var b0 = c.basis, M = b0 && b0.maanden;
+    if (!M || !M.afname || !b0.periode) return null;
+    var n = M.afname.length, sumA = som(M.afname), sumT = som(M.terug || []);
+    var ev = Math.min(c.ev ? Math.max(0, c.evKwh || 0) : 0, u.afname), huis = u.afname - ev;
+    var p = /^(\d{4})-(\d{2})/.exec(b0.periode.van), y = +p[1], m = +p[2] - 1, dagen = [], lbl = [];
+    for (var i = 0; i < n; i++) {
+      dagen.push(new Date(y, m + 1, 0).getDate());
+      lbl.push({ kort: MND_KORT[m], lang: MAANDEN[m] + " " + y });
+      if (++m > 11) { m = 0; y++; }
+    }
+    var dTot = som(dagen), rij = [], sS = 0, sT = 0;
+    for (i = 0; i < n; i++) {
+      var vA = (sumA ? huis * M.afname[i] / sumA : huis / n) + ev * dagen[i] / dTot;
+      var vT = u.teruglevering > 0 ? (sumT ? u.teruglevering * M.terug[i] / sumT : u.teruglevering / n) : 0;
+      var pA = M.markt_afname_ct && M.markt_afname_ct[i] != null ? M.markt_afname_ct[i] / 100 : b0.mA;
+      var pT = M.markt_terug_ct && M.markt_terug_ct[i] != null ? M.markt_terug_ct[i] / 100 : b0.mT;
+      var r = { kort: lbl[i].kort, lang: lbl[i].lang, afname: vA, terug: vT, stroom: pA * vA * f, terugwaarde: -pT * vT };
+      sS += r.stroom; sT += r.terugwaarde; rij.push(r);
+    }
+    var kS = sS ? u.stroom / sS : 0, kT = sT ? u.terugwaarde / sT : 0;
+    rij.forEach(function (r) {
+      var aA = u.afname ? r.afname / u.afname : 1 / n, aT = u.teruglevering ? r.terug / u.teruglevering : 0;
+      r.stroom *= kS; r.terugwaarde *= kT;
+      r.aanbieder = u.opslag * aA + u.vast / n + u.terug * aT;
+      r.eb = b0.eb * f * (r.afname - (u.gesaldeerd || 0) * aT);
+      r.vastBelast = u.netbeheer / n + u.korting / n;
+      r.rekening = r.aanbieder + r.stroom + r.eb + r.terugwaarde + r.vastBelast;
+    });
+    return rij;
+  }
+  function spreiding(k) {
+    var M = k.maanden; if (!M) return null;
+    var lo = M[0], hi = M[0];
+    M.forEach(function (r) { if (r.rekening < lo.rekening) lo = r; if (r.rekening > hi.rekening) hi = r; });
+    return { lo: lo, hi: hi };
+  }
+  function maandBedrag(v) { return v < 0 ? eur0(v) + " terug" : eur0(v); }
+  function spreidingTekst(k) {
+    var s = spreiding(k); if (!s) return "";
+    return maandBedrag(s.lo.rekening) + " tot " + maandBedrag(s.hi.rekening) + " per maand";
+  }
+  // Staafjes per maand als inline SVG. groot: met maandletters en bedragen als tooltip.
+  function maandSvg(k, groot) {
+    var M = k.maanden; if (!M) return "";
+    var W = groot ? 336 : 72, H = groot ? 120 : 20, n = M.length, gap = groot ? 6 : 1.5, onder = groot ? 16 : 0;
+    var maxP = 0, maxN = 0;
+    M.forEach(function (r) { if (r.rekening > maxP) maxP = r.rekening; if (-r.rekening > maxN) maxN = -r.rekening; });
+    var tot = maxP + maxN || 1, hb = H - onder, y0 = hb * maxP / tot, bw = (W - gap * (n - 1)) / n;
+    var h = '<svg class="mnd-svg' + (groot ? " groot" : "") + '" viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '"' +
+            (groot ? ' role="img" aria-label="Hele stroomrekening per maand"' : ' aria-hidden="true" focusable="false"') + ">";
+    M.forEach(function (r, i) {
+      var x = i * (bw + gap), hgt = Math.max(1, Math.abs(r.rekening) / tot * hb), yy = r.rekening >= 0 ? y0 - hgt : y0;
+      h += '<rect class="' + (r.rekening >= 0 ? "mnd-p" : "mnd-n") + '" x="' + x.toFixed(1) + '" y="' + yy.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hgt.toFixed(1) + '" rx="' + (groot ? 2 : 1) + '">' +
+           (groot ? "<title>" + esc(r.lang) + ": " + maandBedrag(r.rekening) + "</title>" : "") + "</rect>";
+      if (groot) h += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 3) + '" text-anchor="middle">' + r.kort.charAt(0) + "</text>";
+    });
+    if (maxN) h += '<line class="mnd-0" x1="0" x2="' + W + '" y1="' + y0.toFixed(1) + '" y2="' + y0.toFixed(1) + '"/>';
+    return h + "</svg>";
+  }
+  // Kerncijfers, maandgrafiek en opbouw van het jaarbedrag bovenaan de uitleg.
+  function overzichtHtml(s, k, c) {
+    var sp = spreiding(k), h = '<div class="aanb-tegels">';
+    h += '<div class="aanb-tegel"><span>Hele rekening per jaar</span><b>' + bedragTekst(k.rekening) + "</b></div>";
+    if (sp) {
+      h += '<div class="aanb-tegel"><span>Duurste maand</span><b>' + maandBedrag(sp.hi.rekening) + "</b><small>" + esc(sp.hi.lang) + "</small></div>";
+      h += '<div class="aanb-tegel"><span>Goedkoopste maand</span><b>' + maandBedrag(sp.lo.rekening) + "</b><small>" + esc(sp.lo.lang) + "</small></div>";
+    }
+    h += "</div>";
+    if (sp) {
+      h += '<h3 class="aanb-kopje">Per maand</h3><div class="aanb-mnd">' + maandSvg(k, true) + "</div>";
+      h += '<table class="sr"><caption>Hele stroomrekening per maand bij ' + esc(s.name) + "</caption><tbody>" +
+           k.maanden.map(function (r) { return '<tr><th scope="row">' + esc(r.lang) + "</th><td>" + maandBedrag(r.rekening) + "</td></tr>"; }).join("") + "</tbody></table>";
+    }
+    // Opbouw: wat je betaalt en wat eraf gaat, op dezelfde schaal.
+    var bij = [], af = [];
+    var zet = function (v, naam, cls) { if (Math.round(v) === 0) return; (v > 0 ? bij : af).push({ v: Math.abs(v), naam: naam, cls: cls }); };
+    zet(k.opslag + k.vast + (k.terug > 0 ? k.terug : 0), "deze aanbieder", "o-lev");
+    if (k.terug < 0) zet(k.terug, "bonus op teruglevering", "o-bonus");
+    zet(k.stroom, "stroom tegen de beursprijs", "o-stroom");
+    zet(k.eb, "energiebelasting", "o-belast");
+    zet(k.netbeheer, "netbeheer", "o-net");
+    zet(k.terugwaarde, "teruglevering tegen de beursprijs", "o-terug");
+    zet(k.korting, "vermindering energiebelasting", "o-korting");
+    var tb = som(bij.map(function (x) { return x.v; })), ta = som(af.map(function (x) { return x.v; })), max = Math.max(tb, ta) || 1;
+    var balk = function (lijst, tot, kop) {
+      return '<div class="aanb-opb-rij"><span class="aanb-opb-kop">' + kop + " <b>" + eur0(tot) + '</b></span><span class="aanb-opb-balk" style="width:' + (tot / max * 100).toFixed(1) + '%">' +
+             lijst.map(function (x) { return '<span class="' + x.cls + '" style="flex:' + x.v.toFixed(1) + '" title="' + esc(x.naam) + ": " + eur0(x.v) + '"></span>'; }).join("") + "</span></div>";
+    };
+    h += '<h3 class="aanb-kopje">Waar het jaarbedrag uit bestaat</h3><div class="aanb-opb">' + balk(bij, tb, "Je betaalt");
+    if (af.length) h += balk(af, ta, "Eraf");
+    h += '<ul class="aanb-opb-leg">' + bij.concat(af).map(function (x) { return '<li><span class="' + x.cls + '" aria-hidden="true"></span>' + esc(x.naam) + " " + eur0(x.v) + "</li>"; }).join("") + "</ul></div>";
+    return h;
   }
 
   // ── herkomst ─────────────────────────────────────────────────────────
@@ -298,7 +404,8 @@
     var delta = kaart && kaart.delta ? '<small class="aanb-delta' + (kaart.deltaGoed ? " goed" : "") + '">' + kaart.delta + "</small>" : "";
     h += k.rekening != null
       ? '<span class="aanb-bedrag">' + (kaart ? '<small class="aanb-bedrag-kop">hele rekening</small>' : "") +
-        '<span class="aanb-bedrag-getal">' + bedragTekst(k.rekening / 12) + "</span><small>per maand</small><small>" + bedragTekst(k.rekening) + " per jaar</small>" + delta + "</span>"
+        '<span class="aanb-bedrag-getal">' + bedragTekst(k.rekening) + "</span><small>per jaar</small>" +
+        (k.maanden ? '<small class="aanb-spreiding">' + spreidingTekst(k) + "</small>" + maandSvg(k) : "<small>" + bedragTekst(k.rekening / 12) + " per maand</small>") + delta + "</span>"
       : '<span class="aanb-bedrag"><span class="aanb-bedrag-getal">' + bedragTekst(k.totaal) + "</span><small>per jaar</small>" + delta + "</span>";
     var km = "";
     if (c.ev) km += kenmerkChip(s, "ev");
@@ -325,7 +432,7 @@
 
   function rekeningHtml(k, c) {
     var b0 = c.basis, f = c.btw ? BTW : 1, v = k.afname - k.gesaldeerd;
-    var h = '<h3 class="aanb-kopje">Je hele stroomrekening (schatting)</h3><p class="aanb-som">';
+    var h = '<p class="aanb-som">';
     h += "Wat deze aanbieder rekent: " + bedragTekst(k.totaal) + "<br>";
     h += "Stroom tegen de beursprijs: " + eur0(k.stroom) + " (gemiddeld " + ct(b0.mA * f) + " ct × " + kwh(k.afname) + ")<br>";
     h += "Energiebelasting: " + eur0(k.eb) + " (" + ct(b0.eb * f) + " ct × " + kwh(v) +
@@ -333,18 +440,25 @@
     if (k.terugwaarde) h += "Teruglevering tegen de beursprijs: − " + eur0(k.terugwaarde) + " (gemiddeld " + ct(b0.mT) + " ct × " + kwh(k.teruglevering) + ")<br>";
     h += "Netbeheer (" + esc(b0.netNaam) + "): " + eur0(k.netbeheer) + " " + teken("tweede_bron") + "<br>";
     h += "Vermindering energiebelasting: − " + eur0(k.korting) + "<br>";
-    h += "<b>Samen " + bedragTekst(k.rekening) + " per jaar, " + bedragTekst(k.rekening / 12) + " per maand.</b></p>";
-    h += '<p class="aanb-noot">Alleen stroom, zonder gas. Alles behalve het eerste bedrag is bij elke aanbieder gelijk. De beursprijs is een gemiddelde over ' +
+    h += "<b>Samen " + bedragTekst(k.rekening) + " per jaar.</b></p>";
+    h += '<p class="aanb-noot">Alleen stroom, zonder gas. Alles behalve het eerste bedrag is bij elke aanbieder gelijk. De beursprijzen komen uit ' +
          maandJaar(b0.periode.van) + " tot en met " + maandJaar(b0.periode.tot) + ", gewogen naar het verbruik van " +
          (b0.panelen ? "een huis met ongeveer " + b0.panelen + " zonnepanelen" : "een huis zonder zonnepanelen") + (b0.batKwh ? " en een batterij van " + b0.batKwh + " kWh" : "") +
-         "; je werkelijke prijs hangt af van wanneer je stroom gebruikt.</p>";
-    return h;
+         "; je werkelijke prijs hangt af van wanneer je stroom gebruikt.";
+    if (k.maanden) h += " Per maand: afname en teruglevering volgen het seizoenspatroon van dat rekenvoorbeeld, thuisladen gaat gelijk over het jaar, en elke maand rekent met de beursprijs van die maand. Vaste kosten, netbeheer en de vermindering energiebelasting staan gelijk verdeeld over de twaalf maanden." +
+         (k.gesaldeerd ? " De saldering telt mee in de maanden waarin je teruglevert; je aanbieder verrekent die soms pas op de jaarafrekening." : "");
+    return h + "</p>";
   }
   function maandJaar(ym) { return datumNL((ym || "") + "-01").replace(/^1 /, ""); }
 
+  // Eén inklapbaar deel van de uitleg. Werkt zonder JavaScript; de inhoud staat altijd in de HTML.
+  function sectie(id, titel, inhoud, open) {
+    return '<details class="aanb-sectie"' + (open ? " open" : "") + '><summary><h3 class="aanb-kopje"' + (id ? ' id="' + id + '"' : "") + ">" + titel + "</h3></summary>" + inhoud + "</details>";
+  }
+
   function detailsHtml(s, c, k, open) {
-    var f = c.btw ? BTW : 1, btw = c.btw ? "inclusief btw" : "zonder btw";
-    var h = '<div class="aanb-details" id="det-' + esc(s.id) + '"' + (open ? "" : " hidden") + ">";
+    var f = c.btw ? BTW : 1, btw = c.btw ? "inclusief btw" : "zonder btw", sid = "det-" + esc(s.id);
+    var h = '<div class="aanb-details" id="' + sid + '"' + (open ? "" : " hidden") + ">";
     if (s.nakijken) h += '<p class="aanb-nakijken">' + teken("nakijken") + " " + esc(s.nakijken.tekst) + "</p>";
     if (verouderd(s)) h += '<p class="aanb-nakijken">' + teken("nakijken") + " Tarief laatst gecontroleerd op " + datumNL(s.verified) + "; mogelijk verouderd.</p>";
     if (s.let_op) h += '<p class="aanb-let">' + esc(s.let_op) + "</p>";
@@ -358,43 +472,44 @@
            ' <a href="' + esc(s.verwijslink.url) + '" target="_blank" rel="sponsored nofollow noopener">' +
            esc(s.verwijslink.linktekst || "Via mijn verwijslink") + " ↗</a></p>";
     }
+    if (k.rekening != null) h += overzichtHtml(s, k, c);
 
-    h += '<h3 class="aanb-kopje" id="det-' + esc(s.id) + '-som">Wat deze aanbieder rekent</h3><p class="aanb-som">';
+    var som = '<p class="aanb-som">';
     var evDeel = c.ev ? Math.max(0, c.evKwh || 0) : 0, be = batEffect(c);
     if (evDeel || (be && be.afname)) {
-      h += "Van het net: " + kwh(Math.max(0, c.afname || 0)) + " huis" + (evDeel ? " + " + kwh(evDeel) + " thuisladen" : "") +
+      som += "Van het net: " + kwh(Math.max(0, c.afname || 0)) + " huis" + (evDeel ? " + " + kwh(evDeel) + " thuisladen" : "") +
            (be && be.afname ? (be.afname < 0 ? " − " : " + ") + kwh(Math.abs(be.afname)) + " batterij (geschat)" : "") +
            " = " + kwh(k.afname) + "<br>";
     }
     if (be && be.terug) {
-      h += "Naar het net: " + (c.zon ? kwh(Math.max(0, c.terug || 0)) + (be.terug < 0 ? " − " : " + ") : "") +
+      som += "Naar het net: " + (c.zon ? kwh(Math.max(0, c.terug || 0)) + (be.terug < 0 ? " − " : " + ") : "") +
            kwh(Math.abs(be.terug)) + " batterij (geschat) = " + kwh(k.teruglevering) + "<br>";
     }
-    h += "Opslag " + ct(s.markup_per_kwh * f) + " ct × " + kwh(k.afname) + " = " + eur0(k.opslag) + " " + teken(herkomstVan(s, "opslag")) + "<br>";
-    h += "Vaste kosten " + eur2(s.fixed_per_month * f) + " × 12 = " + eur0(k.vast) + " " + teken(herkomstVan(s, "vast")) + "<br>";
+    som += "Opslag " + ct(s.markup_per_kwh * f) + " ct × " + kwh(k.afname) + " = " + eur0(k.opslag) + " " + teken(herkomstVan(s, "opslag")) + "<br>";
+    som += "Vaste kosten " + eur2(s.fixed_per_month * f) + " × 12 = " + eur0(k.vast) + " " + teken(herkomstVan(s, "vast")) + "<br>";
     if (k.teruglevering > 0) {
       var tlj = tlVoor(s, c.jaar) || {}, o = tlj.opslag_per_kwh || 0;
       var overschot = k.tlKwh !== k.teruglevering;
-      h += (o > 0 ? "Bijbetaling op teruglevering: " : o < 0 ? "Inhouding op teruglevering: " : "Teruglevering: ") +
+      som += (o > 0 ? "Bijbetaling op teruglevering: " : o < 0 ? "Inhouding op teruglevering: " : "Teruglevering: ") +
            (o ? eur0(k.terug) + (k.terug <= 0 ? " eraf" : " erbij") + " (" + ct(Math.abs(o)) + " ct × " + kwh(k.tlKwh) + (overschot ? " jaaroverschot" : "") + ")" : "kale beursprijs, niets erbij of eraf") + "<br>";
     }
-    h += "<b>Samen " + bedragTekst(k.totaal) + " per jaar</b>, " + btw + " over opslag en vaste kosten.</p>";
-    if (k.rekening != null) h += rekeningHtml(k, c);
+    som += "<b>Samen " + bedragTekst(k.totaal) + " per jaar</b>, " + btw + " over opslag en vaste kosten.</p>";
+    h += sectie(sid + "-som", "Wat deze aanbieder rekent", som, true);
+    if (k.rekening != null) h += sectie("", "Je hele stroomrekening, stap voor stap", rekeningHtml(k, c));
 
-    h += '<h3 class="aanb-kopje" id="det-' + esc(s.id) + '-terug">Teruglevering</h3><p>' + terugLang(s) + " " + teken(herkomstVan(s, "teruglevering")) +
-         ((tlVoor(s, c.jaar) || {}).bron ? ' <span class="bron">bron: ' + esc(tlVoor(s, c.jaar).bron) + "</span>" : "") + "</p>";
+    h += sectie(sid + "-terug", "Teruglevering", "<p>" + terugLang(s) + " " + teken(herkomstVan(s, "teruglevering")) +
+         ((tlVoor(s, c.jaar) || {}).bron ? ' <span class="bron">bron: ' + esc(tlVoor(s, c.jaar).bron) + "</span>" : "") + "</p>", c.zon);
 
-    h += '<h3 class="aanb-kopje" id="det-' + esc(s.id) + '-sturen">Slim sturen</h3><ul class="aanb-kenmerken">' +
-         kenmerkZin(s, "ev") + kenmerkZin(s, "batterij") + kenmerkZin(s, "kwartier") + kenmerkZin(s, "api") + "</ul>";
-    h += '<p class="aanb-noot">Home Assistant kan bij elke aanbieder sturen op de beursprijs, want die is overal gelijk. Zie <a href="/home-assistant">Home Assistant</a>.</p>';
+    h += sectie(sid + "-sturen", "Slim sturen", '<ul class="aanb-kenmerken">' +
+         kenmerkZin(s, "ev") + kenmerkZin(s, "batterij") + kenmerkZin(s, "kwartier") + kenmerkZin(s, "api") + "</ul>" +
+         '<p class="aanb-noot">Home Assistant kan bij elke aanbieder sturen op de beursprijs, want die is overal gelijk. Zie <a href="/home-assistant">Home Assistant</a>.</p>');
 
     var et = s.stroometiket || { status: "onbekend" };
-    h += '<h3 class="aanb-kopje" id="det-' + esc(s.id) + '-contract">Contract en stroom</h3><p>Opzeggen: ' + esc(s.opzeg || "onbekend") + ". Gas: " + (s.gas ? "ja" : "nee, alleen stroom") + ".<br>" +
-         "Stroometiket: " + (et.status === "onbekend" ? "nog niet nagekeken." : esc(et.tekst) + ". " + teken(et.herkomst) + ' <span class="bron">bron: ' + esc(et.bron) + "</span>") + "</p>";
+    h += sectie(sid + "-contract", "Contract en stroom", "<p>Opzeggen: " + esc(s.opzeg || "onbekend") + ". Gas: " + (s.gas ? "ja" : "nee, alleen stroom") + ".<br>" +
+         "Stroometiket: " + (et.status === "onbekend" ? "nog niet nagekeken." : esc(et.tekst) + ". " + teken(et.herkomst) + ' <span class="bron">bron: ' + esc(et.bron) + "</span>") + "</p>");
 
-    h += '<h3 class="aanb-kopje" id="det-' + esc(s.id) + '-score">Klantervaring</h3><p>' + scoreTekst(s, true) + ". Wij controleren deze reviews niet.</p>";
-
-    h += '<h3 class="aanb-kopje">Bron tarieven</h3><p>' + esc(s.source || "onbekend") + ". Gecontroleerd op " + datumNL(s.verified) + ".</p>";
+    h += sectie(sid + "-score", "Klantervaring", "<p>" + scoreTekst(s, true) + ". Wij controleren deze reviews niet.</p>");
+    h += sectie("", "Bron tarieven", "<p>" + esc(s.source || "onbekend") + ". Gecontroleerd op " + datumNL(s.verified) + ".</p>");
     h += "</div>";
     return h;
   }
@@ -467,7 +582,7 @@
       h += '<div class="aanb-lijst' + (aantal ? " na-top" : "") + '">';
       h += '<div class="aanb-koprij" aria-hidden="true"><span>Aanbieder</span><span class="r">Opslag</span><span class="r">Vast/mnd</span>' +
            '<span class="r"' + (c.zon ? "" : ' style="visibility:hidden"') + ">Teruglevering</span><span class=\"r\">Score</span>" +
-           '<span class="r">' + (c.basis ? "Per maand" : "Per jaar") + '</span><span class="kop-vgl">Vergelijk</span></div>';
+           '<span class="r">' + "Per jaar" + '</span><span class="kop-vgl">Vergelijk</span></div>';
       h += lijstHtml(rest, c, { open: opts.open, gekozen: opts.gekozen, start: aantal });
       h += (opts.na || "") + "</div>";
     }
@@ -488,9 +603,10 @@
     function r(groep, label, waarden, getallen, twijfel) { rijen.push({ g: groep, l: label, w: waarden, n: getallen, tw: twijfel }); }
 
     if (K[0].rekening != null) {
-      r("Kosten", "Hele stroomrekening per maand", K.map(function (k) { return bedragTekst(k.rekening / 12); }), K.map(function (k) { return k.rekening; }),
+      r("Kosten", "Hele stroomrekening per jaar", K.map(function (k) { return bedragTekst(k.rekening); }), K.map(function (k) { return k.rekening; }),
         sel.some(function (s) { return isVoorlopig(s, c); }));
     }
+    if (K[0].maanden) r("Kosten", "Per maand, van tot", K.map(function (k) { return spreidingTekst(k).replace(" per maand", ""); }), null, false);
     r("Kosten", "Wat de aanbieder rekent per jaar", K.map(function (k) { return bedragTekst(k.totaal); }), K.map(function (k) { return k.totaal; }),
       sel.some(function (s) { return isVoorlopig(s, c); }));
     r("Kosten", "Opslag per kWh", sel.map(function (s) { return ct(s.markup_per_kwh * f) + " ct " + teken(herkomstVan(s, "opslag"), { lijst: true }); }),
