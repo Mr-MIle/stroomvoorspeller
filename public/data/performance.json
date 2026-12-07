@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-07T13:11:53Z",
-  "model_version": "5.4",
+  "generated_at": "2026-12-07T22:52:59Z",
+  "model_version": "5.5",
   "evaluation_window_days": 30,
   "window_days_actual": 30,
   "horizon_min_days": 2,
@@ -739,6 +739,12 @@
       "date": "2026-11-27",
       "mae_eur_mwh": null,
       "notes": "Fundamentmodel (beslisbomen op weer, gas en kalender, zonder prijzen) telt voor een derde mee; walk-forward jan 2025 - nov 2026 21,13 -> 20,65"
+    },
+    {
+      "version": "5.5",
+      "date": "2026-12-07",
+      "mae_eur_mwh": null,
+      "notes": "Buurlandweer (wind BE/N-FR/W-DK/O-UK, temperatuur Parijs/Brussel) in het fundamentmodel; band per horizon gekalibreerd op 90 dagen live-fouten; walk-forward jan 2025 - dec 2026 21,50 -> 21,19"
     }
   ]
 }
