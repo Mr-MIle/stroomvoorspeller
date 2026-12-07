@@ -34,7 +34,7 @@
     return isNaN(v) || v < 0 ? standaard : Math.min(v, 100000);
   }
   function situatie() {
-    var jaar = parseInt(jaarEl.value, 10) || 2026;
+    var jaar = parseInt(jaarEl.value, 10) || 2027;
     var c = {
       afname: getal(velden.afname, 0), terug: getal(velden.terug, 0), evKwh: getal(velden.evKwh, 0), jaar: jaar,
       btw: btwEl.checked, zon: chips.zon.checked, ev: chips.ev.checked, bat: chips.bat.checked, api: chips.api.checked
@@ -119,7 +119,8 @@
     var zet = function (el, v) { if (v != null && v !== "") el.value = v; };
     zet(velden.afname, s.afname); zet(velden.terug, s.terug); zet(velden.evKwh, s.evKwh);
     if (s.net != null && Array.prototype.some.call(netEl.options, function (o) { return o.value === s.net; })) netEl.value = s.net;
-    if (s.jaar === 2026 || s.jaar === 2027) jaarEl.value = String(s.jaar);
+    // 2026 was tot december 2026 de standaard; een bewaarde 2026 is dus meestal geen eigen keuze.
+    if (s.jaar === 2027) jaarEl.value = "2027";
     if (s.batAl === "ja" || s.batAl === "nee") batAlEl.value = s.batAl;
     if (["5", "10", "15", "20", "25", "30", "40", "50"].indexOf(String(s.batKwh)) !== -1) batKwhEl.value = String(s.batKwh);
     chips.zon.checked = !!s.zon; chips.ev.checked = !!s.ev; chips.bat.checked = !!s.bat; chips.api.checked = !!s.api;
@@ -327,6 +328,9 @@
       });
       var page = cfg.aanbieders_page || {};
       if (page.default_verbruik_kwh) velden.afname.value = page.default_verbruik_kwh;
+      // Na de jaarwisseling is 2026 (met saldering) geen keuze meer.
+      var ditJaar = new Date().getFullYear();
+      Array.prototype.slice.call(jaarEl.options).forEach(function (o) { if (+o.value < ditJaar) jaarEl.removeChild(o); });
 
       // Eerder ingevulde situatie op dit apparaat, anders die van de homepage (EV / zon / batterij).
       // In beide gevallen staat het formulier ingeklapt tot één regel (dat doet het scriptje in de HTML al).

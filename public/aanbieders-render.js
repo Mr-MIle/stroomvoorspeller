@@ -94,7 +94,7 @@
   // ── situatie ─────────────────────────────────────────────────────────
   // c = { afname, evKwh, terug, jaar, btw (bool), zon, ev, bat, api }
   function standaardSituatie(page) {
-    return { afname: (page && page.default_verbruik_kwh) || 2900, evKwh: 0, terug: 0, jaar: 2026,
+    return { afname: (page && page.default_verbruik_kwh) || 2900, evKwh: 0, terug: 0, jaar: 2027,
              btw: true, zon: false, ev: false, bat: false, api: false };
   }
   function netAfname(c) { return Math.max(0, c.afname || 0) + (c.ev ? Math.max(0, c.evKwh || 0) : 0); }
