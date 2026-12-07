@@ -51,6 +51,14 @@ EpexPredictor). Daardoor hangt het niet aan het niveau van de laatste weken en v
 het een deel van de fouten van 5.3 op. Bomen in data/model_v5_fund.json, zelfde formaat.
 Walk-forward jan 2025 - nov 2026, wekelijks herschat: 21,13 -> 20,65 EUR/MWh, beter in
 19 van 23 maanden. Ontbreken de bomen, dan rekent 5.3 ongewijzigd.
+
+v5.5 (7 dec 2026, 01-documenten/ab-buurlandweer-jeroen-uitkomst.md): het fundamentmodel
+krijgt buurlandweer erbij: wind bij de Belgische windparken op zee, in Noord-Frankrijk,
+West-Denemarken en Oost-Engeland, temperatuur in Parijs en Brussel en zon in
+Parijs/Brussel (idee uit de weekvoorspelling van jeroen.nl). Ontbreekt dat weer, dan
+rekent 5.3 zonder fundamentmodel. De band gebruikt per horizon een factor uit de eigen
+live-fouten van de laatste 90 dagen (refit_model_v5.band_factors, opgeslagen in
+model_v5.json); zonder factoren geldt de vaste schaal.
 """
 
 from __future__ import annotations
@@ -60,9 +68,10 @@ from datetime import date, timedelta
 from typing import Optional
 
 from forecast import dagtype, is_crossborder_feestdag
-from weather_points import (WIND_POINTS, SOLAR_POINTS, TEMP_POINTS, capacity_factor)
+from weather_points import (WIND_POINTS, SOLAR_POINTS, TEMP_POINTS, BUREN_WIND,
+                            capacity_factor)
 
-MODEL_VERSION = "5.4"
+MODEL_VERSION = "5.5"
 MODEL_VERSION_NO_FUND = "5.3"          # versie als het fundamentmodel ontbreekt
 MODEL_VERSION_LINEAR = "5.3-lineair"   # versie als het patroonmodel ontbreekt
 
@@ -139,7 +148,18 @@ FUND_MIX = 1 / 3
 FUND_FROM_GBM = ["uur", "lead", "weekdag", "feestdag",
                  "wind_uur", "wind_dag", "windsnelheid_uur", "zon_uur", "zon_dag",
                  "temp_uur", "temp_dag", "stookgraad", "ttf", "tekort"]
-FUND_FEATURES = FUND_FROM_GBM + ["jaar_sin", "jaar_cos", "gaskosten", "tekort_gaskosten"]
+# v5.5: buurlandweer erachter, in dezelfde volgorde als het lab (7 dec 2026).
+BUREN_FEATURES = ["wind_be_zee", "wind_fr_noord", "wind_dk_west", "wind_uk_oost",
+                  "wind_buren_dag", "temp_parijs_uur", "temp_parijs_dag", "temp_brussel_uur",
+                  "zon_parijs_brussel_uur"]
+FUND_FEATURES = (FUND_FROM_GBM + ["jaar_sin", "jaar_cos", "gaskosten", "tekort_gaskosten"]
+                 + BUREN_FEATURES)
+# v5.5: band. Factor per horizon = 80e percentiel van |fout| / (BAND_ABS + BAND_REL x |p|)
+# over de live-voorspellingen van de laatste BAND_WINDOW_DAYS dagen, begrensd.
+BAND_QUANTILE = 0.80
+BAND_WINDOW_DAYS = 90
+BAND_MIN_N = 240
+BAND_FACTOR_MIN, BAND_FACTOR_MAX = 0.6, 2.5
 # Instellingen van het schatten (refit_model_v5.py); backtest in het A/B-rapport.
 GBM_PARAMS = dict(objective="l1", n_estimators=600, learning_rate=0.03, num_leaves=31,
                   min_child_samples=40, subsample=0.8, subsample_freq=1,
@@ -252,6 +272,8 @@ def daily_indices(series: dict, var_wind: str, var_solar: str, var_temp: str) ->
     Return {date: {"w": [24], "s": [24], "t": [24], "ws": [24]}} (alleen complete dagen).
     w = windindex (capaciteitsfactor 0..1), ws = gemiddelde windsnelheid op 100 m (m/s),
     s = instraling (W/m2), t = temperatuur (graden C); alles gewogen over de punten.
+    v5.5: staat de groep "buren" in series, dan krijgt een dag ook "b": 24 rijen met
+    de buurlandkenmerken (BUREN_FEATURES), alleen als die dag compleet is.
     """
     from datetime import datetime
     times = series.get("time") or []
@@ -259,6 +281,11 @@ def daily_indices(series: dict, var_wind: str, var_solar: str, var_temp: str) ->
               ("s", "solar", var_solar, SOLAR_POINTS, None),
               ("t", "temp", var_temp, TEMP_POINTS, None),
               ("ws", "wind", var_wind, WIND_POINTS, None)]
+    bur = series.get("buren") or {}
+    bur_raw: dict = {}                   # date -> {(var, punt): [24]}
+    bur_keys = ([(var_wind, p) for p in BUREN_WIND]
+                + [(var_temp, "fr_parijs"), (var_temp, "be_midden"),
+                   (var_solar, "fr_parijs"), (var_solar, "be_midden")])
     out: dict = {}
     seen = set()
     for i, ts in enumerate(times):
@@ -267,6 +294,12 @@ def daily_indices(series: dict, var_wind: str, var_solar: str, var_temp: str) ->
         if key in seen:
             continue
         seen.add(key)
+        if bur:
+            brec = bur_raw.setdefault(t.date(), {bk: [None] * 24 for bk in bur_keys})
+            for var, pt in bur_keys:
+                arr = (bur.get(var) or {}).get(pt) or []
+                if i < len(arr) and arr[i] is not None:
+                    brec[(var, pt)][t.hour] = float(arr[i])
         rec = out.setdefault(t.date(), {k_: [None] * 24 for k_ in ("w", "s", "t", "ws")})
         for short, g, var, pts, tf in groups:
             by_pt = (series.get(g) or {}).get(var) or {}
@@ -287,8 +320,28 @@ def daily_indices(series: dict, var_wind: str, var_solar: str, var_temp: str) ->
             for h in range(24):
                 if row[h] is None and h > 0 and row[h - 1] is not None:
                     row[h] = row[h - 1]
+    for d, brec in bur_raw.items():
+        for row in brec.values():
+            for h in range(1, 24):
+                if row[h] is None and row[h - 1] is not None:
+                    row[h] = row[h - 1]
+        if d in out and all(v is not None for row in brec.values() for v in row):
+            out[d]["b"] = buren_rows(brec, var_wind, var_temp, var_solar)
     return {d: r for d, r in out.items()
             if all(v is not None for key in ("w", "s", "t", "ws") for v in r[key])}
+
+
+def buren_rows(brec: dict, var_wind: str, var_temp: str, var_solar: str) -> list:
+    """24 rijen BUREN_FEATURES uit de ruwe puntwaarden van één dag."""
+    cf = {p: [capacity_factor(v) for v in brec[(var_wind, p)]] for p in BUREN_WIND}
+    cf_uur = [sum(cf[p][h] for p in BUREN_WIND) / len(BUREN_WIND) for h in range(24)]
+    cf_dag = sum(cf_uur) / 24
+    t_fr, t_be = brec[(var_temp, "fr_parijs")], brec[(var_temp, "be_midden")]
+    t_fr_dag = sum(t_fr) / 24
+    s_fr, s_be = brec[(var_solar, "fr_parijs")], brec[(var_solar, "be_midden")]
+    return [[cf["be_zee"][h], cf["fr_noord"][h], cf["dk_west"][h], cf["uk_oost"][h],
+             cf_dag, t_fr[h], t_fr_dag, t_be[h], (s_fr[h] + s_be[h]) / 2]
+            for h in range(24)]
 
 
 def reference(obs: dict, k: date) -> Optional[dict]:
@@ -492,15 +545,18 @@ _I_TTF = GBM_FEATURES.index("ttf")
 _I_TEKORT = GBM_FEATURES.index("tekort")
 
 
-def fund_features(G: list, target: date) -> list:
+def fund_features(G: list, target: date, B: Optional[list]) -> Optional[list]:
     """24 invoervectoren van het fundamentmodel (FUND_FEATURES) uit die van het
-    patroonmodel: de prijskenmerken vallen weg, dag van het jaar en gaskosten erbij."""
+    patroonmodel: de prijskenmerken vallen weg, dag van het jaar en gaskosten erbij,
+    en (v5.5) de buurlandkenmerken B (fc_day["b"]). Zonder B: None."""
+    if not B or len(B) != 24:
+        return None
     doy = target.timetuple().tm_yday
     js, jc = math.sin(2 * math.pi * doy / 365.25), math.cos(2 * math.pi * doy / 365.25)
     out = []
-    for g in G:
+    for g, b in zip(G, B):
         gc = gas_costs(g[_I_TTF])
-        out.append([g[i] for i in _FUND_IDX] + [js, jc, gc, g[_I_TEKORT] * gc])
+        out.append([g[i] for i in _FUND_IDX] + [js, jc, gc, g[_I_TEKORT] * gc] + list(b))
     return out
 
 
@@ -521,9 +577,25 @@ def lead_alpha(L: int) -> float:
     return ALPHA_BY_LEAD.get(L, ALPHA_BY_LEAD[6] if L > 6 else 1.0)
 
 
-def band_half(pred: float, L: int) -> float:
-    scale = BAND_SCALE_BY_LEAD.get(L, 1.0)
+def band_half(pred: float, L: int, factors: Optional[dict] = None) -> float:
+    """Halve bandbreedte. v5.5: factors = {"L": factor} uit model_v5.json ("band"),
+    geschat op de live-fouten van de laatste 90 dagen; anders de vaste schaal."""
+    scale = None
+    if factors:
+        scale = factors.get(str(L)) or factors.get(str(min(L, 6)))
+    if scale is None:
+        scale = BAND_SCALE_BY_LEAD.get(L, 1.0)
     return scale * (BAND_ABS + BAND_REL * abs(pred))
+
+
+def band_factor(errors: list) -> Optional[float]:
+    """errors = |werkelijk - voorspeld| / (BAND_ABS + BAND_REL x |voorspeld|) van één
+    horizon. Geeft het BAND_QUANTILE-percentiel, begrensd, of None bij te weinig data."""
+    if len(errors) < BAND_MIN_N:
+        return None
+    s = sorted(errors)
+    q = s[min(len(s) - 1, int(BAND_QUANTILE * len(s)))]
+    return round(max(BAND_FACTOR_MIN, min(BAND_FACTOR_MAX, q)), 3)
 
 
 def forecast_day(P: dict, obs: dict, fc_day: dict, k: date, target: date, gas: float,
@@ -557,7 +629,7 @@ def forecast_day(P: dict, obs: dict, fc_day: dict, k: date, target: date, gas: f
     X = hour_features(target, fc_day, ref, gas, ttf_level, ttf28, base)
     G = (gbm_features(P, k, target, fc_day, ref, ttf_level, b4, an, base)
          if gbm and coefs else None)
-    F = fund_features(G, target) if (G is not None and fund) else None
+    F = fund_features(G, target, fc_day.get("b")) if (G is not None and fund) else None
     alpha = lead_alpha(L)
     hours = []
     for h in range(24):

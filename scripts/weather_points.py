@@ -50,6 +50,20 @@ TEMP_POINTS = [
     ("de_midden", 51.00, 10.00, 1.0),
 ]
 
+# v5.5: buurlandweer voor het fundamentmodel (lab 7 dec 2026,
+# 01-documenten/ab-buurlandweer-jeroen-uitkomst.md). Eigen groep, zodat de NL/DE-
+# indexen hierboven gelijk blijven. Per punt wind, zon en temperatuur; het model
+# gebruikt wind op de vier windpunten en temperatuur/zon in Parijs en Brussel.
+BUREN_POINTS = [
+    ("be_zee",     51.60, 2.80, 1.0),   # Belgische windparken op zee
+    ("be_midden",  50.85, 4.40, 1.0),   # Brussel: temperatuur en zon
+    ("fr_noord",   50.30, 2.80, 1.0),   # Hauts-de-France: wind op land
+    ("fr_parijs",  48.85, 2.35, 1.0),   # Franse stookvraag
+    ("dk_west",    56.00, 8.50, 1.0),   # Jutland: wind
+    ("uk_oost",    53.50, 1.50, 1.0),   # Engelse windparken Noordzee
+]
+BUREN_WIND = ["be_zee", "fr_noord", "dk_west", "uk_oost"]
+
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
 PREVIOUS_RUNS_URL = "https://previous-runs-api.open-meteo.com/v1/forecast"
 
@@ -112,7 +126,8 @@ def fetch_point_series(base_url: str, variables: dict[str, list], extra: dict) -
     variables: {"wind": ["wind_speed_100m", ...], "solar": [...], "temp": [...]}
     Return: {"time": [...], "wind": {var: {punt: [..]}}, "solar": ..., "temp": ...}
     """
-    groups = {"wind": WIND_POINTS, "solar": SOLAR_POINTS, "temp": TEMP_POINTS}
+    groups = {"wind": WIND_POINTS, "solar": SOLAR_POINTS, "temp": TEMP_POINTS,
+              "buren": BUREN_POINTS}
     out: dict = {"time": None}
     for g, varlist in variables.items():
         if not varlist:

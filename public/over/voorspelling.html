@@ -105,7 +105,7 @@
   <main class="legal-page container">
     <p class="legal-breadcrumb"><a href="/">← terug naar de homepage</a></p>
     <h1>Over de voorspelling</h1>
-    <p class="legal-meta">Modelversie 5.4 · Bijgewerkt: 27 november 2026</p>
+    <p class="legal-meta">Modelversie 5.5 · Bijgewerkt: 7 december 2026</p>
 
     <section>
       <h2>Kort samengevat</h2>
@@ -310,6 +310,21 @@ Teruggerekend over januari 2025 tot november 2026, met het weer zoals het toen v
 werd, zakt de gemiddelde afwijking van 2,11 naar 2,07 cent per kWh. In 19 van de 23 maanden
 is het beter. Het derde model staat in de opbouw per uur als <em>fundamentmodel</em>.
 </p>
+<p>
+<strong>Sinds versie 5.5 (7 december 2026)</strong> kijkt het derde model ook over de grens.
+Het krijgt de verwachte wind bij de Belgische windparken op zee, in Noord-Frankrijk, in
+West-Denemarken en bij de Engelse windparken in de Noordzee, plus de temperatuur in Parijs en
+Brussel. Nederland handelt via kabels met al die landen. Waait het in Denemarken hard, of is
+het koud in Frankrijk (daar stoken veel huizen elektrisch), dan merk je dat hier aan de prijs.
+Het idee kwam van de weekvoorspelling van jeroen.nl, die ook buurlandweer gebruikt.
+</p>
+<p>
+Teruggerekend over januari 2025 tot december 2026 zakt de gemiddelde afwijking van 2,15 naar
+2,12 cent per kWh, op elke horizon en in 21 van de 24 maanden. Dat is weinig, maar het komt
+uit het weer zelf: met dezelfde kolommen gevuld met door elkaar gehusselde dagen verdween de
+winst helemaal. Lukt het ophalen van het buurlandweer een keer niet, dan rekent het model
+zonder derde model, zoals versie 5.3.
+</p>
     </section>
 
     <section>
@@ -348,10 +363,17 @@ is het beter. Het derde model staat in de opbouw per uur als <em>fundamentmodel<
       <p>
         Bij elke voorspelling tonen we een <strong>schaduwzone</strong>: het gebied waarbinnen de
         prijs naar verwachting valt. De band is zo gekozen dat ongeveer <strong>8 van de 10 uren</strong>
-        er ook echt in vallen. Hij is 1,7 cent per kWh breed plus een kwart van de voorspelde prijs
-        zelf, aan beide kanten. Voor de eerste dagen na de laatst bekende prijs is hij 10 tot 20%
-        smaller, omdat de weersverwachting dan beter klopt. Bij een voorspelling van 20 cent voor
-        overmorgen loopt de band grofweg van 15 tot 25 cent.
+        er ook echt in vallen. De basis is 1,7 cent per kWh plus een kwart van de voorspelde prijs
+        zelf, aan beide kanten. Die basis gaat keer een factor per dag vooruit.
+      </p>
+      <p>
+        <strong>Sinds versie 5.5 (7 december 2026)</strong> rekent het model die factor elke week
+        opnieuw uit. Het kijkt hoe ver zijn eigen voorspellingen de afgelopen 90 dagen naast de prijs
+        zaten, per dag vooruit, en kiest de factor waarbij 8 van de 10 uren binnen de band vielen.
+        Daarvoor stond de factor vast op 0,8 tot 1,0. Daarmee viel de prijs tussen oktober en
+        december 2026 maar in 2 op de 3 uren binnen de band. Op dit moment ligt de factor tussen
+        1,1 (eerste dag) en 1,5 (zevende dag). Bij een voorspelling van 20 cent voor overmorgen loopt
+        de band nu grofweg van 12,5 tot 27,5 cent. In rustige weken wordt hij vanzelf weer smaller.
       </p>
       <p>
         Tot augustus 2026 was die band veel smaller: hij dekte 4 tot 5 van de 10 uren, terwijl hij

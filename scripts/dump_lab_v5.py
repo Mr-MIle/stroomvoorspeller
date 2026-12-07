@@ -44,7 +44,10 @@ def _vars(base: str) -> list[str]:
 
 
 def collect_weather(start: date, end: date) -> dict:
-    merged: dict = {"time": [], "wind": {}, "solar": {}, "temp": {}}
+    merged: dict = {"time": [], "wind": {}, "solar": {}, "temp": {}, "buren": {}}
+    variables = {g: _vars(b) for g, b in BASE_VARS.items()}
+    # v5.5: buurlandpunten, alle drie de variabelen (fundamentmodel)
+    variables["buren"] = [v for b in BASE_VARS.values() for v in _vars(b)]
     cur = start
     while cur <= end:
         chunk_end = min(end, cur + timedelta(days=90))
@@ -54,7 +57,7 @@ def collect_weather(start: date, end: date) -> dict:
             try:
                 part = fetch_point_series(
                     PREVIOUS_RUNS_URL,
-                    {g: _vars(b) for g, b in BASE_VARS.items()},
+                    variables,
                     {"start_date": cur.isoformat(), "end_date": chunk_end.isoformat()},
                 )
                 break
@@ -64,7 +67,7 @@ def collect_weather(start: date, end: date) -> dict:
         if part and part.get("time"):
             merged["time"].extend(part["time"])
             n = len(part["time"])
-            for g in ("wind", "solar", "temp"):
+            for g in ("wind", "solar", "temp", "buren"):
                 for var, by_pt in part.get(g, {}).items():
                     tgt = merged[g].setdefault(var, {})
                     for pt, series in by_pt.items():

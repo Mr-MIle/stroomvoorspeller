@@ -156,6 +156,9 @@ ENABLE_MODEL_V5_GBM = True
 # data/model_v5_fund.json). Walk-forward jan 2025 - nov 2026: 21,13 -> 20,65 EUR/MWh.
 # 5.3 alleen rekent als schaduw mee (veld predicted_v53). Kill-switch: False, dan
 # draait 5.3 ongewijzigd.
+# v5.5 (7 dec 2026, 01-documenten/ab-buurlandweer-jeroen-uitkomst.md): het fundamentmodel
+# krijgt buurlandweer (BE, N-FR, W-DK, O-UK). Mislukt dat ophalen voor een dag, dan
+# rekent 5.3 voor die dag. De band gebruikt de factoren uit model_v5.json ("band").
 ENABLE_MODEL_V5_FUND = True
 
 # ---------------------------------------------------------------------------
@@ -429,6 +432,20 @@ def load_v5_inputs(history: list, now_ams: datetime):
                            {"wind": ["wind_speed_100m"], "solar": ["shortwave_radiation"],
                             "temp": ["temperature_2m"]},
                            {"past_days": 35, "forecast_days": 9})
+        # v5.5: buurlandweer apart, zodat een storing alleen het fundamentmodel raakt
+        try:
+            bur = _wp_fetch(_WP_FORECAST_URL,
+                            {"buren": ["wind_speed_100m", "shortwave_radiation",
+                                       "temperature_2m"]},
+                            {"past_days": 35, "forecast_days": 9})
+            if bur.get("time") == series.get("time"):
+                series["buren"] = bur.get("buren") or {}
+            else:
+                print("[warn] v5.5: tijdas buurlandweer wijkt af; 5.3 zonder "
+                      "fundamentmodel.", file=sys.stderr)
+        except Exception as exc:  # noqa: BLE001
+            print(f"[warn] v5.5: buurlandweer ophalen mislukt ({exc}); 5.3 zonder "
+                  f"fundamentmodel.", file=sys.stderr)
         idx = _m5.daily_indices(series, "wind_speed_100m", "shortwave_radiation",
                                 "temperature_2m")
     except Exception as exc:  # noqa: BLE001
@@ -954,7 +971,9 @@ def main() -> int:
             if v5_day is not None:
                 hr5 = v5_day["hours"][hour]
                 pred5 = round(hr5["pred"], 2)
-                half5 = _m5.band_half(pred5, v5_day["lead"])
+                # v5.5: bandfactor per horizon uit de refit (live-fouten, 90 dagen)
+                half5 = _m5.band_half(pred5, v5_day["lead"],
+                                      (coefs5.get("band") or {}).get("factors"))
                 fc_dict.update({
                     "baseline":        round(hr5["b4"], 2),
                     "predicted":       pred5,
@@ -1052,6 +1071,7 @@ def main() -> int:
             "last_price_day": str(v5_inputs[2]),
             "hours_v5":       v5_used,
             "gbm_fitted_at":  v5_gbm.get("fitted_at") if v5_gbm else None,
+            "band_factors":   (v5_inputs[3].get("band") or {}).get("factors"),
         }
     if not weather:
         payload["error"] = "Open-Meteo niet beschikbaar; geen voorspelling deze run."

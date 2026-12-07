@@ -24,6 +24,10 @@ prijskenmerken; model_v5.FUND_FEATURES) op dezelfde rijen en schrijft het naar
 data/model_v5_fund.json, met dezelfde zelftest. Mislukt dat, dan blijft het oude
 bestand staan (of rekent 5.3 zonder fundamentmodel).
 
+v5.5: het fundamentmodel krijgt buurlandweer (weather_points.BUREN_POINTS) en leert
+alleen op rijen waar dat compleet is. In model_v5.json komt ook "band": de bandfactor
+per horizon uit de live-voorspellingen van de laatste 90 dagen (band_factors).
+
 Gebruik:
     python scripts/refit_model_v5.py                 # haalt alles zelf op
     python scripts/refit_model_v5.py --lab exp-data/lab_v5.json.gz   # offline
@@ -49,6 +53,7 @@ OUT = ROOT / "public" / "data" / "model_v5.json"
 OUT_GBM = ROOT / "data" / "model_v5_gbm.json"
 OUT_FUND = ROOT / "data" / "model_v5_fund.json"
 PRICES_JSON = ROOT / "public" / "data" / "prices.json"
+ARCHIVE_DIR = ROOT / "data" / "forecast_archive"
 TRAIN_FROM = date(2024, 2, 1)
 
 
@@ -123,7 +128,7 @@ def build_rows(P: dict, idx_by_lead: dict, gas_fn, k_from: date, k_to: date,
                 if with_gbm and G is None:
                     continue
                 rows.append({"k": k, "L": L, "target": target, "X": X, "y": y, "base": base,
-                             "G": G, "actual": P[target]})
+                             "G": G, "B": fc.get("b"), "actual": P[target]})
         k += timedelta(1)
     return rows
 
@@ -166,11 +171,14 @@ def fit_gbm(rows: list, fund: bool = False) -> dict | None:
         print(f"[warn] {naam} overgeslagen: {exc}", file=sys.stderr)
         return None
     use = [r for r in rows if r["G"] is not None]
+    if fund:
+        # v5.5: alleen rijen met buurlandweer (de bomen kennen geen ontbrekende waarden)
+        use = [r for r in use if r.get("B")]
     if len(use) < 500:
         print(f"[warn] {naam}: te weinig rijen ({len(use)})", file=sys.stderr)
         return None
     if fund:
-        X = np.array([f for r in use for f in m5.fund_features(r["G"], r["target"])],
+        X = np.array([f for r in use for f in m5.fund_features(r["G"], r["target"], r["B"])],
                      dtype=float)
     else:
         X = np.array([g for r in use for g in r["G"]], dtype=float)
@@ -205,6 +213,41 @@ def fit_gbm(rows: list, fund: bool = False) -> dict | None:
 def fit(rows: list) -> list:
     return [m5.ridge_fit([r["X"][h] for r in rows], [r["y"][h] for r in rows])
             for h in range(24)]
+
+
+def band_factors(P: dict, today: date, archive_dir: Path = ARCHIVE_DIR) -> dict:
+    """v5.5: bandfactor per horizon uit de live-voorspellingen van de laatste
+    BAND_WINDOW_DAYS dagen (data/forecast_archive/forecast_*.json, één snapshot per dag)
+    tegen de werkelijke prijs. Alleen model 5.x. Return {"factors": {"L": f}, "n": {...}}."""
+    errs: dict = {}
+    since = today - timedelta(days=m5.BAND_WINDOW_DAYS)
+    for f in sorted(archive_dir.glob("forecast_*.json")):
+        try:
+            if date.fromisoformat(f.stem.split("_", 1)[1]) < since:
+                continue
+            snap = json.loads(f.read_text(encoding="utf-8"))
+        except (ValueError, OSError):
+            continue
+        if not str(snap.get("model_version", "")).startswith("5"):
+            continue
+        for x in snap.get("forecasts", []):
+            L, p = x.get("lead_days"), x.get("predicted")
+            if not L or p is None:
+                continue
+            t = datetime.fromisoformat(x["time"])
+            a = (P.get(t.date()) or [None] * 24)[t.hour]
+            if a is None:
+                continue
+            errs.setdefault(int(L), []).append(
+                abs(a - p) / (m5.BAND_ABS + m5.BAND_REL * abs(p)))
+    out = {"factors": {}, "n": {}, "window_days": m5.BAND_WINDOW_DAYS,
+           "quantile": m5.BAND_QUANTILE}
+    for L, e in sorted(errs.items()):
+        fac = m5.band_factor(e)
+        out["n"][str(L)] = len(e)
+        if fac is not None:
+            out["factors"][str(L)] = fac
+    return out
 
 
 def fetch_weather(start: date, end: date) -> dict:
@@ -278,7 +321,11 @@ def main() -> int:
                    "sd": [round(v, 6) for v in hm["sd"]],
                    "beta": [round(v, 6) for v in hm["beta"]],
                    "intercept": round(hm["intercept"], 6)} for hm in hours],
+        # v5.5: bandfactor per horizon uit de eigen live-fouten (model_v5.band_half)
+        "band": band_factors(P, today),
     }
+    print(f"[ok] bandfactoren {payload['band']['factors']} (n {payload['band']['n']})",
+          file=sys.stderr)
     Path(a.out).write_text(json.dumps(payload, indent=1), encoding="utf-8")
     print(f"[ok] {a.out}: {len(rows)} rijen, {payload['train_from']} t/m {payload['train_to']}, "
           f"in-sample MAE basis {payload['in_sample_mae']['basis']} -> "
