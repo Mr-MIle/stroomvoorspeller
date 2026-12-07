@@ -97,10 +97,8 @@ function build() {
   html = vervang(html, "SAMENVATTING", '\n    <p class="aanb-samenvatting">' + sam + "</p>\n    ");
 
   // SITUATIES
-  const zon26 = Object.assign({}, c, { afname: 3500, zon: true, terug: 3000, jaar: 2026 });
-  const zon27 = Object.assign({}, zon26, { jaar: 2027 });
+  const zon27 = Object.assign({}, c, { afname: 3500, zon: true, terug: 3000, jaar: 2027 });
   const lijstZon = lijst.filter((s) => !R.zonUit(s));
-  const zTop26 = R.sorteer(lijstZon, "kosten", zon26).slice(0, 3);
   const zTop27 = R.sorteer(lijstZon, "kosten", zon27).slice(0, 3);
   const bonus = lijstZon.filter((s) => s.teruglevering && s.teruglevering.bonus);
   const met = (f) => lijst.filter((s) => R.kenmerk(s, f).status === "ja");
@@ -110,9 +108,8 @@ function build() {
 
   let sit = "\n";
   sit += '      <h2 id="zonnepanelen">Dynamisch contract met zonnepanelen</h2>\n';
-  sit += "      <p>Met zonnepanelen telt vooral wat de aanbieder doet met je teruglevering. Bij 3.500 kWh afname en 3.000 kWh teruglevering zijn in 2026 " +
-         zTop26.map((s) => R.esc(s.name) + " (" + kost(s, zon26) + ")").join(", ") + " het goedkoopst, als je kijkt naar wat de aanbieder rekent. Vanaf 2027, als de saldering stopt en de tarieven gelijk blijven, zijn dat " +
-         zTop27.map((s) => R.esc(s.name) + " (" + kost(s, zon27) + ")").join(", ") + ".</p>\n";
+  sit += "      <p>Met zonnepanelen telt vooral wat de aanbieder doet met je teruglevering. Bij 3.500 kWh afname en 3.000 kWh teruglevering zijn vanaf 2027, als de saldering is gestopt, " +
+         zTop27.map((s) => R.esc(s.name) + " (" + kost(s, zon27) + ")").join(", ") + " het goedkoopst, als je kijkt naar wat de aanbieder rekent en de tarieven gelijk blijven.</p>\n";
   sit += "      <p>" + namen(bonus) + " geven daarbovenop een bonus over zonnestroom. Die zit niet in de bedragen, omdat hij afhangt van wanneer je teruglevert. Meer uitleg staat in <a href=\"/kennisbank/teruglevertarief-vergelijken\">teruglevertarieven vergelijken</a>.</p>\n";
   sit += '      <h2 id="thuisbatterij">Dynamisch contract met een thuisbatterij</h2>\n';
   sit += "      <p>Volgens hun eigen websites kunnen deze " + bat.length + " aanbieders je thuisbatterij automatisch aansturen:</p>\n      " + lijstjes(bat, "batterij") + "\n";
