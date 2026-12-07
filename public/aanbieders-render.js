@@ -349,6 +349,15 @@
     if (verouderd(s)) h += '<p class="aanb-nakijken">' + teken("nakijken") + " Tarief laatst gecontroleerd op " + datumNL(s.verified) + "; mogelijk verouderd.</p>";
     if (s.let_op) h += '<p class="aanb-let">' + esc(s.let_op) + "</p>";
     if (s.omschrijving) h += '<p class="aanb-omschr">' + esc(s.omschrijving) + "</p>";
+    // Knop naar de aanbieder bovenaan, zodat je niet eerst door alle details hoeft.
+    h += '<p class="aanb-link"><a class="aanb-knop" href="' + esc(s.website || "#") + '" target="_blank" rel="noopener">Naar de website van ' + esc(s.name) + ' <span aria-hidden="true">↗</span></a></p>';
+    // Verwijslink (alleen waar Emile zelf klant is): open melding + rel="sponsored".
+    // De echte link staat in public/uit/<naam>.html, zodat klikken meetellen.
+    if (s.verwijslink && s.verwijslink.url) {
+      h += '<p class="aanb-verwijs"><b>Verwijslink.</b> ' + esc(s.verwijslink.tekst || "") +
+           ' <a href="' + esc(s.verwijslink.url) + '" target="_blank" rel="sponsored nofollow noopener">' +
+           esc(s.verwijslink.linktekst || "Via mijn verwijslink") + " ↗</a></p>";
+    }
 
     h += '<h3 class="aanb-kopje" id="det-' + esc(s.id) + '-som">Wat deze aanbieder rekent</h3><p class="aanb-som">';
     var evDeel = c.ev ? Math.max(0, c.evKwh || 0) : 0, be = batEffect(c);
@@ -386,14 +395,6 @@
     h += '<h3 class="aanb-kopje" id="det-' + esc(s.id) + '-score">Klantervaring</h3><p>' + scoreTekst(s, true) + ". Wij controleren deze reviews niet.</p>";
 
     h += '<h3 class="aanb-kopje">Bron tarieven</h3><p>' + esc(s.source || "onbekend") + ". Gecontroleerd op " + datumNL(s.verified) + ".</p>";
-    h += '<p class="aanb-link"><a href="' + esc(s.website || "#") + '" target="_blank" rel="noopener">Naar de website van ' + esc(s.name) + " ↗</a></p>";
-    // Verwijslink (alleen waar Emile zelf klant is): open melding + rel="sponsored".
-    // De echte link staat in public/uit/<naam>.html, zodat klikken meetellen.
-    if (s.verwijslink && s.verwijslink.url) {
-      h += '<p class="aanb-verwijs"><b>Verwijslink.</b> ' + esc(s.verwijslink.tekst || "") +
-           ' <a href="' + esc(s.verwijslink.url) + '" target="_blank" rel="sponsored nofollow noopener">' +
-           esc(s.verwijslink.linktekst || "Via mijn verwijslink") + " ↗</a></p>";
-    }
     h += "</div>";
     return h;
   }
