@@ -387,6 +387,13 @@
 
     h += '<h3 class="aanb-kopje">Bron tarieven</h3><p>' + esc(s.source || "onbekend") + ". Gecontroleerd op " + datumNL(s.verified) + ".</p>";
     h += '<p class="aanb-link"><a href="' + esc(s.website || "#") + '" target="_blank" rel="noopener">Naar de website van ' + esc(s.name) + " ↗</a></p>";
+    // Verwijslink (alleen waar Emile zelf klant is): open melding + rel="sponsored".
+    // De echte link staat in public/uit/<naam>.html, zodat klikken meetellen.
+    if (s.verwijslink && s.verwijslink.url) {
+      h += '<p class="aanb-verwijs"><b>Verwijslink.</b> ' + esc(s.verwijslink.tekst || "") +
+           ' <a href="' + esc(s.verwijslink.url) + '" target="_blank" rel="sponsored nofollow noopener">' +
+           esc(s.verwijslink.linktekst || "Via mijn verwijslink") + " ↗</a></p>";
+    }
     h += "</div>";
     return h;
   }
