@@ -42,7 +42,7 @@
     eneco: "eneco.png", energiedirect: "energiedirect.png", energievanons: "energievanons.png",
     energiek: "energiek.svg", energyzero: "energyzero.png", engie: "engie.svg", essent: "essent.png", frank: "frank.png",
     greenchoice: "greenchoice.png", hegg: "hegg.png", sunergy: "sunergy.svg", mega: "mega.png", nextenergy: "nextenergy.png", om: "om.jpg",
-    oxxio: "oxxio.png", powerpeers: "powerpeers.png", pure: "pure.png", tibber: "tibber.png",
+    oxxio: "oxxio.png", powerpeers: "powerpeers.png", pure: "pure.png", solaredge: "solaredge.png", tibber: "tibber.png",
     vandebron: "vandebron.png", vattenfall: "vattenfall.svg", vrijopnaam: "vrijopnaam.png", zonneplan: "zonneplan.png"
   };
 
