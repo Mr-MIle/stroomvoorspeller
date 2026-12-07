@@ -207,14 +207,19 @@
    */
   function runYear(opts) {
     var months = opts.months;
-    var bat = { cap: (opts.batKwh || 0) * 0.9, pwr: Math.max(0.01, (opts.batKwh || 0) * 0.5), ce: 0.95, de: 0.95 };
+    var pwr = (opts.batKwh || 0) * 0.5;
+    if (opts.batMaxKw) pwr = Math.min(pwr, opts.batMaxKw);   // grote batterijen: omvormer begrenst het vermogen
+    var bat = { cap: (opts.batKwh || 0) * 0.9, pwr: Math.max(0.01, pwr), ce: 0.95, de: 0.95 };
     var mode = (opts.batKwh > 0) ? "balanced" : "self";
     var tlv = opts.contract === "dyn" ? (opts.tlv || 0) : 0;
     var tot = { impKwh: 0, impCost: 0, expKwh: 0, expRev: 0, loadTot: 0, solarGen: 0, solToLoad: 0, batToLoad: 0 };
     var soc = 0;
+    tot.maanden = [];   // dezelfde totalen per maand, in de volgorde van opts.months
 
     for (var i = 0; i < months.length; i++) {
       var y = months[i].y, m = months[i].m, dn = daysInMonth(y, m);
+      var pm = { impKwh: 0, impCost: 0, expKwh: 0, expRev: 0 };
+      tot.maanden.push(pm);
       for (var d = 1; d <= dn; d++) {
         var epex = opts.epexFor(y, m, d);
         var cp = new Array(24), tb = new Array(24);
@@ -237,6 +242,7 @@
         soc = f.socOut;
         tot.impKwh += f.impKwh; tot.impCost += f.impCost;
         tot.expKwh += f.expKwh; tot.expRev += f.expRev;
+        pm.impKwh += f.impKwh; pm.impCost += f.impCost; pm.expKwh += f.expKwh; pm.expRev += f.expRev;
         tot.loadTot += f.loadTot; tot.solarGen += f.solarGen;
         tot.solToLoad += f.solToLoad; tot.batToLoad += f.batToLoad;
       }
