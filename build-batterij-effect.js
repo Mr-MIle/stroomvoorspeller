@@ -28,7 +28,9 @@ const CONFIG = path.join(__dirname, "public", "data", "config.json");
 const UIT = path.join(__dirname, "public", "data", "batterij-effect.json");
 const VERBRUIK = 2900;
 const PANELEN = [0, 6, 10, 14, 18];
-const GROOTTES = [5, 10, 15, 20];
+const GROOTTES = [5, 10, 15, 20, 25, 30, 40, 50];
+// Vermogen 0,5C, maar nooit meer dan een gangbare driefase-omvormer thuis.
+const MAX_KW = 11;
 
 function pad(n) { return String(n).padStart(2, "0"); }
 
@@ -57,15 +59,24 @@ function main() {
   const gem = (JSON.parse(fs.readFileSync(CONFIG, "utf8")).suppliers || []).find((s) => s.id === "average") || {};
   const markup = gem.markup_per_kwh || 0.017;
   const tlv = -((gem.teruglevering && gem.teruglevering.opslag_per_kwh) || -0.0133);
-  const basis = { months: maanden, epexFor, contract: "dyn", markup, tlv, verbruik: VERBRUIK };
+  const basis = { months: maanden, epexFor, contract: "dyn", markup, tlv, verbruik: VERBRUIK, batMaxKw: MAX_KW };
   const jaar = (extra) => M.runYear(Object.assign({}, basis, extra));
   // Kale marktprijs per afgenomen en per teruggeleverde kWh (excl. btw), zonder opslag:
   // de basis voor "stroom tegen de beursprijs" in de hele rekening op /aanbieders.
   const markt = (extra) => {
     const r = M.runYear(Object.assign({}, basis, { markup: 0, tlv: 0, saldering: false }, extra));
+    const ctA = (kwh, kost) => kwh > 0 ? Math.round((kost / kwh / M.BTW - M.EB) * 10000) / 100 : null;
+    const ctT = (kwh, opbr) => kwh > 0 ? Math.round(opbr / kwh * 10000) / 100 : null;
     return {
-      markt_afname_ct: r.impKwh > 0 ? Math.round((r.impCost / r.impKwh / M.BTW - M.EB) * 10000) / 100 : null,
-      markt_terug_ct: r.expKwh > 0 ? Math.round(r.expRev / r.expKwh * 10000) / 100 : null
+      markt_afname_ct: ctA(r.impKwh, r.impCost),
+      markt_terug_ct: ctT(r.expKwh, r.expRev),
+      // Per maand (volgorde van periode): kWh van en naar het net en de kale beursprijs per kWh.
+      maanden: {
+        afname: r.maanden.map((p) => Math.round(p.impKwh)),
+        terug: r.maanden.map((p) => Math.round(p.expKwh)),
+        markt_afname_ct: r.maanden.map((p) => ctA(p.impKwh, p.impCost)),
+        markt_terug_ct: r.maanden.map((p) => ctT(p.expKwh, p.expRev))
+      }
     };
   };
 
@@ -89,10 +100,10 @@ function main() {
 
   const eerste = maanden[0], laatste = maanden[maanden.length - 1];
   const uit = {
-    toelichting: "Effect van een nieuwe thuisbatterij, berekend met public/dyn-model.js. afname/terug = verschil in kWh per jaar; besparing = lagere stroomrekening in euro per jaar (stroom, energiebelasting en btw, gemiddelde aanbieder), apart voor 2026 (saldering) en 2027. prijs_ct = gemiddelde prijs per afgenomen kWh incl. belasting. markt_afname_ct / markt_terug_ct = kale beursprijs per afgenomen / teruggeleverde kWh, excl. btw, zonder opslag. Gegenereerd door build-batterij-effect.js.",
+    toelichting: "Effect van een nieuwe thuisbatterij, berekend met public/dyn-model.js. afname/terug = verschil in kWh per jaar; besparing = lagere stroomrekening in euro per jaar (stroom, energiebelasting en btw, gemiddelde aanbieder), apart voor 2026 (saldering) en 2027. prijs_ct = gemiddelde prijs per afgenomen kWh incl. belasting. markt_afname_ct / markt_terug_ct = kale beursprijs per afgenomen / teruggeleverde kWh, excl. btw, zonder opslag. maanden = dezelfde grootheden per maand, in de volgorde van periode. Gegenereerd door build-batterij-effect.js.",
     periode: { van: eerste.y + "-" + pad(eerste.m + 1), tot: laatste.y + "-" + pad(laatste.m + 1) },
     verbruik_kwh: VERBRUIK,
-    batterij: "bruikbaar 90% van de capaciteit, vermogen 0,5C, 95% rendement laden en ontladen, laadt ook van het net als dat loont",
+    batterij: "bruikbaar 90% van de capaciteit, vermogen 0,5C tot hoogstens " + MAX_KW + " kW, 95% rendement laden en ontladen, laadt ook van het net als dat loont",
     scenarios
   };
   const tekst = JSON.stringify(uit, null, 2) + "\n";
