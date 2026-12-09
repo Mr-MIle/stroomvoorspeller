@@ -198,16 +198,9 @@ jobs:
         continue-on-error: true
         run: node build-voorspelarchief.js
 
-      - name: Europa-kaart (/europa)
-        # Zelfde script als update-europa.yml: prijs per land, vraag, opwek en de
-        # stroom over de vijf NL-grenzen voor vandaag. Draait hier mee, zodat de kaart
-        # ook bijwerkt als de GitHub-cron van update-europa.yml uitvalt. Mag nooit de
-        # prijzen-update blokkeren: continue-on-error en een eigen tijdslimiet.
-        continue-on-error: true
-        timeout-minutes: 8
-        env:
-          ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
-        run: node scripts/fetch_europa.mjs
+      # De Europa-kaart zit sinds 9 dec 2026 niet meer in deze job maar in de losse job
+      # 'europa' onderaan: bij trage ENTSO-E-antwoorden (HTTP 599) hield die stap de
+      # commit, de tweet en de pushmelding tot 8 minuten op.
 
       - name: Commit en push als er iets veranderd is
         run: |
@@ -308,3 +301,23 @@ jobs:
     if: (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && needs.update.outputs.morgen_nieuw == 'true'
     uses: ./.github/workflows/push-morgen.yml
     secrets: inherit
+
+  europa:
+    name: Start Europa-kaart (/europa)
+    needs: update
+    # Reserve voor de uurlijkse cron van update-europa.yml, net als de oude stap, maar nu
+    # naast tweet en pushmelding in plaats van ervoor. Start update-europa.yml, die main
+    # uitcheckt ná de prijscommit van deze run en zelf commit. Ook als de update-job
+    # faalde, want de kaart staat los van de prijzen; niet bij handmatig annuleren.
+    # workflow_dispatch met GITHUB_TOKEN start wel een nieuwe run (uitzondering).
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write   # nodig om update-europa.yml te starten
+    steps:
+      - name: Start update-europa.yml
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run update-europa.yml --ref main -R "${{ github.repository }}"

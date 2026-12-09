@@ -158,16 +158,9 @@ jobs:
         continue-on-error: true
         run: node build-voorspelarchief.js
 
-      - name: Europa-kaart (/europa)
-        # Zelfde script als update-europa.yml. Draait alleen mee als deze run nieuwe
-        # prijzen wegschrijft, zodat de kaart dan de vers gepubliceerde cijfers heeft.
-        # Mag nooit de prijzen, de tweet of de pushmelding blokkeren.
-        if: steps.check.outcome == 'success'
-        continue-on-error: true
-        timeout-minutes: 8
-        env:
-          ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
-        run: node scripts/fetch_europa.mjs
+      # De Europa-kaart zit sinds 9 dec 2026 niet meer in deze job maar in de losse job
+      # 'europa' onderaan: bij trage ENTSO-E-antwoorden (HTTP 599) hield die stap de
+      # commit, de tweet en de pushmelding tot 8 minuten op.
 
       - name: Commit en push als er iets veranderd is
         id: commit
@@ -268,3 +261,22 @@ jobs:
     if: needs.check-and-update.outputs.nieuwe_prijzen == 'true'
     uses: ./.github/workflows/push-morgen.yml
     secrets: inherit
+
+  europa:
+    name: Start Europa-kaart (/europa)
+    needs: check-and-update
+    # Draait naast tweet en pushmelding, niet ervoor. Start update-europa.yml, die main
+    # uitcheckt ná de prijscommit van deze run, fetch_europa.mjs draait en zelf commit.
+    # Die run heeft een eigen concurrency-groep en tijdslimiet en houdt hier niets op.
+    # workflow_dispatch met GITHUB_TOKEN start wel een nieuwe run (uitzondering).
+    if: needs.check-and-update.outputs.nieuwe_prijzen == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write   # nodig om update-europa.yml te starten
+    steps:
+      - name: Start update-europa.yml
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run update-europa.yml --ref main -R "${{ github.repository }}"
