@@ -9,8 +9,10 @@ name: Update Europa-kaart
 # een uur vertraging binnen. Vaker draaien levert weinig op en kost extra Vercel-deploys.
 # Minuut 41 ontloopt de drukte op het hele uur en update-prices.yml (minuut 17).
 #
-# Daarnaast draait hetzelfde script mee in update-prices.yml en check-prices.yml (die
-# Pipedream aanstuurt), zodat de kaart ook bijwerkt als deze cron uitvalt.
+# Daarnaast starten update-prices.yml en check-prices.yml (die Pipedream aanstuurt) deze
+# workflow na hun prijscommit, zodat de kaart ook bijwerkt als deze cron uitvalt. Tot
+# 9 dec 2026 draaide het script daar als stap vóór de commit en hield het de tweet en
+# de pushmelding op; nu loopt het er los naast.
 #
 # Een mislukte run is geen incident: de pagina toont dan de vorige versie, met de tijd
 # van bijwerken erbij.
