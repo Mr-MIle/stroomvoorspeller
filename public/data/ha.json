@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-11T12:25:43+01:00",
+  "generated": "2026-12-11T13:18:05+01:00",
   "source": "stroomvoorspeller.nl",
   "docs": "https://stroomvoorspeller.nl/home-assistant",
   "license": "CC-BY 4.0",
@@ -153,15 +153,154 @@
       },
       {
         "start": "2026-12-11T23:00:00+01:00",
-        "market": 0.19839,
-        "all_in": 0.37146
+        "market": 0.19838,
+        "all_in": 0.37145
       }
     ],
     "available": true
   },
   "tomorrow": {
     "date": "2026-12-12",
-    "available": false
+    "complete": true,
+    "hours_count": 24,
+    "average_market": 0.18832,
+    "average_all_in": 0.35927,
+    "cheapest": {
+      "start": "2026-12-12T05:00:00+01:00",
+      "market": 0.1635,
+      "all_in": 0.32924
+    },
+    "most_expensive": {
+      "start": "2026-12-12T08:00:00+01:00",
+      "market": 0.21331,
+      "all_in": 0.38951
+    },
+    "negative_hours": 0,
+    "negative_hours_market": 0,
+    "negative_hours_all_in": 0,
+    "hours": [
+      {
+        "start": "2026-12-12T00:00:00+01:00",
+        "market": 0.1993,
+        "all_in": 0.37256
+      },
+      {
+        "start": "2026-12-12T01:00:00+01:00",
+        "market": 0.19273,
+        "all_in": 0.36461
+      },
+      {
+        "start": "2026-12-12T02:00:00+01:00",
+        "market": 0.18575,
+        "all_in": 0.35616
+      },
+      {
+        "start": "2026-12-12T03:00:00+01:00",
+        "market": 0.17559,
+        "all_in": 0.34387
+      },
+      {
+        "start": "2026-12-12T04:00:00+01:00",
+        "market": 0.1658,
+        "all_in": 0.33202
+      },
+      {
+        "start": "2026-12-12T05:00:00+01:00",
+        "market": 0.1635,
+        "all_in": 0.32924
+      },
+      {
+        "start": "2026-12-12T06:00:00+01:00",
+        "market": 0.16732,
+        "all_in": 0.33386
+      },
+      {
+        "start": "2026-12-12T07:00:00+01:00",
+        "market": 0.18418,
+        "all_in": 0.35426
+      },
+      {
+        "start": "2026-12-12T08:00:00+01:00",
+        "market": 0.21331,
+        "all_in": 0.38951
+      },
+      {
+        "start": "2026-12-12T09:00:00+01:00",
+        "market": 0.21141,
+        "all_in": 0.38721
+      },
+      {
+        "start": "2026-12-12T10:00:00+01:00",
+        "market": 0.19817,
+        "all_in": 0.37119
+      },
+      {
+        "start": "2026-12-12T11:00:00+01:00",
+        "market": 0.18561,
+        "all_in": 0.35599
+      },
+      {
+        "start": "2026-12-12T12:00:00+01:00",
+        "market": 0.18239,
+        "all_in": 0.3521
+      },
+      {
+        "start": "2026-12-12T13:00:00+01:00",
+        "market": 0.17773,
+        "all_in": 0.34646
+      },
+      {
+        "start": "2026-12-12T14:00:00+01:00",
+        "market": 0.19118,
+        "all_in": 0.36273
+      },
+      {
+        "start": "2026-12-12T15:00:00+01:00",
+        "market": 0.20124,
+        "all_in": 0.37491
+      },
+      {
+        "start": "2026-12-12T16:00:00+01:00",
+        "market": 0.20926,
+        "all_in": 0.38461
+      },
+      {
+        "start": "2026-12-12T17:00:00+01:00",
+        "market": 0.20958,
+        "all_in": 0.385
+      },
+      {
+        "start": "2026-12-12T18:00:00+01:00",
+        "market": 0.20859,
+        "all_in": 0.3838
+      },
+      {
+        "start": "2026-12-12T19:00:00+01:00",
+        "market": 0.19624,
+        "all_in": 0.36886
+      },
+      {
+        "start": "2026-12-12T20:00:00+01:00",
+        "market": 0.18303,
+        "all_in": 0.35287
+      },
+      {
+        "start": "2026-12-12T21:00:00+01:00",
+        "market": 0.1761,
+        "all_in": 0.34449
+      },
+      {
+        "start": "2026-12-12T22:00:00+01:00",
+        "market": 0.17601,
+        "all_in": 0.34438
+      },
+      {
+        "start": "2026-12-12T23:00:00+01:00",
+        "market": 0.1657,
+        "all_in": 0.3319
+      }
+    ],
+    "available": true
   },
   "forecast": {
     "available": true,
@@ -171,49 +310,57 @@
       {
         "date": "2026-12-12",
         "days_ahead": 1,
-        "average_market_estimate": 0.21627,
-        "lower": 0.13646,
-        "upper": 0.29608,
+        "average_market_estimate": 0.21761,
+        "lower": 0.13742,
+        "upper": 0.29779,
         "negative_probability": 0.0
       },
       {
         "date": "2026-12-13",
         "days_ahead": 2,
-        "average_market_estimate": 0.17988,
-        "lower": 0.10787,
-        "upper": 0.25188,
+        "average_market_estimate": 0.16643,
+        "lower": 0.10062,
+        "upper": 0.23225,
         "negative_probability": 0.0
       },
       {
         "date": "2026-12-14",
         "days_ahead": 3,
-        "average_market_estimate": 0.26996,
-        "lower": 0.17153,
-        "upper": 0.36839,
+        "average_market_estimate": 0.24159,
+        "lower": 0.15166,
+        "upper": 0.33153,
         "negative_probability": 0.0
       },
       {
         "date": "2026-12-15",
         "days_ahead": 4,
-        "average_market_estimate": 0.18898,
-        "lower": 0.1106,
-        "upper": 0.26735,
+        "average_market_estimate": 0.21629,
+        "lower": 0.13349,
+        "upper": 0.29909,
         "negative_probability": 0.0
       },
       {
         "date": "2026-12-16",
         "days_ahead": 5,
-        "average_market_estimate": 0.16599,
-        "lower": 0.08784,
-        "upper": 0.24414,
+        "average_market_estimate": 0.19747,
+        "lower": 0.1165,
+        "upper": 0.27843,
         "negative_probability": 0.0
       },
       {
         "date": "2026-12-17",
         "days_ahead": 6,
-        "average_market_estimate": 0.18224,
-        "lower": 0.09616,
-        "upper": 0.26833,
+        "average_market_estimate": 0.22301,
+        "lower": 0.12581,
+        "upper": 0.3202,
+        "negative_probability": 0.0
+      },
+      {
+        "date": "2026-12-18",
+        "days_ahead": 7,
+        "average_market_estimate": 0.18398,
+        "lower": 0.0973,
+        "upper": 0.27066,
         "negative_probability": 0.0
       }
     ]
