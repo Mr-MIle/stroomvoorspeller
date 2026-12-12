@@ -1,8 +1,11 @@
-# Europa-tweets: concepten (proefweek)
+# Europa-tweets: concepten (proef)
 
-Elke avond na 20:00 schrijft scripts/europa_tweet_check.mjs hier de metingen van de dag, en bij een
-trigger een concept-tweet. Er wordt niets gepost. Evaluatie na een week: kloppen de drempels,
-en zijn de concepten goed genoeg om (met goedkeuring) te posten?
+Elke dag schrijft scripts/europa_tweet_check.mjs hier de metingen van gisteren, en bij een
+trigger een concept-tweet. Er wordt niets gepost.
+
+Proef verlengd tot 19 dec 2026. Sinds 12 dec: meting op de volledige dag van gisteren (ging
+7–11 dec mis doordat de avondcron niet liep), A pas vanaf 40 ct en hooguit 1 keer per week.
+De blokken van 5 en 6 dec zijn nog gemeten met de oude regels (avond, A vanaf 25 ct).
 
 ## 2026-12-05 (gemeten 23:04)
 
