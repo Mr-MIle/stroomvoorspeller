@@ -158,7 +158,7 @@
           "@id": "https://stroomvoorspeller.nl/#organization"
         },
         "datePublished": "2026-06-06",
-        "dateModified": "2026-12-06",
+        "dateModified": "2026-12-12",
         "inLanguage": "nl-NL",
         "image": "https://stroomvoorspeller.nl/og-image.png",
         "mainEntityOfPage": "https://stroomvoorspeller.nl/home-assistant",
@@ -191,7 +191,7 @@
   <main class="legal-page container">
     <p class="legal-breadcrumb"><a href="/">← terug naar de homepage</a></p>
     <h1>Stroomprijzen in Home Assistant</h1>
-    <p class="legal-meta">Gratis open data · geen account · bijgewerkt 6 december 2026</p>
+    <p class="legal-meta">Gratis open data · geen account · bijgewerkt 12 december 2026</p>
 
     <p class="legal-summary">
       Stroomvoorspeller.nl publiceert een vast JSON-bestand met de day-ahead stroomprijzen van
@@ -640,6 +640,12 @@ template:
         laadt) en vergelijkbare planners verwachten een prijssensor met de attributen
         <code>current_price</code>, <code>raw_today</code> en <code>raw_tomorrow</code>. Deze
         template-sensor maakt die uit de sensor van stap 5. Kies hem daarna als prijssensor in de planner.
+      </p>
+      <p>
+        Let op bij EV Smart Charging: na de installatie staat de schakelaar <em>Apply price limit</em>
+        aan, met een grens van € 0,00. Geen enkel uur zit onder die grens, dus de planner plant niets,
+        en dat lijkt dan op een sensor die niet werkt. Zet de schakelaar uit, of zet de grens op het
+        bedrag dat je hooguit wilt betalen.
       </p>
       <p class="ha-code-label">configuration.yaml</p>
       <div class="ha-code"><code>template:
