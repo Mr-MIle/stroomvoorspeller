@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>evcc of EV Smart Charging: auto laden op de goedkoopste uren</title>
+  <meta name="description" content="evcc en EV Smart Charging laden je elektrische auto automatisch op de goedkoopste kwartieren. Wat ze zijn, hoe ze werken en welke bij jou past." />
+  <meta name="kb-categorie" content="Elektrisch rijden" />
+  <meta name="theme-color" content="#1D2B53" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="canonical" href="https://stroomvoorspeller.nl/kennisbank/evcc-ev-smart-charging" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="nl_NL" />
+  <meta property="og:site_name" content="Stroomvoorspeller.nl" />
+  <meta property="og:title" content="evcc of EV Smart Charging: zo laadt je auto vanzelf op de goedkoopste uren" />
+  <meta property="og:description" content="Twee gratis laadplanners voor een dynamisch contract. Wat ze precies doen, hoe ze werken en welke bij jouw laadpaal en huis past." />
+  <meta property="og:url" content="https://stroomvoorspeller.nl/kennisbank/evcc-ev-smart-charging" />
+  <meta property="og:image" content="https://stroomvoorspeller.nl/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Stroomvoorspeller.nl — evcc en EV Smart Charging vergeleken" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="evcc of EV Smart Charging: auto laden op de goedkoopste uren" />
+  <meta name="twitter:description" content="Op 12 december scheelde slim laden 31% op één laadbeurt. Twee gratis laadplanners vergeleken: evcc en EV Smart Charging." />
+  <meta name="twitter:image" content="https://stroomvoorspeller.nl/og-image.png" />
+
+  <link rel="stylesheet" href="/styles.css" />
+
+  <style>
+    .artikel-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin: 1.25rem 0 1.75rem;
+    }
+    .artikel-table th {
+      background: var(--c-brand-fill, #1D2B53);
+      color: #fff;
+      text-align: left;
+      padding: 0.55rem 0.75rem;
+      font-weight: 600;
+    }
+    .artikel-table td {
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid var(--border, #e1e5ef);
+      vertical-align: top;
+    }
+    .artikel-table tbody tr:nth-child(even) td {
+      background: var(--c-surface-soft);
+    }
+    .artikel-table .col-label {
+      font-weight: 600;
+      color: var(--c-brand-deep);
+      white-space: nowrap;
+    }
+    .table-wrap { overflow-x: auto; }
+    .callout {
+      background: var(--c-surface-soft);
+      border-left: 4px solid var(--c-brand);
+      padding: 0.85rem 1.1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+      margin: 1.25rem 0;
+      font-size: 0.93rem;
+    }
+    .callout-warn {
+      background: var(--c-normal-bg);
+      border-left-color: var(--c-warn);
+    }
+    .callout p { margin: 0.5rem 0; }
+    .callout p:first-child { margin-top: 0; }
+    .callout p:last-child { margin-bottom: 0; }
+  </style>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://stroomvoorspeller.nl/#organization",
+        "name": "Stroomvoorspeller.nl",
+        "url": "https://stroomvoorspeller.nl/",
+        "logo": "https://stroomvoorspeller.nl/logo.svg",
+        "sameAs": [
+          "https://x.com/stroomtarief",
+          "https://github.com/mr-mile/stroomvoorspeller"
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://stroomvoorspeller.nl/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Kennisbank",
+            "item": "https://stroomvoorspeller.nl/kennisbank/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "evcc of EV Smart Charging",
+            "item": "https://stroomvoorspeller.nl/kennisbank/evcc-ev-smart-charging"
+          }
+        ]
+      },
+      {
+        "@type": "Article",
+        "headline": "evcc of EV Smart Charging: zo laadt je auto vanzelf op de goedkoopste uren",
+        "description": "evcc en EV Smart Charging laden je elektrische auto automatisch op de goedkoopste kwartieren van een dynamisch contract. Wat ze zijn, hoe ze werken en welke bij jou past.",
+        "author": {
+          "@type": "Person",
+          "@id": "https://stroomvoorspeller.nl/#emile",
+          "name": "Emile",
+          "jobTitle": "Beheerder van stroomvoorspeller.nl",
+          "description": "AI- en energie-enthousiast, zelf klant op een dynamisch contract",
+          "worksFor": { "@id": "https://stroomvoorspeller.nl/#organization" }
+        },
+        "publisher": {
+          "@type": "Organization",
+          "@id": "https://stroomvoorspeller.nl/#organization"
+        },
+        "datePublished": "2026-12-12",
+        "dateModified": "2026-12-12",
+        "inLanguage": "nl-NL",
+        "image": "https://stroomvoorspeller.nl/og-image.png",
+        "mainEntityOfPage": "https://stroomvoorspeller.nl/kennisbank/evcc-ev-smart-charging"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Wat is het verschil tussen evcc en EV Smart Charging?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "evcc is een complete laadregelaar: een los programma dat zelf met je laadpaal en vaak ook met je auto praat, zonnestroom meeneemt en een laadplan maakt. Je hebt er geen Home Assistant voor nodig. EV Smart Charging is een integratie binnen Home Assistant die alleen een laadplan berekent op basis van de prijs. Het aan- en uitzetten van de laadpaal regel je in Home Assistant, met een schakelaar of een automatisering."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Heb ik Home Assistant nodig voor evcc?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Nee. evcc draait op een eigen kleine computer, zoals een Raspberry Pi, in Docker op een NAS of server, of op Linux en macOS. Heb je al Home Assistant, dan kun je evcc daar ook als app naast draaien. EV Smart Charging werkt alleen binnen Home Assistant."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Zijn evcc en EV Smart Charging gratis?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "EV Smart Charging is gratis en open source. evcc is ook open source, maar voor veel commerciële laadpalen vraagt evcc een sponsor-token. Dat kost 50 euro per jaar of 150 euro eenmalig via de site van evcc, of 4 dollar per maand via GitHub Sponsors. Open-hardware-laadpalen en schakelbare stopcontacten werken zonder token."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Waarom plant EV Smart Charging niets?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Meestal door het prijsplafond. In mijn test stond na de installatie de schakelaar Apply price limit aan, met een grens van 0,00 euro. Geen enkel uur zit onder die grens, dus de planner plant niets. Zet de schakelaar uit, of zet de grens op het bedrag dat je hooguit wilt betalen. Controleer ook of de sensor voor de laadstand van je auto een getal tussen 0 en 100 geeft."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Hoeveel scheelt slim laden met een laadplanner?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Dat verschilt per dag. Op 12 december 2026 kostte 20 kWh laden vanaf 18:00 uur 7,53 euro all-in. In het goedkoopste blok van twee uur voor 08:00 uur, van 04:15 tot 06:15, kostte dezelfde 20 kWh 5,20 euro. Dat is 2,33 euro minder, 31 procent. Laad je twee keer per week, dan loopt het verschil op een jaar al snel op tot een paar honderd euro."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/favicon.svg" width="28" height="28" alt="" aria-hidden="true" class="brand-mark">
+        <span class="brand-name">stroomvoorspeller<span class="brand-tld">.nl</span></span>
+      </a>
+      <nav class="primary-nav" aria-label="hoofdmenu">
+        <a href="/">Prijzen</a>
+        <a href="/morgen">Morgen</a>
+        <a href="/aanbieders">Aanbieders</a>
+        <a href="/kennisbank" aria-current="page">Kennisbank</a>
+        <a href="/historisch">Historisch</a>
+        <a href="/batterij">Batterij</a>
+        <a href="/integraties">Integraties</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="legal-page container">
+    <p class="legal-breadcrumb"><a href="/kennisbank">← terug naar de kennisbank</a></p>
+    <h1>evcc of EV Smart Charging: zo laadt je auto vanzelf op de goedkoopste uren</h1>
+    <p class="legal-meta">12 december 2026 · leestijd ~9 minuten · 🚗 Elektrisch rijden · Gemiddeld</p>
+    <p class="kb-author">Geschreven door Emile, beheerder van stroomvoorspeller.nl, AI- en energie-enthousiast en zelf klant op een dynamisch contract</p>
+
+    <p>Je komt om zes uur thuis, de stekker gaat in de auto en de laadpaal begint meteen. Op een dynamisch contract is dat vaak het duurste moment van de dag. Op 12 december 2026 kostte 20 kWh laden vanaf 18:00 uur € 7,53, alles erin. Dezelfde 20 kWh tussen 04:15 en 06:15 kostte € 5,20. De auto stond er de hele nacht, dus dat goedkope blok lag gewoon binnen bereik.</p>
+    <p>Om vier uur 's nachts zelf de laadpaal aanzetten is geen doen. Een laadplanner doet het voor je. In dit artikel twee gratis planners die veel gebruikt worden: <strong>evcc</strong> en <strong>EV Smart Charging</strong>. Ik leg uit wat ze precies zijn, hoe ze een plan maken en welke bij jouw situatie past. Beide heb ik op 12 december getest met de prijzen van stroomvoorspeller.nl.</p>
+
+    <nav class="kb-toc" aria-label="Inhoud van dit artikel">
+      <p class="kb-toc-title">In dit artikel</p>
+      <ol>
+        <li><a href="#wat-een-laadplanner-doet">Wat een laadplanner doet</a></li>
+        <li><a href="#wat-is-evcc">Wat is evcc?</a></li>
+        <li><a href="#zo-werkt-evcc">Zo werkt evcc</a></li>
+        <li><a href="#wat-is-ev-smart-charging">Wat is EV Smart Charging?</a></li>
+        <li><a href="#zo-werkt-ev-smart-charging">Zo werkt EV Smart Charging</a></li>
+        <li><a href="#vergelijking">evcc en EV Smart Charging naast elkaar</a></li>
+        <li><a href="#welke-past-bij-jou">Welke past bij jou?</a></li>
+        <li><a href="#prijzen-koppelen">Prijzen koppelen</a></li>
+        <li><a href="#veelgestelde-vragen">Veelgestelde vragen</a></li>
+      </ol>
+    </nav>
+
+    <section>
+      <h2 id="wat-een-laadplanner-doet">Wat een laadplanner doet</h2>
+      <p>Elke middag rond 13:00 uur staan de stroomprijzen van morgen vast, per kwartier. Vanaf dat moment weet je voor ongeveer 35 uur vooruit wat stroom kost. Een laadplanner gebruikt die lijst.</p>
+      <p>Hij heeft drie dingen nodig: de prijzen, hoe vol de accu nu is en wanneer je weer wilt rijden. Met die drie rekent hij uit hoeveel kwartieren de auto moet laden, en hij zoekt de goedkoopste kwartieren uit die vóór je vertrektijd vallen. Op die kwartieren zet hij de laadpaal aan, daarbuiten uit.</p>
+      <p>Een voorbeeld. Je accu staat op 40 procent, je wilt om 08:00 uur 80 procent hebben, en je laadpaal laadt met 11 kW. Dan zoekt de planner in de avond en de nacht het goedkoopste blok van de juiste lengte. Valt er een middag met zonnestroom of een negatieve prijs in dat venster, dan pakt hij die ook mee.</p>
+      <p>Veel laadpalen en dynamische leveranciers hebben zo'n functie ingebouwd in hun app. evcc en EV Smart Charging doen het lokaal, zonder cloud van de fabrikant. Je kiest zelf welke prijzen ze gebruiken en je ziet precies waarom ze een kwartier kiezen.</p>
+    </section>
+
+    <section>
+      <h2 id="wat-is-evcc">Wat is evcc?</h2>
+      <p>evcc is een open source laadregelaar voor thuis. Het is een los programma dat dag en nacht draait op een kleine computer in je huis, en via je thuisnetwerk rechtstreeks met de laadpaal praat. Voor veel merken haalt evcc ook de laadstand van de auto zelf op, en hij leest je slimme meter of omvormer uit zodat hij weet hoeveel zonnestroom er over is.</p>
+      <p>Je bedient evcc via een webpagina op je eigen netwerk. Per laadpunt kies je een stand:</p>
+      <ul>
+        <li><strong>Uit</strong>: de auto laadt niet.</li>
+        <li><strong>Smart</strong>: evcc laadt op het goede moment en met het goede vermogen. Eerst op zonnestroom, daarna op goedkope netstroom, en altijd zo dat je laadplan gehaald wordt.</li>
+        <li><strong>Snel</strong>: meteen op vol vermogen, voor als je straks echt weg moet.</li>
+      </ul>
+      <p>evcc draait op een Raspberry Pi (er is een kant-en-klaar image), in Docker op een NAS of server, op Linux, macOS, FreeBSD en als app in Home Assistant. Windows kan ook, maar raden de makers zelf af.</p>
+      <div class="callout">
+        <p><strong>Sponsor-token.</strong> De code van evcc is open source, maar voor veel commerciële laadpalen vraagt evcc een sponsor-token. Dat kost € 50 per jaar of € 150 eenmalig via de site van evcc, of $ 4 per maand via GitHub Sponsors. Open-hardware-laadpalen, merken die evcc actief steunen en schakelbare stopcontacten werken zonder token. Kijk in de lijst met laadpalen op de site van evcc wat er voor jouw merk geldt.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2 id="zo-werkt-evcc">Zo werkt evcc</h2>
+      <p>In evcc stel je een tarief in voor stroom uit het net. Dat kan een leverancier zijn die evcc kent, zoals Tibber, of een eigen bron met prijzen per kwartier. Daarna heb je twee manieren om op de prijs te sturen.</p>
+      <p><strong>1. Een prijsgrens.</strong> Bij een laadpunt zet je onder <em>goedkoop laden</em> een grens, bijvoorbeeld € 0,25 per kWh. Zakt de prijs daaronder, dan laadt evcc op vol vermogen van het net. Dat werkt alleen in de stand Smart. Handig voor nachten met heel lage of negatieve prijzen.</p>
+      <p><strong>2. Een laadplan.</strong> Je geeft een vertrektijd en een doel op: een percentage als evcc de laadstand van je auto kent, anders een aantal kWh. evcc rekent dan zelf de goedkoopste route uit. Met een dynamisch tarief kiest hij de goedkoopste kwartieren. Zonnestroom gaat altijd voor, het net vult aan.</p>
+      <p>Bij een laadplan kies je hoe evcc de kwartieren mag verdelen. Met <em>goedkoopst</em> pakt hij de goedkoopste losse kwartieren, ook als de auto daardoor een paar keer start en stopt. Met <em>aaneengesloten</em> laadt hij in één blok, zo laat mogelijk voor vertrek. Je kunt evcc ook een deel van het laden vlak voor vertrek laten doen, van een kwartier tot twee uur.</p>
+    </section>
+
+    <section>
+      <h2 id="wat-is-ev-smart-charging">Wat is EV Smart Charging?</h2>
+      <p>EV Smart Charging is een integratie voor Home Assistant, het open source platform waarmee veel mensen hun huis automatiseren. Je installeert hem via HACS, de winkel voor extra integraties in Home Assistant. Hij is gratis en heeft een MIT-licentie.</p>
+      <p>Het verschil met evcc zit in de taakverdeling. EV Smart Charging praat zelf niet met je laadpaal. Hij rekent een laadplan uit en zet een sensor op aan of uit: aan betekent "nu laden". Dat signaal moet je laadpaal bereiken. Dat kan op twee manieren:</p>
+      <ul>
+        <li>Je geeft EV Smart Charging de schakelaar van je laadpaal in Home Assistant, en hij zet die zelf aan en uit.</li>
+        <li>Je maakt een automatisering die op de sensor reageert en de laadpaal via zijn eigen integratie start of stopt.</li>
+      </ul>
+      <p>Daarvoor moet je laadpaal dus al in Home Assistant zitten. Voor de meeste bekende merken bestaat daar een integratie.</p>
+    </section>
+
+    <section>
+      <h2 id="zo-werkt-ev-smart-charging">Zo werkt EV Smart Charging</h2>
+      <p>Bij de installatie vraagt EV Smart Charging om twee sensoren: de stroomprijs en de laadstand van je auto, als getal van 0 tot 100. Een sensor met je doel-laadstand mag erbij; zonder die sensor laadt hij tot 100 procent. Prijsintegraties als Nord Pool en Entso-e werken direct. Andere prijsbronnen kun je koppelen met een template-sensor in het formaat dat EV Smart Charging verwacht.</p>
+      <p>Daarna stel je in wanneer de auto vol moet zijn, en eventueel vanaf wanneer hij mag beginnen. Beide gaan in stappen van een kwartier. EV Smart Charging zoekt dan de goedkoopste kwartieren in dat venster. Standaard is dat één aaneengesloten blok. Zet je <em>continuous charging preferred</em> uit, dan mag hij losse kwartieren kiezen.</p>
+      <p>Verder zijn er een paar handige knoppen. Een minimale laadstand, waartoe hij altijd laadt, wat de prijs ook is. Een prijsgrens, waarboven hij nooit laadt. En <em>opportunistic charging</em>: is de prijs extra laag, dan laadt hij ook als dat volgens het plan niet hoefde.</p>
+      <p>In mijn test op 12 december stond de auto op 40 procent, met 80 procent als doel en 08:00 uur als eindtijd. EV Smart Charging plande 01:15 tot 08:00 uur op 13 december, 27 kwartieren. Ik heb het nagerekend: dat was het goedkoopste aaneengesloten blok vóór 08:00 uur, gemiddeld € 0,273 per kWh.</p>
+      <div class="callout callout-warn">
+        <p><strong>Plant hij niets?</strong> In mijn test stond de schakelaar <em>Apply price limit</em> na de installatie aan, met een grens van € 0,00. Geen enkel kwartier zit onder die grens, dus er komt geen plan. Het lijkt dan alsof je prijssensor niet werkt. Zet de schakelaar uit, of zet de grens op het bedrag dat je hooguit wilt betalen.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2 id="vergelijking">evcc en EV Smart Charging naast elkaar</h2>
+      <div class="table-wrap">
+        <table class="artikel-table">
+          <thead>
+            <tr>
+              <th></th>
+              <th>evcc</th>
+              <th>EV Smart Charging</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="col-label">Wat het is</td><td>Complete laadregelaar</td><td>Laadplanner binnen Home Assistant</td></tr>
+            <tr><td class="col-label">Home Assistant nodig</td><td>Nee (kan er wel naast)</td><td>Ja</td></tr>
+            <tr><td class="col-label">Praat met de laadpaal</td><td>Zelf, rechtstreeks</td><td>Via een schakelaar of automatisering in Home Assistant</td></tr>
+            <tr><td class="col-label">Laadstand van de auto</td><td>Haalt hij voor veel merken zelf op</td><td>Sensor in Home Assistant nodig</td></tr>
+            <tr><td class="col-label">Zonnestroom</td><td>Ingebouwd, gaat voor</td><td>Niet ingebouwd</td></tr>
+            <tr><td class="col-label">Laden op prijs</td><td>Laadplan met vertrektijd, plus prijsgrens</td><td>Laadplan met eindtijd, plus prijsgrens</td></tr>
+            <tr><td class="col-label">Losse of aaneengesloten kwartieren</td><td>Beide, instelbaar</td><td>Beide, standaard aaneengesloten</td></tr>
+            <tr><td class="col-label">Kosten</td><td>Gratis, maar voor veel commerciële laadpalen een sponsor-token (€ 50 per jaar of € 150 eenmalig)</td><td>Gratis</td></tr>
+            <tr><td class="col-label">Installatie</td><td>Eigen apparaat of app in Home Assistant, instellen via de webpagina</td><td>Via HACS, daarna een paar sensoren koppelen</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 id="welke-past-bij-jou">Welke past bij jou?</h2>
+      <p><strong>Kies evcc als je zonnepanelen hebt.</strong> Overschotladen en laden op de goedkoopste uren in één programma is de sterkste kant van evcc. Zonnestroom gaat voor, en wat ontbreekt haalt hij op de goedkoopste kwartieren van het net. Wil je daar meer over weten, lees dan <a href="/kennisbank/elektrische-auto-laden-zonneoverschot">elektrische auto laden op je zonneoverschot</a>. evcc is ook de logische keuze als je geen Home Assistant hebt en dat ook niet wilt.</p>
+      <p><strong>Kies EV Smart Charging als je al Home Assistant hebt</strong> en je laadpaal daar al in zit. Dan is het een kwestie van installeren via HACS en een paar sensoren koppelen. Het plan komt in Home Assistant terecht, dus je kunt er alles mee combineren wat je al hebt: een melding op je telefoon, de warmtepomp die even wacht, een dashboard.</p>
+      <p><strong>Twijfel je?</strong> Kijk dan eerst wat je laadpaal en je leverancier al kunnen. Veel dynamische leveranciers bieden slim laden in hun eigen app, en dat is voor veel mensen genoeg. Een eigen laadplanner loont vooral als je de keuzes zelf in de hand wilt houden, of als je auto, laadpaal en leverancier niet met elkaar samenwerken.</p>
+    </section>
+
+    <section>
+      <h2 id="prijzen-koppelen">Prijzen van stroomvoorspeller.nl koppelen</h2>
+      <p>Beide planners kun je voeden met de prijzen van deze site. Op <a href="/home-assistant#planners">de Home Assistant-pagina</a> staan de regels die je nodig hebt:</p>
+      <ul>
+        <li>Voor <strong>EV Smart Charging</strong> een template-sensor die de uurprijzen in het juiste formaat zet.</li>
+        <li>Voor <strong>evcc</strong> een tarief op <code>tarief-markt.json</code>, met de kale beursprijs per kwartier. Je opslag, de energiebelasting en de btw tel je er in evcc zelf bij op.</li>
+      </ul>
+      <p>Ik heb beide op 12 december getest met de nieuwste versies (evcc 0.320.0 en EV Smart Charging 2.6.1). evcc las 192 kwartieren in, voor vandaag en morgen, en elk kwartier klopte tot op de cent met onze eigen all-in prijs. De prijzen van morgen verschijnen elke middag rond 13:15 uur. Wil je zien hoe ze eruitzien, kijk dan op <a href="/morgen">de stroomprijs van morgen</a>.</p>
+      <p>Gebruik voor een laadplan de vaste prijzen van vandaag en morgen. De <a href="/over/voorspelling">voorspelling voor de dagen daarna</a> is een verwachting en kan er flink naast zitten. De koppelingen op de Home Assistant-pagina geven daarom alleen de vaste prijzen door.</p>
+    </section>
+
+    <section>
+      <h2 id="veelgestelde-vragen">Veelgestelde vragen</h2>
+
+      <h3>Wat is het verschil tussen evcc en EV Smart Charging?</h3>
+      <p>evcc is een complete laadregelaar: een los programma dat zelf met je laadpaal en vaak ook met je auto praat, zonnestroom meeneemt en een laadplan maakt. Je hebt er geen Home Assistant voor nodig. EV Smart Charging is een integratie binnen Home Assistant die alleen een laadplan berekent op basis van de prijs. Het aan- en uitzetten van de laadpaal regel je in Home Assistant, met een schakelaar of een automatisering.</p>
+
+      <h3>Heb ik Home Assistant nodig voor evcc?</h3>
+      <p>Nee. evcc draait op een eigen kleine computer, zoals een Raspberry Pi, in Docker op een NAS of server, of op Linux en macOS. Heb je al Home Assistant, dan kun je evcc daar ook als app naast draaien. EV Smart Charging werkt alleen binnen Home Assistant.</p>
+
+      <h3>Zijn evcc en EV Smart Charging gratis?</h3>
+      <p>EV Smart Charging is gratis en open source. evcc is ook open source, maar voor veel commerciële laadpalen vraagt evcc een sponsor-token. Dat kost € 50 per jaar of € 150 eenmalig via de site van evcc, of $ 4 per maand via GitHub Sponsors. Open-hardware-laadpalen en schakelbare stopcontacten werken zonder token.</p>
+
+      <h3>Waarom plant EV Smart Charging niets?</h3>
+      <p>Meestal door het prijsplafond. In mijn test stond na de installatie de schakelaar <em>Apply price limit</em> aan, met een grens van € 0,00. Geen enkel uur zit onder die grens, dus de planner plant niets. Zet de schakelaar uit, of zet de grens op het bedrag dat je hooguit wilt betalen. Controleer ook of de sensor voor de laadstand van je auto een getal tussen 0 en 100 geeft.</p>
+
+      <h3>Hoeveel scheelt slim laden met een laadplanner?</h3>
+      <p>Dat verschilt per dag. Op 12 december 2026 kostte 20 kWh laden vanaf 18:00 uur € 7,53 all-in. In het goedkoopste blok van twee uur vóór 08:00 uur, van 04:15 tot 06:15, kostte dezelfde 20 kWh € 5,20. Dat is € 2,33 minder, 31 procent. Laad je twee keer per week, dan loopt het verschil op een jaar al snel op tot een paar honderd euro.</p>
+    </section>
+
+    <section>
+      <h2>Bronnen</h2>
+      <ul>
+        <li><a href="https://docs.evcc.io/en/features/plans" rel="noopener noreferrer" target="_blank">evcc-documentatie — Charging plans</a></li>
+        <li><a href="https://docs.evcc.io/en/features/dynamic-prices" rel="noopener noreferrer" target="_blank">evcc-documentatie — Dynamic prices</a></li>
+        <li><a href="https://docs.evcc.io/en/installation" rel="noopener noreferrer" target="_blank">evcc-documentatie — Installation</a></li>
+        <li><a href="https://docs.evcc.io/en/sponsorship" rel="noopener noreferrer" target="_blank">evcc-documentatie — Sponsorship</a></li>
+        <li><a href="https://github.com/jonasbkarlsson/ev_smart_charging" rel="noopener noreferrer" target="_blank">EV Smart Charging op GitHub</a></li>
+        <li>Eigen test op 12 december 2026 met evcc 0.320.0 en EV Smart Charging 2.6.1 in Home Assistant 2026.12.0; prijzen uit <code>/data/ha-kwartier.json</code>.</li>
+      </ul>
+    </section>
+
+    <!-- KB-TOOL:START -->
+    <section class="kb-tool" aria-label="Zelf aan de slag">
+      <p class="kb-tool-label">Zelf aan de slag</p>
+      <div class="kb-tool-grid">
+        <a class="kb-tool-card" href="/home-assistant#planners">
+          <span class="kb-tool-titel">Koppeling voor evcc en EV Smart Charging →</span>
+          <span class="kb-tool-tekst">De YAML voor beide planners, kant-en-klaar om te kopiëren.</span>
+        </a>
+        <a class="kb-tool-card" href="/morgen">
+          <span class="kb-tool-titel">Stroomprijs morgen per uur →</span>
+          <span class="kb-tool-tekst">Alle uren van morgen, met de goedkoopste blokken voor auto, wasmachine of warmtepomp.</span>
+        </a>
+      </div>
+    </section>
+    <!-- KB-TOOL:END -->
+
+    <section class="kb-lees-ook">
+      <p class="kb-lees-ook-label">Lees ook</p>
+      <div class="kb-lees-ook-grid">
+        <a class="kb-lees-ook-card" href="/kennisbank/elektrische-auto-laden-zonneoverschot">
+          <span class="kb-lees-ook-tag">🚗 Elektrisch rijden · Gemiddeld</span>
+          <span class="kb-lees-ook-title">Elektrische auto laden op je zonneoverschot: zo werkt overschotladen</span>
+          <span class="kb-lees-ook-meta">⏱ 7 min leestijd</span>
+        </a>
+        <a class="kb-lees-ook-card" href="/kennisbank/kosten-elektrische-auto-laden">
+          <span class="kb-lees-ook-tag">🚗 Elektrisch rijden · Beginner</span>
+          <span class="kb-lees-ook-title">Elektrische auto laden: thuis, publiek of snelladen — de kosten per kWh</span>
+          <span class="kb-lees-ook-meta">⏱ 9 min leestijd</span>
+        </a>
+        <a class="kb-lees-ook-card" href="/kennisbank/kwartierprijzen-stroom">
+          <span class="kb-lees-ook-tag">💶 Prijzen &amp; kosten · Gemiddeld</span>
+          <span class="kb-lees-ook-title">Kwartierprijzen stroom: van uur naar kwartier op de day-ahead-markt</span>
+          <span class="kb-lees-ook-meta">⏱ 6 min leestijd</span>
+        </a>
+      </div>
+      <p class="legal-related" style="margin-top:14px;"><a href="/kennisbank">← Terug naar de Kennisbank</a> · <a href="/disclaimer">Disclaimer</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <p class="footer-brand"><strong>stroomvoorspeller.nl</strong></p>
+        <p class="footer-tag">Onafhankelijk, eenvoudig, eerlijk over wat we wel en niet weten.</p>
+      </div>
+      <div>
+        <p class="footer-meta">
+          <a href="/privacy">Privacy</a> ·
+          <a href="/cookies">Cookies</a> ·
+          <a href="/disclaimer">Disclaimer</a> ·
+          <a href="/over/voorspelling">Voorspelling</a> ·
+          <a href="/aanbieders">Aanbieders</a> ·
+          <a href="/kennisbank">Kennisbank</a>
+        </p>
+        <p class="footer-meta-small">Project van één persoon met een zwak voor tech, smart home en AI.</p>
+      </div>
+    </div>
+  </footer>
+  <!-- Cloudflare Web Analytics -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "b0c666a71b274ee7b092122def7755e8"}'></script>
+  <script src="/nav.js" defer></script>
+</body>
+</html>
