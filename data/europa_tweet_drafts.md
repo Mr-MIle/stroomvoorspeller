@@ -44,3 +44,22 @@ Concept (240/280 tekens):
 > Om 20:00 was het gat het grootst: Finland 0,6 ct, Oostenrijk 37,0 ct.
 > 
 > Per kwartier terugkijken: stroomvoorspeller.nl/europa
+
+## 2026-12-11 (gemeten 2026-12-12 19:25)
+
+- A spreiding daggemiddelde 20,3 ct (FI 11,2 – RS 31,5), grootste gat 48,0 ct om 06:15; NL plek 7/27
+- B NL duurste 0 u aaneen, goedkoopste 0 u aaneen
+- C NorNed vol 0 u, vol+gat 0 u; COBRAcable vol 10,8 u, vol+gat 0 u; BritNed vol 21 u
+- D max export 7,0 GW, max import 0,0 GW, ≥6 GW aaneen 2 u; netto export 96/96 gemeten kwartieren
+- E max 0 zones tegelijk negatief, ≥8 aaneen 0 u
+
+**Triggers:** D
+**Zou posten:** ja (D)
+
+Concept (172/280 tekens):
+
+> Gisteren om 18:30 ging er netto 7,0 GW van Nederland naar het buitenland. Dat is ruim 14 keer kerncentrale Borssele.
+> 
+> Naar België alleen al 3,7 GW.
+> 
+> stroomvoorspeller.nl/europa
