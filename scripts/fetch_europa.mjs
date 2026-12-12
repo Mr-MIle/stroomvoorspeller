@@ -6,6 +6,10 @@
 //   node scripts/fetch_europa.mjs                      # zonder token: Energy-Charts (alleen
 //                                                      # prijzen + NL-grensstromen), om lokaal
 //                                                      # te testen
+//   node scripts/fetch_europa.mjs --datum gisteren --uit /tmp/x.json
+//                                                      # een andere dag (YYYY-MM-DD of
+//                                                      # gisteren) naar een ander bestand;
+//                                                      # gebruikt door de Europa-tweetcheck
 //
 // Per land: day-ahead prijs (A44), werkelijke vraag + voorspelling (A65) en werkelijke
 // opwek per bron (A75). Voor de vijf NL-grenzen: fysieke stromen (A11) in beide richtingen.
@@ -86,12 +90,17 @@ const BRONNEN = ['wind', 'zon', 'water', 'kern', 'gas', 'kolen', 'bio', 'overig'
 
 // ---------------------------------------------------------------- tijd
 
-function amsterdamVandaag() {
+function amsterdamVandaag(gevraagd) {
   // Middernacht Amsterdam vandaag en morgen, als UTC-ms. Bepaald via Intl, DST-correct.
   const fmt = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Europe/Amsterdam', year: 'numeric', month: '2-digit', day: '2-digit',
   });
-  const datum = fmt.format(new Date()); // YYYY-MM-DD
+  // YYYY-MM-DD. 'gisteren' = de Amsterdamse dag vóór vandaag.
+  const vandaag = fmt.format(new Date());
+  const datum = gevraagd === 'gisteren'
+    ? new Date(Date.parse(`${vandaag}T12:00:00Z`) - 864e5).toISOString().slice(0, 10)
+    : gevraagd || vandaag;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(datum)) throw new Error(`ongeldige datum: ${datum}`);
   const middernacht = (ymd) => {
     // Zoek het UTC-moment waarop het in Amsterdam ymd 00:00 is (offset is +1 of +2).
     for (const off of [1, 2]) {
@@ -321,9 +330,15 @@ async function beperkt(taken, max = 6) {
   return res;
 }
 
+function optie(naam) {
+  const i = process.argv.indexOf(naam);
+  return i > 0 ? process.argv[i + 1] : undefined;
+}
+
 async function main() {
   const token = process.env.ENTSOE_TOKEN;
-  const dag = amsterdamVandaag();
+  const dag = amsterdamVandaag(optie('--datum'));
+  const output = optie('--uit') ? path.resolve(optie('--uit')) : OUTPUT;
   const n = Math.round((dag.eind - dag.start) / SLOT_MS);
   const landen = {};
   for (const [code, l] of Object.entries(LANDEN)) {
@@ -371,6 +386,20 @@ async function main() {
   }
   for (const k of Object.keys(stromen)) if (!leegNaarNull(stromen[k])) delete stromen[k];
 
+  // Day-ahead prijzen veranderen binnen de dag niet meer. Komt een prijs deze run niet
+  // binnen, dan de prijs uit het vorige bestand van dezelfde dag houden. Op 10 dec 2026
+  // overschreef een run zonder één prijs de goede versie en stond /europa uren leeg.
+  let bewaard = 0;
+  try {
+    const oud = JSON.parse(fs.readFileSync(output, 'utf8'));
+    if (oud.datum === dag.datum) {
+      for (const [code, l] of Object.entries(landen)) {
+        if (!l.prijs && oud.landen?.[code]?.prijs) { l.prijs = oud.landen[code].prijs; bewaard++; }
+      }
+    }
+  } catch { /* geen of onleesbaar vorig bestand */ }
+  if (bewaard) console.warn(`[warn] ${bewaard} prijsreeks(en) niet binnengekomen; vorige versie gehouden`);
+
   const uit = {
     generated_at: new Date().toISOString(),
     bron: token ? 'entsoe' : 'energy-charts',
@@ -382,10 +411,10 @@ async function main() {
     landen,
     stromen,
   };
-  fs.writeFileSync(OUTPUT, JSON.stringify(uit));
+  fs.writeFileSync(output, JSON.stringify(uit));
   const metPrijs = Object.values(landen).filter((l) => l.prijs).length;
   console.log(`${dag.datum}: ${metPrijs} landen met prijs, ${Object.keys(stromen).length} grensstromen, `
-    + `${(fs.statSync(OUTPUT).size / 1024).toFixed(0)} KB -> ${OUTPUT}`);
+    + `${(fs.statSync(output).size / 1024).toFixed(0)} KB -> ${output}`);
 }
 
 // Alleen draaien als script, niet bij importeren (tests).
