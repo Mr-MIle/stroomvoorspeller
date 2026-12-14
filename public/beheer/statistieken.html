@@ -214,6 +214,7 @@
 
       if (!cf.ok) h += fout("Cloudflare", cf.fout);
       if (!gc.ok) h += fout("GoatCounter", gc.fout);
+      if (gc.ok && gc.data.info && gc.data.info.length) h += fout("GoatCounter (onvolledig)", gc.data.info.join(" · "));
       if (!ha.ok) h += fout("Home Assistant", ha.fout);
 
       if (cfd) {
