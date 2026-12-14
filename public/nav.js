@@ -24,6 +24,8 @@
     { label: "Rekentools", children: [
       { href: "/bespaarplan", label: "Bespaarplan: waar begin ik?" },
       { href: "/dynamisch-berekenen", label: "Dynamisch contract" },
+      // Laadplanner: wanneer laad je de auto het goedkoopst tot je vertrek.
+      { href: "/auto-laden", label: "Auto laden: beste moment" },
       { href: "/salderen-berekenen", label: "Einde salderen" },
       { href: "/batterij", label: "Batterij: dag voor dag" },
       { href: "/batterij-berekenen", label: "Batterij: terugverdientijd" }

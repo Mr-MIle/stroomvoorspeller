@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Auto laden: wanneer is stroom het goedkoopst? | Laadplanner</title>
+<meta name="description" content="Vul je auto, je accupercentage en je vertrektijd in. Je ziet meteen wanneer je je elektrische auto het goedkoopst laadt, op de echte uurprijzen van vandaag en morgen." />
+<meta name="theme-color" content="#1D2B53" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="canonical" href="https://stroomvoorspeller.nl/auto-laden" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="nl_NL" />
+<meta property="og:site_name" content="Stroomvoorspeller.nl" />
+<meta property="og:title" content="Auto laden: wanneer is stroom het goedkoopst?" />
+<meta property="og:description" content="Vul je auto, je accupercentage en je vertrektijd in en zie wanneer je het goedkoopst laadt, op de echte stroomprijzen." />
+<meta property="og:url" content="https://stroomvoorspeller.nl/auto-laden" />
+<meta property="og:image" content="https://stroomvoorspeller.nl/og-image.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Auto laden: wanneer is stroom het goedkoopst?" />
+<meta name="twitter:description" content="Vul je auto, je accupercentage en je vertrektijd in en zie wanneer je het goedkoopst laadt, op de echte stroomprijzen." />
+<meta name="twitter:image" content="https://stroomvoorspeller.nl/og-image.png" />
+<link rel="stylesheet" href="/styles.css" />
+<script type="application/ld+json">
+{ "@context":"https://schema.org","@graph":[
+ {"@type":"WebApplication","name":"Laadplanner elektrische auto","url":"https://stroomvoorspeller.nl/auto-laden","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Rekent uit wanneer je je elektrische auto thuis het goedkoopst laadt met een dynamisch contract, op de uurprijzen van vandaag en morgen en een voorspelling voor de dagen daarna.","inLanguage":"nl-NL"},
+ {"@type":"BreadcrumbList","itemListElement":[
+   {"@type":"ListItem","position":1,"name":"Home","item":"https://stroomvoorspeller.nl/"},
+   {"@type":"ListItem","position":2,"name":"Auto laden","item":"https://stroomvoorspeller.nl/auto-laden"}]},
+ {"@type":"FAQPage","mainEntity":[
+   {"@type":"Question","name":"Wanneer kan ik mijn elektrische auto het goedkoopst laden?","acceptedAnswer":{"@type":"Answer","text":"Met een dynamisch contract meestal 's nachts tussen 1 en 5 uur, of op zonnige dagen rond het middaguur. Het verschilt per dag. De laadplanner zoekt het goedkoopste moment tussen nu en het moment dat je weg moet, op de echte uurprijzen."}},
+   {"@type":"Question","name":"Hoe ver vooruit kan ik plannen?","acceptedAnswer":{"@type":"Answer","text":"Tot 4 dagen. De prijzen van morgen zijn elke middag rond 13:00 bekend. Voor de dagen daarna gebruikt de planner onze eigen voorspelling, en die kan er een paar cent per kWh naast zitten."}},
+   {"@type":"Question","name":"Waarom vraagt de planner mijn laadpaal?","acceptedAnswer":{"@type":"Answer","text":"Hoe snel je laadt hangt af van het laagste vermogen van je laadpaal en je auto. Een gewone laadpaal thuis laadt met 3,7, 7,4 of 11 kW. Met 11 kW laad je in een uur ongeveer 10 kWh in de accu, genoeg voor zo'n 60 kilometer."}},
+   {"@type":"Question","name":"Wat is het verschil tussen een timer in de auto en een slimme laadpaal?","acceptedAnswer":{"@type":"Answer","text":"Met een timer in de auto of de app stel je één starttijd in en laadt de auto in één keer door. Een slimme laadpaal kan het laden verdelen over de goedkoopste kwartieren, ook als die niet aan elkaar vastzitten. Dat is meestal iets goedkoper."}}
+ ]}
+]}
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<style>
+*{box-sizing:border-box}
+.wrap{max-width:780px;margin:0 auto;padding:24px 18px 60px}
+h1{font-size:1.7rem;line-height:1.2;margin:.2em 0 .2em}
+.lead{color:var(--c-text-soft);margin:.2em 0 1.2em;max-width:62ch}
+.card{background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--radius);box-shadow:var(--shadow-md);padding:20px;margin-bottom:18px}
+.card h2{font-size:1.05rem;margin:0 0 12px}
+.velden{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+.velden .heel{grid-column:1/-1}
+.field label,.field .lbl{display:block;font-weight:600;font-size:.88rem;margin-bottom:5px}
+.field .hint{font-weight:400;color:var(--c-text-mute);font-size:.78rem}
+input[type=number],input[type=time],select{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--c-border);border-radius:var(--radius-sm);font-family:inherit;font-size:.95rem;background:var(--c-surface);color:var(--c-text)}
+select:disabled{opacity:.55}
+.pct{position:relative}
+.pct input{padding-right:34px;font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums}
+.pct span{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--c-text-mute);font-weight:700;pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:8px 13px;border:1px solid var(--c-border);border-radius:999px;background:var(--c-surface);color:var(--c-text-soft);font-family:inherit;font-size:.86rem;cursor:pointer}
+.chips button.on{background:var(--c-brand-fill,#1D2B53);border-color:var(--c-brand-fill,#1D2B53);color:#fff;font-weight:600}
+.wanneer{display:grid;grid-template-columns:1fr 118px;gap:8px;align-items:start}
+.antwoord{font-size:1.3rem;line-height:1.35;font-weight:800;margin:0 0 4px}
+.antwoord .t{color:var(--c-cheap-link)}
+.onder{color:var(--c-text-soft);font-size:.95rem;margin:0 0 16px}
+.melding.let{background:var(--c-pricey-bg);color:var(--c-pricey-text);border-color:var(--c-pricey-border)}
+.melding{background:var(--c-surface-alt);color:var(--c-text-soft);border:1px solid var(--c-border);border-radius:var(--radius-sm);padding:9px 13px;font-size:.9rem;margin:0 0 16px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.kpi{background:var(--c-surface-alt);border-radius:var(--radius-sm);padding:11px 12px}
+.kpi b{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums}
+.kpi span{font-size:.8rem;color:var(--c-text-mute)}
+.kpi.winst{background:var(--c-cheap-bg);color:var(--c-cheap-text)}
+.kpi.winst span{color:inherit}
+.grafiek{position:relative}
+.grafiek svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;color:var(--c-text-mute);margin-top:6px}
+.legenda i{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tip{position:absolute;pointer-events:none;background:var(--c-brand-fill,#1D2B53);color:#fff;font-size:.8rem;padding:5px 9px;border-radius:7px;white-space:nowrap;transform:translate(-50%,-115%);display:none}
+.verg{display:grid;gap:8px}
+.verg-rij{display:grid;grid-template-columns:180px 1fr 72px;align-items:center;gap:10px;font-size:.9rem}
+.verg-balk{height:13px;border-radius:7px;background:var(--c-border)}
+.verg-balk.best{background:var(--c-cheap-fill)}
+.verg-rij b{text-align:right;font-variant-numeric:tabular-nums}
+.kleine{font-size:.85rem;line-height:1.55;color:var(--c-text-mute)}
+.kleine p{margin:.4em 0}
+.uitleg h2{font-size:1.15rem;margin:1.4em 0 .4em}
+.uitleg p{margin:.5em 0;line-height:1.6}
+.lev{display:inline-block;width:auto;min-height:34px;padding:4px 8px;font-size:.85rem}
+@media(max-width:600px){
+  .velden{grid-template-columns:1fr 1fr}
+  .velden .merk,.velden .model,.velden .breed{grid-column:1/-1}
+  .wanneer{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpis .winst{grid-column:1/-1}
+  .verg-rij{grid-template-columns:112px 1fr 64px}
+  h1{font-size:1.45rem}
+}
+@media(prefers-reduced-motion:no-preference){.verg-balk{transition:width .3s ease}}
+</style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/favicon.svg" width="28" height="28" alt="" aria-hidden="true" class="brand-mark">
+        <span class="brand-name">stroomvoorspeller<span class="brand-tld">.nl</span></span>
+      </a>
+      <nav class="primary-nav" aria-label="hoofdmenu">
+        <a href="/">Prijzen</a>
+        <a href="/morgen">Morgen</a>
+        <a href="/aanbieders">Aanbieders</a>
+        <a href="/kennisbank/">Kennisbank</a>
+        <a href="/auto-laden" aria-current="page">Auto laden</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+<div class="wrap">
+  <h1>Wanneer laad ik mijn auto het goedkoopst?</h1>
+  <p class="lead">Vul in hoe vol je accu is en wanneer je weg moet. Je ziet meteen wanneer je met een dynamisch contract het goedkoopst laadt, en wat dat scheelt.</p>
+
+  <form class="card" id="form" onsubmit="return false" aria-label="Jouw auto">
+    <div class="velden">
+      <div class="field merk">
+        <label for="merk">Merk</label>
+        <select id="merk"></select>
+      </div>
+      <div class="field model">
+        <label for="model">Model</label>
+        <select id="model"></select>
+      </div>
+      <div class="field heel" id="eigenVeld" hidden>
+        <label for="accu">Accu in kWh <span class="hint">(bruikbare capaciteit, staat in je handleiding)</span></label>
+        <input id="accu" type="number" min="10" max="150" step="1" value="60" inputmode="decimal">
+      </div>
+
+      <div class="field">
+        <label for="nu">Lading nu</label>
+        <div class="pct"><input id="nu" type="number" min="0" max="100" step="1" value="30" inputmode="numeric"><span>%</span></div>
+      </div>
+      <div class="field">
+        <label for="doel">Laden tot</label>
+        <div class="pct"><input id="doel" type="number" min="1" max="100" step="1" value="80" inputmode="numeric"><span>%</span></div>
+      </div>
+
+      <div class="field heel">
+        <span class="lbl" id="dagLbl">Ik heb de auto nodig op</span>
+        <div class="wanneer">
+          <div class="chips" role="group" aria-labelledby="dagLbl" id="dag"></div>
+          <input id="tijd" type="time" value="07:30" step="900" aria-label="Tijd">
+        </div>
+      </div>
+
+      <div class="field breed">
+        <span class="lbl" id="paalLbl">Laadpaal thuis</span>
+        <div class="chips" role="group" aria-labelledby="paalLbl" id="paal">
+          <button type="button" data-v="3.7">3,7 kW</button>
+          <button type="button" data-v="7.4">7,4 kW</button>
+          <button type="button" data-v="11" class="on" aria-pressed="true">11 kW</button>
+        </div>
+      </div>
+      <div class="field breed">
+        <span class="lbl" id="modusLbl">Hoe stel je het laden in?</span>
+        <div class="chips" role="group" aria-labelledby="modusLbl" id="modus">
+          <button type="button" data-m="blok" class="on" aria-pressed="true">Timer in auto of app</button>
+          <button type="button" data-m="los">Slimme laadpaal</button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <section class="card" aria-live="polite" aria-label="Uitkomst">
+    <p class="antwoord" id="antwoord">Prijzen laden…</p>
+    <p class="onder" id="onder"></p>
+    <p class="melding" id="melding" hidden></p>
+
+    <div class="kpis">
+      <div class="kpi winst"><b id="kWinst">–</b><span>goedkoper dan meteen laden</span></div>
+      <div class="kpi"><b id="kKost">–</b><span>wat deze lading kost</span></div>
+      <div class="kpi"><b id="kKwh">–</b><span>uit het net, met laadverlies</span></div>
+    </div>
+
+    <div class="grafiek">
+      <svg id="grafiek" viewBox="0 0 720 260" role="img" aria-label="Stroomprijs per kwartier tot je vertrek, met de laadmomenten in groen"></svg>
+      <div class="tip" id="tip"></div>
+    </div>
+    <div class="legenda">
+      <span><i style="background:var(--c-cheap-fill)"></i>Hier laad je</span>
+      <span><i style="background:var(--c-border-strong)"></i>Prijs bekend</span>
+      <span><i style="background:repeating-linear-gradient(45deg,var(--c-border) 0 3px,var(--c-border-strong) 3px 5px)"></i>Voorspelling</span>
+      <span><i style="background:var(--c-accent);height:3px;vertical-align:3px"></i>Accu</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Wat kost dezelfde lading op een ander moment?</h2>
+    <div class="verg" id="verg"></div>
+  </section>
+
+  <section class="kleine">
+    <p>Prijzen per kWh met energiebelasting, btw en de opslag van
+      <select id="leverancier" class="lev" aria-label="Leverancier" data-geen-tel></select>.
+      We rekenen met 10% laadverlies en met het laagste vermogen van je auto en je laadpaal. Na morgen 24:00 zijn de prijzen nog niet bekend; daar gebruiken we <a href="/over/voorspelling">onze voorspelling</a>, en die kan er een paar cent naast zitten.</p>
+    <p>De accu per model is de bruikbare capaciteit volgens de <a href="https://ev-database.org/nl/" rel="noopener">EV Database</a>. Staat jouw versie er niet tussen, kies dan "zelf invullen".</p>
+    <p id="bron"></p>
+  </section>
+
+  <section class="uitleg">
+    <h2>Waarom 's nachts niet altijd het goedkoopst is</h2>
+    <p>Met een dynamisch contract betaal je per uur de prijs van de stroombeurs (sinds oktober 2025 zelfs per kwartier). 's Nachts is stroom vaak goedkoop omdat bijna niemand hem gebruikt. Maar op een zonnige dag zakt de prijs rond het middaguur soms nog verder, tot onder nul. Wie overdag thuis laadt, is dan goedkoper uit.</p>
+    <p>Het duurste moment is bijna altijd tussen 17:00 en 20:00. Dan komt iedereen thuis, gaat het fornuis aan en is de zon weg. Zet je je auto na het werk aan de lader zonder timer, dan laad je precies in dat dure blok. Het verschil met een goed gekozen moment is op een volle accu al snel een paar euro.</p>
+    <p>Meer weten? Lees <a href="/kennisbank/kosten-elektrische-auto-laden">wat laden thuis kost</a>, of hoe je <a href="/kennisbank/elektrische-auto-laden-zonneoverschot">met je zonnepanelen laadt</a>. Met een laadpaal kun je ook <a href="/ere-vergelijken">ERE-certificaten</a> verdienen. Gebruik je Home Assistant? Dezelfde planning zit in <a href="/home-assistant">onze koppeling</a>.</p>
+  </section>
+</div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <p class="footer-brand"><strong>stroomvoorspeller.nl</strong></p>
+        <p class="footer-tag">Onafhankelijk, eenvoudig, eerlijk over wat we wel en niet weten.</p>
+        <p class="footer-meta">Dagelijkse updates: <a href="https://x.com/stroomtarief" rel="noopener noreferrer">@stroomtarief op X &#8599;</a></p>
+        <p class="footer-meta">
+          <a href="/privacy">Privacy</a> &#183;
+          <a href="/cookies">Cookies</a> &#183;
+          <a href="/disclaimer">Disclaimer</a> &#183;
+          <a href="/over/voorspelling">Over de voorspelling</a> &#183;
+          <a href="/aanbieders">Aanbieders</a>
+        </p>
+      </div>
+      <div>
+        <p class="footer-meta-small">Project van &#233;&#233;n persoon met een zwak voor tech, smart home en AI.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "b0c666a71b274ee7b092122def7755e8"}'></script>
+  <script src="/nav.js" defer></script>
+  <script src="/tel.js" data-tool="autoladen" defer></script>
+  <script src="/auto-laden.js" defer></script>
+</body>
+</html>

@@ -423,7 +423,20 @@
       const best = moments[0];
       const bestCt = fmtNum(priceCents(best.avg, "inclusive"), 1);
       tipEl.innerHTML = `<strong>Beste moment morgen: ${fmtTime(best.startIso)}–${endTime(best.endIso)}</strong>
-        &nbsp;(${bestCt} ct/kWh)&nbsp;— het gunstigste moment voor wasmachine, droger, EV-laden of warmtepomp.`;
+        &nbsp;(${bestCt} ct/kWh)&nbsp;— het gunstigste moment voor wasmachine, droger, EV-laden of warmtepomp. <a href="/auto-laden" data-tip="morgen-autoladen">Plan het laden van je auto →</a>`;
+      if (!tipEl.dataset.telt) {
+        // GoatCounter: één keer per paginabezoek, zonder cookies of invoer
+        tipEl.dataset.telt = "1";
+        tipEl.addEventListener("click", function (e) {
+          var a = e.target.closest && e.target.closest("a[data-tip]");
+          if (!a || tipEl.dataset.geteld) return;
+          tipEl.dataset.geteld = "1";
+          try {
+            fetch("/api/klik", { method: "POST", keepalive: true,
+              body: JSON.stringify({ e: "tip-" + a.dataset.tip, t: "Tip op /morgen: " + a.dataset.tip }) }).catch(function () {});
+          } catch (err) {}
+        });
+      }
     }
   }
 
