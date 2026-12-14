@@ -28,6 +28,8 @@
     ["Kia", "Niro EV", 64.8, 11],
     ["Mercedes-Benz", "EQA 250+", 70.5, 11],
     ["MG", "MG4 (64 kWh)", 61.7, 6.6],
+    ["Nissan", "Ariya 63", 63, 7.4],          // 22 kW optioneel (MY22-25)
+    ["Nissan", "Ariya 87", 87, 7.4],          // 22 kW optioneel, alleen op 3-fase
     ["Peugeot", "e-208 (50 kWh)", 46.3, 11],
     ["Peugeot", "e-2008 (54 kWh)", 50.8, 11],
     ["Polestar", "2 Long Range", 79, 11],
