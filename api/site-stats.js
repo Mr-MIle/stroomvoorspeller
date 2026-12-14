@@ -138,27 +138,49 @@ async function cloudflare(n) {
 }
 
 // Alle events in een periode: { naam: aantal }. GoatCounter geeft maximaal 100
-// paden per keer; de rest volgt via exclude_paths.
-async function goatPeriode(token, van, tot) {
+// paden per keer; de rest volgt via exclude_paths. De API-spec zegt niet hoe
+// die lijst in de URL moet (komma's of herhaalde sleutel); we proberen beide.
+// Geeft een volgend blok toch een fout, dan stoppen we met wat er al is en
+// melden we dat de lijst onvolledig is (info).
+const tijd = (d) => d.toISOString().replace(/\.\d{3}Z$/, 'Z'); // op het hele uur, zoals de API vraagt
+
+async function gcGet(token, q) {
+  const r = await fetch(`${GC_BASIS}/stats/hits?${q}`, {
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+  });
+  if (r.ok) return { ok: true, data: await r.json() };
+  return { ok: false, status: r.status, tekst: (await r.text().catch(() => '')).slice(0, 200) };
+}
+
+async function goatPeriode(token, van, tot, info) {
   const uit = {};
   const gezien = [];
-  for (let ronde = 0; ronde < 5; ronde++) {
-    const q = new URLSearchParams({ start: iso(van), end: iso(plusDagen(tot, -1)), limit: '100' });
-    if (gezien.length) q.set('exclude_paths', gezien.join(','));
-    const r = await fetch(`${GC_BASIS}/stats/hits?${q}`, {
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    });
-    if (!r.ok) {
-      const tekst = (await r.text().catch(() => '')).slice(0, 200);
-      throw new Error(`GoatCounter gaf ${r.status} ${tekst}`.trim());
+  for (let ronde = 0; ronde < 6; ronde++) {
+    const basis = { start: tijd(van), end: tijd(tot), limit: '100' };
+    let r;
+    if (!gezien.length) {
+      r = await gcGet(token, new URLSearchParams(basis));
+    } else {
+      const komma = new URLSearchParams({ ...basis, exclude_paths: gezien.join(',') });
+      r = await gcGet(token, komma);
+      if (!r.ok) {
+        const herhaald = new URLSearchParams(basis);
+        gezien.forEach((id) => herhaald.append('exclude_paths', String(id)));
+        r = await gcGet(token, herhaald);
+      }
     }
-    const data = await r.json();
+    if (!r.ok) {
+      if (ronde === 0) throw new Error(`GoatCounter gaf ${r.status} ${r.tekst}`.trim());
+      info.push(`${tijd(van).slice(0, 10)}: na ${gezien.length} events gestopt (GoatCounter gaf ${r.status} op het volgende blok)`);
+      break;
+    }
+    const data = r.data;
     for (const h of data.hits || []) {
       if (h.path_id != null) gezien.push(h.path_id);
       const naam = String(h.path || '').replace(/^\//, '');
       uit[naam] = (uit[naam] || 0) + (Number(h.count != null ? h.count : h.count_unique) || 0);
     }
-    if (!data.more) break;
+    if (!data.more || !(data.hits || []).length) break;
   }
   return uit;
 }
@@ -167,12 +189,13 @@ async function goatcounter(n) {
   const token = process.env.GOATCOUNTER_READ_TOKEN;
   if (!token) throw new Error('GOATCOUNTER_READ_TOKEN ontbreekt in Vercel');
   const { morgen, start, vorigStart } = periodes(n);
-  const [huidig, vorig] = await Promise.all([
-    goatPeriode(token, start, morgen),
-    goatPeriode(token, vorigStart, start),
-  ]);
+  // Na elkaar, niet tegelijk: GoatCounter staat 4 verzoeken per seconde toe.
+  const info = [];
+  const huidig = await goatPeriode(token, start, morgen, info);
+  const vorig = await goatPeriode(token, vorigStart, start, info);
   const namen = [...new Set([...Object.keys(huidig), ...Object.keys(vorig)])];
   return {
+    info,
     events: namen
       .map((naam) => ({ naam, aantal: huidig[naam] || 0, vorig: vorig[naam] || 0 }))
       .sort((a, b) => b.aantal - a.aantal || a.naam.localeCompare(b.naam)),
