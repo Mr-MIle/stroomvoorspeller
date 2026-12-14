@@ -87,6 +87,15 @@
       var cls = p > 0 ? "plus" : p < 0 ? "min" : "";
       return '<span class="' + cls + '">' + (p > 0 ? "+" : "") + p + "%</span> t.o.v. vorige " + periode + " dagen";
     }
+    // Regel "gisteren: X (+5%)" onder een tegel. toen == null: geen vergelijking mogelijk.
+    function tovGisteren(nu, toen, label) {
+      if (toen == null) return "";
+      var p = toen ? Math.round(((nu - toen) / toen) * 100) : null;
+      var cls = p > 0 ? "plus" : p < 0 ? "min" : "";
+      return '<div class="v">' + esc(label || "Gisteren") + ": " + g(toen) +
+        (p == null ? "" : ' <span class="' + cls + '">(' + (p > 0 ? "+" : "") + p + "%)</span>") + "</div>";
+    }
+    var dagIso = function (terug) { return new Date(Date.now() - terug * 86400000).toISOString().slice(0, 10); };
     function som(lijst, veld) { return lijst.reduce(function (a, r) { return a + (r[veld] || 0); }, 0); }
     function fout(bron, tekst) { return '<div class="st-fout"><strong>' + esc(bron) + ":</strong> " + esc(tekst) + "</div>"; }
 
@@ -194,21 +203,34 @@
       // Tegels
       h += '<div class="st-tegels">';
       if (cfd) {
-        var pd = cfd.per_dag, vandaag = pd[pd.length - 1] || {}, gisteren = pd[pd.length - 2] || {};
-        var b = som(pd, "bezoeken"), bv = som(cfd.per_dag_vorig, "bezoeken");
-        var w = som(pd, "weergaven"), wv = som(cfd.per_dag_vorig, "weergaven");
-        h += tegel("Bezoeken vandaag", g(vandaag.bezoeken), "tot nu toe, " + g(vandaag.weergaven) + " weergaven");
-        h += tegel("Bezoeken gisteren", g(gisteren.bezoeken), g(gisteren.weergaven) + " weergaven");
-        h += tegel("Bezoeken, " + periode + " dagen", g(b), verschil(b, bv));
-        h += tegel("Paginaweergaven, " + periode + " dagen", g(w), verschil(w, wv));
+        var pd = cfd.per_dag, vandaag = pd[pd.length - 1] || {}, gisteren = pd[pd.length - 2] || {}, eergisteren = pd[pd.length - 3];
+        var pv = cfd.per_dag_vorig, afgevallen = pv[pv.length - 1] || {};
+        var b = som(pd, "bezoeken"), bv = som(pv, "bezoeken");
+        var w = som(pd, "weergaven"), wv = som(pv, "weergaven");
+        // Dezelfde periode, één dag eerder: zonder vandaag, met de dag die er nu net af valt.
+        var bGist = b - (vandaag.bezoeken || 0) + (afgevallen.bezoeken || 0);
+        var wGist = w - (vandaag.weergaven || 0) + (afgevallen.weergaven || 0);
+        var gtn = cfd.gisteren_tot_nu;
+        h += tegel("Bezoeken vandaag", g(vandaag.bezoeken), "tot nu toe, " + g(vandaag.weergaven) + " weergaven",
+          gtn ? tovGisteren(vandaag.bezoeken, gtn.bezoeken, "Gisteren om deze tijd") : "");
+        h += tegel("Bezoeken gisteren", g(gisteren.bezoeken), g(gisteren.weergaven) + " weergaven",
+          eergisteren ? tovGisteren(gisteren.bezoeken, eergisteren.bezoeken, "Eergisteren") : "");
+        h += tegel("Bezoeken, " + periode + " dagen", g(b), verschil(b, bv), tovGisteren(b, bGist, "Stand gisteren"));
+        h += tegel("Paginaweergaven, " + periode + " dagen", g(w), verschil(w, wv), tovGisteren(w, wGist, "Stand gisteren"));
       }
       if (gc.ok) {
         var tu = 0, tv = 0;
         d.tools.forEach(function (t) { var e = evMap[t.event]; if (e) { tu += e.aantal; tv += e.vorig; } });
-        h += tegel("Rekentools gebruikt, " + periode + " dagen", g(tu), verschil(tu, tv));
+        // Stand gisteren uit de dagcijfers van GoatCounter (als die er zijn).
+        var pdg = gc.data.per_dag || {}, heeftDagen = false, opDag = function (dag) {
+          return d.tools.reduce(function (a, t) { var x = pdg[t.event]; if (x) heeftDagen = true; return a + ((x && x[dag]) || 0); }, 0);
+        };
+        var tuGist = tu - opDag(dagIso(0)) + opDag(dagIso(periode));
+        h += tegel("Rekentools gebruikt, " + periode + " dagen", g(tu), verschil(tu, tv), heeftDagen ? tovGisteren(tu, tuGist, "Stand gisteren") : "");
       }
       if (ha.ok && ha.data.gemiddeld_7_dagen.ha_totaal != null) {
-        h += tegel("Home Assistant-installaties", g(ha.data.gemiddeld_7_dagen.ha_totaal), "gemiddeld per dag, laatste 7 dagen");
+        h += tegel("Home Assistant-installaties", g(ha.data.gemiddeld_7_dagen.ha_totaal), "gemiddeld per dag, laatste 7 dagen",
+          ha.data.ha_totaal_gemiddeld_gisteren != null ? tovGisteren(ha.data.gemiddeld_7_dagen.ha_totaal, ha.data.ha_totaal_gemiddeld_gisteren, "Stand gisteren") : "");
       }
       h += "</div>";
 
@@ -236,23 +258,7 @@
       }
 
       h += '<div class="st-raster" style="margin-top:16px">';
-      // Overige kliks
-      if (gc.ok) {
-        var toolEvents = d.tools.map(function (t) { return t.event; });
-        var overig = ev.filter(function (e) { return toolEvents.indexOf(e.naam) < 0; });
-        h += '<section class="st-blok"><h2>Kliks en stappen</h2><p class="uitleg">tip-* = doorklik op een tip, bp-* = stap in het bespaarplan, ' +
-          'interesse-* = bijvoorbeeld pushmelding aangezet, rekentool-*-… = losse keuzes binnen een tool.</p>';
-        h += tabel([{ t: "Event", pad: 1 }, { t: "Aantal", n: 1 }, { t: "Vorige", n: 1 }],
-          overig.filter(function (e) { return e.aantal || e.vorig; }).map(function (e) { return [esc(e.naam), g(e.aantal), g(e.vorig)]; }));
-        h += "</section>";
-      }
       if (cfd) {
-        var uit = cfd.paginas.filter(function (p) { return p.pad.indexOf("/uit/") === 0; });
-        h += '<section class="st-blok"><h2>Uitgaande links (/uit/)</h2><p class="uitleg">Weergaven van de doorstuurpagina = aantal kliks op de verwijslink.</p>' +
-          tabel([{ t: "Link", pad: 1 }, { t: "Kliks", n: 1 }], uit.map(function (p) { return [esc(p.pad), g(p.weergaven)]; })) + "</section>";
-
-        h += '<section class="st-blok"><h2>Verwijzers</h2><p class="uitleg">Waar bezoekers vandaan komen.</p>' +
-          tabel([{ t: "Bron", pad: 1 }, { t: "Bezoeken", n: 1 }], cfd.verwijzers.slice(0, 15).map(function (r) { return [esc(r.naam), g(r.bezoeken)]; })) + "</section>";
         h += '<section class="st-blok"><h2>Apparaten</h2>' +
           tabel([{ t: "Type" }, { t: "Bezoeken", n: 1 }, { t: "Aandeel", n: 1 }], (function () {
             var tot = som(cfd.apparaten, "bezoeken") || 1;
@@ -266,6 +272,22 @@
         h += '<section class="st-blok"><h2>Home Assistant en feeds</h2><p class="uitleg">Geschatte unieke gebruikers per dag, gemiddeld over de laatste 7 volle dagen.</p>' +
           tabel([{ t: "Route" }, { t: "Per dag", n: 1 }], Object.keys(namen).filter(function (k) { return gm[k] != null; })
             .map(function (k) { return [esc(namen[k]), nf.format(gm[k])]; })) + "</section>";
+      }
+      if (gc.ok) {
+        var toolEvents = d.tools.map(function (t) { return t.event; });
+        var overig = ev.filter(function (e) { return toolEvents.indexOf(e.naam) < 0; });
+        h += '<section class="st-blok"><h2>Kliks en stappen</h2><p class="uitleg">tip-* = doorklik op een tip, bp-* = stap in het bespaarplan, ' +
+          'interesse-* = bijvoorbeeld pushmelding aangezet, rekentool-*-… = losse keuzes binnen een tool.</p>';
+        h += tabel([{ t: "Event", pad: 1 }, { t: "Aantal", n: 1 }, { t: "Vorige", n: 1 }],
+          overig.filter(function (e) { return e.aantal || e.vorig; }).map(function (e) { return [esc(e.naam), g(e.aantal), g(e.vorig)]; }));
+        h += "</section>";
+      }
+      if (cfd) {
+        var uit = cfd.paginas.filter(function (p) { return p.pad.indexOf("/uit/") === 0; });
+        h += '<section class="st-blok"><h2>Uitgaande links (/uit/)</h2><p class="uitleg">Weergaven van de doorstuurpagina = aantal kliks op de verwijslink.</p>' +
+          tabel([{ t: "Link", pad: 1 }, { t: "Kliks", n: 1 }], uit.map(function (p) { return [esc(p.pad), g(p.weergaven)]; })) + "</section>";
+        h += '<section class="st-blok"><h2>Verwijzers</h2><p class="uitleg">Waar bezoekers vandaan komen.</p>' +
+          tabel([{ t: "Bron", pad: 1 }, { t: "Bezoeken", n: 1 }], cfd.verwijzers.slice(0, 15).map(function (r) { return [esc(r.naam), g(r.bezoeken)]; })) + "</section>";
       }
       h += "</div>";
 
@@ -287,8 +309,8 @@
       });
     }
 
-    function tegel(l, w, v) {
-      return '<div class="st-tegel"><div class="l">' + esc(l) + '</div><div class="w">' + w + '</div><div class="v">' + v + "</div></div>";
+    function tegel(l, w, v, gist) {
+      return '<div class="st-tegel"><div class="l">' + esc(l) + '</div><div class="w">' + w + '</div><div class="v">' + v + "</div>" + (gist || "") + "</div>";
     }
 
     laad();
