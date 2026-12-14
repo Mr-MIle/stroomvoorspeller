@@ -35,13 +35,17 @@ export const TOOLS = [
 
 const CF_QUERY = `
 query ($account: string!, $vorig: AccountRumPageloadEventsAdaptiveGroupsFilter_InputObject,
-       $huidig: AccountRumPageloadEventsAdaptiveGroupsFilter_InputObject) {
+       $huidig: AccountRumPageloadEventsAdaptiveGroupsFilter_InputObject,
+       $gisterNu: AccountRumPageloadEventsAdaptiveGroupsFilter_InputObject) {
   viewer {
     accounts(filter: {accountTag: $account}) {
       vorig: rumPageloadEventsAdaptiveGroups(limit: 100, filter: $vorig) {
         count sum { visits } dimensions { date }
       }
       huidig: rumPageloadEventsAdaptiveGroups(limit: 100, filter: $huidig) {
+        count sum { visits } dimensions { date }
+      }
+      gisterNu: rumPageloadEventsAdaptiveGroups(limit: 5, filter: $gisterNu) {
         count sum { visits } dimensions { date }
       }
       paginas: rumPageloadEventsAdaptiveGroups(limit: 1000, filter: $huidig, orderBy: [count_DESC]) {
@@ -96,7 +100,13 @@ async function cloudflare(n) {
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       query: CF_QUERY,
-      variables: { account, vorig: filter(vorigStart, start), huidig: filter(start, morgen) },
+      variables: {
+        account,
+        vorig: filter(vorigStart, start),
+        huidig: filter(start, morgen),
+        // Gisteren tot hetzelfde tijdstip als nu: eerlijke vergelijking voor "vandaag tot nu toe".
+        gisterNu: filter(plusDagen(morgen, -2), new Date(Date.now() - 86400000)),
+      },
     }),
   });
   if (!r.ok) throw new Error(`Cloudflare gaf ${r.status}`);
@@ -131,6 +141,10 @@ async function cloudflare(n) {
   return {
     per_dag: perDag(acc.huidig, dagenReeks(start, morgen)),
     per_dag_vorig: perDag(acc.vorig, dagenReeks(vorigStart, start)),
+    gisteren_tot_nu: (acc.gisterNu || []).reduce((a, g) => ({
+      weergaven: a.weergaven + (Number(g.count) || 0),
+      bezoeken: a.bezoeken + (Number(g.sum && g.sum.visits) || 0),
+    }), { weergaven: 0, bezoeken: 0 }),
     paginas: Object.values(paginas).sort((a, b) => b.weergaven - a.weergaven),
     verwijzers: groep(acc.verwijzers, 'refererHost', '(direct of onbekend)'),
     apparaten: groep(acc.apparaten, 'deviceType', '(onbekend)'),
@@ -152,7 +166,7 @@ async function gcGet(token, q) {
   return { ok: false, status: r.status, tekst: (await r.text().catch(() => '')).slice(0, 200) };
 }
 
-async function goatPeriode(token, van, tot, info) {
+async function goatPeriode(token, van, tot, info, perDag) {
   const uit = {};
   const gezien = [];
   for (let ronde = 0; ronde < 6; ronde++) {
@@ -179,6 +193,12 @@ async function goatPeriode(token, van, tot, info) {
       if (h.path_id != null) gezien.push(h.path_id);
       const naam = String(h.path || '').replace(/^\//, '');
       uit[naam] = (uit[naam] || 0) + (Number(h.count != null ? h.count : h.count_unique) || 0);
+      for (const st of h.stats || []) {
+        if (!st || !st.day || !st.daily) continue;
+        const dag = String(st.day).slice(0, 10);
+        perDag[naam] = perDag[naam] || {};
+        perDag[naam][dag] = (perDag[naam][dag] || 0) + Number(st.daily);
+      }
     }
     if (!data.more || !(data.hits || []).length) break;
   }
@@ -191,11 +211,14 @@ async function goatcounter(n) {
   const { morgen, start, vorigStart } = periodes(n);
   // Na elkaar, niet tegelijk: GoatCounter staat 4 verzoeken per seconde toe.
   const info = [];
-  const huidig = await goatPeriode(token, start, morgen, info);
-  const vorig = await goatPeriode(token, vorigStart, start, info);
+  const perDag = {};
+  const huidig = await goatPeriode(token, start, morgen, info, perDag);
+  const vorig = await goatPeriode(token, vorigStart, start, info, perDag);
   const namen = [...new Set([...Object.keys(huidig), ...Object.keys(vorig)])];
   return {
     info,
+    // Per event per dag (alleen als GoatCounter dagcijfers meegeeft), voor de vergelijking met gisteren.
+    per_dag: perDag,
     events: namen
       .map((naam) => ({ naam, aantal: huidig[naam] || 0, vorig: vorig[naam] || 0 }))
       .sort((a, b) => b.aantal - a.aantal || a.naam.localeCompare(b.naam)),
@@ -204,12 +227,15 @@ async function goatcounter(n) {
 
 async function homeAssistant(req, token) {
   const host = req.headers['x-forwarded-host'] || req.headers.host;
-  const r = await fetch(`https://${host}/api/ha-stats?overzicht=1&dagen=8`, {
+  const r = await fetch(`https://${host}/api/ha-stats?overzicht=1&dagen=9`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!r.ok) throw new Error(`/api/ha-stats gaf ${r.status}`);
   const d = await r.json();
-  return { gemiddeld_7_dagen: d.gemiddeld_7_dagen || {}, vandaag: (d.dagen || [])[0] || null };
+  // Zelfde gemiddelde, één dag eerder (dag 2 t/m 8 terug): voor de vergelijking met gisteren.
+  const eerder = (d.dagen || []).slice(2, 9);
+  const gem = eerder.length ? Math.round((eerder.reduce((a, r) => a + (r.ha_totaal || 0), 0) / eerder.length) * 10) / 10 : null;
+  return { gemiddeld_7_dagen: d.gemiddeld_7_dagen || {}, ha_totaal_gemiddeld_gisteren: gem, vandaag: (d.dagen || [])[0] || null };
 }
 
 const veilig = (p) => p.then((data) => ({ ok: true, data }), (e) => ({ ok: false, fout: String(e.message || e) }));
