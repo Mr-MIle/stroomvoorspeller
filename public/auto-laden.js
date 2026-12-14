@@ -9,8 +9,8 @@
  * Consumentenprijs = (EPEX + opslag + energiebelasting van dat jaar) x btw.
  *
  * Accu = bruikbare capaciteit, AC = max. laadvermogen van de boordlader,
- * beide uit ev-database.org (nagekeken 14 dec 2026). Waar staat "nalopen" is
- * de waarde nog niet op de site bevestigd (rate limit).
+ * beide uit ev-database.org (nagekeken 14 dec 2026; VW ID.3/ID.4 en Volvo
+ * EX30/EX40 via zoekresultaten van ev-database.org, Fleet News, CarExpert en EVKX).
  */
 (function () {
   "use strict";
@@ -41,10 +41,10 @@
     ["Tesla", "Model Y Long Range", 75, 11],
     ["Tesla", "Model Y Premium", 79, 11],
     ["Toyota", "bZ4X (2026)", 71, 11],
-    ["Volkswagen", "ID.3 Pro (59 kWh)", 59, 11],   // nalopen
-    ["Volkswagen", "ID.4 Pro (77 kWh)", 77, 11],   // nalopen
-    ["Volvo", "EX30 Extended Range", 64, 11],      // nalopen
-    ["Volvo", "EX40 / XC40 Recharge", 79, 11]      // nalopen
+    ["Volkswagen", "ID.3 Pro (59 kWh)", 59, 11],
+    ["Volkswagen", "ID.4 Pro (77 kWh)", 77, 11],
+    ["Volvo", "EX30 Extended Range", 64, 11],
+    ["Volvo", "EX40 / XC40 Extended Range", 79, 11]
   ];
   var VERLIES = 0.90;
   var TZ = "Europe/Amsterdam";
