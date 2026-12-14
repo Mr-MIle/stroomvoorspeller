@@ -28,8 +28,11 @@
     ["Kia", "Niro EV", 64.8, 11],
     ["Mercedes-Benz", "EQA 250+", 70.5, 11],
     ["MG", "MG4 (64 kWh)", 61.7, 6.6],
-    ["Nissan", "Ariya 63", 63, 7.4],          // 22 kW optioneel (MY22-25)
-    ["Nissan", "Ariya 87", 87, 7.4],          // 22 kW optioneel, alleen op 3-fase
+    // Ariya: 7,4 kW 1-fase standaard, in NL vaak met 3-fase-lader (22 kW optie,
+    // MY26 11 kW). Op een 3-fase-laadpaal laadt hij ~10,4-11 kW (praktijk Emile).
+    // Wie alleen 1-fase heeft, kiest de laadpaal van 7,4 kW.
+    ["Nissan", "Ariya 63", 63, 11],
+    ["Nissan", "Ariya 87", 87, 11],
     ["Peugeot", "e-208 (50 kWh)", 46.3, 11],
     ["Peugeot", "e-2008 (54 kWh)", 50.8, 11],
     ["Polestar", "2 Long Range", 79, 11],
