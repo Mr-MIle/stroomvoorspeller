@@ -111,6 +111,7 @@ def main():
         "## Vergelijken en rekenen",
         "",
         f"- [Dynamische energieaanbieders vergeleken]({BASIS}/aanbieders): jaarkosten, opslag en vaste kosten per leverancier.",
+        f"- [Auto laden: beste moment]({BASIS}/auto-laden): vul je auto, accupercentage en vertrektijd in en zie wanneer je het goedkoopst laadt, op de echte uur- en kwartierprijzen.",
         f"- [Einde salderen berekenen]({BASIS}/salderen-berekenen): wat het einde van de salderingsregeling per 1 januari 2027 jou per jaar kost, op echte uurprijzen.",
         f"- [Thuisbatterij berekenen]({BASIS}/batterij-berekenen): opbrengst en terugverdientijd op echte uurprijzen.",
         f"- [Opbrengst van een echte thuisbatterij]({BASIS}/batterij): dag voor dag, uit een eigen installatie.",
