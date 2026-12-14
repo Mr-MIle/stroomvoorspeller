@@ -1,0 +1,220 @@
+// Websitestatistieken voor de privépagina /beheer/statistieken.
+//
+// GET /api/site-stats?periode=30     (periode = 7 of 30 dagen)
+// Header: Authorization: Bearer <HA_STATS_TOKEN>  (of ?token=..., zoals /api/ha-stats)
+//
+// Haalt live op, bij elke aanvraag, uit drie bronnen. Faalt één bron, dan
+// komen de andere gewoon mee en staat bij die bron een foutmelding.
+//
+// 1. Cloudflare Web Analytics (GraphQL): bezoeken en paginaweergaven per dag
+//    over twee periodes (huidig + vorige, voor de vergelijking), en voor de
+//    huidige periode de verdeling per pagina, verwijzer en apparaat.
+//    Nodig in Vercel: CF_API_TOKEN (Account Analytics: Read), CF_ACCOUNT_ID,
+//    CF_SITE_TAG. Dezelfde waarden als de GitHub-secrets van teller-aanbieders.
+// 2. GoatCounter: de events uit /api/klik (rekentool-*, bp-*, tip-*,
+//    interesse-*), huidige en vorige periode.
+//    Nodig in Vercel: GOATCOUNTER_READ_TOKEN, een API-token met het recht
+//    "Read statistics". Het bestaande GOATCOUNTER_TOKEN mag alleen schrijven.
+// 3. /api/ha-stats?overzicht=1: de Home Assistant- en datafeed-cijfers.
+//
+// Er wordt niets opgeslagen. De repo is openbaar; daarom geen JSON-bestand
+// met bezoekcijfers in public/data, maar deze beveiligde route.
+
+const CF_ENDPOINT = 'https://api.cloudflare.com/client/v4/graphql';
+const GC_BASIS = 'https://stroomvoorspeller.goatcounter.com/api/v0';
+
+// Rekentools: event in GoatCounter → pagina waar de tool op staat.
+export const TOOLS = [
+  { naam: 'Batterij berekenen', event: 'rekentool-batterij', pad: '/batterij-berekenen' },
+  { naam: 'Dynamisch contract berekenen', event: 'rekentool-dynamisch', pad: '/dynamisch-berekenen' },
+  { naam: 'Salderen berekenen', event: 'rekentool-salderen', pad: '/salderen-berekenen' },
+  { naam: 'Auto laden', event: 'rekentool-autoladen', pad: '/auto-laden' },
+  { naam: 'ERE vergelijken', event: 'rekentool-ere', pad: '/ere-vergelijken' },
+  { naam: 'Bespaarplan', event: 'bp-start', pad: '/bespaarplan' },
+];
+
+const CF_QUERY = `
+query ($account: string!, $vorig: AccountRumPageloadEventsAdaptiveGroupsFilter_InputObject,
+       $huidig: AccountRumPageloadEventsAdaptiveGroupsFilter_InputObject) {
+  viewer {
+    accounts(filter: {accountTag: $account}) {
+      vorig: rumPageloadEventsAdaptiveGroups(limit: 100, filter: $vorig) {
+        count sum { visits } dimensions { date }
+      }
+      huidig: rumPageloadEventsAdaptiveGroups(limit: 100, filter: $huidig) {
+        count sum { visits } dimensions { date }
+      }
+      paginas: rumPageloadEventsAdaptiveGroups(limit: 1000, filter: $huidig, orderBy: [count_DESC]) {
+        count sum { visits } dimensions { requestPath }
+      }
+      verwijzers: rumPageloadEventsAdaptiveGroups(limit: 25, filter: $huidig, orderBy: [sum_visits_DESC]) {
+        count sum { visits } dimensions { refererHost }
+      }
+      apparaten: rumPageloadEventsAdaptiveGroups(limit: 10, filter: $huidig, orderBy: [sum_visits_DESC]) {
+        count sum { visits } dimensions { deviceType }
+      }
+    }
+  }
+}`;
+
+const iso = (d) => d.toISOString().slice(0, 10);
+const plusDagen = (d, n) => new Date(d.getTime() + n * 86400000);
+
+// "/batterij-berekenen.html", "/batterij-berekenen/" en "/batterij-berekenen" zijn één pagina.
+export function normaalPad(p) {
+  let x = String(p || '/').split('?')[0];
+  x = x.replace(/\.html$/, '').replace(/\/index$/, '/');
+  if (x.length > 1) x = x.replace(/\/+$/, '');
+  return x || '/';
+}
+
+function periodes(n) {
+  const morgen = plusDagen(new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z'), 1);
+  const start = plusDagen(morgen, -n); // huidige periode: laatste n dagen incl. vandaag
+  const vorigStart = plusDagen(start, -n);
+  return { morgen, start, vorigStart };
+}
+
+function dagenReeks(van, tot) {
+  const uit = [];
+  for (let d = van; d < tot; d = plusDagen(d, 1)) uit.push(iso(d));
+  return uit;
+}
+
+async function cloudflare(n) {
+  const token = process.env.CF_API_TOKEN;
+  const account = process.env.CF_ACCOUNT_ID;
+  const site = process.env.CF_SITE_TAG;
+  if (!token || !account || !site) throw new Error('CF_API_TOKEN, CF_ACCOUNT_ID of CF_SITE_TAG ontbreekt in Vercel');
+
+  const { morgen, start, vorigStart } = periodes(n);
+  const filter = (van, tot) => ({
+    AND: [{ datetime_geq: van.toISOString(), datetime_lt: tot.toISOString() }, { siteTag: site }],
+  });
+  const r = await fetch(CF_ENDPOINT, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      query: CF_QUERY,
+      variables: { account, vorig: filter(vorigStart, start), huidig: filter(start, morgen) },
+    }),
+  });
+  if (!r.ok) throw new Error(`Cloudflare gaf ${r.status}`);
+  const data = await r.json();
+  if (data.errors && data.errors.length) throw new Error('Cloudflare: ' + (data.errors[0].message || 'onbekende fout'));
+  const acc = data.data.viewer.accounts[0] || {};
+
+  const perDag = (groepen, dagen) => {
+    const m = {};
+    for (const g of groepen || []) {
+      const d = g.dimensions.date;
+      m[d] = m[d] || { weergaven: 0, bezoeken: 0 };
+      m[d].weergaven += Number(g.count) || 0;
+      m[d].bezoeken += Number(g.sum && g.sum.visits) || 0;
+    }
+    return dagen.map((dag) => ({ dag, weergaven: 0, bezoeken: 0, ...m[dag] }));
+  };
+
+  const paginas = {};
+  for (const g of acc.paginas || []) {
+    const p = normaalPad(g.dimensions.requestPath);
+    paginas[p] = paginas[p] || { pad: p, weergaven: 0, bezoeken: 0 };
+    paginas[p].weergaven += Number(g.count) || 0;
+    paginas[p].bezoeken += Number(g.sum && g.sum.visits) || 0;
+  }
+  const groep = (lijst, veld, leeg) => (lijst || []).map((g) => ({
+    naam: g.dimensions[veld] || leeg,
+    weergaven: Number(g.count) || 0,
+    bezoeken: Number(g.sum && g.sum.visits) || 0,
+  }));
+
+  return {
+    per_dag: perDag(acc.huidig, dagenReeks(start, morgen)),
+    per_dag_vorig: perDag(acc.vorig, dagenReeks(vorigStart, start)),
+    paginas: Object.values(paginas).sort((a, b) => b.weergaven - a.weergaven),
+    verwijzers: groep(acc.verwijzers, 'refererHost', '(direct of onbekend)'),
+    apparaten: groep(acc.apparaten, 'deviceType', '(onbekend)'),
+  };
+}
+
+// Alle events in een periode: { naam: aantal }. GoatCounter geeft maximaal 100
+// paden per keer; de rest volgt via exclude_paths.
+async function goatPeriode(token, van, tot) {
+  const uit = {};
+  const gezien = [];
+  for (let ronde = 0; ronde < 5; ronde++) {
+    const q = new URLSearchParams({ start: iso(van), end: iso(plusDagen(tot, -1)), limit: '100' });
+    if (gezien.length) q.set('exclude_paths', gezien.join(','));
+    const r = await fetch(`${GC_BASIS}/stats/hits?${q}`, {
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    });
+    if (!r.ok) {
+      const tekst = (await r.text().catch(() => '')).slice(0, 200);
+      throw new Error(`GoatCounter gaf ${r.status} ${tekst}`.trim());
+    }
+    const data = await r.json();
+    for (const h of data.hits || []) {
+      if (h.path_id != null) gezien.push(h.path_id);
+      const naam = String(h.path || '').replace(/^\//, '');
+      uit[naam] = (uit[naam] || 0) + (Number(h.count != null ? h.count : h.count_unique) || 0);
+    }
+    if (!data.more) break;
+  }
+  return uit;
+}
+
+async function goatcounter(n) {
+  const token = process.env.GOATCOUNTER_READ_TOKEN;
+  if (!token) throw new Error('GOATCOUNTER_READ_TOKEN ontbreekt in Vercel');
+  const { morgen, start, vorigStart } = periodes(n);
+  const [huidig, vorig] = await Promise.all([
+    goatPeriode(token, start, morgen),
+    goatPeriode(token, vorigStart, start),
+  ]);
+  const namen = [...new Set([...Object.keys(huidig), ...Object.keys(vorig)])];
+  return {
+    events: namen
+      .map((naam) => ({ naam, aantal: huidig[naam] || 0, vorig: vorig[naam] || 0 }))
+      .sort((a, b) => b.aantal - a.aantal || a.naam.localeCompare(b.naam)),
+  };
+}
+
+async function homeAssistant(req, token) {
+  const host = req.headers['x-forwarded-host'] || req.headers.host;
+  const r = await fetch(`https://${host}/api/ha-stats?overzicht=1&dagen=8`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!r.ok) throw new Error(`/api/ha-stats gaf ${r.status}`);
+  const d = await r.json();
+  return { gemiddeld_7_dagen: d.gemiddeld_7_dagen || {}, vandaag: (d.dagen || [])[0] || null };
+}
+
+const veilig = (p) => p.then((data) => ({ ok: true, data }), (e) => ({ ok: false, fout: String(e.message || e) }));
+
+export default async function handler(req, res) {
+  const url = new URL(req.url, 'http://x');
+  const token = url.searchParams.get('token') || (req.headers.authorization || '').replace(/^Bearer /, '');
+  const expected = process.env.HA_STATS_TOKEN;
+  if (!expected || token !== expected) {
+    res.status(401).json({ error: 'niet geautoriseerd' });
+    return;
+  }
+
+  const n = url.searchParams.get('periode') === '7' ? 7 : 30;
+  const [cf, gc, ha] = await Promise.all([
+    veilig(cloudflare(n)),
+    veilig(goatcounter(n)),
+    veilig(homeAssistant(req, expected)),
+  ]);
+
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Robots-Tag', 'noindex');
+  res.status(200).json({
+    periode_dagen: n,
+    gemaakt: new Date().toISOString(),
+    tools: TOOLS,
+    cloudflare: cf,
+    goatcounter: gc,
+    home_assistant: ha,
+  });
+}
