@@ -188,7 +188,7 @@
     }
 
     function toon(d) {
-      var cf = d.cloudflare, gc = d.goatcounter, ha = d.home_assistant;
+      var cf = d.cloudflare, gc = d.goatcounter, ha = d.home_assistant, pu = d.push || { ok: false, fout: "geen gegevens" };
       var cfd = cf.ok ? cf.data : null;
       var ev = gc.ok ? gc.data.events : [];
       var evMap = {}; ev.forEach(function (e) { evMap[e.naam] = e; });
@@ -202,6 +202,16 @@
 
       // Tegels
       h += '<div class="st-tegels">';
+      if (pu.ok && pu.data.abonnees != null) {
+        // per_dag gaat op Nederlandse datum, zoals /api/push en push_morgen.mjs loggen.
+        var nl = function (terug) { return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam" }).format(new Date(Date.now() - terug * 86400000)); };
+        var ppd = pu.data.per_dag || {}, pv0 = ppd[nl(0)] || {}, nieuw7 = 0, weg7 = 0;
+        for (var i = 0; i < 7; i++) { var x = ppd[nl(i)] || {}; nieuw7 += x.aan || 0; weg7 += (x.uit || 0) + (x.verlopen || 0); }
+        var abo = pu.data.abonnees;
+        var aboGist = abo - (pv0.aan || 0) + (pv0.uit || 0) + (pv0.verlopen || 0);
+        h += tegel("Pushmelding-abonnees", g(abo), "laatste 7 dagen: +" + g(nieuw7) + " aan, \u2212" + g(weg7) + " uit/verlopen",
+          tovGisteren(abo, Math.max(aboGist, 0), "Stand gisteren"));
+      }
       if (cfd) {
         var pd = cfd.per_dag, vandaag = pd[pd.length - 1] || {}, gisteren = pd[pd.length - 2] || {}, eergisteren = pd[pd.length - 3];
         var pv = cfd.per_dag_vorig, afgevallen = pv[pv.length - 1] || {};
@@ -238,6 +248,7 @@
       if (!gc.ok) h += fout("GoatCounter", gc.fout);
       if (gc.ok && gc.data.info && gc.data.info.length) h += fout("GoatCounter (onvolledig)", gc.data.info.join(" · "));
       if (!ha.ok) h += fout("Home Assistant", ha.fout);
+      if (!pu.ok) h += fout("Pushmelding", pu.fout);
 
       if (cfd) {
         h += '<section class="st-blok"><h2>Bezoeken per dag</h2><p class="uitleg">Een bezoek is één sessie op de site, ' +
