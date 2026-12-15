@@ -93,3 +93,22 @@ Concept (172/280 tekens):
 > Naar België alleen al 3,2 GW.
 > 
 > stroomvoorspeller.nl/europa
+
+## 2026-12-14 (gemeten 2026-12-15 15:39)
+
+- A spreiding daggemiddelde 18,5 ct (IE 18,1 – PL 36,6), grootste gat 64,2 ct om 17:00; NL plek 4/27
+- B NL duurste 0 u aaneen, goedkoopste 2 u aaneen
+- C NorNed vol 0 u, vol+gat 0 u; COBRAcable vol 16,3 u, vol+gat 0 u; BritNed vol 0 u
+- D max export 6,8 GW, max import 0,0 GW, ≥6 GW aaneen 2 u; netto export 96/96 gemeten kwartieren
+- E max 0 zones tegelijk negatief, ≥8 aaneen 0 u
+
+**Triggers:** D, B
+**Zou posten:** ja (D)
+
+Concept (175/280 tekens):
+
+> Gisteren om 19:00 ging er netto 6,8 GW van Nederland naar het buitenland. Dat is ruim 14 keer kerncentrale Borssele.
+> 
+> Naar Duitsland alleen al 3,7 GW.
+> 
+> stroomvoorspeller.nl/europa
