@@ -11,6 +11,8 @@
     { label: "Prijzen", children: [
       { href: "/", label: "Nu" },
       { href: "/morgen", label: "Morgen" },
+      // Pushmelding met de prijzen van morgen; vooral op de telefoon (dec 2026).
+      { href: "/meldingen", label: "Melding prijzen morgen" },
       { href: "/historisch", label: "Historisch" },
       { href: "/records", label: "Records" },
       // Prijs per land en stroom van en naar Nederland, vandaag.
