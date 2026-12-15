@@ -666,11 +666,14 @@
       el.removeAttribute("hidden");
 
     } else {
-      // ── Nog geen morgen-data → banner verbergen ────────────────────────────────
-      // De huidige status + advies staat al in de now-card (zie renderNowAdvice).
-      // Een "Nu ..."-regel hier zou die kaart dubbelen, dus tonen we niets tot
-      // morgen-data beschikbaar is (dan verschijnt de morgen-vooruitblik hierboven).
-      el.setAttribute("hidden", "");
+      // ── Nog geen morgen-data → korte regel over wanneer ze komen ───────────────
+      // Geen "Nu ..."-regel: die staat al in de now-card. De balk blijft wel staan,
+      // want verbergen na het laden laat de prijskaart verspringen (CLS, 15 dec 2026).
+      setVariant("neutral", "🕐");
+      textEl.innerHTML =
+        `De prijzen van morgen komen rond 13:00 uur. Tot dan staat mijn voorspelling voor morgen in de grafiek. ` +
+        `<a href="#grafiek">Naar de grafiek ↓</a>`;
+      el.removeAttribute("hidden");
     }
   }
 
@@ -2422,6 +2425,9 @@
     })
     .catch((err) => {
       console.error("[stroomvoorspeller] Fatal:", err);
+      // Laadtekst bovenaan niet laten staan als er niets komt
+      const hv = document.getElementById("hero-verdict");
+      if (hv) hv.setAttribute("hidden", "");
       showError();
     });
 })();
