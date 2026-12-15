@@ -109,6 +109,9 @@
       nav.appendChild(group);
     });
 
+    // Vanaf nu het opgebouwde menu: de CSS hield tot hier de plek vast (styles.css, onderaan).
+    nav.classList.add("is-built");
+
     var burger = initBurger(nav);
     initMiniBar(nav);
 
