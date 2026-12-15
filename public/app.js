@@ -699,7 +699,7 @@
     renderForecastChart();
   }
 
-  // ---- Rekentool-tips onder de nu-kaart (dec 2026) ----
+  // ---- Rekentool-tips onder de grafiek (dec 2026; stond tot 15 dec onder de nu-kaart) ----
   // Eén of twee regels die naar de passende rekentool wijzen. Zonder 'Mijn situatie':
   // wat een thuisbatterij vandaag uit het prijsverschil haalt, zodat de regel met de
   // dag meebeweegt. Met situatie: zon → einde salderen, EV → ERE, batterij → batterijtool.
@@ -1562,10 +1562,15 @@
       if (t.kind !== "actual") return "transparent";
       return i === chartNowIdx ? cssVar("--c-brand", "#1D2B53") : pointColor(t.price);
     });
+    // Weekgrafiek op een telefoon: 6-7 dagen × 24 punten in ±310 px liepen in elkaar over
+    // tot één dikke rups (mobiele analyse dec 2026). Daar alleen lijn + band, geen stippen;
+    // tikken werkt nog via interaction mode 'index'.
+    const dense = typeof window !== "undefined" && window.innerWidth < 640 && !isQuarter && n > 72;
     // In quarter-mode: kleinere punten (veel datapunten), grotere 'nu'-stip.
     const actualRadii = timeline.map((t, i) => {
       if (t.kind !== "actual") return 0;
       if (i === chartNowIdx) return 6;
+      if (dense) return 0;
       return isQuarter ? 2 : 3;
     });
     const actualHoverRadii = timeline.map((_, i) => i === chartNowIdx ? 7 : (isQuarter ? 4 : 5));
@@ -1632,10 +1637,10 @@
             borderDash: [4, 4],
             borderWidth: 2,
             tension: 0.25,
-            pointRadius: 3,
+            pointRadius: dense ? 0 : 3,
             pointBackgroundColor: forecastPointColors,
             pointBorderColor: forecastPointColors,
-            pointHoverRadius: 5,
+            pointHoverRadius: dense ? 4 : 5,
             fill: false,
             spanGaps: false,
           }]),
@@ -1688,7 +1693,9 @@
           y: {
             min: yMin,
             max: yMax,
-            ticks: { color: CH.zwak, font: { size: 11 }, callback: (v) => v + " ct" },
+            // includeBounds: false — anders kreeg een oneven ondergrens (25) een eigen label
+            // vlak onder de eerste stap (26) en liepen ze over elkaar (dec 2026).
+            ticks: { color: CH.zwak, font: { size: 11 }, includeBounds: false, callback: (v) => v + " ct" },
             grid: { color: CH.raster },
           },
         },
