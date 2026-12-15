@@ -646,6 +646,8 @@ a:hover { text-decoration: underline; }
 @media (max-width: 640px) {
   .hero-verdict-inner { padding: 10px 12px; }
   .hero-verdict-icon  { font-size: 1rem; }
+  /* Laadtoestand alvast drie regels hoog: zo hoog is de echte tekst op 360-390 px (88 px) */
+  .hero-verdict--loading .hero-verdict-inner { min-height: 86px; }
 }
 
 /* Hero / now-card */
@@ -721,6 +723,12 @@ a:hover { text-decoration: underline; }
 .now-card[data-status="cheap"]   { background: linear-gradient(180deg, var(--c-cheap-bg) 0%, var(--c-surface) 65%); }
 .now-card[data-status="normal"]  { background: linear-gradient(180deg, var(--c-normal-bg) 0%, var(--c-surface) 65%); }
 .now-card[data-status="pricey"]  { background: linear-gradient(180deg, var(--c-pricey-bg) 0%, var(--c-surface) 65%); }
+/* Laadtoestand alvast ongeveer zo hoog als de gevulde kaart (gemeten 15 dec 2026:
+   ±380 px breed scherm, ±415-435 px telefoon), anders schuift alles eronder op (CLS). */
+.now-card[data-status="loading"] { min-height: 370px; }
+@media (max-width: 640px) {
+  .now-card[data-status="loading"] { min-height: 410px; }
+}
 .now-status {
   display: inline-flex;
   align-items: center;
