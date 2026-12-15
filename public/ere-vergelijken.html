@@ -104,7 +104,9 @@
     #ere-klaar { margin-left: auto; }
     .ere-page .ere-hint { font-size: 0.8rem; color: var(--c-text-mute); margin: 6px 0 0; line-height: 1.5; }
     .ere-zon { margin-top: 10px; }
-    .ere-zon input[type=checkbox] { width: 18px; height: 18px; margin: 0 6px 0 0; vertical-align: -3px; accent-color: var(--c-accent); }
+    .ere-zon input[type=checkbox] { width: 20px; height: 20px; margin: 0 8px 0 0; flex-shrink: 0; accent-color: var(--c-accent); }
+    /* Tikvlak van 44 px hoog (was 19 px; mobiele analyse dec 2026) */
+    .ere-zon > label { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; }
     .ere-zon .ere-inv label { font-weight: 400; color: var(--c-text-mute); }
     .ere-page .ere-cap { font-size: 0.9rem; line-height: 1.5; margin: 8px 2px; padding: 8px 12px; border-left: 3px solid var(--c-accent); background: var(--c-surface); border-radius: var(--radius-sm); max-width: none; }
 
@@ -129,7 +131,7 @@
     .ere-open:focus-visible { outline: 3px solid var(--c-brand); outline-offset: -3px; border-radius: 8px; }
     .ere-naam { font-weight: 600; color: var(--c-text); }
     .ere-badges { display: inline-flex; gap: 5px; margin-left: 7px; flex-wrap: wrap; vertical-align: middle; }
-    .ere-badge { font-size: 0.72rem; font-weight: 600; border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+    .ere-badge { font-size: 0.78rem; font-weight: 600; border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
     .badge-garantie, .badge-betaald { background: var(--c-cheap-bg); color: var(--c-cheap-link); }
     .badge-aangekondigd { background: var(--c-normal-bg); color: var(--c-normal-text); }
     .badge-klant { background: var(--c-surface-alt); color: var(--c-text-soft); }
@@ -152,7 +154,7 @@
     .ere-kaart .ere-cel b { font-weight: 600; color: var(--c-text); }
     .ere-kenm { grid-area: kenm; display: flex; flex-wrap: wrap; gap: 4px 6px; }
     .ere-bedrag { grid-area: bedrag; align-self: center; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--c-text); }
-    .ere-bedrag small { display: block; font-weight: 400; color: var(--c-text-mute); font-size: 0.72rem; }
+    .ere-bedrag small { display: block; font-weight: 400; color: var(--c-text-mute); font-size: 0.8rem; }
     .ere-bedrag-getal { font-size: 1.7rem; line-height: 1.2; }
     .ere-bedrag .ere-delta { margin-top: 3px; }
     .ere-bedrag .ere-delta.goed { color: var(--c-cheap-link); font-weight: 600; }
@@ -173,7 +175,7 @@
     .ere-naam-tekst { min-width: 0; }
     .ere-sub { display: block; font-weight: 400; font-size: 0.78rem; color: var(--c-text-mute); margin-top: 2px; }
     .ere-lijst .ere-cel { font-variant-numeric: tabular-nums; text-align: right; font-size: 0.92rem; }
-    .ere-cel-label { display: block; color: var(--c-text-mute); font-size: 0.72rem; }
+    .ere-cel-label { display: block; color: var(--c-text-mute); font-size: 0.8rem; }
     .ere-jaar strong { font-size: 1.05rem; color: var(--c-text); }
     .ere-caret { color: var(--c-text-mute); transition: transform .15s; }
     .ere-open[aria-expanded="true"] .ere-caret { transform: rotate(180deg); }

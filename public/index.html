@@ -9,7 +9,6 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <meta name="google-site-verification" content="0HRoe9BYvP6T9f7w2NzVEJbv9rXI6yCferCZ_4hLLsE" />
   <meta name="msvalidate.01" content="D6D196B579591793C05765140C65DF50" />
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="canonical" href="https://stroomvoorspeller.nl/" />
 
   <meta property="og:type" content="website" />
@@ -33,7 +32,7 @@
   <link rel="preload" href="/fonts/manrope-700.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/manrope-800.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="styles.css" />
-  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script defer src="/vendor/chart-4.4.4.umd.min.js"></script>
   <script defer src="app.js"></script>
   <script defer src="share.js"></script>
 
@@ -208,7 +207,7 @@
     <!-- Hero-verdict: morgen- of nu-samenvatting bovenaan — vervangt de oude tomorrow-tip banner (#58) -->
     <!-- Staat meteen in beeld met een laadtekst, zodat de prijskaart niet omlaag springt als de data binnen is (CLS, 15 dec 2026) -->
     <section id="hero-verdict" class="hero-verdict hero-verdict--neutral hero-verdict--loading" aria-live="polite" role="status">
-      <noscript><style>#hero-verdict{display:none}</style></noscript>
+      <noscript><style>#hero-verdict{display:none}.now-card[data-status="loading"]>*{visibility:visible}</style></noscript>
       <div class="hero-verdict-inner container">
         <span class="hero-verdict-icon" id="hero-verdict-icon" aria-hidden="true">📊</span>
         <p class="hero-verdict-text" id="hero-verdict-text">Prijzen van vandaag en morgen laden…</p>
@@ -274,44 +273,6 @@
           </div>
         </div>
 
-        <!-- Situatie-chips inline (aug 2026, CoPilot-punt 4): zichtbaar zolang 'Mijn situatie'
-             leeg is bij het laden van de pagina. Zodra er iets aan staat, verdwijnt de rij bij
-             het volgende bezoek; wijzigen kan daarna via het ⚙-paneel. Dezelfde state
-             (sv.profile) als de checkboxes in het instellingenpaneel. -->
-        <div id="situation-inline" class="situation-inline" hidden>
-          <span class="situation-inline-label">Wat heb je thuis? Dan pas ik het advies daarop aan.</span>
-          <div class="situation-options">
-            <label class="situation-chip"><input type="checkbox" id="profile-ev-inline"><span class="situation-box" aria-hidden="true"></span><span>EV</span></label>
-            <label class="situation-chip"><input type="checkbox" id="profile-solar-inline"><span class="situation-box" aria-hidden="true"></span><span>Zonnepanelen</span></label>
-            <label class="situation-chip"><input type="checkbox" id="profile-battery-inline"><span class="situation-box" aria-hidden="true"></span><span>Thuisbatterij</span></label>
-          </div>
-        </div>
-
-        <!-- Nov 2026 (UX-analyse): de rekentool-link stond als gevulde knop boven de prijzen en
-             trok de aandacht weg van de hoofdtaak. Nu onder de nu-kaart, licht gestyled, met een
-             contextregel zodat alleen twijfelaars zich aangesproken voelen. De rekentool staat
-             niet in het menu, dus deze link blijft de ingang vanaf de homepage. -->
-        <style>
-        .hero-lint{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:14px 0 4px}
-        .hero-lint-context{font-size:.88rem;color:var(--c-text-soft)}
-        .hero-lint a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--c-brand);background:transparent;color:var(--c-brand);font-size:.88rem;font-weight:600;text-decoration:none;line-height:1.2}
-        .hero-lint a:hover{background:var(--c-brand-fill);border-color:var(--c-brand-fill);color:#fff}
-        .hero-lint a:focus-visible{outline:2px solid var(--c-brand);outline-offset:2px}
-        @media(max-width:480px){.hero-lint a{font-size:.85rem;padding:0 14px}}
-        </style>
-        <nav class="hero-lint" aria-label="Contractkeuze">
-          <span class="hero-lint-context">Nog geen dynamisch contract?</span>
-          <a href="/dynamisch-berekenen">Check of het bij je past <span aria-hidden="true">→</span></a>
-        </nav>
-        <!-- Rekentool-tips (dec 2026): regels uit renderToolTips() in app.js. Zonder 'Mijn situatie'
-             wat een batterij vandaag uit het prijsverschil haalt, met situatie de passende tool. -->
-        <style>
-        .tool-tips{margin:2px 0 6px}
-        .tool-tip{margin:4px 0;font-size:.88rem;line-height:1.45;color:var(--c-text-soft)}
-        .tool-tip a{color:var(--c-brand);font-weight:600;white-space:nowrap}
-        </style>
-        <div id="tool-tips" class="tool-tips" hidden></div>
-
         <!-- Scroll-nudge: subtiele ↓ richting grafiek, alleen mobiel (#61) -->
         <div class="scroll-nudge" aria-hidden="true">
           <a href="#grafiek" class="scroll-nudge-arrow" tabindex="-1">↓</a>
@@ -357,6 +318,47 @@
       </div>
       <p id="feedin-note" class="feedin-note" hidden></p>
       <p class="chart-meta">Bron: EPEX Spot via <a href="https://transparency.entsoe.eu" rel="noopener">ENTSO-E</a> · bijgewerkt <span data-field="generated-at">—</span> · <a href="/over/voorspelling">waar komen deze cijfers vandaan?</a></p>
+      <!-- Dec 2026 (mobiele analyse): stonden tussen nu-kaart en grafiek; daardoor begon de
+           grafiek op een telefoon pas na twee schermen. Nu direct onder de grafiek. -->
+      <div class="chart-extras">
+          <!-- Situatie-chips inline (aug 2026, CoPilot-punt 4): zichtbaar zolang 'Mijn situatie'
+               leeg is bij het laden van de pagina. Zodra er iets aan staat, verdwijnt de rij bij
+               het volgende bezoek; wijzigen kan daarna via het ⚙-paneel. Dezelfde state
+               (sv.profile) als de checkboxes in het instellingenpaneel. -->
+          <div id="situation-inline" class="situation-inline" hidden>
+            <span class="situation-inline-label">Wat heb je thuis? Dan pas ik het advies daarop aan.</span>
+            <div class="situation-options">
+              <label class="situation-chip"><input type="checkbox" id="profile-ev-inline"><span class="situation-box" aria-hidden="true"></span><span>EV</span></label>
+              <label class="situation-chip"><input type="checkbox" id="profile-solar-inline"><span class="situation-box" aria-hidden="true"></span><span>Zonnepanelen</span></label>
+              <label class="situation-chip"><input type="checkbox" id="profile-battery-inline"><span class="situation-box" aria-hidden="true"></span><span>Thuisbatterij</span></label>
+            </div>
+          </div>
+
+          <!-- Nov 2026 (UX-analyse): de rekentool-link stond als gevulde knop boven de prijzen en
+               trok de aandacht weg van de hoofdtaak. Nu onder de nu-kaart, licht gestyled, met een
+               contextregel zodat alleen twijfelaars zich aangesproken voelen. De rekentool staat
+               niet in het menu, dus deze link blijft de ingang vanaf de homepage. -->
+          <style>
+          .hero-lint{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:14px 0 4px}
+          .hero-lint-context{font-size:.88rem;color:var(--c-text-soft)}
+          .hero-lint a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--c-brand);background:transparent;color:var(--c-brand);font-size:.88rem;font-weight:600;text-decoration:none;line-height:1.2}
+          .hero-lint a:hover{background:var(--c-brand-fill);border-color:var(--c-brand-fill);color:#fff}
+          .hero-lint a:focus-visible{outline:2px solid var(--c-brand);outline-offset:2px}
+          @media(max-width:480px){.hero-lint a{font-size:.85rem;padding:0 14px}}
+          </style>
+          <nav class="hero-lint" aria-label="Contractkeuze">
+            <span class="hero-lint-context">Nog geen dynamisch contract?</span>
+            <a href="/dynamisch-berekenen">Check of het bij je past <span aria-hidden="true">→</span></a>
+          </nav>
+          <!-- Rekentool-tips (dec 2026): regels uit renderToolTips() in app.js. Zonder 'Mijn situatie'
+               wat een batterij vandaag uit het prijsverschil haalt, met situatie de passende tool. -->
+          <style>
+          .tool-tips{margin:2px 0 6px}
+          .tool-tip{margin:4px 0;font-size:.88rem;line-height:1.45;color:var(--c-text-soft)}
+          .tool-tip a{color:var(--c-brand);font-weight:600;white-space:nowrap}
+          </style>
+          <div id="tool-tips" class="tool-tips" hidden></div>
+      </div>
       <p class="chart-meta bp-contextregel">Wil je minder gas of stroom gebruiken? <a href="/bespaarplan" data-geen-tel>Maak je bespaarplan →</a></p>
       <p class="chart-meta bp-contextregel">Heb je zonnepanelen? <a href="/salderen-berekenen" data-geen-tel>Zie wat het einde van salderen jou kost →</a></p>
     </section>
