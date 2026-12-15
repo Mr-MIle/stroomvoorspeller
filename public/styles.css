@@ -3580,3 +3580,34 @@ p a, li a, td a, p code, li code, .aanbieder-meta span {
   .mini-bar-price[data-status="pricey"] .mini-bar-dot { background: var(--c-pricey); }
   .has-js .mini-bar .primary-nav.is-open { border-top: 1px solid var(--c-border); max-height: calc(100vh - 80px); overflow-y: auto; }
 }
+
+/* ----- Kop verspringt niet meer als nav.js het menu opbouwt (15 dec 2026) -----
+   In de HTML staat een menu zonder JS (7 losse links). nav.js vervangt dat door
+   5 knoppen en zet dan .is-built. Tot dat moment houden we, alleen als JS aan staat,
+   de plek vast die het opgebouwde menu inneemt; anders verschoof de kop bij een
+   eerste bezoek (tablet: menu brak naar een tweede regel; telefoon: strook onder de
+   kop waar de menuknop komt). Zonder JS (scripting: none) blijft het gewone menu.
+   Let op: 459 px = breedte van het opgebouwde menu (Prijzen, Aanbieders, Rekentools,
+   Vergelijken, Kennisbank). Verandert het menu in nav.js, meet dit dan opnieuw. */
+@media (scripting: enabled) and (min-width: 641px) {
+  .primary-nav:not(.is-built) {
+    flex: 0 0 auto;
+    width: 459px;
+    max-width: 100%;
+    height: 33px;
+    flex-wrap: nowrap;
+    overflow: hidden;
+    visibility: hidden;
+  }
+}
+@media (scripting: enabled) and (max-width: 640px) {
+  .primary-nav:not(.is-built) { display: none; }
+  /* De menuknop (44 px) komt naast het logo; de rij is daar alvast zo hoog. */
+  .site-header .brand { min-height: 44px; }
+}
+/* Op 360 px (veel Android-toestellen) paste de menuknop net niet naast het logo
+   (223 + 8 + 93 px tegen 320 px) en kreeg hij een eigen regel. Iets compacter. */
+@media (max-width: 380px) {
+  .site-header .brand { font-size: 1.08rem; gap: 7px; }
+  .has-js .nav-burger { padding: 0 12px; gap: 7px; }
+}
