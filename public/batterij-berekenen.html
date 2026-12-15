@@ -334,7 +334,7 @@ table.ex td.num,table.ex th.num{white-space:nowrap}
             <button type="button" data-c="other" aria-pressed="false">Anders</button>
           </div>
           <div id="capOther" style="display:none;margin-top:8px">
-            <input type="number" id="batkwh" min="0" max="100" step="0.5" value="10" aria-label="Capaciteit in kWh" />
+            <input type="number" inputmode="decimal" id="batkwh" min="0" max="100" step="0.5" value="10" aria-label="Capaciteit in kWh" />
           </div>
           <div class="model-kies">
             <label for="modelKeuze" class="sub-label">Of kies een model</label>
@@ -346,7 +346,7 @@ table.ex td.num,table.ex th.num{white-space:nowrap}
           <div class="adv" id="advBox">
             <label for="batkw" style="font-weight:600;font-size:.82rem">Laad- en ontlaadvermogen (kW)
               <span class="hint">leeg laten = automatisch</span></label>
-            <input type="number" id="batkw" min="0" max="50" step="0.1" placeholder="auto" />
+            <input type="number" inputmode="decimal" id="batkw" min="0" max="50" step="0.1" placeholder="auto" />
             <label for="sluip" style="font-weight:600;font-size:.82rem;display:block;margin-top:10px">Sluipverbruik (watt)
               <span class="hint" id="sluipHint">wat de batterij in rust gebruikt; leeg = 15 watt (stekker 10)</span></label>
             <input type="number" inputmode="numeric" id="sluip" min="0" max="200" step="1" placeholder="auto" />
