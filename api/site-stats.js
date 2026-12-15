@@ -16,6 +16,8 @@
 //    Nodig in Vercel: GOATCOUNTER_READ_TOKEN, een API-token met het recht
 //    "Read statistics". Het bestaande GOATCOUNTER_TOKEN mag alleen schrijven.
 // 3. /api/ha-stats?overzicht=1: de Home Assistant- en datafeed-cijfers.
+// 4. /api/push (GET): aantal abonnees op de pushmelding en de dagtellingen
+//    (aan, uit, verlopen, verstuurd) van de laatste 14 dagen.
 //
 // Er wordt niets opgeslagen. De repo is openbaar; daarom geen JSON-bestand
 // met bezoekcijfers in public/data, maar deze beveiligde route.
@@ -238,6 +240,15 @@ async function homeAssistant(req, token) {
   return { gemiddeld_7_dagen: d.gemiddeld_7_dagen || {}, ha_totaal_gemiddeld_gisteren: gem, vandaag: (d.dagen || [])[0] || null };
 }
 
+async function push(req, token) {
+  const host = req.headers['x-forwarded-host'] || req.headers.host;
+  const r = await fetch(`https://${host}/api/push`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!r.ok) throw new Error(`/api/push gaf ${r.status}`);
+  return r.json();
+}
+
 const veilig = (p) => p.then((data) => ({ ok: true, data }), (e) => ({ ok: false, fout: String(e.message || e) }));
 
 export default async function handler(req, res) {
@@ -250,10 +261,11 @@ export default async function handler(req, res) {
   }
 
   const n = url.searchParams.get('periode') === '7' ? 7 : 30;
-  const [cf, gc, ha] = await Promise.all([
+  const [cf, gc, ha, pu] = await Promise.all([
     veilig(cloudflare(n)),
     veilig(goatcounter(n)),
     veilig(homeAssistant(req, expected)),
+    veilig(push(req, expected)),
   ]);
 
   res.setHeader('Cache-Control', 'no-store');
@@ -265,5 +277,6 @@ export default async function handler(req, res) {
     cloudflare: cf,
     goatcounter: gc,
     home_assistant: ha,
+    push: pu,
   });
 }
