@@ -82,6 +82,7 @@
     var nf = new Intl.NumberFormat("nl-NL");
     function g(x) { return nf.format(Math.round(x || 0)); }
     function verschil(nu, toen) {
+      if (toen === null) return "geen vergelijking: Vercel bewaart 31 dagen";
       if (!toen) return nu ? "nieuw t.o.v. vorige periode" : "gelijk aan vorige periode";
       var p = Math.round(((nu - toen) / toen) * 100);
       var cls = p > 0 ? "plus" : p < 0 ? "min" : "";
@@ -188,8 +189,12 @@
     }
 
     function toon(d) {
-      var cf = d.cloudflare, gc = d.goatcounter, ha = d.home_assistant, pu = d.push || { ok: false, fout: "geen gegevens" };
-      var cfd = cf.ok ? cf.data : null;
+      var vc = d.vercel || { ok: false, fout: "geen gegevens" }, cf = d.cloudflare || { ok: false, fout: "geen gegevens" };
+      var gc = d.goatcounter, ha = d.home_assistant, pu = d.push || { ok: false, fout: "geen gegevens" };
+      // Bezoekcijfers: Vercel, met Cloudflare als terugval. Beide geven dezelfde vorm.
+      var cfd = vc.ok ? vc.data : cf.ok ? cf.data : null;
+      var isVc = !!(cfd && cfd.totaal);
+      var woord = isVc ? "Bezoekers" : "Bezoeken", woordKl = woord.toLowerCase();
       var ev = gc.ok ? gc.data.events : [];
       var evMap = {}; ev.forEach(function (e) { evMap[e.naam] = e; });
       var padMap = {}; (cfd ? cfd.paginas : []).forEach(function (p) { padMap[p.pad] = p; });
@@ -220,12 +225,19 @@
         // Dezelfde periode, één dag eerder: zonder vandaag, met de dag die er nu net af valt.
         var bGist = b - (vandaag.bezoeken || 0) + (afgevallen.bezoeken || 0);
         var wGist = w - (vandaag.weergaven || 0) + (afgevallen.weergaven || 0);
+        if (isVc) {
+          // Unieke bezoekers over de hele periode, zoals het Vercel-dashboard (niet de som per dag).
+          b = cfd.totaal.bezoeken; w = cfd.totaal.weergaven;
+          bv = cfd.totaal_vorig ? cfd.totaal_vorig.bezoeken : null;
+          wv = cfd.totaal_vorig ? cfd.totaal_vorig.weergaven : null;
+          bGist = cfd.totaal_gisteren.bezoeken; wGist = cfd.totaal_gisteren.weergaven;
+        }
         var gtn = cfd.gisteren_tot_nu;
-        h += tegel("Bezoeken vandaag", g(vandaag.bezoeken), "tot nu toe, " + g(vandaag.weergaven) + " weergaven",
+        h += tegel(woord + " vandaag", g(vandaag.bezoeken), "tot nu toe, " + g(vandaag.weergaven) + " weergaven",
           gtn ? tovGisteren(vandaag.bezoeken, gtn.bezoeken, "Gisteren om deze tijd") : "");
-        h += tegel("Bezoeken gisteren", g(gisteren.bezoeken), g(gisteren.weergaven) + " weergaven",
+        h += tegel(woord + " gisteren", g(gisteren.bezoeken), g(gisteren.weergaven) + " weergaven",
           eergisteren ? tovGisteren(gisteren.bezoeken, eergisteren.bezoeken, "Eergisteren") : "");
-        h += tegel("Bezoeken, " + periode + " dagen", g(b), verschil(b, bv), tovGisteren(b, bGist, "Stand gisteren"));
+        h += tegel(woord + ", " + periode + " dagen", g(b), verschil(b, bv), tovGisteren(b, bGist, "Stand gisteren"));
         h += tegel("Paginaweergaven, " + periode + " dagen", g(w), verschil(w, wv), tovGisteren(w, wGist, "Stand gisteren"));
       }
       if (gc.ok) {
@@ -244,15 +256,18 @@
       }
       h += "</div>";
 
-      if (!cf.ok) h += fout("Cloudflare", cf.fout);
+      if (!vc.ok) h += fout("Vercel", vc.fout + (cf.ok ? " · terugval op Cloudflare" : ""));
+      if (!vc.ok && !cf.ok) h += fout("Cloudflare", cf.fout);
       if (!gc.ok) h += fout("GoatCounter", gc.fout);
       if (gc.ok && gc.data.info && gc.data.info.length) h += fout("GoatCounter (onvolledig)", gc.data.info.join(" · "));
       if (!ha.ok) h += fout("Home Assistant", ha.fout);
       if (!pu.ok) h += fout("Pushmelding", pu.fout);
 
       if (cfd) {
-        h += '<section class="st-blok"><h2>Bezoeken per dag</h2><p class="uitleg">Een bezoek is één sessie op de site, ' +
-          'geen uniek persoon. Bron: Cloudflare Web Analytics. Bezoekers met een adblocker tellen niet mee.</p>' + grafiek(cfd.per_dag) + "</section>";
+        h += '<section class="st-blok"><h2>' + woord + ' per dag</h2><p class="uitleg">' + (isVc
+          ? "Unieke bezoekers per dag. Bron: Vercel Web Analytics (script op het eigen domein, telt ook de meeste adblockers mee)."
+          : "Een bezoek is één sessie op de site, geen uniek persoon. Bron: Cloudflare Web Analytics (terugval). Bezoekers met een adblocker tellen niet mee.") +
+          "</p>" + grafiek(cfd.per_dag) + "</section>";
       }
 
       // Rekentools
@@ -271,7 +286,7 @@
       h += '<div class="st-raster" style="margin-top:16px">';
       if (cfd) {
         h += '<section class="st-blok"><h2>Apparaten</h2>' +
-          tabel([{ t: "Type" }, { t: "Bezoeken", n: 1 }, { t: "Aandeel", n: 1 }], (function () {
+          tabel([{ t: "Type" }, { t: woord, n: 1 }, { t: "Aandeel", n: 1 }], (function () {
             var tot = som(cfd.apparaten, "bezoeken") || 1;
             return cfd.apparaten.map(function (r) { return [esc(r.naam), g(r.bezoeken), Math.round((r.bezoeken / tot) * 100) + "%"]; });
           })()) + "</section>";
@@ -298,13 +313,13 @@
         h += '<section class="st-blok"><h2>Uitgaande links (/uit/)</h2><p class="uitleg">Weergaven van de doorstuurpagina = aantal kliks op de verwijslink.</p>' +
           tabel([{ t: "Link", pad: 1 }, { t: "Kliks", n: 1 }], uit.map(function (p) { return [esc(p.pad), g(p.weergaven)]; })) + "</section>";
         h += '<section class="st-blok"><h2>Verwijzers</h2><p class="uitleg">Waar bezoekers vandaan komen.</p>' +
-          tabel([{ t: "Bron", pad: 1 }, { t: "Bezoeken", n: 1 }], cfd.verwijzers.slice(0, 15).map(function (r) { return [esc(r.naam), g(r.bezoeken)]; })) + "</section>";
+          tabel([{ t: "Bron", pad: 1 }, { t: woord, n: 1 }], cfd.verwijzers.slice(0, 15).map(function (r) { return [esc(r.naam), g(r.bezoeken)]; })) + "</section>";
       }
       h += "</div>";
 
       if (cfd) {
         h += '<section class="st-blok"><h2>Meest bekeken pagina\'s</h2>' +
-          tabel([{ t: "Pagina", pad: 1 }, { t: "Weergaven", n: 1 }, { t: "Bezoeken", n: 1 }],
+          tabel([{ t: "Pagina", pad: 1 }, { t: "Weergaven", n: 1 }, { t: woord, n: 1 }],
             cfd.paginas.slice(0, 25).map(function (p) { return ['<a href="' + esc(p.pad) + '">' + esc(p.pad) + "</a>", g(p.weergaven), g(p.bezoeken)]; })) +
           "</section>";
       }
