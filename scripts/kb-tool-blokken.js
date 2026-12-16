@@ -49,6 +49,7 @@ const KOPPELING = {
   "energiebelasting-vaste-kosten-uitgelegd": ["aanbieders", "dynamisch"],
   "ere-certificaten-laadpaal": ["ere", "morgen"],
   "gas-besparen-zonder-investeren": ["bespaarplan", "dynamisch"],
+  "gasaansluiting-laten-verwijderen": ["bespaarplan", "dynamisch"],
   "groepenkast-warmtepomp-laadpaal-batterij": ["batterijen", "batterij"],
   "hoe-wordt-de-stroomprijs-bepaald": ["prijzen", "historisch"],
   "hoeveel-bespaar-je-dynamisch-contract": ["dynamisch", "aanbieders"],
