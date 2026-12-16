@@ -3,9 +3,16 @@
 // GET /api/site-stats?periode=30     (periode = 7 of 30 dagen)
 // Header: Authorization: Bearer <HA_STATS_TOKEN>  (of ?token=..., zoals /api/ha-stats)
 //
-// Haalt live op, bij elke aanvraag, uit drie bronnen. Faalt één bron, dan
+// Haalt live op, bij elke aanvraag, uit een paar bronnen. Faalt één bron, dan
 // komen de andere gewoon mee en staat bij die bron een foutmelding.
 //
+// 0. Vercel Web Analytics (REST): bezoekers en paginaweergaven, hoofdbron sinds
+//    16 dec 2026. Het script staat op het eigen domein, dus adblockers houden
+//    het minder tegen dan Cloudflare, en Vercel samplet niet.
+//    Nodig in Vercel: VERCEL_ANALYTICS_TOKEN (persoonlijk access token).
+//    Beperking Hobby-plan: alleen de laatste 31 dagen, dus bij 30 dagen geen
+//    vergelijking met de vorige periode.
+//    Faalt Vercel, dan valt de pagina terug op Cloudflare (1).
 // 1. Cloudflare Web Analytics (GraphQL): bezoeken en paginaweergaven per dag
 //    over twee periodes (huidig + vorige, voor de vergelijking), en voor de
 //    huidige periode de verdeling per pagina, verwijzer en apparaat.
@@ -153,6 +160,89 @@ async function cloudflare(n) {
   };
 }
 
+// Vercel Web Analytics. "bezoeken" is hier het aantal unieke bezoekers (per dag
+// in de grafiek, over de hele periode in de totalen), net als in het
+// Vercel-dashboard. Totalen gaan via een opsplitsing naar apparaat: elke
+// bezoeker heeft één apparaattype, dus de som is het aantal unieke bezoekers.
+const VC_BASIS = 'https://api.vercel.com/v1/query/web-analytics/visits/aggregate';
+const VC_PROJECT = 'prj_GK3nYR7Td6pojdotWaYW0cyiy0t0';
+const VC_TEAM = 'team_lY3dwaxAHcMpwW71MXITmNVN';
+const VC_MAX_DAGEN = 31;
+
+async function vcGet(token, params) {
+  const q = new URLSearchParams({ projectId: VC_PROJECT, teamId: VC_TEAM, limit: '100', ...params });
+  const r = await fetch(`${VC_BASIS}?${q}`, { headers: { Authorization: `Bearer ${token}` } });
+  if (!r.ok) {
+    const t = await r.text().catch(() => '');
+    let msg = t.slice(0, 200);
+    try { msg = JSON.parse(t).error.message || msg; } catch (e) { /* tekst houden */ }
+    throw new Error(`Vercel gaf ${r.status} ${msg}`.trim());
+  }
+  return (await r.json()).data || [];
+}
+
+async function vercel(n) {
+  const token = process.env.VERCEL_ANALYTICS_TOKEN;
+  if (!token) throw new Error('VERCEL_ANALYTICS_TOKEN ontbreekt in Vercel');
+  const { morgen, start, vorigStart } = periodes(n);
+  const nu = new Date();
+  const vroegst = plusDagen(morgen, -VC_MAX_DAGEN);
+  const vorigVolledig = vorigStart >= vroegst;
+  const ms = (d) => String(d.getTime());
+  const tot = (d) => ms(new Date(d.getTime() - 1)); // until is inclusief
+
+  const som = (rijen) => rijen.reduce((a, r) => ({
+    bezoeken: a.bezoeken + (Number(r.visitors) || 0),
+    weergaven: a.weergaven + (Number(r.pageviews) || 0),
+  }), { bezoeken: 0, weergaven: 0 });
+  const rij = (r, veld, leeg) => ({
+    naam: r[veld] === 'Others' ? '(overig)' : r[veld] || leeg,
+    weergaven: Number(r.pageviews) || 0,
+    bezoeken: Number(r.visitors) || 0,
+  });
+
+  const [dagen, apparaten, vorig, standGisteren, gisterNu, paginas, uit, verwijzers] = await Promise.all([
+    vcGet(token, { by: 'day', since: ms(vorigVolledig ? vorigStart : vroegst), until: ms(nu) }),
+    vcGet(token, { by: 'deviceType', since: ms(start), until: ms(nu), limit: '10' }),
+    vorigVolledig ? vcGet(token, { by: 'deviceType', since: ms(vorigStart), until: tot(start), limit: '10' }) : null,
+    // Zelfde periode, één dag eerder (de dag die er nu af valt zit nog in de 31 dagen).
+    vcGet(token, { by: 'deviceType', since: ms(plusDagen(start, -1)), until: tot(plusDagen(morgen, -1)), limit: '10' }),
+    // Gisteren tot hetzelfde tijdstip als nu (Vercel rondt af op het hele uur).
+    vcGet(token, { by: 'deviceType', since: ms(plusDagen(morgen, -2)), until: ms(new Date(nu.getTime() - 86400000)), limit: '10' }),
+    vcGet(token, { by: 'requestPath', since: ms(start), until: ms(nu) }),
+    vcGet(token, { by: 'requestPath', since: ms(start), until: ms(nu), filter: "startswith(requestPath,'/uit/')" }),
+    vcGet(token, { by: 'referrerHostname', since: ms(start), until: ms(nu), limit: '25' }),
+  ]);
+
+  const perDagMap = {};
+  for (const r of dagen) perDagMap[String(r.timestamp).slice(0, 10)] = { weergaven: Number(r.pageviews) || 0, bezoeken: Number(r.visitors) || 0 };
+  const reeks = (van, totDag) => dagenReeks(van, totDag).map((dag) => ({ dag, weergaven: 0, bezoeken: 0, ...perDagMap[dag] }));
+
+  const pag = {};
+  for (const r of [...paginas, ...uit]) {
+    if (r.requestPath === 'Others') continue;
+    const p = normaalPad(r.requestPath);
+    // De /uit/-query overlapt met de top 100: per pad de hoogste telling houden.
+    const oud = pag[p];
+    const nieuw = { pad: p, weergaven: Number(r.pageviews) || 0, bezoeken: Number(r.visitors) || 0 };
+    if (!oud || nieuw.weergaven > oud.weergaven) pag[p] = nieuw;
+  }
+
+  return {
+    bron: 'Vercel Web Analytics',
+    per_dag: reeks(start, morgen),
+    per_dag_vorig: reeks(vorigVolledig ? vorigStart : plusDagen(start, -1), start),
+    vorig_volledig: vorigVolledig,
+    totaal: som(apparaten),
+    totaal_vorig: vorig ? som(vorig) : null,
+    totaal_gisteren: som(standGisteren),
+    gisteren_tot_nu: som(gisterNu),
+    paginas: Object.values(pag).sort((a, b) => b.weergaven - a.weergaven),
+    verwijzers: verwijzers.map((r) => rij(r, 'referrerHostname', '(direct of onbekend)')),
+    apparaten: apparaten.map((r) => rij(r, 'deviceType', '(onbekend)')),
+  };
+}
+
 // Alle events in een periode: { naam: aantal }. GoatCounter geeft maximaal 100
 // paden per keer; de rest volgt via exclude_paths. De API-spec zegt niet hoe
 // die lijst in de URL moet (komma's of herhaalde sleutel); we proberen beide.
@@ -261,12 +351,15 @@ export default async function handler(req, res) {
   }
 
   const n = url.searchParams.get('periode') === '7' ? 7 : 30;
-  const [cf, gc, ha, pu] = await Promise.all([
-    veilig(cloudflare(n)),
+  const [vc, gc, ha, pu] = await Promise.all([
+    veilig(vercel(n)),
     veilig(goatcounter(n)),
     veilig(homeAssistant(req, expected)),
     veilig(push(req, expected)),
   ]);
+  // Cloudflare alleen als terugval, als Vercel faalt.
+  const cf = vc.ok ? { ok: false, fout: 'niet opgehaald (Vercel werkt)' } : await veilig(cloudflare(n));
+  if (cf.ok) cf.data.bron = 'Cloudflare Web Analytics';
 
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex');
@@ -274,6 +367,7 @@ export default async function handler(req, res) {
     periode_dagen: n,
     gemaakt: new Date().toISOString(),
     tools: TOOLS,
+    vercel: vc,
     cloudflare: cf,
     goatcounter: gc,
     home_assistant: ha,
