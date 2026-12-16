@@ -250,11 +250,18 @@ async function vercel(n) {
 // melden we dat de lijst onvolledig is (info).
 const tijd = (d) => d.toISOString().replace(/\.\d{3}Z$/, 'Z'); // op het hele uur, zoals de API vraagt
 
-async function gcGet(token, q) {
+// GoatCounter geeft af en toe een losse fout (op 16 dec een 404 "not found" die
+// een minuut later weg was). Daarom één nieuwe poging na een korte pauze,
+// behalve bij een fout token (401/403): die gaat niet vanzelf over.
+async function gcGet(token, q, poging = 1) {
   const r = await fetch(`${GC_BASIS}/stats/hits?${q}`, {
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
   });
   if (r.ok) return { ok: true, data: await r.json() };
+  if (poging === 1 && r.status !== 401 && r.status !== 403) {
+    await new Promise((klaar) => setTimeout(klaar, 800));
+    return gcGet(token, q, 2);
+  }
   return { ok: false, status: r.status, tekst: (await r.text().catch(() => '')).slice(0, 200) };
 }
 
