@@ -112,3 +112,14 @@ Concept (175/280 tekens):
 > Naar Duitsland alleen al 3,7 GW.
 > 
 > stroomvoorspeller.nl/europa
+
+## 2026-12-15 (gemeten 2026-12-16 08:19)
+
+- A spreiding daggemiddelde 21,3 ct (FI 8,6 – RS 29,9), grootste gat 47,2 ct om 14:45; NL plek 5/26
+- B NL duurste 0 u aaneen, goedkoopste 0 u aaneen
+- C NorNed vol 0 u, vol+gat 0 u; COBRAcable vol 7,3 u, vol+gat 0 u; BritNed vol 11,8 u
+- D max export 4,0 GW, max import 0,0 GW, ≥6 GW aaneen 0 u; netto export 96/96 gemeten kwartieren
+- E max 0 zones tegelijk negatief, ≥8 aaneen 0 u
+
+**Triggers:** geen
+**Zou posten:** nee
