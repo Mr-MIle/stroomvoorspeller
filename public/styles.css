@@ -77,7 +77,7 @@
   --shadow-md: 0 4px 16px rgba(29, 43, 83, 0.09);
   --radius: 14px;
   --radius-sm: 8px;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto,
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
   --font-display: "Manrope", var(--font-sans);
 
@@ -106,6 +106,17 @@
   font-style: normal;
   font-display: swap;
 }
+/* Inter (OFL, zie /fonts/OFL-inter.txt) voor alle lopende tekst. Zelf geleverd,
+   zodat de tekst niet afhangt van het systeemlettertype van het toestel: op
+   sommige Android-telefoons is dat een dunne variant die grijs oogt (melding
+   bezoeker, 17 dec 2026). Variabel bestand, dus 400 t/m 800 uit één bestand. */
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin-wght.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
 h1, h2, h3, .brand-name { font-family: var(--font-display); }
 .brand-name { font-weight: 800; letter-spacing: -0.01em; }
 * { box-sizing: border-box; }
@@ -114,6 +125,7 @@ html, body {
   margin: 0;
   padding: 0;
   font-family: var(--font-sans);
+  font-weight: 500;
   color: var(--c-text);
   background: var(--c-bg);
   -webkit-font-smoothing: antialiased;
@@ -3398,6 +3410,27 @@ p a, li a, td a, p code, li code, .aanbieder-meta span {
 
   /* Losse gevallen: een vlak dat in licht donker is, moet omdraaien. */
   .share-copied-toast { background: var(--c-text); color: var(--c-bg); }
+}
+
+/* ── Meer contrast ─────────────────────────────────────────
+   Wie in zijn systeem 'hoog contrast' / 'meer contrast' aanzet,
+   krijgt zwarte (in donker: witte) tekst, ook voor de zachte en
+   gedempte tinten, en een zwaardere letter. Geen knop nodig.
+   ──────────────────────────────────────────────────────── */
+@media (prefers-contrast: more) {
+  :root {
+    --c-text: #000000;
+    --c-text-soft: #000000;
+    --c-text-mute: #1a2340;
+  }
+  html, body { font-weight: 600; }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root {
+    --c-text: #ffffff;
+    --c-text-soft: #ffffff;
+    --c-text-mute: #e9ecf6;
+  }
 }
 
 /* ── Minder beweging ───────────────────────────────────────
