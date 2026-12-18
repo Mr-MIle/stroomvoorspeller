@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="duiding.css" />
   <script defer src="/vendor/chart-4.4.4.umd.min.js"></script>
   <script defer src="morgen.js"></script>
+  <script defer src="publicatie.js"></script>
   <script defer src="share.js"></script>
   <script defer src="duiding.js"></script>
 
@@ -423,6 +424,19 @@
           <div class="morgen-faq-item">
             <h3>Hoe laat zijn de stroomprijzen van morgen bekend?</h3>
             <p>De day-ahead veiling van de Europese stroombeurs sluit elke dag om 12:00 uur. Rond 13:00 uur ligt de uitslag vast: een prijs voor elk kwartier van morgen. Deze pagina toont ze vanaf ongeveer 13:15 uur. Kijk je eerder, dan staat hier dat de prijzen nog niet bekend zijn.</p>
+            <!-- Door publicatie.js gevuld uit /data/publicatie.json; blijft verborgen zonder data -->
+            <details class="static-details publicatie-details" id="publicatie" hidden>
+              <summary>Hoe laat stonden de prijzen hier de afgelopen 14 dagen?</summary>
+              <p class="publicatie-tekst" id="publicatie-samenvatting"></p>
+              <div class="static-table-wrap">
+                <table class="static-price-table">
+                  <caption>Nederlandse tijd, op de dag vóór de leverdag</caption>
+                  <thead><tr><th scope="col">Leverdag</th><th scope="col" class="num">Op de site</th><th scope="col">Bron</th><th scope="col" class="num">Kwartieren</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <p class="publicatie-tekst static-prices-meta">Dit is het moment waarop deze site de prijzen ophaalde. De beurs zelf is meestal eerder klaar. De site kijkt elke 10 minuten of er iets nieuws is, en daarna duurt het nog een paar minuten voor je het hier ziet. Staat bij de bron EnergyZero of Energy-Charts, dan kwamen de prijzen eerst per uur binnen, omdat ENTSO-E ze nog niet had. De kolom kwartieren laat zien wanneer de prijzen per kwartier er ook waren. <a href="/data/publicatie.json">Ruwe data (JSON)</a></p>
+            </details>
           </div>
           <div class="morgen-faq-item">
             <h3>Kunnen de prijzen van morgen nog veranderen?</h3>

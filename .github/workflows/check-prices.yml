@@ -66,6 +66,11 @@ jobs:
           ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
         run: python scripts/fetch_prices.py
 
+      - name: Leg publicatietijd vast (/morgen)
+        if: steps.check.outcome == 'success'
+        continue-on-error: true
+        run: node scripts/log_publicatie.mjs
+
       - name: Genereer voorspelling
         if: steps.check.outcome == 'success'
         continue-on-error: true
@@ -173,6 +178,7 @@ jobs:
           git config user.name "stroomvoorspeller-bot"
           git config user.email "bot@stroomvoorspeller.nl"
           git add public/data/prices.json public/data/forecast.json 2>/dev/null || true
+          git add public/data/publicatie.json 2>/dev/null || true
           git add public/data/feed.xml 2>/dev/null || true
           git add public/data/ha.json 2>/dev/null || true
           git add public/data/ha-v2.json public/data/ha-kwartier.json public/data/tarief-markt.json public/data/stroomprijs.ics 2>/dev/null || true
