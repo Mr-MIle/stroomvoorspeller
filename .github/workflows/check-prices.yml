@@ -1,7 +1,11 @@
 name: Check & update prijzen
 
-# Aangestuurd door Pipedream: een keer per dag (~13:20 NL) via workflow_dispatch.
-# De GitHub-cron hieronder is reserve; die valt op drukke dagen vaak helemaal weg.
+# Aangestuurd door Vercel Cron (sinds 18 dec 2026, Pipedream is gestopt): een keer per
+# dag tussen 12:00 en 13:00 UTC via /api/trigger (zie vercel.json en api/trigger.js).
+# De GitHub-crons hieronder zijn reserve. GitHub laat geplande runs op drukke momenten
+# vaak vallen, vooral op het hele uur; daarom 12 starts op oneven minuten. Niet vóór
+# 12:00 UTC: een run die eerder start haalt in de winter de 330-minutentimeout vóór de
+# deadline van 18:30 NL.
 #
 # Logica (sinds 6 dec 2026 pollend binnen een run, zie scripts/wacht_op_prijzen.sh):
 #   1. Job check-and-update: wacht_op_prijzen.sh draait check_new_prices.py elke 10
@@ -13,14 +17,14 @@ name: Check & update prijzen
 #      update-prices.yml, die de achtervang overschrijft. Die run tweet niet opnieuw.
 #   3. Staat morgen al via ENTSO-E in prices.json: beide jobs stoppen na ~15 seconden.
 #
-# Een tweede start (Pipedream, cron) tijdens het pollen wacht in de concurrency-
+# Een tweede start (Vercel, cron) tijdens het pollen wacht in de concurrency-
 # wachtrij en stopt daarna meteen. Een GitHub-job mag 6 uur duren; de timeouts
 # hieronder (330 min) vallen daarbinnen.
 
 on:
   workflow_dispatch:  
   schedule:
-    - cron: "00 13,14 * * *"
+    - cron: "7,23,41 12-15 * * *"
 
 permissions:
   contents: write

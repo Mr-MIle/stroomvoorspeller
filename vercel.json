@@ -4,6 +4,12 @@
   "outputDirectory": "public",
   "cleanUrls": true,
   "trailingSlash": false,
+  "crons": [
+    { "path": "/api/trigger?workflow=update-forecast", "schedule": "0 5 * * *" },
+    { "path": "/api/trigger?workflow=check-prices", "schedule": "0 12 * * *" },
+    { "path": "/api/trigger?workflow=update-forecast", "schedule": "0 13 * * *" },
+    { "path": "/api/trigger?workflow=update-forecast", "schedule": "0 18 * * *" }
+  ],
   "redirects": [
     {
       "source": "/:path*",
