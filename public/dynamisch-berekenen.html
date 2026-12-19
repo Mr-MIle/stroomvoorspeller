@@ -55,6 +55,7 @@ input[type=number],select{width:100%;padding:9px 11px;border:1px solid var(--c-b
 .seg{display:flex;border:1px solid var(--c-border);border-radius:var(--radius-sm);overflow:hidden;flex-wrap:wrap}
 .seg button{flex:1 1 33%;border:0;background:var(--c-surface);padding:9px 6px;font-family:inherit;font-size:.82rem;cursor:pointer;color:var(--c-text-soft);border-right:1px solid var(--c-border)}
 .seg button:last-child{border-right:0}
+@media (max-width:480px){#qContract{flex-direction:column}#qContract button{border-right:0;border-bottom:1px solid var(--c-border);padding:11px 6px}#qContract button:last-child{border-bottom:0}}
 .seg button.on{background:var(--c-brand-fill,#1D2B53);color:#fff;font-weight:600}
 .vraag{margin-bottom:16px}
 .vraag p.q{font-weight:600;font-size:.92rem;margin:0 0 6px}
