@@ -94,20 +94,22 @@
     });
   }
 
-  // Nog niet erkend als inboekdienstverlener door de NEa.
+  // Rekening bij de NEa nog niet open: kan nog niets inboeken.
+  // (De NEa erkent inboekdienstverleners niet; een vergunning bestaat niet.)
   function nietErkend(inb) { return inb.erkenning === "aangevraagd"; }
   function erkenningUitleg(inb) {
     var n = esc(inb.naam);
-    return "Wie laadstroom wil laten inboeken, heeft een inboekdienstverlener nodig die de Nederlandse Emissieautoriteit (NEa) daarvoor heeft erkend. " +
-      n + " heeft die erkenning aangevraagd, maar heeft haar nog niet. Zolang dat zo is, kan " + n + " niets voor je inboeken, en dus ook geen ERE's verkopen of uitbetalen. " +
-      "Aanmelden en de machtiging tekenen kan al wel. Wordt de aanvraag afgewezen of duurt ze lang, dan moet je alsnog naar een andere inboeker. " +
+    return "Een inboekdienstverlener boekt je laadstroom in op een eigen rekening in het register van de Nederlandse Emissieautoriteit (NEa). " +
+      "Een vergunning of erkenning van de NEa bestaat niet, want de NEa keurt inboekdienstverleners niet goed. Ze moeten wel aan regels voldoen, zoals minstens 200 machtigingen of 2 miljoen kWh per jaar. " +
+      n + " heeft die rekening aangevraagd, maar ze is nog niet open. Zolang dat zo is, kan " + n + " niets voor je inboeken, en dus ook geen ERE's verkopen of uitbetalen. " +
+      "Aanmelden en de machtiging tekenen kan al wel. Gaat de rekening niet open of duurt het lang, dan moet je alsnog naar een andere inboeker. " +
       "De opbrengst hierboven is een rekensom met de servicekosten van " + n + ", geen bedrag dat al is waargemaakt.";
   }
 
   // ── kenmerken (rondjes) ─────────────────────────────────────────────
   function badges(inb) {
     var b = "";
-    if (nietErkend(inb)) b += '<span class="ere-badge badge-aangekondigd" title="Aanvraag bij de NEa loopt nog">nog niet erkend door de NEa</span>';
+    if (nietErkend(inb)) b += '<span class="ere-badge badge-aangekondigd" title="De rekening bij de NEa wordt nog geopend">NEa-rekening nog niet open</span>';
     if (inb.garantie_per_kwh != null) b += (inb.garantie_label ? '<span class="ere-badge badge-aangekondigd">' + esc(inb.garantie_label) + " " : '<span class="ere-badge badge-garantie">bodem ') + ct(inb.garantie_per_kwh) + "</span>";
     if (inb.uitbetaald && inb.uitbetaald.length) b += '<span class="ere-badge badge-betaald">uitbetaald</span>';
     if (inb.eis_klant) b += '<span class="ere-badge badge-klant">alleen klanten</span>';
@@ -126,7 +128,7 @@
     var id = esc(inb.id);
     var h = '<div class="ere-details" id="ere-det-' + id + '" hidden>';
     if (verouderd(inb)) h += '<p class="ere-let">⚠ Laatst gecontroleerd op ' + esc(datumNL(inb.gecontroleerd)) + ', meer dan ' + VEROUDERD_DAGEN + ' dagen geleden. Servicekosten en bedragen kunnen inmiddels anders zijn; kijk ze na op de website van ' + esc(inb.naam) + '.</p>';
-    if (nietErkend(inb)) h += '<p class="ere-label">Nog niet erkend: wat betekent dat?</p><p class="ere-let">' + erkenningUitleg(inb) + "</p>";
+    if (nietErkend(inb)) h += '<p class="ere-label">NEa-rekening nog niet open: wat betekent dat?</p><p class="ere-let">' + erkenningUitleg(inb) + "</p>";
     h += '<p class="ere-label" id="ere-det-' + id + '-kosten">Servicekosten</p><p>' + esc(inb.commissie_tekst) + (inb.commissie_detail ? " " + esc(inb.commissie_detail) : "") + "</p>";
     h += '<p class="ere-label" id="ere-det-' + id + '-uitbetaling">Uitbetaling</p><p>' + esc(hoofdletter(inb.uitbetaling)) + "." + (inb.uitbetaling_detail ? " " + esc(inb.uitbetaling_detail) : "") + "</p>";
     if (inb.uitbetaald && inb.uitbetaald.length) {
@@ -148,7 +150,7 @@
     var id = esc(inb.id), n = netto(d, inb), j = perJaar(d, inb, v);
     var badge = "", soort = "";
     if (nr === 1 && j != null) {
-      if (nietErkend(inb)) { badge = "Hoogste bedrag, nog niet erkend door de NEa"; soort = " met-badge badge-voorzichtig"; }
+      if (nietErkend(inb)) { badge = "Hoogste bedrag, NEa-rekening nog niet open"; soort = " met-badge badge-voorzichtig"; }
       else if (opAankondiging(d, inb)) { badge = "Hoogste bedrag, nog niet vastgelegd"; soort = " met-badge badge-voorzichtig"; }
       else { badge = "Hoogste opbrengst bij jouw laadgedrag"; soort = " met-badge"; }
     }
