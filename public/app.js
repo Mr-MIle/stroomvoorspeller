@@ -751,8 +751,12 @@
         `${verschil} Een thuisbatterij van 5 kWh haalt daar met een dynamisch contract ongeveer ${euro} uit.`,
         "Reken het door voor jouw huis"]);
     }
-    if (!regels.length) { el.hidden = true; el.innerHTML = ""; return; }
-    el.innerHTML = regels.slice(0, 2).map(([tip, href, tekst, link]) =>
+    // Vaste zonnepanelen-regel onder de tips niet dubbel tonen naast de salderen-tip.
+    const getoond = regels.slice(0, 2);
+    const vastSalderen = document.querySelector('.tool-tip[data-vast="salderen"]');
+    if (vastSalderen) vastSalderen.hidden = getoond.some((r) => r[0] === "salderen");
+    if (!getoond.length) { el.hidden = true; el.innerHTML = ""; return; }
+    el.innerHTML = getoond.map(([tip, href, tekst, link]) =>
       `<p class="tool-tip">${tekst} <a href="${href}" data-tip="${tip}">${link} <span aria-hidden="true">→</span></a></p>`
     ).join("");
     el.hidden = false;

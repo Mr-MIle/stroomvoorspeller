@@ -339,7 +339,7 @@
                contextregel zodat alleen twijfelaars zich aangesproken voelen. De rekentool staat
                niet in het menu, dus deze link blijft de ingang vanaf de homepage. -->
           <style>
-          .hero-lint{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:14px 0 4px}
+          .hero-lint{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:14px 0 0;padding-bottom:12px;border-bottom:1px solid var(--c-border)}
           .hero-lint-context{font-size:.88rem;color:var(--c-text-soft)}
           .hero-lint a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--c-brand);background:transparent;color:var(--c-brand);font-size:.88rem;font-weight:600;text-decoration:none;line-height:1.2}
           .hero-lint a:hover{background:var(--c-brand-fill);border-color:var(--c-brand-fill);color:#fff}
@@ -351,16 +351,21 @@
             <a href="/dynamisch-berekenen">Check of het bij je past <span aria-hidden="true">→</span></a>
           </nav>
           <!-- Rekentool-tips (dec 2026): regels uit renderToolTips() in app.js. Zonder 'Mijn situatie'
-               wat een batterij vandaag uit het prijsverschil haalt, met situatie de passende tool. -->
+               wat een batterij vandaag uit het prijsverschil haalt, met situatie de passende tool.
+               19 dec: de vaste regels (bespaarplan, zonnepanelen) staan in dezelfde lijst en
+               dezelfde stijl; de zonnepanelen-regel verdwijnt als de salderen-tip er al staat. -->
           <style>
-          .tool-tips{margin:2px 0 6px}
-          .tool-tip{margin:4px 0;font-size:.88rem;line-height:1.45;color:var(--c-text-soft)}
+          .tool-lijst{padding-top:6px}
+          .tool-tips{margin:0}
+          .tool-tip{margin:0;padding:4px 0;font-size:.88rem;line-height:1.45;color:var(--c-text-soft)}
           .tool-tip a{color:var(--c-brand);font-weight:600;white-space:nowrap}
           </style>
-          <div id="tool-tips" class="tool-tips" hidden></div>
+          <div class="tool-lijst">
+            <div id="tool-tips" class="tool-tips" hidden></div>
+            <p class="tool-tip" data-vast="bespaarplan">Wil je minder gas of stroom gebruiken? <a href="/bespaarplan" data-geen-tel>Maak je bespaarplan <span aria-hidden="true">→</span></a></p>
+            <p class="tool-tip" data-vast="salderen">Heb je zonnepanelen? <a href="/salderen-berekenen" data-geen-tel>Zie wat het einde van salderen jou kost <span aria-hidden="true">→</span></a></p>
+          </div>
       </div>
-      <p class="chart-meta bp-contextregel">Wil je minder gas of stroom gebruiken? <a href="/bespaarplan" data-geen-tel>Maak je bespaarplan →</a></p>
-      <p class="chart-meta bp-contextregel">Heb je zonnepanelen? <a href="/salderen-berekenen" data-geen-tel>Zie wat het einde van salderen jou kost →</a></p>
     </section>
 
     <!-- Cijferblok: ingeklapt, voor zoekmachines en wie de tabel wil (okt 2026) -->
