@@ -1,9 +1,10 @@
-// Start een GitHub-workflow vanuit Vercel Cron (sinds 18 dec 2026, vervangt Pipedream).
+// Start een GitHub-workflow vanuit Vercel Schedules (sinds 19 dec 2026; van 18 dec
+// tot dan via Vercel Cron Jobs, daarvoor via Pipedream).
 //
 // GET /api/trigger?workflow=check-prices
 // GET /api/trigger?workflow=update-forecast
 //
-// Alleen Vercel Cron mag dit aanroepen: Vercel stuurt dan zelf
+// Alleen de Vercel-scheduler mag dit aanroepen: die stuurt zelf
 // "Authorization: Bearer <CRON_SECRET>" mee. Zonder die header: 401.
 //
 // Env-variabelen in Vercel:
@@ -11,9 +12,10 @@
 //   GH_DISPATCH_TOKEN    fine-grained token, alleen deze repo, alleen
 //                        "Actions: Read and write"
 //
-// De tijden staan in vercel.json onder "crons". Op het Hobby-plan draait elke cron
-// een keer per dag, ergens binnen het opgegeven uur (UTC). De GitHub-crons in de
-// workflows blijven als reserve.
+// De tijden staan in vercel.json onder "schedules" (UTC). Daar staat bij elke regel
+// "requestMethod": "GET", want zonder dat veld stuurt Vercel een POST. Op het
+// Hobby-plan valt elke run binnen 15 minuten na het opgegeven tijdstip (jitter).
+// De GitHub-crons in de workflows blijven als reserve.
 
 const REPO = 'Mr-MIle/stroomvoorspeller';
 const WORKFLOWS = {
@@ -53,7 +55,7 @@ export default async function handler(req, res) {
   );
 
   // GitHub geeft 204 bij succes. Een fout laten we als 502 terugkomen, zodat hij
-  // in de Vercel-logs (Cron Jobs) als mislukt zichtbaar is.
+  // in de Vercel-logs (Schedules) als mislukt zichtbaar is.
   if (r.status !== 204) {
     const tekst = (await r.text()).slice(0, 300);
     console.error(`dispatch ${bestand}: ${r.status} ${tekst}`);
