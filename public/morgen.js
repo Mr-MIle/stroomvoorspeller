@@ -223,6 +223,8 @@
         <h2>Morgen-prijzen nog niet beschikbaar</h2>
         <p>De day-ahead prijzen voor morgen worden elke dag rond <strong>13:00 uur</strong>
            gepubliceerd door ENTSO-E; deze pagina toont ze vanaf ongeveer 13:15 uur. Kom dan terug voor het volledige overzicht.</p>
+        <p>Tot die tijd staat mijn voorspelling voor morgen in de grafiek op de homepage.</p>
+        <p><a href="/#grafiek">Naar de voorspelling voor morgen →</a></p>
         <p><a href="/">← Bekijk de huidige stroomprijzen voor vandaag</a></p>
       </div>`);
     const main = document.getElementById("morgen-content");
