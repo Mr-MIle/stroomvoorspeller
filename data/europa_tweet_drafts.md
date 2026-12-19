@@ -145,3 +145,14 @@ Concept (175/280 tekens):
 
 **Triggers:** geen
 **Zou posten:** nee
+
+## 2026-12-18 (gemeten 2026-12-19 01:38)
+
+- A spreiding daggemiddelde 17,5 ct (FI 6,5 – GR 24,0), grootste gat 32,3 ct om 18:30; NL plek 5/26
+- B NL duurste 0 u aaneen, goedkoopste 0 u aaneen
+- C NorNed vol 0 u, vol+gat 0 u; COBRAcable vol 8 u, vol+gat 0 u; BritNed vol 0 u
+- D max export 4,2 GW, max import 0,0 GW, ≥6 GW aaneen 0 u; netto export 57/57 gemeten kwartieren
+- E max 0 zones tegelijk negatief, ≥8 aaneen 0 u
+
+**Triggers:** geen
+**Zou posten:** nee
