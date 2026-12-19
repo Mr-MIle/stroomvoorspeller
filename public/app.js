@@ -1032,7 +1032,8 @@
 
   function renderSettingsToggle() {
     const supplier = getSupplier();
-    setText("settings-toggle-value", supplier.name || "—");
+    // "Algemeen gemiddelde" past op 360–375 px niet naast "Mijn leverancier:"
+    setText("settings-toggle-value", supplier.id === "average" ? "Gemiddelde" : (supplier.name || "—"));
   }
 
   function renderSupplierTable() {
