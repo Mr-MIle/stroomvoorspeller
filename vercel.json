@@ -4,12 +4,12 @@
   "outputDirectory": "public",
   "cleanUrls": true,
   "trailingSlash": false,
-  "crons": [
-    { "path": "/api/trigger?workflow=update-forecast", "schedule": "0 5 * * *" },
-    { "path": "/api/trigger?workflow=check-prices", "schedule": "0 12 * * *" },
-    { "path": "/api/trigger?workflow=update-forecast", "schedule": "0 13 * * *" },
-    { "path": "/api/trigger?workflow=update-forecast", "schedule": "0 18 * * *" }
-  ],
+  "schedules": {
+    "forecast-0500": { "schedule": "0 5 * * *", "path": "/api/trigger?workflow=update-forecast", "requestMethod": "GET" },
+    "check-prices-1200": { "schedule": "0 12 * * *", "path": "/api/trigger?workflow=check-prices", "requestMethod": "GET" },
+    "forecast-1300": { "schedule": "0 13 * * *", "path": "/api/trigger?workflow=update-forecast", "requestMethod": "GET" },
+    "forecast-1800": { "schedule": "0 18 * * *", "path": "/api/trigger?workflow=update-forecast", "requestMethod": "GET" }
+  },
   "redirects": [
     {
       "source": "/:path*",
