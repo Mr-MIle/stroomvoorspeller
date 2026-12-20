@@ -57,6 +57,7 @@ const KOPPELING = {
   "isde-subsidie-warmtepomp-2027": ["dynamisch", "aanbieders"],
   "kosten-elektrische-auto-laden": ["ere", "morgen"],
   "kwartierprijzen-stroom": ["morgen", "prijzen"],
+  "kw-en-kwh-verschil": ["batterij", "dynamisch"],
   "leverancier-overgenomen": ["aanbieders", "dynamisch"],
   "nadelen-dynamisch-energiecontract": ["dynamisch", "aanbieders"],
   "natrium-zoutwater-thuisbatterij": ["batterijen", "batterij"],

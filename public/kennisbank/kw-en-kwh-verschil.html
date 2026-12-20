@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Verschil tussen kW en kWh: simpel uitgelegd voor je stroomrekening, thuisbatterij en laadpaal</title>
+  <meta name="description" content="kW is hoe hard stroom loopt, kWh is hoeveel je verbruikt. Zo lees je je rekening, thuisbatterij en laadpaal goed, met rekenvoorbeelden op echte uurprijzen." />
+  <meta name="kb-categorie" content="Slim besparen" />
+  <meta name="theme-color" content="#1D2B53" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="canonical" href="https://stroomvoorspeller.nl/kennisbank/kw-en-kwh-verschil" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="nl_NL" />
+  <meta property="og:site_name" content="Stroomvoorspeller.nl" />
+  <meta property="og:title" content="Verschil tussen kW en kWh: simpel uitgelegd voor je stroomrekening, thuisbatterij en laadpaal" />
+  <meta property="og:description" content="De kraan en de emmer: wat kW en kWh betekenen, waar je ze tegenkomt en waarom je op een dynamisch contract allebei nodig hebt." />
+  <meta property="og:url" content="https://stroomvoorspeller.nl/kennisbank/kw-en-kwh-verschil" />
+  <meta property="og:image" content="https://stroomvoorspeller.nl/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Stroomvoorspeller.nl — het verschil tussen kW en kWh" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Verschil tussen kW en kWh: simpel uitgelegd" />
+  <meta name="twitter:description" content="kW is de kraan, kWh is de emmer. Wat dat betekent voor je rekening, je thuisbatterij en je laadpaal, met rekenvoorbeelden op echte uurprijzen." />
+  <meta name="twitter:image" content="https://stroomvoorspeller.nl/og-image.png" />
+
+  <link rel="stylesheet" href="/styles.css" />
+
+  <style>
+    .artikel-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin: 1.25rem 0 1.75rem;
+    }
+    .artikel-table th {
+      background: var(--c-brand-fill, #1D2B53);
+      color: #fff;
+      text-align: left;
+      padding: 0.55rem 0.75rem;
+      font-weight: 600;
+    }
+    .artikel-table td {
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid var(--border, #e1e5ef);
+      vertical-align: top;
+    }
+    .artikel-table tbody tr:nth-child(even) td {
+      background: var(--c-surface-soft);
+    }
+    .artikel-table .col-label {
+      font-weight: 600;
+      color: var(--c-brand-deep);
+      white-space: nowrap;
+    }
+    .table-wrap { overflow-x: auto; }
+    .callout {
+      background: var(--c-surface-soft);
+      border-left: 4px solid var(--c-brand);
+      padding: 0.85rem 1.1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+      margin: 1.25rem 0;
+      font-size: 0.93rem;
+    }
+    .callout p { margin: 0.5rem 0; }
+    .callout p:first-child { margin-top: 0; }
+    .callout p:last-child { margin-bottom: 0; }
+  </style>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://stroomvoorspeller.nl/#organization",
+        "name": "Stroomvoorspeller.nl",
+        "url": "https://stroomvoorspeller.nl/",
+        "logo": "https://stroomvoorspeller.nl/logo.svg",
+        "sameAs": [
+          "https://x.com/stroomtarief",
+          "https://github.com/mr-mile/stroomvoorspeller"
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://stroomvoorspeller.nl/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Kennisbank",
+            "item": "https://stroomvoorspeller.nl/kennisbank/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Verschil tussen kW en kWh",
+            "item": "https://stroomvoorspeller.nl/kennisbank/kw-en-kwh-verschil"
+          }
+        ]
+      },
+      {
+        "@type": "Article",
+        "headline": "Verschil tussen kW en kWh: simpel uitgelegd voor je stroomrekening, thuisbatterij en laadpaal",
+        "description": "kW is hoe hard stroom loopt, kWh is hoeveel je verbruikt. Zo lees je je rekening, thuisbatterij en laadpaal goed, met rekenvoorbeelden op echte uurprijzen.",
+        "author": {
+          "@type": "Person",
+          "@id": "https://stroomvoorspeller.nl/#emile",
+          "name": "Emile",
+          "jobTitle": "Beheerder van stroomvoorspeller.nl",
+          "description": "AI- en energie-enthousiast, zelf klant op een dynamisch contract",
+          "worksFor": { "@id": "https://stroomvoorspeller.nl/#organization" }
+        },
+        "publisher": {
+          "@type": "Organization",
+          "@id": "https://stroomvoorspeller.nl/#organization"
+        },
+        "datePublished": "2026-12-20",
+        "dateModified": "2026-12-20",
+        "inLanguage": "nl-NL",
+        "image": "https://stroomvoorspeller.nl/og-image.png",
+        "mainEntityOfPage": "https://stroomvoorspeller.nl/kennisbank/kw-en-kwh-verschil"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Wat is het verschil tussen kW en kWh?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "kW (kilowatt) is vermogen: hoe hard de stroom op een bepaald moment loopt. kWh (kilowattuur) is energie: hoeveel stroom er in totaal doorheen is gegaan. Vergelijk het met een kraan en een emmer. kW is hoe ver de kraan openstaat, kWh is hoeveel water er in de emmer zit. Je betaalt per kWh."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Hoeveel kWh is 1 kW?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Dat hangt af van hoe lang. Een apparaat van 1 kW dat een uur aanstaat, verbruikt 1 kWh. Staat het een half uur aan, dan is het 0,5 kWh. De formule is kWh = kW × uren. Een waterkoker van 2 kW die 3 minuten kookt, verbruikt 2 × 0,05 = 0,1 kWh."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is een thuisbatterij van 5 kWh hetzelfde als 5 kW?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Nee. 5 kWh is hoeveel stroom erin past (de capaciteit). Het vermogen in kW zegt hoe snel hij laadt en ontlaadt. Een batterij van 5 kWh met 2,2 kW doet ruim 2 uur over volladen. Met 5 kW is hij in een uur vol. Op de doos staan dus twee getallen, en je hebt ze allebei nodig."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Bestaat kW per uur of kW/h?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Nee, dat is een veelgemaakte fout. kW is al een snelheid, net als kilometer per uur bij een auto. kWh is kW maal uren, dus vermogen keer tijd. Wie kW/h schrijft, bedoelt bijna altijd kW of kWh."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Hoe reken ik een prijs in euro per MWh om naar cent per kWh?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Deel door 10. Een megawattuur is 1.000 kWh, dus €132 per MWh is €0,132 per kWh, oftewel 13,2 cent. Dat is de kale beursprijs. Daar komen nog de opslag van je leverancier, de energiebelasting en 21 procent btw bovenop. In 2026 maakte dat van gemiddeld 13,2 cent zo'n 29 cent per kWh."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/favicon.svg" width="28" height="28" alt="" aria-hidden="true" class="brand-mark">
+        <span class="brand-name">stroomvoorspeller<span class="brand-tld">.nl</span></span>
+      </a>
+      <nav class="primary-nav" aria-label="hoofdmenu">
+        <a href="/">Prijzen</a>
+        <a href="/morgen">Morgen</a>
+        <a href="/aanbieders">Aanbieders</a>
+        <a href="/kennisbank" aria-current="page">Kennisbank</a>
+        <a href="/historisch">Historisch</a>
+        <a href="/batterij">Batterij</a>
+        <a href="/integraties">Integraties</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="legal-page container">
+    <p class="legal-breadcrumb"><a href="/kennisbank">← terug naar de kennisbank</a></p>
+    <h1>Verschil tussen kW en kWh: simpel uitgelegd voor je stroomrekening, thuisbatterij en laadpaal</h1>
+    <p class="legal-meta">20 december 2026 · leestijd ~7 minuten · 💡 Slim besparen · Beginner</p>
+    <p class="kb-author">Geschreven door Emile, beheerder van stroomvoorspeller.nl, AI- en energie-enthousiast en zelf klant op een dynamisch contract</p>
+
+    <p>Een thuisbatterij van 5 kWh en een laadpaal van 11 kW. Het lijkt bijna hetzelfde, maar het zijn twee verschillende dingen. kW zegt hoe hard de stroom loopt. kWh zegt hoeveel stroom er in totaal doorheen is gegaan, en daar betaal je voor.</p>
+
+    <p>Wie de twee door elkaar haalt, koopt een batterij die te traag laadt of rekent zijn laadkosten verkeerd uit. Op een dynamisch contract telt het extra, omdat een goedkoop uur maar een uur duurt. Hoeveel kWh je in dat uur binnenhaalt, hangt af van het aantal kW.</p>
+
+    <nav class="kb-toc" aria-label="Inhoud van dit artikel">
+      <p class="kb-toc-title">In dit artikel</p>
+      <ol>
+        <li><a href="#de-kraan-en-de-emmer">De kraan en de emmer</a></li>
+        <li><a href="#rekenen">Rekenen: kWh = kW × uren</a></li>
+        <li><a href="#waar-kom-je-kwh-tegen">Waar kom je kWh tegen?</a></li>
+        <li><a href="#waar-kom-je-kw-tegen">Waar kom je kW tegen?</a></li>
+        <li><a href="#dynamisch-contract">Waarom het op een dynamisch contract extra telt</a></li>
+        <li><a href="#veelgemaakte-fouten">Veelgemaakte fouten</a></li>
+        <li><a href="#omrekentabel">Omrekentabel</a></li>
+        <li><a href="#veelgestelde-vragen">Veelgestelde vragen</a></li>
+      </ol>
+    </nav>
+
+    <section>
+      <h2 id="de-kraan-en-de-emmer">De kraan en de emmer</h2>
+      <p><strong>kW</strong> staat voor kilowatt, 1.000 watt. Het is vermogen: hoe hard de stroom op dit moment loopt. <strong>kWh</strong> staat voor kilowattuur. Dat is energie: hoeveel stroom er in totaal is doorgestroomd.</p>
+      <p>Denk aan een kraan boven een emmer. kW is hoe ver de kraan openstaat. kWh is hoeveel water er in de emmer zit. Een kraan die wijd openstaat, vult de emmer snel. Een kraan die drupt, vult hem ook, alleen duurt het langer.</p>
+      <p>Hetzelfde verschil ken je van de auto. Je snelheid in kilometer per uur is het vermogen. De afstand die je hebt gereden is de energie. Je betaalt je stroom per kWh, dus per gereden kilometer, en hoe hard je reed doet er voor de leverancier niet toe.</p>
+    </section>
+
+    <section>
+      <h2 id="rekenen">Rekenen: kWh = kW × uren</h2>
+      <p>Van het een naar het ander is één vermenigvuldiging. Vermogen keer tijd is energie. Een apparaat van 1 kW dat een uur aanstaat, verbruikt 1 kWh. Staat het tien uur aan, dan is het 10 kWh.</p>
+      <p>Op het typeplaatje van een apparaat staat het vermogen meestal in watt. Deel dat door 1.000 en je hebt kW. Een stofzuiger van 800 watt is 0,8 kW.</p>
+      <p>Een paar voorbeelden, gerekend met de gemiddelde all-in prijs op een dynamisch contract in 2026: 29,1 cent per kWh.</p>
+      <div class="table-wrap">
+        <table class="artikel-table">
+          <thead>
+            <tr>
+              <th>Apparaat</th>
+              <th>Vermogen</th>
+              <th>Hoe lang</th>
+              <th>Energie</th>
+              <th>Kosten</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="col-label">Waterkoker</td><td>2 kW</td><td>3 minuten</td><td>0,1 kWh</td><td>3 cent</td></tr>
+            <tr><td class="col-label">Ledlamp</td><td>0,006 kW (6 W)</td><td>5 uur per dag, een jaar</td><td>11 kWh</td><td>€3,20</td></tr>
+            <tr><td class="col-label">Laadpaal</td><td>11 kW</td><td>3 uur</td><td>33 kWh</td><td>€9,60</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>De waterkoker heeft een flink vermogen en kost per keer bijna niets. De ledlamp heeft een piepklein vermogen, maar brandt zo lang dat hij over een jaar ruim 100 keer zoveel verbruikt als één keer water koken. Een hoog vermogen betekent dus nog geen hoge rekening. Wat telt is vermogen en tijd samen.</p>
+      <p>Wat elk apparaat in huis per jaar verbruikt, staat in <a href="/kennisbank/stroomverbruik-apparaten">wat verbruikt elk apparaat in huis?</a></p>
+    </section>
+
+    <section>
+      <h2 id="waar-kom-je-kwh-tegen">Waar kom je kWh tegen?</h2>
+      <p><strong>Op je rekening.</strong> Je leverancier rekent per kWh, en de energiebelasting gaat ook per kWh. Een gemiddeld huishouden gebruikt grofweg 2.500 tot 3.000 kWh per jaar.</p>
+      <p><strong>Op je slimme meter.</strong> De standen op de meter zijn kWh: een teller die alleen maar oploopt. Lees je de meter uit via de <a href="/kennisbank/p1-poort-uitlezen">P1-poort</a>, dan zie je daarnaast ook het vermogen van dit moment in kW of watt.</p>
+      <p><strong>Bij een thuisbatterij.</strong> De capaciteit, hoeveel stroom erin past, staat in kWh. Een batterij van 5 kWh is de emmer.</p>
+      <p><strong>Bij een elektrische auto.</strong> De accu wordt ook in kWh opgegeven. Een auto met een accu van 60 kWh rijdt daar in de praktijk zo'n 300 tot 400 kilometer mee.</p>
+    </section>
+
+    <section>
+      <h2 id="waar-kom-je-kw-tegen">Waar kom je kW tegen?</h2>
+      <p><strong>Je aansluiting.</strong> Die bepaalt hoeveel vermogen je tegelijk uit het net kunt halen. De meeste huizen hebben 3 × 25 ampère. Dat is 3 × 25 × 230 volt, ongeveer 17 kW. Een huis met één fase van 35 ampère zit rond de 8 kW. Gemiddeld over een jaar gebruikt een huishouden maar zo'n 0,3 kW, maar als oven, warmtepomp en laadpaal tegelijk aanstaan, zit je zo aan de grens.</p>
+      <p><strong>De laadpaal.</strong> 11 kW of 22 kW is hoe snel hij kan laden. Je auto bepaalt mee wat er echt uitkomt: dat staat in <a href="/kennisbank/ac-dc-wisselstroom-gelijkstroom">AC en DC uitgelegd</a>.</p>
+      <p><strong>Zonnepanelen.</strong> Daar zie je kWp, kilowattpiek. Dat is het vermogen in ideale testomstandigheden. Tien panelen van 430 Wp zijn samen 4,3 kWp. In Nederland levert elke kWp grofweg 850 tot 900 kWh per jaar op, dus die tien panelen samen zo'n 3.700 kWh.</p>
+      <p><strong>Een thuisbatterij.</strong> Naast de capaciteit in kWh heeft elke batterij een vermogen in kW: hoe snel hij laadt en ontlaadt. Dat is de kraan. Welke combinatie bij je past, staat in <a href="/kennisbank/welke-thuisbatterij-past-bij-mij">welke thuisbatterij past bij mij?</a></p>
+      <p><strong>De netbeheerder.</strong> Het vaste bedrag dat je aan je netbeheerder betaalt, hangt af van de grootte van je aansluiting, dus van de kraan. Hoeveel kWh je verbruikt, maakt voor dat bedrag niets uit. Meer daarover in <a href="/kennisbank/netbeheerkosten-capaciteitstarief">netbeheerkosten en het capaciteitstarief</a>.</p>
+    </section>
+
+    <section>
+      <h2 id="dynamisch-contract">Waarom het op een dynamisch contract extra telt</h2>
+      <p>Op een vast contract kost elke kWh hetzelfde. Dan maakt het niet uit of je je auto in 3 uur of in 9 uur volgooit. Op een dynamisch contract wel. In 2026 kostten de 3 goedkoopste uren van een dag gemiddeld 20,7 cent per kWh all-in. De avondpiek van 17.00 tot 20.00 uur kostte gemiddeld 33,6 cent. Wil je zoveel mogelijk kWh in die goedkope uren stoppen, dan heb je kW nodig.</p>
+
+      <h3>Rekenvoorbeeld: een elektrische auto</h3>
+      <p>Je wilt 33 kWh in je auto laden, ongeveer 200 kilometer rijden. Ik heb het voor elke dag van 2026 uitgerekend met de echte uurprijzen, inclusief energiebelasting, een gemiddelde opslag van 1,7 cent en btw.</p>
+      <div class="table-wrap">
+        <table class="artikel-table">
+          <thead>
+            <tr>
+              <th>Laadvermogen</th>
+              <th>Nodig</th>
+              <th>Gemiddelde prijs</th>
+              <th>33 kWh kost</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="col-label">11 kW (3 fasen)</td><td>3 goedkoopste uren</td><td>20,7 ct/kWh</td><td>€6,83</td></tr>
+            <tr><td class="col-label">3,7 kW (1 fase)</td><td>9 goedkoopste uren</td><td>23,3 ct/kWh</td><td>€7,69</td></tr>
+            <tr><td class="col-label">11 kW, direct bij thuiskomst</td><td>17.00 tot 20.00 uur</td><td>33,6 ct/kWh</td><td>€11,09</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Langzaam laden kost hier 86 cent per keer meer. Laad je twee keer per week, dan is dat zo'n €90 per jaar. Veel groter is het verschil met laden zodra je thuiskomt: dat kost ruim €4 per keer extra. Het tijdstip weegt dus zwaarder dan het vermogen. Het laadverlies van ongeveer 10 procent heb ik weggelaten, dat is bij alle drie gelijk.</p>
+
+      <h3>En bij een thuisbatterij?</h3>
+      <p>Daar valt het mee. Een batterij van 5 kWh met 2,2 kW doet ruim 2 uur over volladen. Dezelfde batterij met 5 kW is in een uur vol. Het goedkoopste en het op een na goedkoopste uur van een dag schelen meestal weinig: in 2026 kostte het goedkoopste uur gemiddeld 20,2 cent en het gemiddelde van de 2 goedkoopste uren 20,4 cent. Voor één keer laden per dag maakt dat een paar cent uit.</p>
+      <p>Het vermogen gaat wel tellen als je batterij groot is ten opzichte van zijn kW. Een batterij van 15 kWh met 2,5 kW heeft 6 uur nodig om vol te raken, en dan pak je ook de duurdere uren mee. Hetzelfde geldt voor ontladen: met te weinig kW kan de batterij de avondpiek van je huis niet helemaal opvangen. Op het <a href="/batterij-berekenen">batterij-rekenmodel</a> kun je beide getallen apart invullen.</p>
+
+      <h3>Kwartierprijzen</h3>
+      <p>Sinds de day-ahead-markt per kwartier rekent, is het blokje nog korter. In een kwartier haal je een kwart van je vermogen binnen: met 11 kW is dat 2,75 kWh. Een slimme laadpaal of batterij kan per kwartier schakelen. Wat dat voor je rekening betekent, lees je in <a href="/kennisbank/kwartierprijzen-stroom">kwartierprijzen stroom</a>.</p>
+    </section>
+
+    <section>
+      <h2 id="veelgemaakte-fouten">Veelgemaakte fouten</h2>
+      <p><strong>kW per uur of kW/h.</strong> Bestaat niet. kW is al een snelheid, net als kilometer per uur. Wie kW/h schrijft, bedoelt kW of kWh.</p>
+      <p><strong>"Mijn batterij is 5 kW."</strong> Dan weet je nog niet hoeveel erin past. Vraag altijd naar allebei: kWh voor de capaciteit, kW voor de snelheid.</p>
+      <p><strong>kWp verwarren met kWh.</strong> Een installatie van 4 kWp levert geen 4 kWh per dag. In juni kan het 20 kWh op een dag zijn, in december soms nog geen 2.</p>
+      <p><strong>Beursprijzen in euro per MWh.</strong> De day-ahead-prijs wordt per megawattuur genoteerd, 1.000 kWh. Deel door 10 en je hebt cent per kWh: €132 per MWh is 13,2 cent per kWh. Dat is de kale prijs. Met opslag, energiebelasting en btw werd dat in 2026 gemiddeld 29,1 cent.</p>
+    </section>
+
+    <section>
+      <h2 id="omrekentabel">Omrekentabel</h2>
+      <div class="table-wrap">
+        <table class="artikel-table">
+          <thead>
+            <tr>
+              <th>Eenheid</th>
+              <th>Is gelijk aan</th>
+              <th>Waar je het ziet</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="col-label">1 kW</td><td>1.000 watt</td><td>laadpaal, aansluiting, omvormer</td></tr>
+            <tr><td class="col-label">1 kWh</td><td>1 kW gedurende 1 uur</td><td>rekening, meter, batterij, auto-accu</td></tr>
+            <tr><td class="col-label">1 MWh</td><td>1.000 kWh</td><td>beursprijs (EPEX)</td></tr>
+            <tr><td class="col-label">€100 per MWh</td><td>10 cent per kWh</td><td>kale prijs, zonder belasting en btw</td></tr>
+            <tr><td class="col-label">1 kWp</td><td>piekvermogen zonnepanelen</td><td>levert ~850–900 kWh per jaar</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <p><strong>Ezelsbruggetje:</strong> staat er een h achter, dan gaat het over een hoeveelheid en betaal je ervoor. Staat er geen h, dan gaat het over snelheid.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2 id="veelgestelde-vragen">Veelgestelde vragen</h2>
+
+      <h3>Wat is het verschil tussen kW en kWh?</h3>
+      <p>kW (kilowatt) is vermogen: hoe hard de stroom op een bepaald moment loopt. kWh (kilowattuur) is energie: hoeveel stroom er in totaal doorheen is gegaan. Vergelijk het met een kraan en een emmer. kW is hoe ver de kraan openstaat, kWh is hoeveel water er in de emmer zit. Je betaalt per kWh.</p>
+
+      <h3>Hoeveel kWh is 1 kW?</h3>
+      <p>Dat hangt af van hoe lang. Een apparaat van 1 kW dat een uur aanstaat, verbruikt 1 kWh. Staat het een half uur aan, dan is het 0,5 kWh. De formule is kWh = kW × uren. Een waterkoker van 2 kW die 3 minuten kookt, verbruikt 2 × 0,05 = 0,1 kWh.</p>
+
+      <h3>Is een thuisbatterij van 5 kWh hetzelfde als 5 kW?</h3>
+      <p>Nee. 5 kWh is hoeveel stroom erin past (de capaciteit). Het vermogen in kW zegt hoe snel hij laadt en ontlaadt. Een batterij van 5 kWh met 2,2 kW doet ruim 2 uur over volladen. Met 5 kW is hij in een uur vol. Op de doos staan dus twee getallen, en je hebt ze allebei nodig.</p>
+
+      <h3>Bestaat kW per uur of kW/h?</h3>
+      <p>Nee, dat is een veelgemaakte fout. kW is al een snelheid, net als kilometer per uur bij een auto. kWh is kW maal uren, dus vermogen keer tijd. Wie kW/h schrijft, bedoelt bijna altijd kW of kWh.</p>
+
+      <h3>Hoe reken ik een prijs in euro per MWh om naar cent per kWh?</h3>
+      <p>Deel door 10. Een megawattuur is 1.000 kWh, dus €132 per MWh is €0,132 per kWh, oftewel 13,2 cent. Dat is de kale beursprijs. Daar komen nog de opslag van je leverancier, de energiebelasting en 21 procent btw bovenop. In 2026 maakte dat van gemiddeld 13,2 cent zo'n 29 cent per kWh.</p>
+    </section>
+
+    <!-- KB-TOOL:START -->
+    <section class="kb-tool" aria-label="Zelf narekenen">
+      <p class="kb-tool-label">Zelf narekenen</p>
+      <div class="kb-tool-grid">
+        <a class="kb-tool-card" href="/batterij-berekenen">
+          <span class="kb-tool-titel">Thuisbatterij berekenen →</span>
+          <span class="kb-tool-tekst">Wat levert een batterij jou op, met en zonder saldering? Gerekend op echte uurprijzen.</span>
+        </a>
+        <a class="kb-tool-card" href="/dynamisch-berekenen">
+          <span class="kb-tool-titel">Is dynamisch voordelig voor jou? →</span>
+          <span class="kb-tool-tekst">Vijf vragen, dan zie je wat een dynamisch contract jou per jaar kost of oplevert.</span>
+        </a>
+      </div>
+    </section>
+    <!-- KB-TOOL:END -->
+
+    <section class="kb-lees-ook">
+      <p class="kb-lees-ook-label">Lees ook</p>
+      <div class="kb-lees-ook-grid">
+        <a class="kb-lees-ook-card" href="/kennisbank/ac-dc-wisselstroom-gelijkstroom">
+          <span class="kb-lees-ook-tag">🔋 Thuisbatterij · Beginner</span>
+          <span class="kb-lees-ook-title">AC en DC uitgelegd: wat je laadpaal en thuisbatterij met wisselstroom en gelijkstroom doen</span>
+          <span class="kb-lees-ook-meta">⏱ 7 min leestijd</span>
+        </a>
+        <a class="kb-lees-ook-card" href="/kennisbank/welke-thuisbatterij-past-bij-mij">
+          <span class="kb-lees-ook-tag">🔋 Thuisbatterij · Gemiddeld</span>
+          <span class="kb-lees-ook-title">Welke thuisbatterij past bij mij? Het aantal kWh en kW kiezen</span>
+          <span class="kb-lees-ook-meta">⏱ 7 min leestijd</span>
+        </a>
+        <a class="kb-lees-ook-card" href="/kennisbank/kosten-elektrische-auto-laden">
+          <span class="kb-lees-ook-tag">🚗 Elektrisch rijden · Beginner</span>
+          <span class="kb-lees-ook-title">Elektrische auto laden: thuis, publiek of snelladen — de kosten per kWh</span>
+          <span class="kb-lees-ook-meta">⏱ 9 min leestijd</span>
+        </a>
+        <a class="kb-lees-ook-card" href="/kennisbank/netbeheerkosten-capaciteitstarief">
+          <span class="kb-lees-ook-tag">💶 Prijzen &amp; kosten · Beginner</span>
+          <span class="kb-lees-ook-title">Netbeheerkosten 2026: wat is het capaciteitstarief en waarom betaalt iedereen hetzelfde?</span>
+          <span class="kb-lees-ook-meta">⏱ 6 min leestijd</span>
+        </a>
+      </div>
+      <p class="legal-related" style="margin-top:14px;"><a href="/kennisbank">← Terug naar de Kennisbank</a> · <a href="/disclaimer">Disclaimer</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <p class="footer-brand"><strong>stroomvoorspeller.nl</strong></p>
+        <p class="footer-tag">Onafhankelijk, eenvoudig, eerlijk over wat we wel en niet weten.</p>
+      </div>
+      <div>
+        <p class="footer-meta">
+          <a href="/privacy">Privacy</a> ·
+          <a href="/cookies">Cookies</a> ·
+          <a href="/disclaimer">Disclaimer</a> ·
+          <a href="/over/voorspelling">Voorspelling</a> ·
+          <a href="/aanbieders">Aanbieders</a> ·
+          <a href="/kennisbank">Kennisbank</a>
+        </p>
+        <p class="footer-meta-small">Project van één persoon met een zwak voor tech, smart home en AI. <a href="https://github.com/Mr-MIle/stroomvoorspeller" rel="noopener">Broncode op GitHub ↗</a></p>
+      </div>
+    </div>
+  </footer>
+  <!-- Cloudflare Web Analytics -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "b0c666a71b274ee7b092122def7755e8"}'></script>
+  <script src="/nav.js" defer></script>
+</body>
+</html>
