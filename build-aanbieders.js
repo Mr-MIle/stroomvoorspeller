@@ -265,6 +265,13 @@ function buildArtikel(cfg, lijst) {
   const vraag = /("name": "Wat is de goedkoopste dynamische energieleverancier\?",\s*"acceptedAnswer": \{\s*"@type": "Answer",\s*"text": )"(?:[^"\\]|\\.)*"/;
   if (!vraag.test(html)) { console.error("FAQ-vraag over de goedkoopste aanbieder niet gevonden in de JSON-LD van " + BESTAND); process.exit(1); }
   html = html.replace(vraag, (m, kop) => kop + JSON.stringify(faqTekst));
+  // Paren, ANWB-keuzeblok, conclusie en FAQ Tibber of Zonneplan (dec 2026, #97): stonden met de
+  // hand in de HTML en liepen achter op config.json.
+  const p = paren(by, kale, zon, k, waarschuw);
+  for (const naam of Object.keys(p.blokken)) html = vervang(html, naam, p.blokken[naam], BESTAND);
+  const tzVraag = /("name": "Wat is beter, Tibber of Zonneplan\?",\s*"acceptedAnswer": \{\s*"@type": "Answer",\s*"text": )"(?:[^"\\]|\\.)*"/;
+  if (!tzVraag.test(html)) { console.error("FAQ-vraag over Tibber of Zonneplan niet gevonden in de JSON-LD van " + BESTAND); process.exit(1); }
+  html = html.replace(tzVraag, (m, kop) => kop + JSON.stringify(p.faqTZ));
   fs.writeFileSync(ARTIKEL_PATH, html, "utf8");
   console.log(BESTAND + " bijgewerkt: goedkoopst van de vier " + goedkoopsteVier.s.name + " (" + eur(goedkoopsteVier.k.totaal) + "), van alle " + laagste.name + " (" + eur(k(laagste, kale)) + ").");
 }
@@ -272,6 +279,52 @@ function buildArtikel(cfg, lijst) {
 // Bedragen en tabel voor de sectie "ANWB Energie of Zonneplan?". De tekst eromheen
 // leunt op: Zonneplan goedkoper zonder panelen, ANWB lagere opslag, Zonneplan lagere
 // vaste kosten en een plus op teruglevering. Verandert dat, dan volgt een waarschuwing.
+// ── Paren, ANWB-keuzeblok, conclusie en FAQ Tibber of Zonneplan ──────────────
+// Zelfde standaardsituatie als de tabel: 3.500 kWh, 2027, met zonnepanelen 2.000 kWh
+// teruglevering. De redenen in de zinnen zijn tekst; klopt de richting niet meer, dan
+// volgt een waarschuwing en moet de tekst hieronder worden nagelopen.
+function paren(by, kale, zon, k, waarschuw) {
+  const eur = (v) => R.eur0(v).replace(" ", "&nbsp;");
+  const ct = (v) => R.ct(v).replace(/,00$/, "").replace(/(,\d)0$/, "$1");
+  const range = (x, y) => (Math.round(x) === Math.round(y) ? eur(x) : eur(Math.min(x, y)) + " tot " + eur(Math.max(x, y)));
+  const T = by("tibber"), F = by("frank"), Z = by("zonneplan"), A = by("anwb");
+  const kk = (s) => k(s, kale), kz = (s) => k(s, zon);
+  const tl = (s) => (R.tlVoor(s, zon.jaar) || {}).opslag_per_kwh || 0;
+  const bonus = (s) => Math.round(((s.teruglevering && s.teruglevering.bonus && s.teruglevering.bonus.pct) || 0) * 100);
+  // "is Zonneplan € 6 per jaar goedkoper" of "scheelt het minder dan € 1 per jaar"
+  const verschil = (x, y, c) => {
+    const kx = k(x, c), ky = k(y, c);
+    if (Math.round(Math.abs(kx - ky)) < 1) return "scheelt het minder dan " + eur(1) + " per jaar";
+    return "is " + (kx < ky ? x : y).name + " " + eur(Math.abs(kx - ky)) + " per jaar goedkoper";
+  };
+  if (tl(T) !== 0) waarschuw("Tibber legt in " + zon.jaar + " iets bij of houdt iets in op teruglevering; de paren zeggen 'Tibber niets'.");
+  if (tl(A) !== 0) waarschuw("ANWB legt iets bij of houdt iets in op teruglevering; het paar Tibber-ANWB zegt 'allebei niets'.");
+  if (!(kz(F) < kz(T))) waarschuw("Met zonnepanelen is Frank niet meer goedkoper dan Tibber.");
+  if (!(kz(Z) < kz(T))) waarschuw("Met zonnepanelen is Zonneplan niet meer goedkoper dan Tibber.");
+  if (Math.abs(kk(F) - kk(Z)) > 15 || Math.abs(kz(F) - kz(Z)) > 15) waarschuw("Frank en Zonneplan liggen meer dan € 15 uit elkaar; 'nek-aan-nekrace' klopt niet meer.");
+  if (!(kk(A) > kk(F) && kk(A) > kk(Z) && kk(A) > kk(T))) waarschuw("ANWB is zonder zonnepanelen niet meer duurder dan Frank, Zonneplan en Tibber.");
+  const blokken = {
+    "VIER-PAAR-TF": "Zonder zonnepanelen " + verschil(T, F, kale) + ". Met zonnepanelen is Frank zo'n " + eur(kz(T) - kz(F)) +
+      " per jaar goedkoper, omdat Frank " + ct(tl(F)) + " cent per teruggeleverde kWh bijlegt en Tibber niets. Tibber wint op de app en de officiële koppeling met Home Assistant.",
+    "VIER-PAAR-TZ": "Zonder zonnepanelen " + verschil(T, Z, kale) + ". Met zonnepanelen is Zonneplan zo'n " + eur(kz(T) - kz(Z)) +
+      " per jaar goedkoper, vóór de zonnebonus. Kies Tibber als je veel wilt automatiseren, Zonneplan als je panelen hebt.",
+    "VIER-PAAR-FZ": "Dit is de nek-aan-nekrace. Zonder panelen " + verschil(F, Z, kale) + ", met panelen " + verschil(F, Z, zon) +
+      ". De bonus overdag kan dat omdraaien: Frank geeft " + bonus(F) + "% met Slim Terugleveren, Zonneplan " + bonus(Z) + "% zonnebonus. Zonneplan scoort hoger op klanttevredenheid (9,6 tegen 8,6).",
+    "VIER-PAAR-FA": "ANWB is " + eur(kk(A) - kk(F)) + " per jaar duurder zonder panelen en " + eur(kz(A) - kz(F)) +
+      " duurder met panelen. Voor wie de uurprijzen zelf wil volgen, biedt Frank meer: een app met sturing van laadpaal en batterij.",
+    "VIER-PAAR-TA": "Zonder zonnepanelen is ANWB " + eur(kk(A) - kk(T)) + " per jaar duurder. Met zonnepanelen blijft het verschil " + eur(kz(A) - kz(T)) +
+      ": Tibber en ANWB leggen allebei niets bij voor teruggeleverde stroom. Tibber heeft de betere app en de officiële koppeling met Home Assistant, ANWB een Nederlands callcenter.",
+    "VIER-KEUZE-ANWB": range(kk(A) - kk(F), kk(A) - kk(Z)),
+    "VIER-CONCL-ANWB": range(kk(A) - kk(F), kk(A) - kk(Z)),
+  };
+  const dTZ = Math.abs(kk(T) - kk(Z));
+  const blokTZ = "Zonder zonnepanelen scheelt het in kosten " + (Math.round(dTZ) < 1 ? "minder dan " + eur(1) : "ongeveer " + eur(dTZ)) +
+    " per jaar en kies je op de app: Tibber heeft de beste koppeling met Home Assistant. Met zonnepanelen is Zonneplan goedkoper, omdat Zonneplan " +
+    ct(tl(Z)) + " cent per teruggeleverde kWh bijlegt en Tibber niets. Bij " + R.duizend(zon.terug) + " kWh teruglevering scheelt dat zo'n " + eur(kz(T) - kz(Z)) + " per jaar.";
+  blokken["VIER-FAQ-TZ"] = blokTZ;
+  return { blokken, faqTZ: blokTZ.replace(/&nbsp;/g, " ") };
+}
+
 function anwbZonneplan(cfg, by, kale, zon, k, waarschuw) {
   const vol = (id) => cfg.suppliers.find((x) => x.id === id);
   const a = by("anwb"), z = by("zonneplan"), A = vol("anwb"), Z = vol("zonneplan");

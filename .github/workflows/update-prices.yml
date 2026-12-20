@@ -177,6 +177,14 @@ jobs:
         continue-on-error: true
         run: node build-batterij-effect.js
 
+      - name: /aanbieders en het vergelijkartikel bijwerken
+        # Bakt de lijst, de bedragen en de vergelijkingen opnieuw uit config.json en
+        # batterij-effect.json. Liep tot 20 dec 2026 alleen met de hand, waardoor de pagina
+        # achterliep zodra er een maand bij kwam (#97). Twee keer draaien geeft dezelfde
+        # bestanden. Mag falen.
+        continue-on-error: true
+        run: node build-aanbieders.js
+
       - name: Voorbeeld in /salderen-berekenen
         # Zelfde model als de pagina, met de standaardinvoer (vast contract, 10 panelen).
         # Verandert alleen als er een maand bij komt. Mag falen.
@@ -221,6 +229,7 @@ jobs:
           git add public/data/batterij-effect.json 2>/dev/null || true
           git add public/index.html public/morgen.html public/over/performance.html 2>/dev/null || true
           git add public/aanbieders.html public/historisch.html 2>/dev/null || true
+          git add public/kennisbank/dynamisch-contract-vergelijken.html 2>/dev/null || true
           git add public/salderen-berekenen.html 2>/dev/null || true
           git add data/forecast_archive/ 2>/dev/null || true
           git add public/data/voorspelarchief/ 2>/dev/null || true
