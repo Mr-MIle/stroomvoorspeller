@@ -29,6 +29,7 @@
     nowIdx15m: -1,       // index in dayPrices15m (kwartierresolutie)
     hasPt15m: false,     // True als prices_15m echte PT15M-data bevat
     chartResolution: "hourly",  // 'hourly' | 'quarter'
+    dayTab: null,               // keuze op de knop Vandaag | Morgen (mobiel); null = automatisch
     showFeedin: false,   // tweede lijn: wat je per kWh krijgt voor teruglevering
     mode: "inclusive",
     supplierId: "average",
@@ -1881,6 +1882,7 @@
     } else if (tomorrowCol) {
       tomorrowCol.style.display = "none";
     }
+    applyDayTab(tomorrowTL.length > 0);
 
     // ── Gedeelde legenda onder beide grafieken ─────────────────────────────────
     const _existingLegend = document.getElementById("chart-regime-legend");
@@ -1951,6 +1953,26 @@
         wrap.insertAdjacentElement("afterend", ctxEl);
       }
     }
+  }
+
+  // ---- Knop Vandaag | Morgen (dec 2026, #107 punt 2) ----
+  // Op ≤ 640 px verbergt de CSS de andere kolom; op desktop doet data-day niets.
+  // Zonder keuze van de bezoeker: Morgen zodra de echte prijzen van morgen er zijn
+  // (±13:15), daarvoor Vandaag. Is morgen er helemaal niet, dan geen knop.
+  function applyDayTab(hasTomorrow) {
+    const splitEl = document.getElementById("day-charts-split");
+    const tabs = document.getElementById("day-tabs");
+    if (!splitEl || !tabs) return;
+    tabs.hidden = !hasTomorrow;
+    const day = !hasTomorrow ? "today"
+      : (state.dayTab || (state.hasTomorrowActuals ? "tomorrow" : "today"));
+    splitEl.dataset.day = day;
+    tabs.querySelectorAll("[data-day-tab]").forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.dataset.dayTab === day));
+    });
+    // Een grafiek die verborgen werd opgebouwd heeft nog geen maat.
+    const chart = day === "tomorrow" ? state.chartTomorrow : state.chartToday;
+    if (chart) chart.resize();
   }
 
   // ---- Voorspelling-hoogtepunten: gedateerde regels boven de weekgrafiek ----
@@ -2326,6 +2348,26 @@
         switchResolution(btn.dataset.resBtn);
       });
     });
+
+    // Knop Vandaag | Morgen (mobiel). Telt via /api/klik hoe vaak iemand wisselt,
+    // één keer per richting per paginabezoek.
+    const dayTabs = document.getElementById("day-tabs");
+    if (dayTabs) {
+      const geteldDag = {};
+      dayTabs.addEventListener("click", (e) => {
+        const b = e.target.closest && e.target.closest("[data-day-tab]");
+        if (!b) return;
+        state.dayTab = b.dataset.dayTab === "tomorrow" ? "tomorrow" : "today";
+        applyDayTab(true);
+        const naam = "tip-home-dag-" + (state.dayTab === "tomorrow" ? "morgen" : "vandaag");
+        if (geteldDag[naam]) return;
+        geteldDag[naam] = true;
+        try {
+          fetch("/api/klik", { method: "POST", keepalive: true,
+            body: JSON.stringify({ e: naam, t: "Knop Vandaag/Morgen op de home" }) }).catch(() => {});
+        } catch (err) {}
+      });
+    }
 
     // Teruglever-lijn aan/uit
     const feedinBtn = document.getElementById("feedin-btn");
