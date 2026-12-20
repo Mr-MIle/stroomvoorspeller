@@ -672,6 +672,53 @@ def log_predictions(forecasts: list, log_file: Path) -> None:
 # Hoofdfunctie
 # ---------------------------------------------------------------------------
 
+# 20 dec 2026: hoe oud de vorige v5-voorspelling mag zijn om te blijven staan als v5
+# deze run niet kan draaien. Daarna gaat v4 toch door, want een week oude cijfers
+# zijn erger dan een voorspelling op seizoensnormen.
+KEEP_V5_MAX_HOURS = 24
+
+
+def keep_previous_v5(known: dict) -> bool:
+    """
+    Laat de vorige v5-voorspelling staan in plaats van v4 te publiceren.
+
+    Aanleiding: op 4 en 17 dec 2026 gaf Open-Meteo HTTP 429. v5 viel uit en v4
+    rekende met seizoensnormen (wind vast 8 m/s); op 17 dec werd dat de dagsnapshot
+    (MAE 46 tegen 18-21 op de dagen ervoor). Alleen de bekende day-ahead-prijzen
+    ("actual") worden bijgewerkt; generated_at blijft van de run die het maakte.
+    Geeft False als er geen bruikbare vorige v5-voorspelling is.
+    """
+    try:
+        prev = json.loads(FORECAST_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    versie = str(prev.get("model_version", ""))
+    if not versie.startswith("5") or not prev.get("forecasts"):
+        return False
+    try:
+        gemaakt = datetime.fromisoformat(prev["generated_at"])
+    except (KeyError, TypeError, ValueError):
+        return False
+    leeftijd = (datetime.now(timezone.utc) - gemaakt).total_seconds() / 3600
+    if leeftijd > KEEP_V5_MAX_HOURS:
+        print(f"[warn] Vorige v5-voorspelling is {leeftijd:.0f} uur oud (max "
+              f"{KEEP_V5_MAX_HOURS}); v4 gaat door.", file=sys.stderr)
+        return False
+    bijgewerkt = 0
+    for fc_dict in prev["forecasts"]:
+        price = known.get(fc_dict.get("time"))
+        if price is not None and fc_dict.get("actual") != round(float(price), 2):
+            fc_dict["actual"] = round(float(price), 2)
+            bijgewerkt += 1
+    if bijgewerkt:
+        FORECAST_FILE.write_text(json.dumps(prev, indent=2, ensure_ascii=False))
+    print(f"[warn] v5 kon niet draaien; vorige voorspelling ({versie}, "
+          f"{leeftijd:.1f} uur oud) blijft staan, {bijgewerkt} bekende prijzen "
+          f"bijgewerkt. Geen v4 op seizoensnormen, niets in het prediction_log.",
+          file=sys.stderr)
+    return True
+
+
 def main() -> int:
     if not PRICES_FILE.exists():
         print(f"[err] {PRICES_FILE} ontbreekt; draai eerst fetch_prices.py.", file=sys.stderr)
@@ -1049,6 +1096,12 @@ def main() -> int:
     # ~13:00) krijgen die prijs als "actual". "predicted" blijft de modeluitvoer:
     # het prediction log en de prestatiemeting meten het model daartegen.
     known = {e.get("time"): e.get("price") for e in history}
+
+    # 20 dec 2026: v5 viel uit (meestal het weer, Open-Meteo 429). Dan de vorige
+    # v5-voorspelling laten staan in plaats van v4 op seizoensnormen te publiceren.
+    if ENABLE_MODEL_V5 and not v5_used and keep_previous_v5(known):
+        return 0
+
     for fc_dict in forecasts:
         price = known.get(fc_dict["time"])
         if price is not None:
