@@ -7,6 +7,7 @@
  *
  * Blokken (tussen BUILD:<NAAM>:START en BUILD:<NAAM>:END):
  *   LIJST  alle modellen als kaart
+ *   TABEL  alle modellen naast elkaar in één tabel
  *   NIET   de merken die bewust ontbreken
  *   STAND  de datum van de laatste controle
  *
@@ -22,7 +23,7 @@ const R = require("./public/batterijen-render.js");
 
 const DATA_PATH = path.join(__dirname, "public", "data", "batterijen.json");
 const HTML_PATH = path.join(__dirname, "public", "batterijen-vergelijken.html");
-const NAMEN = ["STAND", "LIJST", "NIET"];
+const NAMEN = ["STAND", "LIJST", "TABEL", "NIET"];
 const startMarker = (n) => "<!-- BUILD:" + n + ":START — automatisch gegenereerd door build-batterijen.js; niet handmatig bewerken -->";
 const eindMarker = (n) => "<!-- BUILD:" + n + ":END -->";
 
@@ -31,6 +32,7 @@ const t = R.telling(data);
 const inhoud = {
   STAND: "        " + t.totaal + " modellen: " + t.stekker + " stekkerbatterijen en " + t.vast + " vaste batterijen. Prijzen en specs gecontroleerd op " + R.datum(data.bijgewerkt) + ".",
   LIJST: R.lijstHtml(data),
+  TABEL: R.tabelHtml(data),
   NIET: "        " + R.nietHtml(data)
 };
 

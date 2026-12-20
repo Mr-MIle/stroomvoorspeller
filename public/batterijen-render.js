@@ -194,6 +194,24 @@
       '\n<div class="bv-rijen"><div class="bv-koprij" aria-hidden="true"><span>Model</span><span class="bv-r">Capaciteit</span><span class="bv-r">Vermogen</span><span class="bv-r">Prijs</span><span class="bv-r">Per kWh</span><span></span></div>\n' +
       rest.map(function (b, i) { return rij(b, i + TOP + 1, data.standaard); }).join("\n") + "\n</div>" : "");
   }
+  // alle modellen in één tabel, vast op prijs per kWh; staat los van filter en sortering
+  function tabelHtml(data) {
+    var std = data.standaard || {};
+    var rij = function (b) {
+      var dp = DAGPRIJS[b.dagprijs] || DAGPRIJS.beperkt;
+      var rend = b.rendement != null ? Math.round(b.rendement * 100) + "%" :
+        "<i>" + Math.round((b.type === "stekker" ? std.rendement_stekker || 0.8 : std.rendement_vast || 0.9) * 100) + "%*</i>";
+      return "<tr><th scope=\"row\"><b>" + esc(b.merk) + "</b> " + esc(b.model) + "</th>" +
+        "<td>" + (b.type === "stekker" ? "Stekker" : "Vast") + "</td>" +
+        '<td class="n">' + capTxt(b) + '</td><td class="n">' + kwKort(b) + "</td>" +
+        '<td class="n">' + prijsTxt(b) + '</td><td class="n"><b>' + eur(perKwh(b)) + "</b></td>" +
+        '<td class="w">' + esc(b.garantie_kort || "–") + '</td><td class="n">' + rend + '</td><td class="w">' + dp.rij + "</td></tr>";
+    };
+    return '<table class="bv-tabel"><caption class="sr">Alle thuisbatterijen naast elkaar, gesorteerd op prijs per kWh</caption>' +
+      '<thead><tr><th scope="col">Model</th><th scope="col">Type</th><th scope="col" class="n">Capaciteit</th><th scope="col" class="n">Vermogen</th>' +
+      '<th scope="col" class="n">Prijs</th><th scope="col" class="n">Per kWh</th><th scope="col" class="w">Garantie</th><th scope="col" class="n">Rendement</th><th scope="col" class="w">Dagprijs</th></tr></thead>\n<tbody>\n' +
+      sorteer(data.batterijen, "pkwh").map(rij).join("\n") + "\n</tbody></table>";
+  }
   function nietHtml(data) {
     return "<ul>" + (data.niet_opgenomen || []).map(function (n) { return "<li><b>" + esc(n.naam) + "</b>: " + esc(n.reden) + ".</li>"; }).join("") + "</ul>";
   }
@@ -202,5 +220,5 @@
     return { totaal: data.batterijen.length, stekker: s, vast: data.batterijen.length - s };
   }
 
-  return { lijstHtml: lijstHtml, nietHtml: nietHtml, telling: telling, datum: datum, dagenOud: dagenOud, OUD_DAGEN: OUD_DAGEN, sorteer: sorteer, perKwh: perKwh, SORT: SORT };
+  return { lijstHtml: lijstHtml, tabelHtml: tabelHtml, nietHtml: nietHtml, telling: telling, datum: datum, dagenOud: dagenOud, OUD_DAGEN: OUD_DAGEN, sorteer: sorteer, perKwh: perKwh, SORT: SORT };
 });
