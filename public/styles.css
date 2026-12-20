@@ -969,6 +969,41 @@ a:hover { text-decoration: underline; }
   .day-charts-split { grid-template-columns: 1fr; gap: 20px; }
   .day-charts-split .chart-wrapper { height: 280px; }
 }
+/* Dec 2026 (#107 punt 2): knop Vandaag | Morgen. Alleen op smal scherm; daar staat
+   één grafiek in beeld in plaats van twee onder elkaar (samen anderhalf scherm). */
+.day-tabs { display: none; }
+@media (max-width: 640px) {
+  .day-tabs {
+    display: flex;
+    background: var(--c-surface-alt);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+    margin: 0 0 12px;
+  }
+  .day-tabs[hidden] { display: none; }
+  .day-tab {
+    flex: 1 1 0;
+    min-height: 44px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--c-text-mute);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+  }
+  .day-tab[aria-pressed="true"] {
+    background: var(--c-surface);
+    color: var(--c-brand-deep);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+  .day-tab:focus-visible { outline: 2px solid var(--c-brand); outline-offset: 2px; }
+  .day-charts-split[data-day="today"] .day-chart-col + .day-chart-col,
+  .day-charts-split[data-day="tomorrow"] .day-chart-col:first-child { display: none; }
+}
 .chart-note {
   font-size: 0.83rem;
   color: var(--c-text-mute);
