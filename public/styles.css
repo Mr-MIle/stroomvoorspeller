@@ -721,6 +721,8 @@ a:hover { text-decoration: underline; }
   padding: 28px 28px 22px;
   box-shadow: var(--shadow-md);
   display: grid;
+  /* Dec 2026: zonder kolomdefinitie rekte de prijsrij de kaart op 320 px op. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   position: relative;
   overflow: hidden;
@@ -775,6 +777,7 @@ a:hover { text-decoration: underline; }
 }
 .now-price {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 8px;
   margin-top: 6px;
