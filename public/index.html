@@ -281,6 +281,12 @@
           </button>
         </div>
       </div>
+      <!-- Dec 2026 (#107 punt 2): op een telefoon één grafiek tegelijk, met deze knop.
+           Desktop toont beide naast elkaar. Pas als app.js data-day zet, verbergt de CSS een kolom. -->
+      <div class="day-tabs" id="day-tabs" role="group" aria-label="Welke dag tonen" hidden>
+        <button type="button" class="day-tab" data-day-tab="today" aria-pressed="true">Vandaag</button>
+        <button type="button" class="day-tab" data-day-tab="tomorrow" aria-pressed="false">Morgen</button>
+      </div>
       <div class="day-charts-split" id="day-charts-split">
         <div class="day-chart-col">
           <h3 class="day-chart-title" id="day-title-today">Vandaag</h3>
