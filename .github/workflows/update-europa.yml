@@ -46,23 +46,6 @@ jobs:
           ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
         run: node scripts/fetch_europa.mjs
 
-      - name: Concept Europa-tweet over gisteren (proef 5–19 dec 2026)
-        # Eén keer per dag, bij de eerste run van een nieuwe dag: de volledige dag van gisteren
-        # apart ophalen (public/data/europa.json blijft van vandaag) en metingen plus zo nodig
-        # een concept naar data/europa_tweet_drafts.md schrijven. Er wordt niets gepost.
-        # Tot 12 dec 2026 mat dit om 20:00 op vandaag, maar de uurcron sloeg 7–11 dec elke
-        # avond over; de middagrun na de prijscommit komt wel elke dag.
-        continue-on-error: true
-        env:
-          ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
-        run: |
-          G=$(TZ=Europe/Amsterdam date -d '12:00 yesterday' +%F)
-          if grep -q "^## $G" data/europa_tweet_drafts.md 2>/dev/null; then
-            echo "Al gemeten: $G"; exit 0
-          fi
-          node scripts/fetch_europa.mjs --datum "$G" --uit "$RUNNER_TEMP/europa-$G.json"
-          node scripts/europa_tweet_check.mjs --bestand "$RUNNER_TEMP/europa-$G.json"
-
       - name: Commit en push als er iets veranderd is
         # Andere workflows (update-prices, check-prices) pushen ook naar main. Daarom eerst
         # rebasen en bij een race nog twee keer proberen.
@@ -70,7 +53,6 @@ jobs:
           git config user.name "stroomvoorspeller-bot"
           git config user.email "bot@stroomvoorspeller.nl"
           git add public/data/europa.json
-          git add data/europa_tweet_drafts.md 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "Geen wijzigingen - niets te committen."
             exit 0
