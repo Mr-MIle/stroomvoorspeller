@@ -68,6 +68,8 @@
 }
 .duiding-toggle .duiding-chevron { transition: transform .18s ease; }
 .duiding-toggle[aria-expanded="true"] .duiding-chevron { transform: rotate(180deg); }
+/* Op een telefoon een tikvlak van 44 px (was 28 px, #111). */
+@media (max-width: 640px) { .duiding-toggle { min-height: 44px; } }
 
 .duiding-detail { margin: 6px 0 0; }
 .duiding-detail[hidden] { display: none; }
