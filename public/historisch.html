@@ -101,6 +101,11 @@
     }
     .month-nav button:hover { background: var(--c-bg); }
     .month-nav button:disabled { opacity: 0.35; cursor: default; }
+    /* Op een telefoon tikvlakken van 44 px (waren 32 en 33 px, #111). */
+    @media (max-width: 640px) {
+      .month-nav button { min-width: 44px; min-height: 44px; }
+      .hist-supplier-select { min-height: 44px; }
+    }
     .month-label {
       font-weight: 600;
       font-size: 1rem;
