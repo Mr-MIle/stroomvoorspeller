@@ -9,7 +9,8 @@
 //   node scripts/fetch_europa.mjs --datum gisteren --uit /tmp/x.json
 //                                                      # een andere dag (YYYY-MM-DD of
 //                                                      # gisteren) naar een ander bestand;
-//                                                      # gebruikt door de Europa-tweetcheck
+//                                                      # (was voor de Europa-tweetproef,
+//                                                      # gestopt 20 dec 2026)
 //
 // Per land: day-ahead prijs (A44), werkelijke vraag + voorspelling (A65) en werkelijke
 // opwek per bron (A75). Voor de vijf NL-grenzen: fysieke stromen (A11) in beide richtingen.
