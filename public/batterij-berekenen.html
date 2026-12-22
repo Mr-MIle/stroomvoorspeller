@@ -23,7 +23,7 @@
 <script defer src="/vendor/chart-4.4.4.umd.min.js"></script>
 <script type="application/ld+json">
 { "@context":"https://schema.org","@graph":[
- {"@type":"WebApplication","name":"Thuisbatterij berekenen: wat levert hij op na 2027?","url":"https://stroomvoorspeller.nl/batterij-berekenen","applicationCategory":"FinanceApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"inLanguage":"nl-NL","isPartOf":{"@id":"https://stroomvoorspeller.nl/#website"},"author":{"@type":"Organization","@id":"https://stroomvoorspeller.nl/#organization"},"dateModified":"2026-11-20"},
+ {"@type":"WebApplication","name":"Thuisbatterij berekenen: wat levert hij op na 2027?","url":"https://stroomvoorspeller.nl/batterij-berekenen","applicationCategory":"FinanceApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"inLanguage":"nl-NL","isPartOf":{"@id":"https://stroomvoorspeller.nl/#website"},"author":{"@type":"Organization","@id":"https://stroomvoorspeller.nl/#organization"},"dateModified":"2026-12-22"},
  {"@type":"BreadcrumbList","itemListElement":[
    {"@type":"ListItem","position":1,"name":"Home","item":"https://stroomvoorspeller.nl/"},
    {"@type":"ListItem","position":2,"name":"Batterij berekenen","item":"https://stroomvoorspeller.nl/batterij-berekenen"}]},
@@ -471,7 +471,7 @@ table.ex td.num,table.ex th.num{white-space:nowrap}
     <p>Vier dingen. Het prijsverschil tussen goedkope en dure uren: hoe groter, hoe meer de batterij verdient. Je leverancier: Zonneplan geeft 2 cent vergoeding per teruggeleverde kWh, Pure Energie rekent 3,7 cent kosten &#8211; bij 2.000 kWh teruglevering per jaar scheelt dat ruim &#8364;100. Je eigen situatie: veel panelen en een hoog verbruik geven de batterij meer te doen. En de aanschafprijs zelf: wie scherp inkoopt, is jaren eerder klaar.</p>
 
     <h2 id="andere-tools">Waarom andere rekentools vaak hoger uitkomen</h2>
-    <p>Zet je deze uitkomst naast die van een leverancier, dan schrik je misschien. Zonneplan noemt voor een batterij van 20 kWh zo&#8217;n &#8364;2.000 per jaar; deze tool komt in het <a href="#rekenvoorbeeld">rekenvoorbeeld</a> op &#8364;338. Dat verschil heeft vier oorzaken.</p>
+    <p>Zet je deze uitkomst naast die van een leverancier, dan schrik je misschien. Zonneplan noemt voor een batterij van 20 kWh zo&#8217;n &#8364;2.000 per jaar; deze tool komt in het <a href="#rekenvoorbeeld">rekenvoorbeeld</a> op &#8364;364. Dat verschil heeft vier oorzaken.</p>
     <p><b>Handelen via je leverancier.</b> Zonneplan (Powerplay), Frank Energie (Slim Stroom Handelen) en Tibber (Grid Rewards) laten je batterij ook geld verdienen op de onbalansmarkt: de markt waarop netbeheerder TenneT vraag en aanbod per minuut gelijk trekt. Die opbrengst rekenen wij niet mee. Hij is er wel, maar hij wisselt sterk en wordt kleiner nu er meer batterijen meedoen. Mijn eigen batterij van 25 kWh verdiende in de tweede helft van oktober 2026 &#8364;21 met Grid Rewards, zo&#8217;n &#8364;1,40 per dag. Wat dat over een heel jaar wordt, weet ik pas na een paar maanden meer.</p>
     <p><b>Een vast prijsverschil keer een vast aantal laadbeurten.</b> Veel tools rekenen met &#8220;16 cent verschil, 300 keer per jaar&#8221;. In werkelijkheid is het verschil op de meeste dagen kleiner, en op een zonnige zomerdag zit de batterij al vol met je eigen stroom. Deze tool rekent elke dag apart door, op de echte prijzen.</p>
     <p><b>Btw terug en stijgende prijzen.</b> Sommige tools trekken standaard 21% btw af van de aanschaf. Dat mag alleen onder voorwaarden, zie <a href="/kennisbank/thuisbatterij-kosten">wat een thuisbatterij kost</a>. Andere laten de stroomprijs elk jaar 2 tot 3% stijgen. Wij doen geen van beide.</p>
@@ -484,17 +484,17 @@ table.ex td.num,table.ex th.num{white-space:nowrap}
     <p>Wat we er bewust <b>niet</b> in stoppen: de zonnebonus van Frank, NextEnergy en Zonneplan. Die drie betalen een flinke opslag boven op de marktprijs &#8211; 15, 50 en 10 procent &#8211; maar alleen over stroom die rechtstreeks van je zonnepanelen komt. Over stroom die je batterij teruglevert krijg je hem niet; dat staat in hun eigen voorwaarden. Zou de tool die bonus toch meerekenen, dan zou hij je opbrengst bij precies die drie aanbieders te rooskleurig voorstellen. Hoe het per aanbieder zit staat in <a href="/kennisbank/teruglevertarief-vergelijken">teruglevertarief vergelijken</a>.</p>
 
     <h2 id="rekenvoorbeeld">Rekenvoorbeeld</h2>
-    <p>Een tussenwoning met 8 zonnepanelen (2.800 kWh per jaar), 2.900 kWh huishoudverbruik, geen warmtepomp, een dynamisch contract tegen gemiddelde opslag en de strategie &#8220;Gebalanceerd&#8221;. Gerekend op de prijzen van <span data-ex="periode">november 2025 tot en met oktober 2026</span>.</p>
+    <p>Een tussenwoning met 8 zonnepanelen (2.800 kWh per jaar), 2.900 kWh huishoudverbruik, geen warmtepomp, een dynamisch contract tegen gemiddelde opslag en de strategie &#8220;Gebalanceerd&#8221;. Gerekend op de prijzen van <span data-ex="periode">december 2025 tot en met november 2026</span>.</p>
     <div class="table-wrap">
     <table class="bd ex">
       <thead><tr><th>Batterij</th><th class="num">Richtprijs</th><th class="num">Bespaart/jaar</th><th class="num">Terugverdientijd</th></tr></thead>
       <tbody id="exBody">
-      <tr><td>2,7 kWh stekker</td><td class="num">&#8364;1.195</td><td class="num">&#8364;166</td><td class="num">8 jaar</td></tr>
-      <tr><td>5,1 kWh stekker</td><td class="num">&#8364;1.400</td><td class="num">&#8364;172</td><td class="num">9 jaar</td></tr>
-      <tr><td>5 kWh</td><td class="num">&#8364;4.000</td><td class="num">&#8364;235</td><td class="num">&gt; 15 jaar</td></tr>
-      <tr><td>10 kWh</td><td class="num">&#8364;6.000</td><td class="num">&#8364;285</td><td class="num">&gt; 15 jaar</td></tr>
-      <tr><td>15 kWh</td><td class="num">&#8364;7.500</td><td class="num">&#8364;312</td><td class="num">&gt; 15 jaar</td></tr>
-      <tr><td>20 kWh</td><td class="num">&#8364;9.000</td><td class="num">&#8364;338</td><td class="num">&gt; 15 jaar</td></tr>
+      <tr><td>2,7 kWh stekker</td><td class="num">&#8364;1.195</td><td class="num">&#8364;165</td><td class="num">8 jaar</td></tr>
+      <tr><td>5,1 kWh stekker</td><td class="num">&#8364;1.400</td><td class="num">&#8364;174</td><td class="num">9 jaar</td></tr>
+      <tr><td>5 kWh</td><td class="num">&#8364;4.000</td><td class="num">&#8364;239</td><td class="num">&gt; 15 jaar</td></tr>
+      <tr><td>10 kWh</td><td class="num">&#8364;6.000</td><td class="num">&#8364;296</td><td class="num">&gt; 15 jaar</td></tr>
+      <tr><td>15 kWh</td><td class="num">&#8364;7.500</td><td class="num">&#8364;331</td><td class="num">&gt; 15 jaar</td></tr>
+      <tr><td>20 kWh</td><td class="num">&#8364;9.000</td><td class="num">&#8364;364</td><td class="num">&gt; 15 jaar</td></tr>
       </tbody>
     </table>
     </div>
@@ -557,7 +557,7 @@ table.ex td.num,table.ex th.num{white-space:nowrap}
   <script src="/nav.js" defer></script>
   <script src="/tel.js" data-tool="batterij" defer></script>
   <script src="/deel-uitkomst.js" defer></script>
-  <script src="/batterij-model.js?v=5"></script>
+  <script src="/batterij-model.js?v=6"></script>
   <script>
 // Het rekenmodel (prijzen, profielen, dagplanner, jaarberekening) staat in /batterij-model.js.
 
@@ -710,7 +710,7 @@ function poolInit(warm){
   if(POOL.length||typeof Worker==='undefined') return;
   const n=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1));
   for(let i=0;i<n;i++){
-    let w; try{ w=new Worker('/batterij-model.js?v=5'); }catch(e){ break; }
+    let w; try{ w=new Worker('/batterij-model.js?v=6'); }catch(e){ break; }
     const done=(val,err)=>{ const j=w.busy; w.busy=null; if(j) (err==null? j.resolve(val) : j.reject(err)); poolPump(); };
     w.onmessage=e=>{ if(e.data.warm) return; done(e.data.val,e.data.err); };
     w.onerror=e=>{ e.preventDefault(); w.dead=true; done(null,'worker'); };

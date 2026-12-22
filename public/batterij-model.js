@@ -215,7 +215,7 @@ function planDay(cpA,tbA,solarA,loadA,bat,mode,socIn){
   // waarde van de rest van de planning vanaf stap t bij inhoud x (lineair tussen de rasterpunten)
   const val=(t,x)=>{ if(!N) return V[t]; const u=Math.max(0,Math.min(N,x/st)), i=Math.min(N-1,Math.floor(u)), w=u-i, o=t*N1+i; return V[o]*(1-w)+V[o+1]*w; };
   // beste keuze in stap t bij inhoud x: 'niets doen', 'laad precies het zonne-overschot',
-  // 'dek precies het restverbruik', en elk rasterpunt binnen bereik (ix = rasterindex van x, of -1)
+  // 'dek precies het restverbruik', 'laad of lever zo hard als kan', en elk rasterpunt binnen bereik (ix = rasterindex van x, of -1)
   let bdS=0;
   const best=(t,x,ix)=>{
     const s=solarA[t], l=loadA[t], d=s<l?s:l, cp=cpA[t], tb=tbA[t], lc=lcA[t];
@@ -228,6 +228,11 @@ function planDay(cpA,tbA,solarA,loadA,bat,mode,socIn){
     dS=Math.max(lo,-lc/de);
     if(dS>=lo-1e-9&&dS<=hi+1e-9){ c=planCost(s,l,dS,cp,tb,ce,de,wg,we,lc)+val(t+1,x+dS); if(c<bc-1e-12){bc=c;bdS=dS;} }
     if(N){
+      // Op vol vermogen laden of leveren hoort er altijd bij, ook als dat tussen twee rasterpunten uitkomt. Zonder deze
+      // keuzes kon een batterij met weinig vermogen (5,12 kWh en 800 watt: 0,18 kWh per kwartier, rasterstap 0,23) niet
+      // uit het net laden.
+      if(hi>1e-9){ c=planCost(s,l,hi,cp,tb,ce,de,wg,we,lc)+val(t+1,x+hi); if(c<bc-1e-12){bc=c;bdS=hi;} }
+      if(lo<-1e-9){ c=planCost(s,l,lo,cp,tb,ce,de,wg,we,lc)+val(t+1,x+lo); if(c<bc-1e-12){bc=c;bdS=lo;} }
       const jLo=Math.ceil((x+lo)/st-1e-9), jHi=Math.floor((x+hi)/st+1e-9), o=(t+1)*N1;
       for(let j=jLo;j<=jHi;j++){
         if(j===ix) continue;                                   // = niets doen, al geprobeerd
