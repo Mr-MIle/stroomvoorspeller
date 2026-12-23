@@ -4,6 +4,8 @@
   "updated": "2026-10-06",
   "taxes": {
     "energiebelasting_per_kwh": 0.0916,
+    "energiebelasting_schijf2_per_kwh": 0.0667,
+    "schijf2_vanaf_kwh": 10000,
     "btw_factor": 1.21,
     "year": 2026,
     "_note": "Tarief 2026 voor verbruik tot 10.000 kWh per jaar, EXCL. btw. Incl. btw is dit €0,1108/kWh. Verifieer jaarlijks per 1 januari.",
@@ -12,10 +14,11 @@
     "per_jaar": {
       "2027": {
         "energiebelasting_per_kwh": 0.088,
+        "energiebelasting_schijf2_per_kwh": 0.0678,
         "vermindering_eb_per_jaar": 519.58,
         "_note": "Tarief 2027 voor verbruik tot 10.000 kWh per jaar, EXCL. btw. Incl. btw is dit €0,1065/kWh.",
         "_vermindering_note": "Vermindering energiebelasting 2027 per elektriciteitsaansluiting, EXCL. btw (€ 628,69 incl.).",
-        "bron": "Belastingplan 2027 via keuze.nl (16 sep 2026, bevestigd door Financiën); incl.-btw-bedragen bevestigd door Tibber-klantmail (30 nov 2026)"
+        "bron": "Ministerie van Financiën, Belangrijkste wijzigingen belastingen 2027 (dec 2026); incl.-btw-bedragen bevestigd door Tibber-klantmail (30 nov 2026)"
       },
       "_note": "Tarieven voor komende jaren. scripts/jaarovergang.js (eerste stap van update-prices.yml) zet op 1 januari het blok van het nieuwe jaar in taxes en haalt het hier weg. Wie expliciet een ander jaar nodig heeft (keuze 2026/2027 op /aanbieders, batterijtool, arbitrage), leest het hier."
     }

@@ -103,7 +103,7 @@ function main() {
     toelichting: "Effect van een nieuwe thuisbatterij, berekend met public/dyn-model.js. afname/terug = verschil in kWh per jaar; besparing = lagere stroomrekening in euro per jaar (stroom, energiebelasting en btw, gemiddelde aanbieder), apart voor 2026 (saldering) en 2027. prijs_ct = gemiddelde prijs per afgenomen kWh incl. belasting. markt_afname_ct / markt_terug_ct = kale beursprijs per afgenomen / teruggeleverde kWh, excl. btw, zonder opslag. maanden = dezelfde grootheden per maand, in de volgorde van periode. Gegenereerd door build-batterij-effect.js.",
     periode: { van: eerste.y + "-" + pad(eerste.m + 1), tot: laatste.y + "-" + pad(laatste.m + 1) },
     verbruik_kwh: VERBRUIK,
-    batterij: "bruikbaar 90% van de capaciteit, vermogen 0,5C tot hoogstens " + MAX_KW + " kW, 95% rendement laden en ontladen, laadt ook van het net als dat loont",
+    batterij: "bruikbaar 90% van de capaciteit, vermogen 0,5C tot hoogstens " + MAX_KW + " kW, 95% rendement laden en ontladen, laadt ook van het net als dat loont, eigen verbruik 15 watt",
     scenarios
   };
   const tekst = JSON.stringify(uit, null, 2) + "\n";

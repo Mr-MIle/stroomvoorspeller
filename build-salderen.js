@@ -62,7 +62,7 @@ if (missing) {
   process.exit(1);
 }
 const p = { months, epexFor, verbruik: 2900, panelen: 10, evKwh: 0, hpKwh: 0, profiel: "avond", batKwh: 0,
-            contract: { soort: "vast", prijs: 0.30, terug: 0.05 } };
+            contract: { soort: "vast", prijs: 0.27, terug: 0.05 } };
 const r = SM.bereken(p);
 const o = SM.opties(p, r);
 
