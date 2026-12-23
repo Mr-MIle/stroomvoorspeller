@@ -135,7 +135,7 @@
       netNaam = "gemiddeld van " + namen.length + " netbeheerders";
     }
     var tx = taxesVoor(cfg, c.jaar);
-    return { mA: mA / 100, mT: (mT || 0) / 100, eb: tx.energiebelasting_per_kwh, korting: tx.vermindering_eb_per_jaar,
+    return { mA: mA / 100, mT: (mT || 0) / 100, eb: tx.energiebelasting_per_kwh, eb2: tx.energiebelasting_schijf2_per_kwh || tx.energiebelasting_per_kwh, grens: tx.schijf2_vanaf_kwh || 10000, korting: tx.vermindering_eb_per_jaar,
              netIncl: net, netNaam: netNaam, panelen: s.panelen, batKwh: g ? batKwh : 0,
              periode: data.periode, netBron: nb.bron, netHerkomst: nb.herkomst, maanden: mnd };
   }
@@ -164,7 +164,7 @@
       var g = c.jaar === 2026 && t > 0 ? Math.min(v, t) : 0;
       uit.gesaldeerd = g;
       uit.stroom = b0.mA * v * f;
-      uit.eb = b0.eb * (v - g) * f;
+      uit.eb = (b0.eb * Math.min(v - g, b0.grens) + b0.eb2 * Math.max(0, v - g - b0.grens)) * f;   // tweede schijf boven 10.000 kWh
       // Met saldering gaat de btw over het netto bedrag, dus telt hij ook mee in de beursprijs van je
       // teruglevering (Tibber-factuur okt 2026, zelfde regel als dyn-model.js). Vanaf 2027 niet meer.
       uit.terugwaarde = -b0.mT * t * (c.jaar === 2026 ? f : 1);
@@ -205,12 +205,13 @@
       var r = { kort: lbl[i].kort, lang: lbl[i].lang, afname: vA, terug: vT, stroom: pA * vA * f, terugwaarde: -pT * vT };
       sS += r.stroom; sT += r.terugwaarde; rij.push(r);
     }
+    var ebVlak = b0.eb * f * (u.afname - (u.gesaldeerd || 0)), kE = ebVlak > 0 ? u.eb / ebVlak : 1;
     var kS = sS ? u.stroom / sS : 0, kT = sT ? u.terugwaarde / sT : 0;
     rij.forEach(function (r) {
       var aA = u.afname ? r.afname / u.afname : 1 / n, aT = u.teruglevering ? r.terug / u.teruglevering : 0;
       r.stroom *= kS; r.terugwaarde *= kT;
       r.aanbieder = u.opslag * aA + u.vast / n + u.terug * aT;
-      r.eb = b0.eb * f * (r.afname - (u.gesaldeerd || 0) * aT);
+      r.eb = kE * b0.eb * f * (r.afname - (u.gesaldeerd || 0) * aT);
       r.vastBelast = u.netbeheer / n + u.korting / n;
       r.rekening = r.aanbieder + r.stroom + r.eb + r.terugwaarde + r.vastBelast;
     });
@@ -441,7 +442,7 @@
     var h = '<p class="aanb-som">';
     h += "Wat deze aanbieder rekent: " + bedragTekst(k.totaal) + "<br>";
     h += "Stroom tegen de beursprijs: " + eur0(k.stroom) + " (gemiddeld " + ct(b0.mA * f) + " ct × " + kwh(k.afname) + ")<br>";
-    h += "Energiebelasting: " + eur0(k.eb) + " (" + ct(b0.eb * f) + " ct × " + kwh(v) +
+    h += "Energiebelasting: " + eur0(k.eb) + " (" + ct(b0.eb * f) + " ct × " + kwh(Math.min(v, b0.grens)) + (v > b0.grens ? " + " + ct(b0.eb2 * f) + " ct × " + kwh(v - b0.grens) : "") +
          (k.gesaldeerd ? ": je afname min " + kwh(k.gesaldeerd) + " gesaldeerde teruglevering" : "") + ")<br>";
     if (k.terugwaarde) h += "Teruglevering tegen de beursprijs: − " + eur0(k.terugwaarde) + " (gemiddeld " + ct(b0.mT * (c.jaar === 2026 ? f : 1)) + " ct × " + kwh(k.teruglevering) + ")<br>";
     h += "Netbeheer (" + esc(b0.netNaam) + "): " + eur0(k.netbeheer) + " " + teken(b0.netHerkomst || "tweede_bron") + "<br>";

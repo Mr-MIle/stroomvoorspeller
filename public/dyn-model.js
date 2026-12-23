@@ -18,6 +18,10 @@
   // energiebelasting per kWh, excl. btw, tot 10.000 kWh; schakelt op 1 januari 2027 vanzelf om
   // (zelfde bedragen als config.json: taxes en taxes.per_jaar)
   var EB = new Date() >= new Date(2027, 0, 1) ? 0.088 : 0.0916;
+  // tweede schijf: over wat je per jaar boven 10.000 kWh afneemt (config.json: energiebelasting_schijf2_per_kwh)
+  var EB2 = new Date() >= new Date(2027, 0, 1) ? 0.0678 : 0.0667;
+  var SCHIJF = 10000;
+  var SLUIP_KW = 0.015;            // batterij en omvormer in rust, gelijk aan SLUIP_VAST in batterij-model.js
   var BTW = 1.21;
   var SOLAR_PER_PANEL = 350;       // kWh per paneel per jaar
   var SOLAR_MONTH = [.02,.04,.08,.12,.14,.14,.13,.11,.09,.06,.04,.03];
@@ -42,6 +46,8 @@
   var SOLAR_THR = { self: 0, balanced: 0.005, max: 0.0 };
   var GRID_THR = { self: 0, balanced: 0.06, max: 0.01 };
 
+  // correctie op de jaarrekening (negatief): boven 10.000 belaste kWh geldt de lagere tweede schijf
+  function schijfCorrectie(belastKwh) { return Math.max(0, belastKwh - SCHIJF) * (EB2 - EB) * BTW; }
   function daysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
   function sum(a) { var t = 0; for (var i = 0; i < a.length; i++) t += a[i]; return t; }
 
@@ -237,7 +243,7 @@
         // vast contract: elk uur kost evenveel, dus schuiven heeft alleen zin naar de uren met zonnestroom
         if (opts.profiel === "schuiven") load = shiftLoad(load, opts.contract === "dyn" ? cp : solar.map(function (x) { return -x; }), SHIFT_SHARE, SHIFT_HOURS);
         var ev = evDay((opts.evKwh || 0) / 365, cp, opts.evMode === "avond" ? "avond" : "slim");
-        for (var k = 0; k < 24; k++) load[k] += ev[k];
+        for (var k = 0; k < 24; k++) load[k] += ev[k] + (opts.batKwh > 0 ? SLUIP_KW : 0);
 
         var f = simulateDay(cp, tb, solar, load, bat, mode, soc);
         soc = f.socOut;
@@ -274,6 +280,7 @@
       jaarkosten = tot.impCost - tot.expRev;
       tot.gesaldeerd = 0;
     }
+    jaarkosten += schijfCorrectie(tot.impKwh - tot.gesaldeerd);
     tot.jaarkosten = jaarkosten;
     tot.avgImp = avgImp;
     tot.avgExp = avgExp;
@@ -306,7 +313,7 @@
   }
 
   return {
-    EB: EB, BTW: BTW, SOLAR_PER_PANEL: SOLAR_PER_PANEL,
+    EB: EB, EB2: EB2, BTW: BTW, schijfCorrectie: schijfCorrectie, SOLAR_PER_PANEL: SOLAR_PER_PANEL,
     daysInMonth: daysInMonth, solarDay: solarDay, consDay: consDay,
     evDay: evDay, shiftLoad: shiftLoad, simulateDay: simulateDay,
     runYear: runYear, scenarios: scenarios, lastTwelveMonths: lastTwelveMonths

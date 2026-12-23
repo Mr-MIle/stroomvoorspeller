@@ -202,7 +202,7 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
 
       <div class="field">
         <label for="vastPrijs">Je vaste tarief <span class="hint">ct/kWh, alles inbegrepen</span></label>
-        <input type="number" inputmode="decimal" id="vastPrijs" min="5" max="100" step="0.5" value="30" />
+        <input type="number" inputmode="decimal" id="vastPrijs" min="5" max="100" step="0.5" value="27" />
       </div>
 
       <details style="margin-top:4px">
@@ -229,9 +229,9 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
 
     <div>
       <div class="card">
-        <p class="headline" id="headline"><!-- BUILD:KOP:START -->Met een dynamisch contract was je het afgelopen jaar <b>&euro;41 per jaar goedkoper</b> uit. Je gemiddelde inkoopprijs komt dan op 28,6 ct per kWh, tegen 30,0 ct vast.<!-- BUILD:KOP:END --></p>
+        <p class="headline" id="headline"><!-- BUILD:KOP:START -->Met een dynamisch contract was je het afgelopen jaar <b>&euro;46 per jaar duurder</b> uit. Je gemiddelde inkoopprijs komt dan op 28,6 ct per kWh, tegen 27,0 ct vast.<!-- BUILD:KOP:END --></p>
         <div class="table-wrap">
-          <!-- BUILD:TABEL:START --><table class="res" id="tabel"><thead><tr><th>Stroomkosten per jaar</th><th class="num">Vast contract</th><th class="num">Dynamisch</th></tr></thead><tbody><tr class="win"><td>Jouw situatie nu</td><td class="num">&euro;870</td><td class="num best">&euro;829</td></tr><tr class="win"><td>Met een thuisbatterij van 10 kWh</td><td class="num">&euro;870</td><td class="num best">&euro;624</td></tr></tbody></table><!-- BUILD:TABEL:END -->
+          <!-- BUILD:TABEL:START --><table class="res" id="tabel"><thead><tr><th>Stroomkosten per jaar</th><th class="num">Vast contract</th><th class="num">Dynamisch</th></tr></thead><tbody><tr><td>Jouw situatie nu</td><td class="num best">&euro;783</td><td class="num">&euro;829</td></tr><tr class="win"><td>Met een thuisbatterij van 10 kWh</td><td class="num">&euro;818</td><td class="num best">&euro;654</td></tr></tbody></table><!-- BUILD:TABEL:END -->
         </div>
         <p class="muted kleine" id="tabelNote" style="margin-top:10px"></p>
       </div>
@@ -274,11 +274,12 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
   <details class="aannames card">
     <summary>Waar deze bedragen op gebaseerd zijn</summary>
     <p>De uurprijzen komen uit ons eigen ENTSO-E-archief, over <span id="periode"><!-- BUILD:PERIODE:START -->december 2025 tot en met november 2026<!-- BUILD:PERIODE:END --></span>. Dat zijn <!-- BUILD:UREN:START -->8.760<!-- BUILD:UREN:END --> uurprijzen, waarvan er <!-- BUILD:NEG:START -->399<!-- BUILD:NEG:END --> onder nul lagen.</p>
-    <p>De prijs die je bij een dynamisch contract betaalt is de marktprijs van dat uur, plus de opslag van je aanbieder, plus <span class="eb-ct">9,16</span> cent energiebelasting, en over dat alles 21 procent btw. Teruglevering levert de kale marktprijs op, min de terugleverkosten van je aanbieder.</p>
+    <p>De prijs die je bij een dynamisch contract betaalt is de marktprijs van dat uur, plus de opslag van je aanbieder, plus <span class="eb-ct">9,16</span> cent energiebelasting, en over dat alles 21 procent btw. Neem je meer dan 10.000 kWh per jaar af, dan geldt over het deel daarboven het lagere belastingtarief van de tweede schijf. Teruglevering levert de kale marktprijs op, min de terugleverkosten van je aanbieder.</p>
+    <p>Het vaste tarief staat standaard op 27 cent per kWh, de gemiddelde stroomprijs volgens Milieu Centraal (juli 2026). Vul je eigen tarief in voor een betere uitkomst.</p>
     <p>Vastrecht en netbeheerkosten staan buiten de berekening. Die betaal je bij elk contract en ze schelen tussen vast en dynamisch nauwelijks.</p>
     <p>Je verbruik wordt over de uren verdeeld met een gemiddeld huishoudprofiel, met een ochtend- en avondpiek. Een warmtepomp krijgt een winterzwaar profiel dat vlak over de dag loopt. Een auto die slim laadt, laadt in de goedkoopste uren tussen 16:00 en 08:00 met maximaal 3,7 kW. Zonopwek volgt een dagboog per maand, goed voor 350 kWh per paneel per jaar.</p>
     <p>Salderen rekenen we op jaarbasis. Bij een vast contract gaan de teruggeleverde kWh van je afname af tegen je eigen tarief, en wat je meer teruglevert dan je afneemt krijgt de terugleververgoeding. Bij een dynamisch contract telt elk uur de beursprijs van dat uur, en betaal je de energiebelasting alleen over afname min teruglevering. Vanaf 2027 vervalt dat wegstrepen.</p>
-    <p>De batterij laadt en ontlaadt met 95 procent rendement, gebruikt 90 procent van zijn opgegeven capaciteit en doet maximaal ongeveer 1,2 laadbeurten per dag. Hij optimaliseert op de dagprijzen die rond 13:00 uur bekend worden, dus zonder vooruit te kijken naar morgen. Meer detail staat op <a href="/batterij-berekenen">de batterijpagina</a>.</p>
+    <p>De batterij laadt en ontlaadt met 95 procent rendement, gebruikt 90 procent van zijn opgegeven capaciteit en doet maximaal ongeveer 1,2 laadbeurten per dag. De batterij en zijn omvormer gebruiken zelf 15 watt, ongeveer 130 kWh per jaar. Hij optimaliseert op de dagprijzen die rond 13:00 uur bekend worden, dus zonder vooruit te kijken naar morgen. Meer detail staat op <a href="/batterij-berekenen">de batterijpagina</a>.</p>
     <p>Aan de uitkomsten kun je geen rechten ontlenen. Zie ook de <a href="/disclaimer">disclaimer</a>.</p>
   </details>
 

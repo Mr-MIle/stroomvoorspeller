@@ -74,6 +74,7 @@
       salderWaarde = c.prijs;
       terugWaarde2027 = c.terug;
     }
+    k2026 += DM.schijfCorrectie(imp - g);                // k2027 heeft de tweede schijf al uit runYear
     return {
       afname: imp, terug: exp, gesaldeerd: g, overschot: over,
       opwek: t.solarGen, zelf: t.solToLoad, verbruik: t.loadTot,
