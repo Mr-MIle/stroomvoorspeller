@@ -7,7 +7,7 @@
 // BEWUST ZONDER ZONNEBONUS: Frank, NextEnergy en Zonneplan betalen hun bonus alleen over zonnestroom.
 // Over stroom die een thuisbatterij teruglevert krijg je hem niet; dat staat in hun eigen voorwaarden.
 // tlvProv = bedrag nog een aanname (teruglevering.voorlopig in config.json).
-let SUPPLIERS=[{id:"average",name:"Algemeen gemiddelde",markup:0.017,tlv:0.0133}];   // terugval
+let SUPPLIERS=[{id:"average",name:"Algemeen gemiddelde",markup:0.017,tlv:0.0113}];   // terugval
 let EB=0.0916, BTW=1.21, TAX_YEAR=2026, CONFIG_OK=false;
 // Het model rekent zonder saldering, dus met de regels vanaf 2027. Staan er in config.json al
 // tarieven voor dat jaar klaar (per_jaar), dan gelden die; na de jaarovergang de gewone waarden.
