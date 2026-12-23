@@ -31,8 +31,12 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from belasting import eb_voor  # noqa: E402
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 PRICES_FILE   = PROJECT_ROOT / "public" / "data" / "prices.json"
@@ -73,6 +77,12 @@ def amsterdam_now() -> datetime:
     return now_utc.astimezone(timezone(offset))
 
 
+class TaxParams(dict):
+    """Het 'tax'-blok uit de feed (tarief van vandaag), met de config erbij voor uren
+    uit een ander belastingjaar: op 31 december zijn de prijzen van 1 januari al bekend."""
+    config: dict = {}
+
+
 def get_tax_params(config: dict) -> dict:
     """Haal belasting + gemiddelde opslag uit config.json, met fallbacks."""
     taxes = config.get("taxes", {})
@@ -83,20 +93,23 @@ def get_tax_params(config: dict) -> dict:
         if sup.get("id") == "average":
             markup = sup.get("markup_per_kwh", DEFAULT_MARKUP)
             break
-    return {
+    tax = TaxParams({
         "energy_tax_per_kwh": round(energy_tax, 5),
         "vat_factor": vat,
         "average_markup_per_kwh": round(markup, 5),
         "year": taxes.get("year", 2026),
-    }
+    })
+    tax.config = config
+    return tax
 
 
 def market_kwh(eur_mwh: float) -> float:
     return round(eur_mwh / 1000.0, 5)
 
 
-def all_in_kwh(eur_mwh: float, tax: dict) -> float:
-    base = eur_mwh / 1000.0 + tax["average_markup_per_kwh"] + tax["energy_tax_per_kwh"]
+def all_in_kwh(eur_mwh: float, tax: TaxParams, tijd=None) -> float:
+    eb = round(eb_voor(tax.config, tijd, DEFAULT_ENERGY_TAX), 5)
+    base = eur_mwh / 1000.0 + tax["average_markup_per_kwh"] + eb
     return round(base * tax["vat_factor"], 5)
 
 
@@ -116,7 +129,7 @@ def build_day(date: str, day_prices: list[dict], tax: dict) -> dict | None:
         hours.append({
             "start": p["time"],
             "market": market_kwh(p["price"]),
-            "all_in": all_in_kwh(p["price"], tax),
+            "all_in": all_in_kwh(p["price"], tax, p["time"]),
         })
 
     # all_in is een strikt stijgende functie van market, dus het goedkoopste/

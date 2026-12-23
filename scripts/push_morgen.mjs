@@ -49,7 +49,10 @@ export function bouwBericht(prijzen, config, nu = new Date(), dagenVooruit = 1) 
   // Zelfde rekenwijze als daily_post.py: gemiddelde aanbieder, all-in incl. btw.
   const s = (config.suppliers || []).find((x) => x.id === 'average') || config.suppliers[0];
   const opslag = Number(s.markup_per_kwh || 0);
-  const eb = Number(config.taxes?.energiebelasting_per_kwh || 0);
+  // Tarief van het jaar waarin morgen valt (op 31 december is dat al het nieuwe jaar).
+  const jaar = morgen.slice(0, 4);
+  const eb = Number((String(config.taxes?.year) === jaar ? null : config.taxes?.per_jaar?.[jaar]?.energiebelasting_per_kwh)
+    ?? config.taxes?.energiebelasting_per_kwh ?? 0);
   const btw = Number(config.taxes?.btw_factor || 1);
   const rijen = venster.map((p) => ({
     uur: Number(p.time.slice(11, 13)),

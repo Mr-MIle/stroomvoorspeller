@@ -27,6 +27,9 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from belasting import eb_voor  # noqa: E402
+
 DAGEN = ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"]
 MAANDEN = [
     "januari", "februari", "maart", "april", "mei", "juni",
@@ -95,7 +98,7 @@ class Rekenaar:
 
     def __init__(self, config):
         taxes = (config or {}).get("taxes", {})
-        self.belasting = float(taxes.get("energiebelasting_per_kwh", 0.0916))
+        self.config = config or {}
         self.btw = float(taxes.get("btw_factor", 1.21))
         self.opslag = 0.0170
         for supplier in (config or {}).get("suppliers", []):
@@ -103,9 +106,9 @@ class Rekenaar:
                 self.opslag = float(supplier.get("markup_per_kwh", self.opslag))
                 break
 
-    def all_in_ct(self, eur_per_mwh):
+    def all_in_ct(self, eur_per_mwh, tijd=None):
         kale_eur_kwh = eur_per_mwh / 1000.0
-        return (kale_eur_kwh + self.opslag + self.belasting) * self.btw * 100.0
+        return (kale_eur_kwh + self.opslag + eb_voor(self.config, tijd)) * self.btw * 100.0
 
     def kale_ct(self, eur_per_mwh):
         return eur_per_mwh / 10.0
@@ -118,7 +121,7 @@ def uren_op_datum(prijzen, datum_str):
 def dag_statistiek(uren, rek):
     if not uren:
         return None
-    waarden = [(u["time"][11:16], rek.all_in_ct(u["price"]), rek.kale_ct(u["price"])) for u in uren]
+    waarden = [(u["time"][11:16], rek.all_in_ct(u["price"], u["time"]), rek.kale_ct(u["price"])) for u in uren]
     goedkoopste = min(waarden, key=lambda x: x[1])
     duurste = max(waarden, key=lambda x: x[1])
     gemiddelde = sum(w[1] for w in waarden) / len(waarden)
@@ -253,10 +256,15 @@ def blok_prices(prices, forecast, config):
             "doorgaans rond 14:00 Nederlandse tijd.</p>"
         )
 
+    # Op 31 december valt morgen onder het tarief van het nieuwe jaar: dan allebei noemen.
+    eb_nu, eb_morgen = eb_voor(rek.config, vandaag), eb_voor(rek.config, morgen)
+    belasting_tekst = f"{ct(eb_nu * 100, 2)} ct/kWh"
+    if stat_morgen and eb_morgen != eb_nu:
+        belasting_tekst += f" (vanaf 1 januari {ct(eb_morgen * 100, 2)} ct/kWh)"
     delen.append(
         "      <p>All-in betekent: kale EPEX-prijs plus de gemiddelde inkoopvergoeding van "
         f"{ct(rek.opslag * 100, 2)} ct/kWh en de energiebelasting van "
-        f"{ct(rek.belasting * 100, 2)} ct/kWh, alles maal {ct(rek.btw, 2)} btw.</p>"
+        f"{belasting_tekst}, alles maal {ct(rek.btw, 2)} btw.</p>"
     )
 
     delen.append('      <details class="static-details">')
@@ -310,7 +318,7 @@ def blok_voorspelling_tabel(forecast, rek, bekende_dagen=()):
     rijen = []
     for datum in sorted(per_dag)[:7]:
         uren = per_dag[datum]
-        allin = [rek.all_in_ct(u["predicted"]) for u in uren if u.get("predicted") is not None]
+        allin = [rek.all_in_ct(u["predicted"], u["time"]) for u in uren if u.get("predicted") is not None]
         if not allin:
             continue
         laagste = min(allin)

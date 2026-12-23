@@ -87,7 +87,7 @@ def r4(x: float) -> float:
 
 def week_average(prices: list[dict], today: str, tax: dict) -> float | None:
     """Gemiddelde all-in prijs over de 7 dagen vóór vandaag 00:00 (EUR/kWh)."""
-    vals = [all_in_kwh(p["price"], tax) for p in prices
+    vals = [all_in_kwh(p["price"], tax, p["time"]) for p in prices
             if p["time"][:10] < today
             and (datetime.fromisoformat(today) - datetime.fromisoformat(p["time"][:10])).days <= 7]
     if len(vals) < MIN_WEEK_HOURS:
@@ -184,7 +184,7 @@ def build_v2(prices, prices_payload, forecast, config, tax, today, tomorrow, now
                    key=lambda p: p["time"])
     day_ahead = []
     for p in known:
-        ai = all_in_kwh(p["price"], tax)
+        ai = all_in_kwh(p["price"], tax, p["time"])
         day_ahead.append({
             "start": p["time"],
             "market": r4(market_kwh(p["price"])),
@@ -297,7 +297,7 @@ def build_kwartier(prices_payload, tax, today, tomorrow, now) -> dict:
         "tomorrow_resolution": res,
         "tax": tax,
         "quarters": [{"start": p["time"], "market": r4(market_kwh(p["price"])),
-                      "all_in": r4(all_in_kwh(p["price"], tax))} for p in qs],
+                      "all_in": r4(all_in_kwh(p["price"], tax, p["time"]))} for p in qs],
     }
 
 
@@ -476,7 +476,7 @@ def main() -> int:
     def do_ics():
         first = (datetime.fromisoformat(today) - timedelta(days=7)).strftime("%Y-%m-%d")
         hours = [{"start": p["time"], "market": market_kwh(p["price"]),
-                  "all_in": all_in_kwh(p["price"], tax)}
+                  "all_in": all_in_kwh(p["price"], tax, p["time"])}
                  for p in sorted(prices, key=lambda p: p["time"])
                  if first <= p["time"][:10] <= tomorrow]
         with open(OUT_ICS, "w", encoding="utf-8", newline="") as f:

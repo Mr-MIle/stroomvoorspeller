@@ -18,10 +18,14 @@ incl. opslag: zie stroomvoorspeller.nl.
 from __future__ import annotations
 
 import json
+import sys
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 from email.utils import formatdate
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from belasting import eb_voor  # noqa: E402
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 PRICES_FILE  = PROJECT_ROOT / "public" / "data" / "prices.json"
@@ -38,11 +42,11 @@ def load_json(path: Path) -> dict:
         return json.load(f)
 
 
-def mwh_to_cents_inclusive(eur_mwh: float, taxes: dict) -> float:
+def mwh_to_cents_inclusive(eur_mwh: float, config: dict, tijd=None) -> float:
     """Reken EUR/MWh om naar ct/kWh incl. energiebelasting + btw (geen leverancieropslag)."""
     eur_kwh = eur_mwh / 1000.0
-    eb = taxes.get("energiebelasting_per_kwh", 0.0916)
-    btw = taxes.get("btw_factor", 1.21)
+    eb = eb_voor(config, tijd)
+    btw = (config.get("taxes") or {}).get("btw_factor", 1.21)
     return (eur_kwh + eb) * btw * 100  # ct/kWh
 
 
@@ -58,9 +62,9 @@ def group_by_date(prices: list[dict]) -> dict[str, list[dict]]:
     return groups
 
 
-def build_item(date: str, day_prices: list[dict], taxes: dict) -> ET.Element:
+def build_item(date: str, day_prices: list[dict], config: dict) -> ET.Element:
     """Bouw één RSS <item> voor een dag."""
-    inclusive = [(p, mwh_to_cents_inclusive(p["price"], taxes)) for p in day_prices]
+    inclusive = [(p, mwh_to_cents_inclusive(p["price"], config, p["time"])) for p in day_prices]
     cheapest  = min(inclusive, key=lambda x: x[1])
     priciest  = max(inclusive, key=lambda x: x[1])
     avg_cents = sum(c for _, c in inclusive) / len(inclusive)
@@ -125,10 +129,7 @@ def main() -> int:
         print("[warn] prices leeg, feed niet gegenereerd.", flush=True)
         return 0
 
-    taxes = {}
-    if CONFIG_FILE.exists():
-        cfg   = load_json(CONFIG_FILE)
-        taxes = cfg.get("taxes", {})
+    config = load_json(CONFIG_FILE) if CONFIG_FILE.exists() else {}
 
     # Groepeer per datum, sorteer aflopend, pak laatste MAX_ITEMS dagen
     by_date  = group_by_date(prices)
@@ -155,7 +156,7 @@ def main() -> int:
     atom_link.set("type", "application/rss+xml")
 
     for date in dates:
-        item = build_item(date, sorted(by_date[date], key=lambda p: p["time"]), taxes)
+        item = build_item(date, sorted(by_date[date], key=lambda p: p["time"]), config)
         channel.append(item)
 
     # Schrijf met declaratie + mooie inspringing

@@ -482,7 +482,6 @@ def compute_avg_30d(now_ams: datetime, prices: list[dict]) -> tuple[float | None
         return None, None
 
     taxes = cfg.get("taxes", {})
-    eb_per_kwh = float(taxes.get("energiebelasting_per_kwh", 0.0))
     btw = float(taxes.get("btw_factor", 1.21))
     # Gemiddelde leverancieropslag uit de 'average'-aanbieder.
     markup = 0.0
@@ -525,6 +524,11 @@ def compute_avg_30d(now_ams: datetime, prices: list[dict]) -> tuple[float | None
         return None, None
 
     avg_eur_mwh = sum(vals) / len(vals)
+    # Energiebelasting per uur: begin januari liggen de meeste uren nog in het oude jaar.
+    if str(_SCRIPT_DIR) not in sys.path:
+        sys.path.insert(0, str(_SCRIPT_DIR))
+    from belasting import eb_voor  # noqa: E402
+    eb_per_kwh = sum(eb_voor(cfg, uur, 0.0) for uur in hourly) / len(hourly)
     # EUR/MWh -> ct/kWh kale beursprijs: /10. Opslag + energiebelasting in ct, dan btw.
     avg_incl_ct = (avg_eur_mwh / 10.0 + markup * 100.0 + eb_per_kwh * 100.0) * btw
     window = f"{start_ams:%Y-%m-%d} – {end_ams:%Y-%m-%d}"

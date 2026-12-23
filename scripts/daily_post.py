@@ -24,6 +24,9 @@ from datetime import datetime, timedelta, timezone
 from io import BytesIO
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from belasting import eb_voor  # noqa: E402
+
 # ---- Paden ----
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 PRICES_FILE = PROJECT_ROOT / "public" / "data" / "prices.json"
@@ -118,13 +121,13 @@ def get_tomorrow_window(prices: list, now_local: datetime) -> list | None:
     return selected
 
 
-def consumer_price_ct(eur_mwh: float, config: dict, supplier_id: str = "average") -> float:
+def consumer_price_ct(eur_mwh: float, config: dict, supplier_id: str = "average", tijd=None) -> float:
     """All-in consumentenprijs in ct/kWh incl. btw, met de 'average' leverancier."""
     suppliers = config.get("suppliers", [])
     s = next((x for x in suppliers if x["id"] == supplier_id), suppliers[0])
     markup = float(s.get("markup_per_kwh", 0))
     t = config.get("taxes", {})
-    eb = float(t.get("energiebelasting_per_kwh", 0))
+    eb = eb_voor(config, tijd, 0)
     btw = float(t.get("btw_factor", 1))
     return ((eur_mwh / 1000.0) + markup + eb) * btw * 100.0
 
@@ -137,7 +140,7 @@ def compute_summary(window: list, config: dict) -> dict:
             "time": t,
             "hour": t.hour,
             "epex": float(p["price"]),
-            "ct": consumer_price_ct(float(p["price"]), config),
+            "ct": consumer_price_ct(float(p["price"]), config, tijd=p["time"]),
         })
     avg = sum(r["ct"] for r in rows) / len(rows)
     return {

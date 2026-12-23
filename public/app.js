@@ -124,24 +124,36 @@
   // EPEX EUR/MWh -> ct/kWh in de gekozen weergave-modus.
   // 'business' (nov 2026): zakelijk = met energiebelasting (eerste schijf), zonder btw,
   // want een bedrijf trekt de btw af. De volgorde van de uren blijft gelijk.
-  function priceCents(eurMwh, mode = state.mode) {
+  // Energiebelasting (excl. btw) van het jaar waarin een uur valt. Rond 1 januari staan er
+  // uren van twee belastingjaren naast elkaar. Zonder tijdstip: het actuele tarief.
+  // Zelfde regel als scripts/belasting.py.
+  function ebVoor(time) {
+    const cfg = state.config, t = cfg.taxes, nu = t.energiebelasting_per_kwh || 0;
+    const jaar = String(time || "").slice(0, 4);
+    if (!jaar || Number(jaar) === Number(t.year)) return nu;
+    const straks = (t.per_jaar || {})[jaar];
+    if (straks) return straks.energiebelasting_per_kwh;
+    const rij = ((cfg.belasting_per_jaar || {}).jaren || {})[jaar];
+    return rij ? rij.eb + (rij.ode || 0) : nu;
+  }
+  function priceCents(eurMwh, mode = state.mode, time) {
     const epex_per_kwh = eurMwh / 1000;
     if (mode === "exclusive") {
       return (epex_per_kwh + effectiveMarkup()) * 100;
     }
     const t = state.config.taxes;
-    const subtotal = epex_per_kwh + effectiveMarkup() + (t.energiebelasting_per_kwh || 0);
+    const subtotal = epex_per_kwh + effectiveMarkup() + ebVoor(time);
     if (mode === "business") return subtotal * 100;
     return subtotal * (t.btw_factor || 1) * 100;
   }
   function priceCentsRaw(eurMwh) {
     return (eurMwh / 1000) * 100;
   }
-  function priceCentsForSupplier(eurMwh, supplier) {
+  function priceCentsForSupplier(eurMwh, supplier, time) {
     const epex_per_kwh = eurMwh / 1000;
     const markup = Number(supplier.markup_per_kwh) || 0;
     const t = state.config.taxes;
-    const subtotal = epex_per_kwh + markup + (t.energiebelasting_per_kwh || 0);
+    const subtotal = epex_per_kwh + markup + ebVoor(time);
     return subtotal * (t.btw_factor || 1) * 100;
   }
 
@@ -206,7 +218,7 @@
     const from = now - 7 * 86400000;
     const cts = all
       .filter((p) => { const t = new Date(p.time).getTime(); return t >= from && t < now; })
-      .map((p) => priceCents(p.price, "inclusive"))
+      .map((p) => priceCents(p.price, "inclusive", p.time))
       .filter(Number.isFinite);
     let value = null;
     if (cts.length >= 72) {
@@ -228,10 +240,10 @@
              pricey: avg * WEEK_BANDS.pricey, very_pricey: avg * WEEK_BANDS.veryPricey };
   }
 
-  function classify(eurMwh) {
+  function classify(eurMwh, time) {
     // Classificeer altijd op basis van de consumentenprijs incl. energiebelasting + btw
     // + leverancieropslag (= wat de bezoeker daadwerkelijk betaalt), niet op kale EPEX.
-    const ct  = priceCents(eurMwh, "inclusive");
+    const ct  = priceCents(eurMwh, "inclusive", time);
     const eff = effectiveThresholds();
     if (ct < 0)                          return "negative";
     if (ct < eff.very_cheap)             return "very_cheap";
@@ -280,7 +292,7 @@
       minimumFractionDigits: digits, maximumFractionDigits: digits,
     });
   }
-  function fmtCents(eurMwh, digits = 1) { return fmtNum(priceCents(eurMwh), digits); }
+  function fmtCents(eurMwh, digits = 1, time) { return fmtNum(priceCents(eurMwh, undefined, time), digits); }
   function fmtTime(iso, opts) {
     const d = new Date(iso);
     return d.toLocaleTimeString("nl-NL", Object.assign({ hour: "2-digit", minute: "2-digit" }, opts || {}));
@@ -414,8 +426,8 @@
     }));
   }
 
-  function pointColor(eurMwh) {
-    const c = classify(eurMwh);
+  function pointColor(eurMwh, time) {
+    const c = classify(eurMwh, time);
     if (c === "negative")    return cssVar("--c-free", "#7048e8");
     if (c === "very_cheap")  return cssVar("--c-cheap-link", "#167352");
     if (c === "cheap")       return cssVar("--c-cheap", "#1FA874");
@@ -439,7 +451,7 @@
       const p = prices[i];
       const endMs = new Date(p.time).getTime() + 3600000;
       if (endMs <= now) continue;
-      const cents = priceCents(p.price, "inclusive");
+      const cents = priceCents(p.price, "inclusive", p.time);
       if (cents <= threshold) {
         if (current) {
           current.endIso = p.time;
@@ -537,7 +549,7 @@
     const priceyThreshold = t.pricey    ?? 28;
 
     // 1. Negatieve uren?
-    const negHours = tp.filter((p) => priceCents(p.price, "inclusive") < 0);
+    const negHours = tp.filter((p) => priceCents(p.price, "inclusive", p.time) < 0);
     if (negHours.length > 0) {
       const first = negHours[0];
       const last  = negHours[negHours.length - 1];
@@ -556,7 +568,7 @@
     const cheapMoments = findBestMoments(tp, 0, 1, 2);
     if (cheapMoments.length > 0) {
       const m = cheapMoments[0];
-      const avgCents = priceCents(m.avg, "inclusive");
+      const avgCents = priceCents(m.avg, "inclusive", m.startIso);
       if (avgCents < cheapThreshold) {
         const endDate = new Date(new Date(m.endIso).getTime() + 3600000);
         const startT = fmtTime(m.startIso);
@@ -573,7 +585,7 @@
 
     // 3. Duur spitsuur (gem. > priceyThreshold ct incl. btw)?
     const expBlock = findMostExpensiveBlock(tp, 2);
-    if (expBlock && priceCents(expBlock.avg, "inclusive") > priceyThreshold) {
+    if (expBlock && priceCents(expBlock.avg, "inclusive", expBlock.startIso) > priceyThreshold) {
       const endDate = new Date(new Date(expBlock.endIso).getTime() + 3600000);
       const startT = fmtTime(expBlock.startIso);
       const endT   = endDate.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
@@ -624,7 +636,7 @@
       // #70: zelfde profiel-personalisatie als de nu-kaart en de week-strip.
       const laadZin = profielActie("laad");
       const duurZin = profielActie("duur");
-      const negHours = tp.filter((p) => priceCents(p.price, "inclusive") < 0);
+      const negHours = tp.filter((p) => priceCents(p.price, "inclusive", p.time) < 0);
 
       if (negHours.length > 0) {
         const first = negHours[0];
@@ -637,9 +649,9 @@
 
       } else {
         const cheapMoments = findBestMoments(tp, 0, 1, 2);
-        if (cheapMoments.length > 0 && priceCents(cheapMoments[0].avg, "inclusive") < cheapThreshold) {
+        if (cheapMoments.length > 0 && priceCents(cheapMoments[0].avg, "inclusive", cheapMoments[0].startIso) < cheapThreshold) {
           const m     = cheapMoments[0];
-          const avgCt = fmtNum(priceCents(m.avg, "inclusive"), 1);
+          const avgCt = fmtNum(priceCents(m.avg, "inclusive", m.startIso), 1);
           setVariant("cheap", "⚡");
           textEl.innerHTML =
             `<strong>Morgen goedkoop laden</strong> tussen ${fmtTime(m.startIso)}–${fmtEnd(m.endIso)} ` +
@@ -649,14 +661,14 @@
 
         } else {
           const expBlock = findMostExpensiveBlock(tp, 2);
-          if (expBlock && priceCents(expBlock.avg, "inclusive") > priceyThreshold) {
+          if (expBlock && priceCents(expBlock.avg, "inclusive", expBlock.startIso) > priceyThreshold) {
             setVariant("pricey", "⚠");
             textEl.innerHTML =
               `<strong>Morgen duur</strong> tussen ${fmtTime(expBlock.startIso)}–${fmtEnd(expBlock.endIso)} — zware apparaten liever 's nachts. ` +
               (duurZin ? duurZin + " " : "") +
               `<a href="/morgen">Bekijk alle morgen-uren →</a>`;
           } else {
-            const avg = tp.reduce((s, p) => s + priceCents(p.price, "inclusive"), 0) / tp.length;
+            const avg = tp.reduce((s, p) => s + priceCents(p.price, "inclusive", p.time), 0) / tp.length;
             setVariant("neutral", "📊");
             textEl.innerHTML =
               `Morgen normaal · daggemiddelde ${fmtNum(avg, 1)} ct/kWh. ` +
@@ -709,7 +721,7 @@
     const uren = state.dayPrices.filter((p) => {
       const t = new Date(p.time);
       return t.getFullYear() === nu.getFullYear() && t.getMonth() === nu.getMonth() && t.getDate() === nu.getDate();
-    }).map((p) => priceCents(p.price, "inclusive"));
+    }).map((p) => priceCents(p.price, "inclusive", p.time));
     if (uren.length < 20) return null;
     const spread = Math.max(...uren) - Math.min(...uren);
     // Batterij van 5 kWh, gelijk aan /batterij-berekenen: 4,5 kWh bruikbaar, 95% rendement
@@ -779,18 +791,18 @@
     const hour = nowIdx >= 0 ? prices[nowIdx] : prices[0];
     const nu = currentPricePoint();  // kwartier als dat er is, anders het uur
     if (!hour || !nu) return;
-    const cls = classify(nu.price);
+    const cls = classify(nu.price, nu.time);
     const card = document.querySelector(".now-card");
     if (card) card.dataset.status = classifyToCard(cls);
-    setText("now-cents", fmtCents(nu.price, 1));
+    setText("now-cents", fmtCents(nu.price, 1, nu.time));
     setText("now-time", `Nu, ${nu.label}`);
-    setText("now-secondary", `${fmtNum(priceCents(nu.price, otherMode()), 1)} ct/kWh ${modeLabel(otherMode())}`);
+    setText("now-secondary", `${fmtNum(priceCents(nu.price, otherMode(), nu.time), 1)} ct/kWh ${modeLabel(otherMode())}`);
     setText("now-epex", `Kale EPEX: ${fmtNum(priceCentsRaw(nu.price), 2)} ct/kWh`);
     const statusEl = document.querySelector(".status-value");
     if (statusEl) statusEl.textContent = statusLabel(cls);
-    renderWeekCompare(nu.price, cls);
+    renderWeekCompare(nu.price, cls, nu.time);
     // Prijs van nu doorgeven aan de mini-balk van nav.js (verschijnt bij omhoog vegen op mobiel).
-    window.svNu = { cents: fmtCents(nu.price, 1), status: classifyToCard(cls), label: statusLabelShort(cls) };
+    window.svNu = { cents: fmtCents(nu.price, 1, nu.time), status: classifyToCard(cls), label: statusLabelShort(cls) };
     document.dispatchEvent(new CustomEvent("sv:nu", { detail: window.svNu }));
     // Het advies kijkt vooruit in hele uren (vanaf het lopende uur), maar vergelijkt
     // met de prijs die nu op de kaart staat.
@@ -799,12 +811,12 @@
 
   // Regel onder de prijs: "10% onder het weekgemiddelde van 46,6 ct/kWh".
   // Altijd op de prijs incl. belasting, want daarop is het label gebaseerd.
-  function renderWeekCompare(eurMwh, cls) {
+  function renderWeekCompare(eurMwh, cls, time) {
     const el = document.querySelector('[data-field="now-week"]');
     if (!el) return;
     const eff = effectiveThresholds();
     if (!eff.relative || cls === "negative") { el.hidden = true; return; }
-    const ct  = priceCents(eurMwh, "inclusive");
+    const ct  = priceCents(eurMwh, "inclusive", time);
     const pct = Math.round((ct / eff.avg - 1) * 100);
     // Zakelijk: het gemiddelde ook zonder btw, zodat het naast de grote prijs klopt.
     const avgTxt = state.mode === "business"
@@ -866,8 +878,8 @@
         const m = upcoming[0];
         const over = overTijd(m.startIso);
         html = over
-          ? `<strong>${over.charAt(0).toUpperCase() + over.slice(1)} goedkoper</strong><br>${fmtTime(m.startIso)}–${fmtEnd2(m.endIso)} · ${fmtCents(m.avg)} ct/kWh`
-          : `Goedkoper rond ${fmtTime(m.startIso)}–${fmtEnd2(m.endIso)} · ${fmtCents(m.avg)} ct/kWh`;
+          ? `<strong>${over.charAt(0).toUpperCase() + over.slice(1)} goedkoper</strong><br>${fmtTime(m.startIso)}–${fmtEnd2(m.endIso)} · ${fmtCents(m.avg, 1, m.startIso)} ct/kWh`
+          : `Goedkoper rond ${fmtTime(m.startIso)}–${fmtEnd2(m.endIso)} · ${fmtCents(m.avg, 1, m.startIso)} ct/kWh`;
       }
     } else {
       // Goedkoop nu: waarschuw alleen als er straks vandaag nog een duur uur aankomt.
@@ -876,12 +888,12 @@
       );
       if (rest.length) {
         const peak = rest.reduce((a, b) => (a.price >= b.price ? a : b));
-        const pc = classify(peak.price);
+        const pc = classify(peak.price, peak.time);
         if (pc === "pricey" || pc === "very_pricey") {
           const over = overTijd(peak.time);
           html = over
-            ? `<strong>${over.charAt(0).toUpperCase() + over.slice(1)} het duurst</strong><br>${fmtTime(peak.time)} · ${fmtCents(peak.price)} ct/kWh`
-            : `Duurste moment straks: ${fmtTime(peak.time)} · ${fmtCents(peak.price)} ct/kWh`;
+            ? `<strong>${over.charAt(0).toUpperCase() + over.slice(1)} het duurst</strong><br>${fmtTime(peak.time)} · ${fmtCents(peak.price, 1, peak.time)} ct/kWh`
+            : `Duurste moment straks: ${fmtTime(peak.time)} · ${fmtCents(peak.price, 1, peak.time)} ct/kWh`;
         }
       }
     }
@@ -905,7 +917,7 @@
     }
     moments.forEach((m, i) => {
       const li = document.createElement("li");
-      const consumerCents = priceCents(m.avg);
+      const consumerCents = priceCents(m.avg, undefined, m.startIso);
       const isNeg = consumerCents <= 0;
       li.className = isNeg ? "moment is-negative" : "moment";
       const badge = isNeg ? `<span class="moment-badge-free">⚡ gratis</span>` : "";
@@ -915,7 +927,7 @@
           ${fmtDateTime(m.startIso)} – ${fmtTime(m.endIso, { hour: "2-digit", minute: "2-digit" })}
           <small>(${w} uur)</small>
         </span>
-        <span class="moment-price">${fmtCents(m.avg)} ct/kWh${badge}</span>
+        <span class="moment-price">${fmtCents(m.avg, 1, m.startIso)} ct/kWh${badge}</span>
       `;
       list.appendChild(li);
     });
@@ -1069,7 +1081,7 @@
 
     const rows = (state.config.suppliers || [])
       .filter((s) => s.id !== "custom")
-      .map((s) => ({ supplier: s, cents: priceCentsForSupplier(current.price, s) }))
+      .map((s) => ({ supplier: s, cents: priceCentsForSupplier(current.price, s, current.time) }))
       .sort((a, b) => a.cents - b.cents);
 
     // De home toont de drie goedkoopste aanbieders van dit uur (okt 2026: was acht);
@@ -1501,12 +1513,12 @@
       const lower = tl.map((t) => {
         if (t.kind !== "forecast") return null;
         return (t.forecast.event_plausibility_label || "NORMAL") === label
-          ? priceCents(t.forecast.lower) : null;
+          ? priceCents(t.forecast.lower, undefined, t.time) : null;
       });
       const upper = tl.map((t) => {
         if (t.kind !== "forecast") return null;
         return (t.forecast.event_plausibility_label || "NORMAL") === label
-          ? priceCents(t.forecast.upper) : null;
+          ? priceCents(t.forecast.upper, undefined, t.time) : null;
       });
       sets.push({
         label: `_forecast_lower_${label}`,
@@ -1563,10 +1575,10 @@
     const labels = timeline.map((t) => fmtChartLabel(t.time, isQuarter));
 
     // ── Dataset: actuele prijzen ───────────────────────────────────────────────
-    const actualData = timeline.map((t) => t.kind === "actual" ? priceCents(t.price) : null);
+    const actualData = timeline.map((t) => t.kind === "actual" ? priceCents(t.price, undefined, t.time) : null);
     const actualColors = timeline.map((t, i) => {
       if (t.kind !== "actual") return "transparent";
-      return i === chartNowIdx ? cssVar("--c-brand", "#1D2B53") : pointColor(t.price);
+      return i === chartNowIdx ? cssVar("--c-brand", "#1D2B53") : pointColor(t.price, t.time);
     });
     // Weekgrafiek op een telefoon: 6-7 dagen × 24 punten in ±310 px liepen in elkaar over
     // tot één dikke rups (mobiele analyse dec 2026). Daar alleen lijn + band, geen stippen;
@@ -1587,7 +1599,7 @@
       t.kind === "forecast" ? FORECAST_DOT : "transparent"
     );
     const forecastPredicted = timeline.map((t) =>
-      t.kind === "forecast" ? priceCents(t.forecast.predicted) : null
+      t.kind === "forecast" ? priceCents(t.forecast.predicted, undefined, t.time) : null
     );
 
     // ── X-as tick-configuratie per modus ──────────────────────────────────────
@@ -1734,11 +1746,11 @@
                   const eurMwh = t.price;
                   const lines = [
                     `Kale EPEX: ${fmtNum(priceCentsRaw(eurMwh), 2)} ct/kWh`,
-                    `Excl. belasting: ${fmtNum(priceCents(eurMwh, "exclusive"), 2)} ct/kWh`,
-                    `Incl. belasting: ${fmtNum(priceCents(eurMwh, "inclusive"), 2)} ct/kWh`,
+                    `Excl. belasting: ${fmtNum(priceCents(eurMwh, "exclusive", t.time), 2)} ct/kWh`,
+                    `Incl. belasting: ${fmtNum(priceCents(eurMwh, "inclusive", t.time), 2)} ct/kWh`,
                   ];
                   if (state.mode === "business") {
-                    lines.push(`Zakelijk (excl. btw): ${fmtNum(priceCents(eurMwh, "business"), 2)} ct/kWh`);
+                    lines.push(`Zakelijk (excl. btw): ${fmtNum(priceCents(eurMwh, "business", t.time), 2)} ct/kWh`);
                   }
                   if (state.showFeedin && feedinAvailable()) {
                     lines.push(`Teruglevering: ${fmtNum(feedinCents(eurMwh), 2)} ct/kWh`);
@@ -1755,9 +1767,9 @@
                 const isCross = holidays.crossborder.has(dateStr);
                 const lines = [
                   `Regime: ${regimeLbl}`,
-                  `Voorspeld: ${fmtNum(priceCents(f.predicted), 2)} ct/kWh`,
+                  `Voorspeld: ${fmtNum(priceCents(f.predicted, undefined, f.time), 2)} ct/kWh`,
                   `Verwachte fout: ±${fmtNum(halfBand / 10, 1)} ct/kWh`,
-                  `Baseline: ${fmtNum(priceCents(f.baseline), 2)} ct/kWh`,
+                  `Baseline: ${fmtNum(priceCents(f.baseline, undefined, f.time), 2)} ct/kWh`,
                 ];
                 if (isNL && isCross) lines.push("NL + EU feestdag — lage prijs verwacht");
                 else if (isNL) lines.push("NL feestdag — lage prijs verwacht");
@@ -1837,8 +1849,8 @@
     // Gedeelde y-schaal, zodat de twee grafieken eerlijk te vergelijken zijn.
     const yVals = [];
     timeline.forEach((t) => {
-      if (t.kind === "actual") yVals.push(priceCents(t.price));
-      else if (t.forecast) yVals.push(priceCents(t.forecast.lower), priceCents(t.forecast.upper));
+      if (t.kind === "actual") yVals.push(priceCents(t.price, undefined, t.time));
+      else if (t.forecast) yVals.push(priceCents(t.forecast.lower, undefined, t.time), priceCents(t.forecast.upper, undefined, t.time));
       // De teruglever-lijn moet binnen beeld vallen, anders loopt hij buiten de grafiek.
       if (state.showFeedin && feedinAvailable()) {
         if (t.kind === "actual") yVals.push(feedinCents(t.price));
@@ -1907,7 +1919,7 @@
       // voorspelling voor morgen, kwartier-terugval). Staan vandaag en morgen vast
       // zonder feestdag, dan blijft er één regel met stippen over.
       const shownClasses = new Set(
-        timeline.filter((t) => t.kind === "actual").map((t) => classifyToCard(classify(t.price)))
+        timeline.filter((t) => t.kind === "actual").map((t) => classifyToCard(classify(t.price, t.time)))
       );
       const legendRel = effectiveThresholds().relative;
       const holidayInView = timeline.some((t) => {
@@ -1939,7 +1951,7 @@
       if (_existingCtx) _existingCtx.remove();
       const avgSup = (state.config.suppliers || []).find((s) => s.id === "average");
       if (state.avg30d != null && state.dayPrices.length && avgSup) {
-        const wk = state.dayPrices.reduce((a, p) => a + priceCentsForSupplier(p.price, avgSup), 0) / state.dayPrices.length;
+        const wk = state.dayPrices.reduce((a, p) => a + priceCentsForSupplier(p.price, avgSup, p.time), 0) / state.dayPrices.length;
         const pct = Math.round((wk - state.avg30d) / state.avg30d * 100);
         const avgTxt = fmtNum(state.avg30d, 0);
         const dagLabel = state.hasTomorrowActuals ? "Vandaag en morgen liggen" : "Vandaag ligt";
@@ -1995,7 +2007,7 @@
     const p        = state.profile || {};
 
     const hours = fc.map((f) => {
-      const ct   = priceCents(f.predicted, "inclusive");
+      const ct   = priceCents(f.predicted, "inclusive", f.time);
       const prob = typeof f.P_negative === "number" ? f.P_negative : null;
       return { time: f.time, t: new Date(f.time), ct, prob };
     });
@@ -2177,7 +2189,7 @@
         <button type="button" class="fp-close" aria-label="Sluiten">×</button>
       </div>
       <table class="fp-table"><tbody>${rows5}</tbody></table>
-      <p class="fp-total">Basisprijs ${fmtNum(ct(f.baseline), 1)} ct, samen ${sgn(ct(sum))} ct: voorspeld ${fmtNum(ct(f.predicted), 1)} ct/kWh kale beursprijs (plus = duurder, min = goedkoper). In de grafiek staat dat als ${fmtNum(priceCents(f.predicted), 1)} ct/kWh. <a href="/over/voorspelling">Hoe het model werkt →</a></p>`;
+      <p class="fp-total">Basisprijs ${fmtNum(ct(f.baseline), 1)} ct, samen ${sgn(ct(sum))} ct: voorspeld ${fmtNum(ct(f.predicted), 1)} ct/kWh kale beursprijs (plus = duurder, min = goedkoper). In de grafiek staat dat als ${fmtNum(priceCents(f.predicted, undefined, f.time), 1)} ct/kWh. <a href="/over/voorspelling">Hoe het model werkt →</a></p>`;
       panel.hidden = false;
       panel.querySelector(".fp-close").onclick = () => { panel.hidden = true; };
       return;
@@ -2195,7 +2207,7 @@
         <button type="button" class="fp-close" aria-label="Sluiten">×</button>
       </div>
       <table class="fp-table"><tbody>${rows}</tbody></table>
-      <p class="fp-total">Samen ${sign(total)} punten (plus = duurder, min = goedkoper) · voorspeld ${fmtNum(priceCents(f.predicted), 2)} ct/kWh. <a href="/over/voorspelling">Hoe de punten werken →</a></p>`;
+      <p class="fp-total">Samen ${sign(total)} punten (plus = duurder, min = goedkoper) · voorspeld ${fmtNum(priceCents(f.predicted, undefined, f.time), 2)} ct/kWh. <a href="/over/voorspelling">Hoe de punten werken →</a></p>`;
     panel.hidden = false;
     panel.querySelector(".fp-close").onclick = () => { panel.hidden = true; };
   }

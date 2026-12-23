@@ -87,8 +87,16 @@
 
   // Zelfde som als build_day in scripts/generate_ha.py:
   // all_in = (markt + gemiddelde opslag + energiebelasting) x btw, per heel uur.
-  function belasting(config) {
+  // Rond 1 januari kan morgen al onder het nieuwe tarief vallen: eb van het jaar van de datum.
+  function belasting(config, datum) {
     var t = (config && config.taxes) || {};
+    var eb = t.energiebelasting_per_kwh, jaar = String(datum || "").slice(0, 4);
+    if (jaar && Number(jaar) !== Number(t.year)) {
+      var straks = (t.per_jaar || {})[jaar];
+      var rij = (((config || {}).belasting_per_jaar || {}).jaren || {})[jaar];
+      if (straks) eb = straks.energiebelasting_per_kwh;
+      else if (rij) eb = rij.eb + (rij.ode || 0);
+    }
     var opslag = 0.017;
     var sups = (config && config.suppliers) || [];
     for (var i = 0; i < sups.length; i++) {
@@ -98,7 +106,7 @@
       }
     }
     return {
-      eb: typeof t.energiebelasting_per_kwh === "number" ? t.energiebelasting_per_kwh : 0.0916,
+      eb: typeof eb === "number" ? eb : 0.0916,
       btw: typeof t.btw_factor === "number" ? t.btw_factor : 1.21,
       opslag: opslag
     };
@@ -121,7 +129,7 @@
   function dagBlok(config, prices, day) {
     if (!Array.isArray(prices)) return null;
     var datum = amsterdamDatum(day === "tomorrow");
-    var tax = belasting(config);
+    var tax = belasting(config, datum);
     var uren = prices
       .filter(function (p) {
         var t = String(p.time || "");

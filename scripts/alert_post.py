@@ -29,6 +29,9 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from belasting import eb_voor  # noqa: E402
+
 # ---- Paden ----
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 PRICES_FILE  = PROJECT_ROOT / "public" / "data" / "prices.json"
@@ -90,13 +93,13 @@ def get_now_local() -> datetime:
         return utc + timedelta(hours=2 if is_summer else 1)
 
 
-def consumer_price_ct(eur_mwh: float, config: dict) -> float:
+def consumer_price_ct(eur_mwh: float, config: dict, tijd=None) -> float:
     """All-in consumentenprijs in ct/kWh incl. btw, gemiddelde leverancier."""
     suppliers = config.get("suppliers", [])
     s = next((x for x in suppliers if x["id"] == "average"), suppliers[0])
     markup = float(s.get("markup_per_kwh", 0))
     t   = config.get("taxes", {})
-    eb  = float(t.get("energiebelasting_per_kwh", 0))
+    eb = eb_voor(config, tijd, 0)
     btw = float(t.get("btw_factor", 1))
     return ((eur_mwh / 1000.0) + markup + eb) * btw * 100.0
 
@@ -112,7 +115,7 @@ def week_average_ct(prices: list, config: dict, now: datetime):
     for p in prices:
         t = datetime.fromisoformat(p["time"]).replace(tzinfo=None)
         if start <= t < now:
-            cts.append(consumer_price_ct(float(p["price"]), config))
+            cts.append(consumer_price_ct(float(p["price"]), config, tijd=p["time"]))
     if len(cts) < WEEK_MIN_HOURS:
         return None
     avg = sum(cts) / len(cts)
@@ -252,7 +255,7 @@ def main() -> None:
             today_rows.append({
                 "hour": t.hour,
                 "epex": epex,
-                "ct":   consumer_price_ct(epex, config),
+                "ct":   consumer_price_ct(epex, config, tijd=p["time"]),
             })
 
     if not today_rows:

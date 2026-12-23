@@ -28,6 +28,9 @@ import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from belasting import eb_voor  # noqa: E402
+
 # ── Paden ─────────────────────────────────────────────────────────────────────
 
 PROJECT_ROOT   = Path(__file__).resolve().parent.parent
@@ -63,13 +66,13 @@ def get_now_local() -> datetime:
         return utc + timedelta(hours=2 if is_summer else 1)
 
 
-def consumer_price_ct(eur_mwh: float, config: dict, supplier_id: str = "average") -> float:
+def consumer_price_ct(eur_mwh: float, config: dict, supplier_id: str = "average", tijd=None) -> float:
     """All-in consumentenprijs in ct/kWh incl. btw."""
     suppliers = config.get("suppliers", [])
     s = next((x for x in suppliers if x["id"] == supplier_id), suppliers[0] if suppliers else {})
     markup = float(s.get("markup_per_kwh", 0))
     t = config.get("taxes", {})
-    eb = float(t.get("energiebelasting_per_kwh", 0))
+    eb = eb_voor(config, tijd, 0)
     btw = float(t.get("btw_factor", 1))
     return ((eur_mwh / 1000.0) + markup + eb) * btw * 100.0
 
@@ -78,7 +81,7 @@ def prices_for_week(prices: list, monday: date, config: dict) -> list[float]:
     """Geeft ct/kWh-waarden terug voor de week die begint op `monday`."""
     week_dates = {monday + timedelta(days=i) for i in range(7)}
     return [
-        consumer_price_ct(float(p["price"]), config)
+        consumer_price_ct(float(p["price"]), config, tijd=p["time"])
         for p in prices
         if datetime.fromisoformat(p["time"]).date() in week_dates
     ]
@@ -92,7 +95,7 @@ def forecast_avg_for_week(forecasts: list, monday: date, config: dict) -> float 
     """
     week_dates = {monday + timedelta(days=i) for i in range(7)}
     vals = [
-        consumer_price_ct(float(f["predicted"]), config)
+        consumer_price_ct(float(f["predicted"]), config, tijd=f["time"])
         for f in forecasts
         if datetime.fromisoformat(f["time"]).date() in week_dates
     ]

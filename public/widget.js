@@ -99,8 +99,19 @@
     return 'very_pricey';
   }
 
-  function toInclCt(epexEurMwh, markup, taxes) {
-    return (epexEurMwh / 1000 + markup + taxes.energiebelasting_per_kwh) * taxes.btw_factor * 100;
+  // Energiebelasting van het jaar waarin het uur valt (zelfde regel als ebVoor in app.js):
+  // rond 1 januari staan er uren van twee belastingjaren in de data.
+  function ebVoor(config, taxes, time) {
+    var jaar = String(time || '').slice(0, 4);
+    if (!jaar || Number(jaar) === Number(taxes.year)) return taxes.energiebelasting_per_kwh;
+    var straks = (taxes.per_jaar || {})[jaar];
+    if (straks) return straks.energiebelasting_per_kwh;
+    var rij = ((config.belasting_per_jaar || {}).jaren || {})[jaar];
+    return rij ? rij.eb + (rij.ode || 0) : taxes.energiebelasting_per_kwh;
+  }
+
+  function toInclCt(epexEurMwh, markup, taxes, eb) {
+    return (epexEurMwh / 1000 + markup + eb) * taxes.btw_factor * 100;
   }
 
   function fmt(ct, lang) {
@@ -225,7 +236,7 @@
                   : (entry.epex  !== undefined) ? entry.epex
                   : (entry.epex_eur_mwh || 0);
       entry._epex = epexVal;
-      entry._inclCt = toInclCt(epexVal, markup, taxes);
+      entry._inclCt = toInclCt(epexVal, markup, taxes, ebVoor(config, taxes, entry.time));
       entry._exclCt = toExclCt(epexVal, markup);
       entry._dt = dt;
 
@@ -248,7 +259,7 @@
         var qEpex = kwartieren[qi].price;
         currentEntry = {
           _epex: qEpex,
-          _inclCt: toInclCt(qEpex, markup, taxes),
+          _inclCt: toInclCt(qEpex, markup, taxes, ebVoor(config, taxes, kwartieren[qi].time)),
           _exclCt: toExclCt(qEpex, markup),
           _dt: qdt
         };
