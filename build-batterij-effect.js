@@ -58,7 +58,7 @@ function main() {
 
   const gem = (JSON.parse(fs.readFileSync(CONFIG, "utf8")).suppliers || []).find((s) => s.id === "average") || {};
   const markup = gem.markup_per_kwh || 0.017;
-  const tlv = -((gem.teruglevering && gem.teruglevering.opslag_per_kwh) || -0.0133);
+  const tlv = -((gem.teruglevering && gem.teruglevering.opslag_per_kwh) || -0.0127);
   const basis = { months: maanden, epexFor, contract: "dyn", markup, tlv, verbruik: VERBRUIK, batMaxKw: MAX_KW };
   const jaar = (extra) => M.runYear(Object.assign({}, basis, extra));
   // Kale marktprijs per afgenomen en per teruggeleverde kWh (excl. btw), zonder opslag:

@@ -120,7 +120,7 @@ def level_for(all_in: float, week_avg: float | None, thresholds_ct: dict) -> str
 def feed_in_for_year(supplier: dict, year: int) -> float | None:
     """Terugleveropslag voor een jaar; zelfde regel als tlVoor in salderen-model.js.
 
-    > 0 is een vergoeding bovenop de marktprijs, < 0 zijn kosten. EUR/kWh excl. btw.
+    > 0 is een vergoeding bovenop de marktprijs, < 0 zijn kosten. EUR/kWh, kosten incl. btw.
     """
     t = supplier.get("teruglevering")
     if not isinstance(t, dict):
@@ -159,7 +159,7 @@ def build_tariffs(config: dict, tax: dict, year: int) -> dict:
         "next_year": None,
         "note": ("Bedragen in EUR/kWh (vast: EUR/maand), excl. btw. "
                  "Jouw prijs = (market + markup_per_kwh + energy_tax_per_kwh) x vat_factor. "
-                 "feed_in_per_kwh: > 0 krijg je bovenop de marktprijs, < 0 betaal je per teruggeleverde kWh."),
+                 "feed_in_per_kwh: > 0 krijg je bovenop de marktprijs, < 0 betaal je per teruggeleverde kWh (incl. btw, niet nog eens x vat_factor)."),
         "suppliers": suppliers,
     }
     if isinstance(nxt, dict) and "energiebelasting_per_kwh" in nxt:

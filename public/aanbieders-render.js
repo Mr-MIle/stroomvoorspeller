@@ -337,12 +337,15 @@
            on > 0 ? "de kale beursprijs plus " + ct(on) + " ct per kWh." : "de kale beursprijs min " + ct(-on) + " ct per kWh.");
     }
     if (t.bonus) {
-      r += " Daarbovenop " + Math.round(t.bonus.pct * 100) + "% " + esc(t.bonus.naam) + " over zonnestroom (" + esc(t.bonus.venster) +
-           (t.bonus.max_kwh ? ", tot " + duizend(t.bonus.max_kwh) + " kWh per jaar" : "") + ")" +
+      r += (nieuw ? " In 2026 komt daar " : " Daarbovenop ") + Math.round(t.bonus.pct * 100) + "% " + esc(t.bonus.naam) + " over zonnestroom (" + esc(t.bonus.venster) +
+           (t.bonus.max_kwh ? ", tot " + duizend(t.bonus.max_kwh) + " kWh per jaar" : t.bonus.max_eur ? ", hoogstens € " + t.bonus.max_eur + " per contractjaar" : "") + ")" +
+           (nieuw ? " bovenop" : "") +
            (t.bonus.eis ? "; voorwaarde: " + esc(t.bonus.eis.charAt(0).toLowerCase() + t.bonus.eis.slice(1)) : "") +
-           "." + (t.bonus.geldt_voor_batterij === false ? " Geldt niet voor stroom uit een thuisbatterij." : "");
+           "." + (t.bonus.vervalt_met_batterij ? " Heb je een thuisbatterij, dan vervalt de bonus helemaal." : t.bonus.geldt_voor_batterij === false ? " Geldt niet voor stroom uit een thuisbatterij." : "");
+      if (nieuw && nieuw.bonus && nieuw.bonus.max_eur) r += " Vanaf " + later + " is de " + esc(nieuw.bonus.naam) + " hoogstens € " + nieuw.bonus.max_eur + " per contractjaar" +
+           (nieuw.bonus.vervalt_met_batterij ? ", en vervalt hij als je een thuisbatterij hebt" : "") + ".";
     }
-    if (t.voorlopig) r += " Dit bedrag maakt de aanbieder niet openbaar; we rekenen met een aanname.";
+    if (t.voorlopig) r += " Hoeveel de aanbieder per kWh inhoudt, is niet openbaar; we rekenen met een aanname.";
     return r;
   }
 
@@ -622,8 +625,8 @@
       return !t.opslag_per_kwh ? "n.v.t." : t.methode === "jaaroverschot" && c.jaar === 2026 ? "2026: alleen jaaroverschot" : "elke kWh";
     }));
     r("Teruglevering", "Zonnebonus", sel.map(function (s) {
-      var b = s.teruglevering && s.teruglevering.bonus;
-      return b ? Math.round(b.pct * 100) + "% " + esc(b.naam) + (b.geldt_voor_batterij === false ? ", niet voor batterijstroom" : "") : "geen";
+      var b = (tlVoor(s, c.jaar) || {}).bonus;
+      return b ? Math.round(b.pct * 100) + "% " + esc(b.naam) + (b.max_eur ? ", hoogstens € " + b.max_eur + " per jaar" : "") + (b.vervalt_met_batterij ? ", vervalt met een thuisbatterij" : b.geldt_voor_batterij === false ? ", niet voor batterijstroom" : "") : "geen";
     }));
     ["ev", "batterij", "kwartier", "api"].forEach(function (fk) {
       r("Slim sturen", KENMERK_LABEL[fk].lang, sel.map(function (s) {

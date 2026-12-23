@@ -348,7 +348,7 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
   function contract(){
     if(keuze.contract==='dyn'){
       var s=aanbieders[$('aanbieder').value]||aanbieders.average;
-      return s ? SM.dynContract(s) : {soort:'dyn',markup:0.017,tlv2026:0.0133,tlv2027:0.0133,alleenOverschot2026:false};
+      return s ? SM.dynContract(s) : {soort:'dyn',markup:0.017,tlv2026:0.0127,tlv2027:0.0113,alleenOverschot2026:false};
     }
     return {soort:'vast',prijs:num('prijs')/100,terug:num('terug')/100};
   }
