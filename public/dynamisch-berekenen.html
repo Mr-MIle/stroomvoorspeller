@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Is een dynamisch contract voordelig voor jou?</title>
-<meta name="description" content="Vijf vragen en een berekening op echte uurprijzen: wat een dynamisch energiecontract jou per jaar kost of oplevert, nu en vanaf 2027 zonder saldering." />
+<meta name="description" content="Vijf vragen en een berekening op echte uurprijzen: wat een dynamisch energiecontract jou per jaar kost of oplevert, met en zonder zonnepanelen." />
 <meta name="theme-color" content="#1D2B53" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="canonical" href="https://stroomvoorspeller.nl/dynamisch-berekenen" />
@@ -12,12 +12,12 @@
 <meta property="og:locale" content="nl_NL" />
 <meta property="og:site_name" content="Stroomvoorspeller.nl" />
 <meta property="og:title" content="Is een dynamisch energiecontract voordelig voor jou?" />
-<meta property="og:description" content="Vijf vragen en een berekening op echte uurprijzen: wat een dynamisch energiecontract jou per jaar kost of oplevert, nu en vanaf 2027 zonder saldering." />
+<meta property="og:description" content="Vijf vragen en een berekening op echte uurprijzen: wat een dynamisch energiecontract jou per jaar kost of oplevert, met en zonder zonnepanelen." />
 <meta property="og:url" content="https://stroomvoorspeller.nl/dynamisch-berekenen" />
 <meta property="og:image" content="https://stroomvoorspeller.nl/og-image.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Is een dynamisch energiecontract voordelig voor jou?" />
-<meta name="twitter:description" content="Vijf vragen en een berekening op echte uurprijzen: wat een dynamisch energiecontract jou per jaar kost of oplevert, nu en vanaf 2027 zonder saldering." />
+<meta name="twitter:description" content="Vijf vragen en een berekening op echte uurprijzen: wat een dynamisch energiecontract jou per jaar kost of oplevert, met en zonder zonnepanelen." />
 <meta name="twitter:image" content="https://stroomvoorspeller.nl/og-image.png" />
 <link rel="stylesheet" href="/styles.css" />
 <script type="application/ld+json">
@@ -29,8 +29,8 @@
  {"@type":"FAQPage","mainEntity":[
    {"@type":"Question","name":"Voor wie is een dynamisch energiecontract voordelig?","acceptedAnswer":{"@type":"Answer","text":"Voor huishoudens die hun verbruik kunnen verplaatsen naar goedkope uren. Een elektrische auto die 's nachts laadt, een thuisbatterij of een warmtepomp tellen het hardst mee. Verbruik je vooral in de avondpiek en kun je niets verschuiven, dan blijft het verschil met een vast contract klein."}},
    {"@type":"Question","name":"Heb ik een slimme meter nodig voor een dynamisch contract?","acceptedAnswer":{"@type":"Answer","text":"Ja. Je leverancier moet per uur weten wat je verbruikt, en dat kan alleen met een slimme meter. Aanvragen bij je netbeheerder is gratis; reken op enkele weken wachttijd."}},
-   {"@type":"Question","name":"Wat verandert er in 2027 als de salderingsregeling stopt?","acceptedAnswer":{"@type":"Answer","text":"Vanaf 1 januari 2027 mag je de stroom die je teruglevert niet meer wegstrepen tegen de stroom die je afneemt. Je krijgt dan een vergoeding voor teruglevering die veel lager ligt dan het tarief dat je zelf betaalt. Zonnestroom die je zelf gebruikt wordt daardoor meer waard dan zonnestroom die je teruglevert."}},
-   {"@type":"Question","name":"Heb ik een thuisbatterij nodig bij zonnepanelen en een dynamisch contract?","acceptedAnswer":{"@type":"Answer","text":"Vanaf 2027 wordt die combinatie een stuk aantrekkelijker. Zonder saldering verlies je op elke teruggeleverde kWh het verschil tussen je afnametarief en de terugleververgoeding. Een batterij bewaart die stroom tot je hem zelf nodig hebt, en bij een dynamisch contract kan hij ook laden in goedkope uren en leveren in dure uren."}},
+   {"@type":"Question","name":"Wat is er veranderd nu de salderingsregeling is gestopt?","acceptedAnswer":{"@type":"Answer","text":"Sinds 1 januari 2027 mag je de stroom die je teruglevert niet meer wegstrepen tegen de stroom die je afneemt. Je krijgt een vergoeding voor teruglevering die veel lager ligt dan het tarief dat je zelf betaalt. Zonnestroom die je zelf gebruikt is daardoor meer waard dan zonnestroom die je teruglevert."}},
+   {"@type":"Question","name":"Heb ik een thuisbatterij nodig bij zonnepanelen en een dynamisch contract?","acceptedAnswer":{"@type":"Answer","text":"Sinds 2027 is die combinatie een stuk aantrekkelijker. Zonder saldering verlies je op elke teruggeleverde kWh het verschil tussen je afnametarief en de terugleververgoeding. Een batterij bewaart die stroom tot je hem zelf nodig hebt, en bij een dynamisch contract kan hij ook laden in goedkope uren en leveren in dure uren."}},
    {"@type":"Question","name":"Wat kost het om over te stappen naar een dynamisch contract?","acceptedAnswer":{"@type":"Answer","text":"Loopt je huidige contract nog, dan kan je leverancier een opzegvergoeding rekenen: 50 euro voor stroom bij een resterende looptijd tot anderhalf jaar, 100 euro daarboven. Bij een variabel contract of een modelcontract kun je maandelijks opzeggen zonder vergoeding."}},
    {"@type":"Question","name":"Hoe betrouwbaar is deze berekening?","acceptedAnswer":{"@type":"Answer","text":"De prijzen zijn echt: alle uurprijzen van de afgelopen twaalf maanden komen uit ons eigen archief. Je verbruik en je zonopwek zijn een schatting op basis van gemiddelde patronen, dus jouw werkelijke bedrag wijkt af. Wat de prijzen de komende jaren doen, weet niemand."}}
  ]}
@@ -220,7 +220,7 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
           <input type="number" id="tlv" min="-10" max="20" step="0.1" value="2" />
         </div>
         <div class="field">
-          <label for="vastTerug">Terugleververgoeding vast contract <span class="hint">ct/kWh vanaf 2027</span></label>
+          <label for="vastTerug">Terugleververgoeding vast contract <span class="hint">ct/kWh</span></label>
           <input type="number" inputmode="decimal" id="vastTerug" min="0" max="30" step="0.5" value="5" />
         </div>
         <p class="muted kleine">Per aanbieder verschillen opslag en terugleverkosten flink. Die staan op de <a href="/aanbieders">aanbiederspagina</a>.</p>
@@ -261,10 +261,10 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
     <p>Voor huishoudens die hun verbruik kunnen verplaatsen naar goedkope uren. Een elektrische auto die 's nachts laadt, een thuisbatterij of een warmtepomp tellen het hardst mee. Verbruik je vooral in de avondpiek en kun je niets verschuiven, dan blijft het verschil met een vast contract klein.</p>
     <h3>Heb ik een slimme meter nodig voor een dynamisch contract?</h3>
     <p>Ja. Je leverancier moet per uur weten wat je verbruikt, en dat kan alleen met een slimme meter. Aanvragen bij je netbeheerder is gratis; reken op enkele weken wachttijd.</p>
-    <h3>Wat verandert er in 2027 als de salderingsregeling stopt?</h3>
-    <p>Vanaf 1 januari 2027 mag je de stroom die je teruglevert niet meer wegstrepen tegen de stroom die je afneemt. Je krijgt dan een vergoeding voor teruglevering die veel lager ligt dan het tarief dat je zelf betaalt. Zonnestroom die je zelf gebruikt wordt daardoor meer waard dan zonnestroom die je teruglevert.</p>
+    <h3>Wat is er veranderd nu de salderingsregeling is gestopt?</h3>
+    <p>Sinds 1 januari 2027 mag je de stroom die je teruglevert niet meer wegstrepen tegen de stroom die je afneemt. Je krijgt een vergoeding voor teruglevering die veel lager ligt dan het tarief dat je zelf betaalt. Zonnestroom die je zelf gebruikt is daardoor meer waard dan zonnestroom die je teruglevert.</p>
     <h3>Heb ik een thuisbatterij nodig bij zonnepanelen en een dynamisch contract?</h3>
-    <p>Vanaf 2027 wordt die combinatie een stuk aantrekkelijker. Zonder saldering verlies je op elke teruggeleverde kWh het verschil tussen je afnametarief en de terugleververgoeding. Een batterij bewaart die stroom tot je hem zelf nodig hebt, en bij een dynamisch contract kan hij ook laden in goedkope uren en leveren in dure uren.</p>
+    <p>Sinds 2027 is die combinatie een stuk aantrekkelijker. Zonder saldering verlies je op elke teruggeleverde kWh het verschil tussen je afnametarief en de terugleververgoeding. Een batterij bewaart die stroom tot je hem zelf nodig hebt, en bij een dynamisch contract kan hij ook laden in goedkope uren en leveren in dure uren.</p>
     <h3>Wat kost het om over te stappen naar een dynamisch contract?</h3>
     <p>Loopt je huidige contract nog, dan kan je leverancier een opzegvergoeding rekenen: 50 euro voor stroom bij een resterende looptijd tot anderhalf jaar, 100 euro daarboven. Bij een variabel contract of een modelcontract kun je maandelijks opzeggen zonder vergoeding.</p>
     <h3>Hoe betrouwbaar is deze berekening?</h3>
@@ -274,10 +274,10 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
   <details class="aannames card">
     <summary>Waar deze bedragen op gebaseerd zijn</summary>
     <p>De uurprijzen komen uit ons eigen ENTSO-E-archief, over <span id="periode"><!-- BUILD:PERIODE:START -->november 2025 tot en met oktober 2026<!-- BUILD:PERIODE:END --></span>. Dat zijn <!-- BUILD:UREN:START -->8.760<!-- BUILD:UREN:END --> uurprijzen, waarvan er <!-- BUILD:NEG:START -->399<!-- BUILD:NEG:END --> onder nul lagen.</p>
-    <p>De prijs die je bij een dynamisch contract betaalt is de marktprijs van dat uur, plus de opslag van je aanbieder, plus <span class="eb-ct">9,16</span> cent energiebelasting, en over dat alles 21 procent btw. Teruglevering levert de kale marktprijs op, min de terugleverkosten van je aanbieder.</p>
+    <p>De prijs die je bij een dynamisch contract betaalt is de marktprijs van dat uur, plus de opslag van je aanbieder, plus <span class="eb-ct">8,80</span> cent energiebelasting, en over dat alles 21 procent btw. Teruglevering levert de kale marktprijs op, min de terugleverkosten van je aanbieder.</p>
     <p>Vastrecht en netbeheerkosten staan buiten de berekening. Die betaal je bij elk contract en ze schelen tussen vast en dynamisch nauwelijks.</p>
     <p>Je verbruik wordt over de uren verdeeld met een gemiddeld huishoudprofiel, met een ochtend- en avondpiek. Een warmtepomp krijgt een winterzwaar profiel dat vlak over de dag loopt. Een auto die slim laadt, laadt in de goedkoopste uren tussen 16:00 en 08:00 met maximaal 3,7 kW. Zonopwek volgt een dagboog per maand, goed voor 350 kWh per paneel per jaar.</p>
-    <p>Salderen rekenen we op jaarbasis: de teruggeleverde kWh gaan van je afname af tegen je eigen gemiddelde inkoopprijs, en wat je meer teruglevert dan je afneemt krijgt de terugleververgoeding. Vanaf 2027 vervalt dat wegstrepen.</p>
+    <p>De regel met saldering laat zien hoe het tot en met 2026 was. Die rekenen we op jaarbasis: de teruggeleverde kWh gaan van je afname af tegen je eigen gemiddelde inkoopprijs, en wat je meer teruglevert dan je afneemt krijgt de terugleververgoeding.</p>
     <p>De batterij laadt en ontlaadt met 95 procent rendement, gebruikt 90 procent van zijn opgegeven capaciteit en doet maximaal ongeveer 1,2 laadbeurten per dag. Hij optimaliseert op de dagprijzen die rond 13:00 uur bekend worden, dus zonder vooruit te kijken naar morgen. Meer detail staat op <a href="/batterij-berekenen">de batterijpagina</a>.</p>
     <p>Aan de uitkomsten kun je geen rechten ontlenen. Zie ook de <a href="/disclaimer">disclaimer</a>.</p>
   </details>
@@ -424,13 +424,13 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
 
     var rows=[];
     if(heeftZon){
-      rows.push(['Nu, met saldering', r.nu_vast, r.nu_dyn]);
-      rows.push(['Vanaf 2027, zonder saldering', r.la_vast, r.la_dyn]);
+      rows.push(['Met saldering, zoals tot en met 2026', r.nu_vast, r.nu_dyn]);
+      rows.push(['Nu, zonder saldering', r.la_vast, r.la_dyn]);
     } else {
       rows.push(['Jouw situatie nu', r.la_vast, r.la_dyn]);
     }
     if(p.batKwh>0){
-      rows.push([(heeftBat?'Met je thuisbatterij':'Met een thuisbatterij van '+p.batKwh+' kWh')+(heeftZon?', vanaf 2027':''), r.bat_vast, r.bat_dyn]);
+      rows.push([(heeftBat?'Met je thuisbatterij':'Met een thuisbatterij van '+p.batKwh+' kWh')+(heeftZon?', zonder saldering':''), r.bat_vast, r.bat_dyn]);
     }
     var html='<thead><tr><th>Stroomkosten per jaar</th><th class="num">Vast contract</th><th class="num">Dynamisch</th></tr></thead><tbody>';
     for(var i=0;i<rows.length;i++){
@@ -444,7 +444,7 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
     $('tabel').innerHTML=html;
 
     var note=[];
-    if(heeftZon){ note.push('De onderste regels rekenen met de terugleververgoeding die je invult, want salderen kan vanaf 2027 niet meer.'); }
+    if(heeftZon){ note.push('De onderste regels rekenen met de terugleververgoeding die je invult, want salderen kan sinds 2027 niet meer.'); }
     if(p.batKwh>0){
       note.push('De batterijregel telt alleen in die regel mee; de andere regels rekenen zonder batterij.');
       if(!heeftZon){ note.push('Een batterij van '+p.batKwh+' kWh kost ook zo\'n '+eur(p.batKwh*600)+' om aan te schaffen; wat dat oplevert staat op <a href="/batterij-berekenen">de batterijpagina</a>.'); }
@@ -476,7 +476,7 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
       tekst='Het scheelt ongeveer '+eur(verschil)+' per jaar ten opzichte van '+ct(num('vastPrijs'))+' vast. '+
         (p.evKwh>0?'Je auto op de goedkoopste uren laden doet daarvan het meeste werk. ':'')+
         (p.hpKwh>0?'Je warmtepomp draait veel uren en profiteert van de goedkope nachten. ':'')+
-        (heeftZon&&p.batKwh>0?'Met zonnepanelen en een batterij loopt het verschil na 2027 verder op. ':'')+
+        (heeftZon&&p.batKwh>0?'Met zonnepanelen en een batterij loopt het verschil verder op. ':'')+
         (keuze.contract==='vast_lang'?'Je huidige contract loopt nog wel even, dus reken op een opzegvergoeding van 50 of 100 euro.':'Je kunt zonder opzegvergoeding weg bij je huidige leverancier.');
     }
     el.className='oordeel '+kl;
@@ -490,7 +490,7 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
     var v=DynModel.runYear(Object.assign({},p,{contract:'vast',saldering:false,batKwh:0}));
     var d=DynModel.runYear(Object.assign({},p,{contract:'dyn', saldering:false,batKwh:0}));
     var vs=d.jaarkosten-v.jaarkosten;
-    $('crisisUit').innerHTML='Met jouw situatie en de regels van 2027 had je in dat jaar '+eur(d.jaarkosten)+
+    $('crisisUit').innerHTML='Met jouw situatie en de regels van nu had je in dat jaar '+eur(d.jaarkosten)+
       ' aan stroom betaald met een dynamisch contract, tegen '+eur(v.jaarkosten)+' met een vast tarief van '+ct(num('vastPrijs'))+'. '+
       (vs>0? 'Dat is <b>'+eur(vs)+' meer</b>, oftewel '+eur(vs/12)+' per maand extra in het duurste jaar dat we gemeten hebben. '
             : 'Dat is '+eur(-vs)+' minder. ')+

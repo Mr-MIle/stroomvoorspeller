@@ -324,16 +324,16 @@
     if (t.voorwaarde) {
       var oz = t.zonder_voorwaarde_opslag_per_kwh;
       r = r.replace(/\.$/, ", maar alleen " + esc(t.voorwaarde) + ".");
-      if (typeof oz === "number") r += " Anders " + (oz < 0 ? "betaal je " + ct(-oz) + " ct per teruggeleverde kWh, ook binnen de saldering."
+      if (typeof oz === "number") r += " Anders " + (oz < 0 ? "betaal je " + ct(-oz) + " ct per teruggeleverde kWh, voor elke kWh."
                                                          : oz > 0 ? "krijg je " + ct(oz) + " ct per kWh bovenop de beursprijs." : "krijg je de kale beursprijs.");
     }
     var later = t.per_jaar && Object.keys(t.per_jaar).filter(function (k) { return /^\d{4}$/.test(k); }).sort()[0];
     var nieuw = later ? t.per_jaar[later] : null;
-    if (t.methode === "jaaroverschot") r += nieuw ? " In 2026 geldt dat alleen voor wat je meer teruglevert dan je afneemt."
-                                                  : " In 2026 geldt dat alleen voor wat je meer teruglevert dan je afneemt; vanaf 2027 voor elke kWh.";
+    if (t.methode === "jaaroverschot") r += nieuw ? " In 2026 gold dat alleen voor wat je meer terugleverde dan je afnam."
+                                                  : " Dat geldt sinds 2027 voor elke kWh die je teruglevert.";
     if (nieuw) {
       var on = nieuw.opslag_per_kwh || 0;
-      r += " Vanaf " + later + ": " + (!on ? "de kale beursprijs, zonder opslag en zonder inhouding." :
+      r += " Sinds " + later + ": " + (!on ? "de kale beursprijs, zonder opslag en zonder inhouding." :
            on > 0 ? "de kale beursprijs plus " + ct(on) + " ct per kWh." : "de kale beursprijs min " + ct(-on) + " ct per kWh.");
     }
     if (t.bonus) {
