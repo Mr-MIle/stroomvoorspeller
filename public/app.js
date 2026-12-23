@@ -1003,7 +1003,7 @@
       suppliers.forEach((s) => {
         const opt = document.createElement("option");
         opt.value = s.id;
-        opt.textContent = `${s.name} (€${fmtNum(s.markup_per_kwh, 4)}/kWh opslag)`;
+        opt.textContent = `${s.name} (${fmtNum(s.markup_per_kwh * (state.config.taxes.btw_factor || 1) * 100, 2)} ct/kWh opslag)`;
         select.appendChild(opt);
       });
       select.dataset.populated = "1";
@@ -1110,6 +1110,7 @@
     }
 
     tbody.innerHTML = "";
+    const btw = state.config.taxes.btw_factor || 1; // opslag en vaste kosten staan excl. btw in config
     shown.forEach((r) => {
       const s = r.supplier;
       const tr = document.createElement("tr");
@@ -1142,12 +1143,12 @@
 
       const tdMarkup = document.createElement("td");
       tdMarkup.className = "td-markup";
-      tdMarkup.textContent = `€${fmtNum(s.markup_per_kwh, 4)}`;
+      tdMarkup.textContent = `${fmtNum(s.markup_per_kwh * btw * 100, 2)} ct`;
       tr.appendChild(tdMarkup);
 
       const tdFixed = document.createElement("td");
       tdFixed.className = "td-fixed";
-      const fx = Number(s.fixed_per_month) || 0;
+      const fx = (Number(s.fixed_per_month) || 0) * btw;
       tdFixed.textContent = fx ? `€${fmtNum(fx, 2)}` : "—";
       if (!fx) tdFixed.classList.add("is-leeg");
       tr.appendChild(tdFixed);

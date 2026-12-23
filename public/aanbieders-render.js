@@ -127,7 +127,8 @@
     var mnd = (g && g.maanden) || s.maanden || null;
     var mT = g && g.markt_terug_ct != null ? g.markt_terug_ct : s.markt_terug_ct;
     if (mT == null) { var z = kiesScenario(data, { zon: true, terug: 1 }); mT = z ? z.markt_terug_ct : 0; }
-    var lijst = cfg.netbeheer.per_jaar_incl, namen = Object.keys(lijst);
+    var nb = (cfg.netbeheer.per_jaar || {})[c.jaar] || cfg.netbeheer;
+    var lijst = nb.per_jaar_incl, namen = Object.keys(lijst);
     var net = lijst[c.netbeheerder], netNaam = c.netbeheerder;
     if (net == null) {
       net = namen.reduce(function (a, n) { return a + lijst[n]; }, 0) / namen.length;
@@ -136,7 +137,7 @@
     var tx = taxesVoor(cfg, c.jaar);
     return { mA: mA / 100, mT: (mT || 0) / 100, eb: tx.energiebelasting_per_kwh, korting: tx.vermindering_eb_per_jaar,
              netIncl: net, netNaam: netNaam, panelen: s.panelen, batKwh: g ? batKwh : 0,
-             periode: data.periode, netBron: cfg.netbeheer.bron, maanden: mnd };
+             periode: data.periode, netBron: nb.bron, netHerkomst: nb.herkomst, maanden: mnd };
   }
 
   // Leverancierskosten per jaar, per onderdeel.
@@ -438,7 +439,7 @@
     h += "Energiebelasting: " + eur0(k.eb) + " (" + ct(b0.eb * f) + " ct × " + kwh(v) +
          (k.gesaldeerd ? ": je afname min " + kwh(k.gesaldeerd) + " gesaldeerde teruglevering" : "") + ")<br>";
     if (k.terugwaarde) h += "Teruglevering tegen de beursprijs: − " + eur0(k.terugwaarde) + " (gemiddeld " + ct(b0.mT) + " ct × " + kwh(k.teruglevering) + ")<br>";
-    h += "Netbeheer (" + esc(b0.netNaam) + "): " + eur0(k.netbeheer) + " " + teken("tweede_bron") + "<br>";
+    h += "Netbeheer (" + esc(b0.netNaam) + "): " + eur0(k.netbeheer) + " " + teken(b0.netHerkomst || "tweede_bron") + "<br>";
     h += "Vermindering energiebelasting: − " + eur0(k.korting) + "<br>";
     h += "<b>Samen " + bedragTekst(k.rekening) + " per jaar.</b></p>";
     h += '<p class="aanb-noot">Alleen stroom, zonder gas. Alles behalve het eerste bedrag is bij elke aanbieder gelijk. De beursprijzen komen uit ' +

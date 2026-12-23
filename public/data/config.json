@@ -2126,7 +2126,7 @@
     "verified": "2026-09-21"
   },
   "netbeheer": {
-    "_note": "Netbeheerkosten stroom 2026 per jaar INCL. btw, aansluiting t/m 3x25A. Bij elke leverancier gelijk; hangt af van de regio. Bron: nextenergy.nl/artikelen/netbeheerkosten-2026 (tweede bron, geraadpleegd 30 sep 2026). Jaarlijks per 1 januari bijwerken.",
+    "_note": "Netbeheerkosten stroom 2026 per jaar INCL. btw, aansluiting t/m 3x25A. Bij elke leverancier gelijk; hangt af van de regio. Nagerekend op 23 dec 2026 met de tarievenbladen van ACM en de netbeheerders; Stedin (stond op 489,77) en Rendo (stond op 475,83) verbeterd. 2027 staat klaar in per_jaar en gaat via scripts/jaarovergang.js vanzelf in.",
     "jaar": 2026,
     "bron": "nextenergy.nl/artikelen/netbeheerkosten-2026",
     "herkomst": "tweede_bron",
@@ -2134,9 +2134,23 @@
       "Coteq": 456.35,
       "Enexis": 475.84,
       "Liander": 478.04,
-      "Rendo": 475.83,
-      "Stedin": 489.77,
+      "Rendo": 444.97,
+      "Stedin": 476.76,
       "Westland Infra": 500.17
+    },
+    "per_jaar": {
+      "2027": {
+        "bron": "tarievenbladen 2027 van ACM en netbeheerders",
+        "herkomst": "aanbieder",
+        "per_jaar_incl": {
+          "Coteq": 465.10,
+          "Enexis": 550.19,
+          "Liander": 582.45,
+          "Rendo": 499.60,
+          "Stedin": 556.86,
+          "Westland Infra": 493.29
+        }
+      }
     }
   }
 }

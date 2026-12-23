@@ -4,6 +4,7 @@
 // In config.json staan tarieven voor komende jaren alvast klaar:
 //   taxes.per_jaar["2027"]                      energiebelasting en vermindering
 //   suppliers[].teruglevering.per_jaar["2027"]  terugleverregel van een aanbieder
+//   netbeheer.per_jaar["2027"]                  netbeheerkosten per netbeheerder
 // Draait als eerste stap van update-prices.yml. Is het (Nederlandse tijd) een jaar
 // waarvoor een blok klaarstaat, dan zet dit script dat blok op de gewone plek en haalt
 // het uit per_jaar. Daarna rekent de hele site (homepage, widget, feed, HA, scripts)
@@ -48,6 +49,15 @@ function pasToe(cfg, jaar) {
     const rest = tl.per_jaar;
     delete tl.per_jaar;
     if (Object.keys(rest).length) tl.per_jaar = rest;
+  }
+  const n = cfg.netbeheer;
+  if (n && n.per_jaar) {
+    for (const j of Object.keys(n.per_jaar).filter((k) => +k <= jaar).sort()) {
+      Object.assign(n, n.per_jaar[j], { jaar: +j, _note: `Netbeheerkosten stroom ${j} per jaar INCL. btw, aansluiting t/m 3x25A. Jaarlijks per 1 januari bijwerken.` });
+      delete n.per_jaar[j];
+      log.push(`netbeheer -> ${j}`);
+    }
+    if (!Object.keys(n.per_jaar).length) delete n.per_jaar;
   }
   if (log.length) cfg.updated = `${jaar}-01-01`;
   return log;
