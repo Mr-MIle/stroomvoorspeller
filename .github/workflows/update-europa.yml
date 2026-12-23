@@ -47,8 +47,6 @@ jobs:
         run: node scripts/fetch_europa.mjs
 
       - name: Commit en push als er iets veranderd is
-        # Andere workflows (update-prices, check-prices) pushen ook naar main. Daarom eerst
-        # rebasen en bij een race nog twee keer proberen.
         run: |
           git config user.name "stroomvoorspeller-bot"
           git config user.email "bot@stroomvoorspeller.nl"
