@@ -83,7 +83,7 @@
           "@id": "https://stroomvoorspeller.nl/#organization"
         },
         "datePublished": "2026-05-02",
-        "dateModified": "2026-10-04",
+        "dateModified": "2026-12-23",
         "inLanguage": "nl-NL",
         "image": "https://stroomvoorspeller.nl/og-image.png",
         "mainEntityOfPage": "https://stroomvoorspeller.nl/kennisbank/zonnepanelen-uitzetten-negatieve-prijs"
@@ -96,7 +96,7 @@
             "name": "Moet ik mijn zonnepanelen uitzetten bij een negatieve stroomprijs?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Het loont als je een dynamisch contract hebt en geen batterij, omdat je dan betaalt om terug te leveren. Heb je een thuisbatterij, stuur dan het hele systeem aan in plaats van alleen de panelen. Bij saldering (tot eind 2026) maakt het voor je jaarrekening geen verschil."
+              "text": "Het loont als je een dynamisch contract hebt en geen batterij, omdat je dan betaalt om terug te leveren. Heb je een thuisbatterij, stuur dan het hele systeem aan in plaats van alleen de panelen. Bij een vast of variabel contract met saldering (tot eind 2026) maakt het geen verschil."
             }
           },
           {
@@ -160,7 +160,7 @@
   <main class="legal-page container">
     <p class="legal-breadcrumb"><a href="/kennisbank">← terug naar de kennisbank</a></p>
     <h1>Zonnepanelen uitzetten bij negatieve stroomprijs: hoe werkt het en is het slim?</h1>
-    <p class="legal-meta">2 mei 2026 · bijgewerkt 4 oktober 2026 · leestijd ~7 minuten</p>
+    <p class="legal-meta">2 mei 2026 · bijgewerkt 23 december 2026 · leestijd ~7 minuten</p>
     <p class="kb-author">Geschreven door Emile, beheerder van stroomvoorspeller.nl, AI- en energie-enthousiast en zelf klant op een dynamisch contract</p>
 
     <p>Op een zonnige zondag in de zomer kan de day-ahead prijs negatief worden: dan <em>betaal jij</em> om stroom terug te leveren aan het net in plaats van er geld voor te ontvangen. Logisch dat je dan denkt: zet die panelen dan gewoon uit. Dat kan, maar heb je ook een thuisbatterij, dan ligt het lastiger.</p>
@@ -208,7 +208,7 @@
         <tbody>
           <tr>
             <td><strong>SolarEdge</strong></td>
-            <td>Ja — via NRO-functie (Net Restriction Override) in de app</td>
+            <td>Ja — via de functie 'Negatieve tariefoptimalisatie'</td>
             <td>Indirect via tariefregels; niet vrijelijk in te stellen</td>
           </tr>
           <tr>
@@ -324,7 +324,7 @@
 
     <section>
       <h2 id="slijtage-dimmen-is-beter-dan-uitzetten">Slijtage: dimmen is beter dan uitzetten</h2>
-      <p>Eén technisch punt dat snel wordt vergeten: frequente aan/uit-cycli zijn belastend voor de elektronische componenten in je omvormer. Condensatoren en relais zijn ontworpen voor een bepaald aantal schakelcycli. Als jouw systeem op een zonnige dag tien keer per uur aan- en uitgaat omdat de prijs fluctueert rond de nul, versnelt dat de slijtage merkbaar.</p>
+      <p>Eén technisch punt dat snel wordt vergeten: frequente aan/uit-cycli zijn belastend voor de elektronische componenten in je omvormer. Condensatoren en relais zijn ontworpen voor een bepaald aantal schakelcycli. Gaat jouw systeem op een zonnige dag steeds aan en uit omdat de prijs rond de nul schommelt, dan kan dat de slijtage versnellen.</p>
       <p>Systemen die kunnen <em>dimmen</em> (het vermogen geleidelijk terugregelen in plaats van volledig uitzetten) behandelen je hardware een stuk vriendelijker. Als jouw omvormer dat ondersteunt, verdient dimmen de voorkeur boven volledig uitschakelen.</p>
     </section>
 
@@ -351,13 +351,12 @@
       <h2 id="veelgestelde-vragen">Veelgestelde vragen</h2>
 
       <h3>Moet ik mijn zonnepanelen uitzetten bij een negatieve stroomprijs?</h3>
-      <p>Het loont als je een dynamisch contract hebt en geen batterij, want dan betaal je om terug te leveren. Heb je een thuisbatterij, stuur dan het hele systeem aan in plaats van alleen de panelen. Bij <a href="/kennisbank/salderingsregeling">saldering</a> (tot eind 2026) maakt het voor je jaarrekening geen verschil.</p>
+      <p>Het loont als je een dynamisch contract hebt en geen batterij, want dan betaal je om terug te leveren. Heb je een thuisbatterij, stuur dan het hele systeem aan in plaats van alleen de panelen. Bij een vast of variabel contract met <a href="/kennisbank/salderingsregeling">saldering</a> (tot eind 2026) maakt het geen verschil.</p>
 
       <h3>Wat is het verschil tussen uitzetten en dimmen?</h3>
-      <p>Bij volledig uitzetten (Zero Export) produceert de omvormer tijdelijk niets; bij dimmen beperkt hij zijn vermogen tot wat je zelf verbruikt. Dimmen is netter en spaart je omvormer, omdat frequente aan/uit-cycli de hardware sneller laten slijten.</p>
+      <p>Bij volledig uitzetten produceert de omvormer tijdelijk niets. Bij dimmen (Zero Export) beperkt hij zijn vermogen tot wat je zelf verbruikt. Dimmen spaart je omvormer, omdat hij minder vaak helemaal aan en uit gaat.</p>
 
       <h3>Welke omvormers kunnen dit automatisch?</h3>
-      <h3>Enphase of Fronius uitschakelen bij negatieve stroomprijs</h3>
       <p>SolarEdge, Hoymiles, Huawei, Goodwe, Sungrow en Solis ondersteunen het via hun eigen app of cloud. Fronius en Enphase hebben geen native prijskoppeling en vereisen een externe tool zoals Home Assistant of EVCC. Functionaliteit verschilt per firmware en regio. Voor Enphase en Fronius loopt automatisch uitschakelen dus altijd via zo’n externe koppeling; hierboven lees je welke diensten dat kant-en-klaar aanbieden.</p>
 
       <h3>Wat moet ik doen als ik ook een thuisbatterij heb?</h3>
