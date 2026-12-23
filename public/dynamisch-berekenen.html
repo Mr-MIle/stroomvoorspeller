@@ -216,8 +216,8 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
           <input type="number" inputmode="decimal" id="opslag" min="0" max="10" step="0.01" value="1.70" />
         </div>
         <div class="field">
-          <label for="tlv">Terugleverkosten <span class="hint">ct per teruggeleverde kWh</span></label>
-          <input type="number" id="tlv" min="-10" max="20" step="0.1" value="2" />
+          <label for="tlv">Terugleverkosten <span class="hint">ct per teruggeleverde kWh, gemiddelde van de markt</span></label>
+          <input type="number" id="tlv" min="-10" max="20" step="0.1" value="1.1" />
         </div>
         <div class="field">
           <label for="vastTerug">Terugleververgoeding vast contract <span class="hint">ct/kWh vanaf 2027</span></label>
@@ -229,9 +229,9 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
 
     <div>
       <div class="card">
-        <p class="headline" id="headline"><!-- BUILD:KOP:START -->Met een dynamisch contract was je het afgelopen jaar <b>&euro;90 per jaar goedkoper</b> uit. Je gemiddelde inkoopprijs komt dan op 26,9 ct per kWh, tegen 30,0 ct vast.<!-- BUILD:KOP:END --></p>
+        <p class="headline" id="headline"><!-- BUILD:KOP:START -->Met een dynamisch contract was je het afgelopen jaar <b>&euro;41 per jaar goedkoper</b> uit. Je gemiddelde inkoopprijs komt dan op 28,6 ct per kWh, tegen 30,0 ct vast.<!-- BUILD:KOP:END --></p>
         <div class="table-wrap">
-          <!-- BUILD:TABEL:START --><table class="res" id="tabel"><thead><tr><th>Stroomkosten per jaar</th><th class="num">Vast contract</th><th class="num">Dynamisch</th></tr></thead><tbody><tr class="win"><td>Jouw situatie nu</td><td class="num">&euro;870</td><td class="num best">&euro;780</td></tr><tr class="win"><td>Met een thuisbatterij van 10 kWh</td><td class="num">&euro;870</td><td class="num best">&euro;588</td></tr></tbody></table><!-- BUILD:TABEL:END -->
+          <!-- BUILD:TABEL:START --><table class="res" id="tabel"><thead><tr><th>Stroomkosten per jaar</th><th class="num">Vast contract</th><th class="num">Dynamisch</th></tr></thead><tbody><tr class="win"><td>Jouw situatie nu</td><td class="num">&euro;870</td><td class="num best">&euro;829</td></tr><tr class="win"><td>Met een thuisbatterij van 10 kWh</td><td class="num">&euro;870</td><td class="num best">&euro;624</td></tr></tbody></table><!-- BUILD:TABEL:END -->
         </div>
         <p class="muted kleine" id="tabelNote" style="margin-top:10px"></p>
       </div>
@@ -239,7 +239,7 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
       <div class="card">
         <h2>En als de prijzen ontsporen?</h2>
         <p class="sublabel">De gascrisis van oktober 2021 tot september 2022 is de zwaarste test die we hebben.</p>
-        <p style="font-size:.93rem;line-height:1.6;margin:0 0 12px">In dat jaar lag de gemiddelde marktprijs op <!-- BUILD:CRISIS:START -->241<!-- BUILD:CRISIS:END --> euro per MWh, tegen <!-- BUILD:MARKT:START -->111<!-- BUILD:MARKT:END --> euro nu. Een vast contract houdt zijn prijs vast zolang het loopt; een dynamisch contract volgt de markt naar boven.</p>
+        <p style="font-size:.93rem;line-height:1.6;margin:0 0 12px">In dat jaar lag de gemiddelde marktprijs op <!-- BUILD:CRISIS:START -->241<!-- BUILD:CRISIS:END --> euro per MWh, tegen <!-- BUILD:MARKT:START -->122<!-- BUILD:MARKT:END --> euro nu. Een vast contract houdt zijn prijs vast zolang het loopt; een dynamisch contract volgt de markt naar boven.</p>
         <button type="button" class="knop" id="crisisBtn">Reken dat jaar door</button>
         <p id="crisisUit" style="font-size:.93rem;line-height:1.6;margin:12px 0 0"></p>
       </div>
@@ -273,11 +273,11 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
 
   <details class="aannames card">
     <summary>Waar deze bedragen op gebaseerd zijn</summary>
-    <p>De uurprijzen komen uit ons eigen ENTSO-E-archief, over <span id="periode"><!-- BUILD:PERIODE:START -->november 2025 tot en met oktober 2026<!-- BUILD:PERIODE:END --></span>. Dat zijn <!-- BUILD:UREN:START -->8.760<!-- BUILD:UREN:END --> uurprijzen, waarvan er <!-- BUILD:NEG:START -->399<!-- BUILD:NEG:END --> onder nul lagen.</p>
+    <p>De uurprijzen komen uit ons eigen ENTSO-E-archief, over <span id="periode"><!-- BUILD:PERIODE:START -->december 2025 tot en met november 2026<!-- BUILD:PERIODE:END --></span>. Dat zijn <!-- BUILD:UREN:START -->8.760<!-- BUILD:UREN:END --> uurprijzen, waarvan er <!-- BUILD:NEG:START -->399<!-- BUILD:NEG:END --> onder nul lagen.</p>
     <p>De prijs die je bij een dynamisch contract betaalt is de marktprijs van dat uur, plus de opslag van je aanbieder, plus <span class="eb-ct">9,16</span> cent energiebelasting, en over dat alles 21 procent btw. Teruglevering levert de kale marktprijs op, min de terugleverkosten van je aanbieder.</p>
     <p>Vastrecht en netbeheerkosten staan buiten de berekening. Die betaal je bij elk contract en ze schelen tussen vast en dynamisch nauwelijks.</p>
     <p>Je verbruik wordt over de uren verdeeld met een gemiddeld huishoudprofiel, met een ochtend- en avondpiek. Een warmtepomp krijgt een winterzwaar profiel dat vlak over de dag loopt. Een auto die slim laadt, laadt in de goedkoopste uren tussen 16:00 en 08:00 met maximaal 3,7 kW. Zonopwek volgt een dagboog per maand, goed voor 350 kWh per paneel per jaar.</p>
-    <p>Salderen rekenen we op jaarbasis: de teruggeleverde kWh gaan van je afname af tegen je eigen gemiddelde inkoopprijs, en wat je meer teruglevert dan je afneemt krijgt de terugleververgoeding. Vanaf 2027 vervalt dat wegstrepen.</p>
+    <p>Salderen rekenen we op jaarbasis. Bij een vast contract gaan de teruggeleverde kWh van je afname af tegen je eigen tarief, en wat je meer teruglevert dan je afneemt krijgt de terugleververgoeding. Bij een dynamisch contract telt elk uur de beursprijs van dat uur, en betaal je de energiebelasting alleen over afname min teruglevering. Vanaf 2027 vervalt dat wegstrepen.</p>
     <p>De batterij laadt en ontlaadt met 95 procent rendement, gebruikt 90 procent van zijn opgegeven capaciteit en doet maximaal ongeveer 1,2 laadbeurten per dag. Hij optimaliseert op de dagprijzen die rond 13:00 uur bekend worden, dus zonder vooruit te kijken naar morgen. Meer detail staat op <a href="/batterij-berekenen">de batterijpagina</a>.</p>
     <p>Aan de uitkomsten kun je geen rechten ontlenen. Zie ook de <a href="/disclaimer">disclaimer</a>.</p>
   </details>
@@ -414,11 +414,11 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
 
     var verschil=r.la_vast.jaarkosten-r.la_dyn.jaarkosten;
     var gem=r.la_dyn.avgImp*100;
-    var kop;
+    var kop, basis=heeftZon? 'Op de prijzen van het afgelopen jaar, zonder saldering, ben je met een dynamisch contract <b>' : 'Met een dynamisch contract was je het afgelopen jaar <b>';
     if(verschil>=0){
-      kop='Met een dynamisch contract was je het afgelopen jaar <b>'+eur(verschil)+' per jaar goedkoper</b> uit. Je gemiddelde inkoopprijs komt dan op '+ct(gem)+' per kWh, tegen '+ct(num('vastPrijs'))+' vast.';
+      kop=basis+eur(verschil)+' per jaar goedkoper</b> uit. Je gemiddelde inkoopprijs komt dan op '+ct(gem)+' per kWh, tegen '+ct(num('vastPrijs'))+' vast.';
     } else {
-      kop='Met een dynamisch contract was je het afgelopen jaar <b>'+eur(-verschil)+' per jaar duurder</b> uit. Je gemiddelde inkoopprijs komt dan op '+ct(gem)+' per kWh, tegen '+ct(num('vastPrijs'))+' vast.';
+      kop=basis+eur(-verschil)+' per jaar duurder</b> uit. Je gemiddelde inkoopprijs komt dan op '+ct(gem)+' per kWh, tegen '+ct(num('vastPrijs'))+' vast.';
     }
     $('headline').innerHTML=kop;
 
@@ -452,11 +452,12 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
     note.push('Bedragen zijn stroomkosten per jaar, zonder vastrecht en netbeheerkosten. Een min-bedrag betekent dat je meer terugkrijgt dan je betaalt.');
     $('tabelNote').innerHTML=note.join(' ');
 
-    oordeel(verschil, p, heeftZon);
+    oordeel(verschil, p, heeftZon, heeftBat&&p.batKwh>0? r.bat_vast.jaarkosten-r.bat_dyn.jaarkosten : null);
     if(crisisGeladen) toonCrisis();
   }
 
-  function oordeel(verschil, p, heeftZon){
+  // metBat = verschil met je eigen thuisbatterij erbij, of null als je er geen hebt
+  function oordeel(verschil, p, heeftZon, metBat){
     var el=$('oordeel'), kl='ja', kop='', tekst='';
     var flex=(p.evKwh>0?1:0)+(p.hpKwh>0?1:0)+($('qBat').checked?1:0)+(keuze.profiel==='schuiven'?1:0);
     if(keuze.meter==='nee'){
@@ -468,6 +469,14 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
     } else if(verschil<25 && flex===0){
       kl='nee'; kop='Voor jou levert dynamisch weinig op.';
       tekst='Je verbruikt vooral op momenten dat stroom duur is en je hebt niets om mee te schuiven. Het verschil blijft steken op '+eur(Math.abs(verschil))+' per jaar'+(verschil<0?' in je nadeel':'')+'. Een vast contract geeft je dezelfde uitkomst zonder dat je ergens op hoeft te letten. Kom terug zodra er een auto, een warmtepomp of een batterij bij komt.';
+    } else if(verschil<0 && !(metBat>0)){
+      kl='nee'; kop='Met deze prijzen is vast goedkoper.';
+      tekst='Dynamisch komt ongeveer '+eur(-verschil)+' per jaar duurder uit dan '+ct(num('vastPrijs'))+' vast.'+
+        (p.evKwh>0&&keuze.evMode==='avond'?' Je laadt je auto nu meteen bij thuiskomst, op de duurste uren. Kies hieronder de goedkoopste uren en kijk wat dat scheelt.':'')+
+        ' Loopt je contract af, vergelijk dan opnieuw met het vaste tarief dat je op dat moment krijgt.';
+    } else if(verschil<0){
+      kl='ja'; kop='Met je batterij erbij kan het uit.';
+      tekst='Zonder batterij is dynamisch '+eur(-verschil)+' per jaar duurder dan '+ct(num('vastPrijs'))+' vast. Met je thuisbatterij is het '+eur(metBat)+' per jaar goedkoper, omdat die laadt als stroom goedkoop is.';
     } else if(keuze.risico==='liever_niet' && flex<2){
       kl='mits'; kop='Het kan uit, maar je zult het merken.';
       tekst='Op papier scheelt het '+eur(verschil)+' per jaar. Je gaf aan een dure winterweek liever te vermijden, en met '+(flex===0?'niets':'weinig')+' om mee te schuiven zit je die weken gewoon uit. Bekijk eerst de stresstest hiernaast voor je overstapt.';
@@ -477,7 +486,7 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
         (p.evKwh>0?'Je auto op de goedkoopste uren laden doet daarvan het meeste werk. ':'')+
         (p.hpKwh>0?'Je warmtepomp draait veel uren en profiteert van de goedkope nachten. ':'')+
         (heeftZon&&p.batKwh>0?'Met zonnepanelen en een batterij loopt het verschil na 2027 verder op. ':'')+
-        (keuze.contract==='vast_lang'?'Je huidige contract loopt nog wel even. Vraag je leverancier daarom eerst wat de opzegvergoeding is: die hangt af van je resterende looptijd en de prijzen van nu, en kan hoger zijn dan wat je bespaart.':'Je kunt zonder opzegvergoeding weg bij je huidige leverancier.');
+        (keuze.contract==='vast_lang'?'Je huidige contract loopt nog wel even. Vraag je leverancier daarom eerst wat de opzegvergoeding is: die hangt af van je resterende looptijd en de prijzen van nu, en kan hoger zijn dan wat je bespaart.':keuze.contract==='vast_kort'?'Stap over op de dag dat je contract afloopt, dan betaal je geen opzegvergoeding.':'Je kunt zonder opzegvergoeding weg bij je huidige leverancier.');
     }
     el.className='oordeel '+kl;
     el.innerHTML='<b>'+kop+'</b>'+tekst;

@@ -30,7 +30,9 @@
 
   // Contract uit een aanbieder van config.json (dynamisch).
   function dynContract(s) {
-    var t26 = tlVoor(s, 2026), t27 = tlVoor(s, 2027);
+    // na de jaarovergang staat de regel van 2026 in teruglevering.vorig (scripts/jaarovergang.js)
+    var vorig = ((s.teruglevering || {}).vorig || {})["2026"];
+    var t26 = vorig || tlVoor(s, 2026), t27 = tlVoor(s, 2027);
     return {
       soort: "dyn",
       markup: s.markup_per_kwh || 0,

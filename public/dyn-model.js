@@ -234,7 +234,8 @@
         }
         var solar = solarDay(y, m, d, opts.panelen || 0);
         var load = consDay(y, m, opts.verbruik || 0, opts.hpKwh || 0, opts.profiel === "dag" ? "dag" : "avond");
-        if (opts.profiel === "schuiven") load = shiftLoad(load, cp, SHIFT_SHARE, SHIFT_HOURS);
+        // vast contract: elk uur kost evenveel, dus schuiven heeft alleen zin naar de uren met zonnestroom
+        if (opts.profiel === "schuiven") load = shiftLoad(load, opts.contract === "dyn" ? cp : solar.map(function (x) { return -x; }), SHIFT_SHARE, SHIFT_HOURS);
         var ev = evDay((opts.evKwh || 0) / 365, cp, opts.evMode === "avond" ? "avond" : "slim");
         for (var k = 0; k < 24; k++) load[k] += ev[k];
 

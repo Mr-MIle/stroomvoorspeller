@@ -23,7 +23,7 @@ const MC = {
   dak:   { tus: [320, 6000, 850], hoek: [340, 6500, 900], '2k': [360, 6500, 950], vrij: [550, 10000, 1500] },
   vloer: { tus: [80, 2150, 260], hoek: [130, 2240, 280], '2k': [170, 2900, 350], vrij: [250, 4200, 500] },
   /* glas: MC noemt alleen hoekwoning (22 m²): HR++ € 4.700; t.o.v. dubbel glas 70 m³, t.o.v. enkel glas 260 m³.
-     Andere typen geschaald met glasoppervlak (eigen aanname); ISDE € 25/m². */
+     Andere typen geschaald met glasoppervlak (eigen aanname); ISDE € 30/m² (gekocht vanaf 1-1-2027, RVO). */
   glasFac: { app: 0.6, tus: 0.8, hoek: 1, '2k': 1.1, vrij: 1.5 },
 };
 const RVO_ISOL = 'https://www.rvo.nl/subsidies-financiering/isde/woningeigenaren/isolatiemaatregelen';
@@ -216,12 +216,13 @@ function measures(M) {
   if (isGas) add({ id: 'cv55', laag: 1, ic: '🌡️', t: 'Zet je cv-ketel op 55 °C', why: 'Bij koeler water haalt je HR-ketel zijn volle rendement. En het is meteen een gratis test of je huis klaar is voor een warmtepomp.',
     gas: M.heatGas * 0.03, how: ['Zoek in de handleiding van je ketel "aanvoertemperatuur" (vaak een knop met een radiator-icoon).', 'Zet hem van 70 of 80 °C op 55 °C. Het kraanwater blijft op 60 °C.', 'Blijft het op een koude dag warm genoeg? Dan past waarschijnlijk een hybride warmtepomp. Lukt het op 50 °C, dan ook een volledige.'],
     where: 'Zelf, op je ketel. Kost 10 minuten.', kb: ['gas-besparen-zonder-investeren#cv-ketel', 'Zo stel je je ketel in'] });
-  if (M.heatRef > 0) add({ id: 'thermo', laag: 1, ic: '🎚️', t: 'Thermostaat een graad lager', why: isGas ? 'De verwarming is je grootste gaspost. Elke graad lager merk je direct op de rekening.' : 'Ook met een warmtepomp scheelt elke graad lager op je stroomrekening.',
-    gas: isGas ? M.heatGas * 0.06 : 0, kwh: isGas ? 0 : M.heatDemand * C.kwhPerM3 / C.scopWp * 0.06,
-    how: ['Overdag een graad lager, bijvoorbeeld 19 in plaats van 20 °C.', isGas ? 'Met een cv-ketel en radiatoren: \'s nachts en als je weg bent 15 °C.' : 'Met een warmtepomp of vloerverwarming: \'s nachts hooguit 1 of 2 graden lager.'],
+  const sv = v === 'sv';   // stadsverwarming: warmte in m³-gas-equivalent, tegen de gasprijs (zoals bij isolatie)
+  if (M.heatRef > 0) add({ id: 'thermo', laag: 1, ic: '🎚️', t: 'Thermostaat een graad lager', why: isGas ? 'De verwarming is je grootste gaspost. Elke graad lager merk je direct op de rekening.' : sv ? 'Ook met stadsverwarming scheelt elke graad lager op je warmterekening.' : 'Ook met een warmtepomp scheelt elke graad lager op je stroomrekening.',
+    gas: isGas ? M.heatGas * 0.06 : sv ? M.heatDemand * 0.06 : 0, kwh: isGas || sv ? 0 : M.heatDemand * C.kwhPerM3 / C.scopWp * 0.06,
+    how: ['Overdag een graad lager, bijvoorbeeld 19 in plaats van 20 °C.', isGas || sv ? 'Met '+ (sv ? 'stadsverwarming' : 'een cv-ketel') + ' en radiatoren: \'s nachts en als je weg bent 15 °C.' : 'Met een warmtepomp of vloerverwarming: \'s nachts hooguit 1 of 2 graden lager.'],
     where: 'Zelf, op je thermostaat.', kb: ['gas-besparen-zonder-investeren#thermostaat', 'Gas besparen zonder te investeren'] });
   if (M.wwGas > 0) add({ id: 'douche', laag: 1, ic: '🚿', t: 'Douche 5 minuten in plaats van 7½', why: `Warm water kost jullie zo'n ${Math.round(M.wwGas)} m³ gas per jaar. Korter douchen scheelt volgens Milieu Centraal zo'n € 36 per persoon.`,
-    gas: 26 * M.p, how: ['Een douchetimer of een liedje van 5 minuten helpt.'], where: 'Zelf.', kb: ['gas-besparen-zonder-investeren#douche', 'Meer over douchen'] });
+    gas: Math.min(26 * M.p, M.wwGas * 26 / 70), how: ['Een douchetimer of een liedje van 5 minuten helpt.'], where: 'Zelf.', kb: ['gas-besparen-zonder-investeren#douche', 'Meer over douchen'] });
   add({ id: 'sluip', laag: 1, ic: '🔌', t: 'Spoor sluipverbruik op', why: 'Apparaten op standby gebruiken in een gemiddeld huis 300 tot 500 kWh per jaar. Dat is € 80 tot € 135, voor niets.',
     kwh: 150, how: ['Kijk \'s nachts (alles uit) op je slimme meter hoeveel watt er doorloopt.', 'Schakel kastjes één voor één uit: tv-ontvanger, oude vriezer, router-spullen, laders.', 'Zet een stekkerdoos met schakelaar bij de tv-hoek.'],
     where: 'Zelf, met je slimme meter of P1-meter.', kb: ['led-en-sluipverbruik#sluipverbruik', 'Zo vind je sluipverbruik'] });
@@ -238,7 +239,7 @@ function measures(M) {
     kwh: 300, kosten: [60, 120], how: ['Begin bij de lampen die het langst branden (keuken, woonkamer).', 'Let op lumen (lichtsterkte) en 2700 K voor warm licht.'], where: 'Bouwmarkt of online. Vervangen doe je zelf.', kb: ['led-en-sluipverbruik#led', 'LED en sluipverbruik'] });
   if (M.heatGas > 0) add({ id: 'tocht', laag: 2, ic: '🧣', t: 'Tochtstrips en radiatorfolie', why: 'Kieren bij deuren en ramen en een koude muur achter de radiator kosten warmte.',
     gas: M.heatGas * 0.04, kosten: [60, 120], how: ['Tochtstrips rond ramen en buitendeuren, een borstel onder de voordeur.', 'Radiatorfolie achter radiatoren op een buitenmuur.', 'Een borstel in de brievenbus.'], where: 'Bouwmarkt. Zelf aan te brengen in een middag.', kb: ['gas-besparen-zonder-investeren#kleine-dingen', 'Radiatoren, gordijnen en tocht'] });
-  if (M.wwGas > 0) add({ id: 'douchekop', laag: 2, ic: '🚿', t: 'Waterbesparende douchekop', why: 'Zelfde douchegevoel, zo\'n 20% minder warm water. Milieu Centraal rekent met zo\'n € 25 per persoon per jaar.', gas: 18 * M.p, kosten: [20, 40],
+  if (M.wwGas > 0) add({ id: 'douchekop', laag: 2, ic: '🚿', t: 'Waterbesparende douchekop', why: 'Zelfde douchegevoel, zo\'n 20% minder warm water. Milieu Centraal rekent met zo\'n € 25 per persoon per jaar.', gas: Math.min(18 * M.p, M.wwGas * 18 / 70), kosten: [20, 40],
     how: ['Kies een kop met maximaal 7,2 liter per minuut.'], where: 'Bouwmarkt. Zelf vastschroeven.' });
   if (!has('p1')) add({ id: 'p1', laag: 2, ic: '📟', t: 'Een meter op je P1-poort', why: 'Zie per minuut wat je huis verbruikt. Zo kun je alle andere stappen meten.', euro: null, kosten: [30, 60],
     how: ['Steek een P1-meter in de poort van je slimme meter.', 'Koppel hem aan de app of aan Home Assistant.'], where: 'Online te koop; zelf in te pluggen.', kb: ['p1-poort-uitlezen', 'P1-poort uitlezen'] });
@@ -252,31 +253,34 @@ function measures(M) {
   const isdeNa = 'ISDE vraag je aan bij RVO ná uitvoering, binnen 24 maanden. Doe je 2 maatregelen (of isolatie + warmtepomp) binnen 24 maanden, dan verdubbelt het bedrag.';
   /* MC-getallen gelden voor een matig geïsoleerd huis. Gebruik je minder gas, dan schalen we de besparing mee. */
   const ref = { app: 650, tus: 900, hoek: 1050, '2k': 1250, vrij: 1650 }[w] * 1.2;
-  const sf = Math.min(1.3, Math.max(0.4, M.heatGas / ref));
-  const mc = soort => { const r = (MC[soort][w] || MC[soort].tus); return { gas: r[0] * sf, kosten: [r[1] * 0.85, r[1] * 1.15], sub: r[2] }; };
+  const sf = Math.min(1.3, Math.max(0.4, M.heatRef / ref));
+  /* nooit meer besparen dan je aan warmte verbruikt; met een warmtepomp scheelt isoleren stroom in plaats van gas */
+  const warmte = m3 => { const x = Math.min(m3, M.heatRef); return v === 'wp' ? { gas: 0, kwh: x * C.kwhPerM3 / C.scopWp } : { gas: x, kwh: 0 }; };
+  const mc = soort => { const r = (MC[soort][w] || MC[soort].tus); return { ...warmte(r[0] * sf), kosten: [r[1] * 0.85, r[1] * 1.15], sub: r[2] }; };
   const subLbl = s => eur(r50(s)) + (s ? ' (×2)' : '');
   const isolKb = ['https://www.milieucentraal.nl/energie-besparen/isoleren-en-besparen/', 'Achtergrond bij Milieu Centraal'];
   if (koop) {
     if (!has('spouw') && b <= 2) { const x = mc('spouw'); add({ id: 'spouw', laag: 3, isol: 1, ic: '🧱', t: 'Spouwmuur laten vullen', why: 'Huizen van vóór 1975 hebben vaak een lege spouw. Vullen is de goedkoopste grote stap die er is.',
-      gas: x.gas, kosten: x.kosten, subsidie: subLbl(x.sub), subMid: x.sub, subTxt: isdeNa + ' Spouwmuur: € 6 per m² als het werk vanaf 1 januari 2027 wordt gedaan, daarvoor € 5,25.',
+      gas: x.gas, kwh: x.kwh, kosten: x.kosten, subsidie: subLbl(x.sub), subMid: x.sub, subTxt: isdeNa + ' Spouwmuur: € 6 per m² als het werk vanaf 1 januari 2027 wordt gedaan, daarvoor € 5,25.',
       how: ['Laat 2 of 3 offertes maken door gecertificeerde isolatiebedrijven (vraag naar een spouwscan).', 'Vraag na uitvoering ISDE aan bij RVO.', 'Check bij je gemeente of er extra subsidie of een collectieve actie is.'],
       where: 'Isolatiebedrijf; subsidie bij RVO; gratis advies bij je energieloket.', cta: [RVO_ISOL, 'ISDE isolatie bij RVO', 'isde'], kb: isolKb }); }
     if (!has('dak') && w !== 'app' && b <= 3) { const x = mc('dak'); add({ id: 'dak', laag: 3, isol: 1, ic: '🏠', t: 'Dak isoleren', why: 'Warmte stijgt op. Een ongeïsoleerd dak is vaak het grootste lek, en na de spouwmuur de grootste gaswinst.',
-      gas: x.gas, kosten: x.kosten, subsidie: subLbl(x.sub), subMid: x.sub, subTxt: isdeNa + ' Dak: € 16,25 per m².',
+      gas: x.gas, kwh: x.kwh, kosten: x.kosten, subsidie: subLbl(x.sub), subMid: x.sub, subTxt: isdeNa + ' Dak: € 16,25 per m².',
       how: ['Isolatie aan de binnenkant van een schuin dak is het gebruikelijkst; laat 2 of 3 offertes maken.', 'Handig? Zelf doen kost aan materiaal zo\'n € 1.700 (Milieu Centraal).', 'Combineer met spouw of vloer binnen 24 maanden voor dubbele subsidie.'], where: 'Isolatiebedrijf of dakdekker; subsidie bij RVO.', cta: [RVO_ISOL, 'ISDE isolatie bij RVO', 'isde'], kb: isolKb }); }
     if (!has('vloer') && b <= 3 && w !== 'app') { const x = mc('vloer'); add({ id: 'vloer', laag: 3, isol: 1, ic: '⬇️', t: 'Vloer of bodem isoleren', why: 'Kruipruimte? Dan merk je het meteen aan je voeten, en het telt mee voor dubbele subsidie.',
-      gas: x.gas, kosten: x.kosten, subsidie: subLbl(x.sub), subMid: x.sub, subTxt: isdeNa + ' Vloer: € 5,50 per m², bodem: € 3 per m².',
+      gas: x.gas, kwh: x.kwh, kosten: x.kosten, subsidie: subLbl(x.sub), subMid: x.sub, subTxt: isdeNa + ' Vloer: € 5,50 per m², bodem: € 3 per m².',
       how: ['Kijk of je een kruipruimte hebt van minstens 35 cm hoog.', 'Laat 2 of 3 offertes maken.'], where: 'Isolatiebedrijf; subsidie bij RVO.', cta: [RVO_ISOL, 'ISDE isolatie bij RVO', 'isde'], kb: isolKb }); }
     if (!has('glas')) { const gf = MC.glasFac[w], enkel = has('enkel'), m2 = 22 * gf;
       add({ id: 'glas', laag: 3, isol: 1, ic: '🪟', t: enkel ? 'Enkel glas vervangen door HR++' : 'Dubbel glas vervangen door HR++', why: enkel ? 'Enkel glas is het grootste raamlek dat er is. Vervangen voelt meteen warmer.' : 'Van gewoon dubbel glas naar HR++ scheelt weinig gas. Doe het vooral voor comfort, of als je kozijnen toch aan vervanging toe zijn.',
-      gas: (enkel ? 260 : 70) * gf * sf, kosten: [4700 * gf * 0.85, 4700 * gf * 1.15], subsidie: subLbl(25 * m2), subMid: 25 * m2,
-      subTxt: isdeNa + ' HR++: € 25 per m² (2027: € 30). Triple glas in nieuwe kozijnen: € 111 per m² in 2026, € 55 vanaf 2027.',
+      ...warmte((enkel ? 260 : 70) * gf * sf), kosten: [4700 * gf * 0.85, 4700 * gf * 1.15], subsidie: subLbl(30 * m2), subMid: 30 * m2,
+      subTxt: isdeNa + ' HR++: € 30 per m² als je het vanaf 1 januari 2027 koopt, daarvoor € 25. Triple glas in nieuwe kozijnen: € 111 per m² in 2026, € 55 vanaf 2027.',
       how: ['Begin bij de grootste ramen in de woonkamer.', 'Triple glas met nieuwe kozijnen nog in 2026 bestellen scheelt de helft aan subsidie.'], where: 'Glaszetter; subsidie bij RVO.', cta: [RVO_ISOL, 'ISDE isolatie bij RVO', 'isde'], kb: isolKb }); }
     if (v === 'cv') { const m3 = M.heatGas * 0.6, k = m3 * C.kwhPerM3 / C.scopHyb; add({ id: 'hybride', laag: 3, ic: '🌗', t: 'Hybride warmtepomp', why: 'Doet het meeste stookwerk met stroom; de cv-ketel springt alleen bij op koude dagen. Je gas daalt met zo\'n 60%.',
       gas: m3, kwh: -k, kosten: [4500, 7000], subsidie: '± € 1.500', subMid: 1500, subTxt: 'ISDE voor een 4 kW lucht-water warmtepomp: vanaf 2027 € 1.025 + € 120 per kW, zo\'n € 1.500, plus € 200 als hij slim kan sturen en € 250 bij label A+++. Gekocht vóór 31 december 2026? Dan geldt nog € 225 per kW (zo\'n € 1.900). Isoleer je binnen 24 maanden, dan verdubbelt de isolatiesubsidie.',
       prereq: b <= 2 && !has('spouw') && !has('dak'),
       how: ['Doe eerst de 55 °C-test hierboven.', 'Laat een installateur een warmteverliesberekening maken en vraag 2 of 3 offertes.', 'Vraag na installatie ISDE aan bij RVO.'], where: 'Installateur; subsidie bij RVO; lenen kan bij het Warmtefonds.', cta: [KB + 'isde-subsidie-warmtepomp-2027', 'Subsidie: 2026 of 2027?'], kb: ['warmtepomp-dynamisch-contract', 'Warmtepomp op dynamisch'] }); }
-    if (v === 'cv' || v === 'hyb') { const m3 = M.gas, k = (M.heatDemand + Math.max(120, 70 * M.p)) * C.kwhPerM3 / C.scopWp - (v === 'hyb' ? M.heatDemand * 0.6 * C.kwhPerM3 / C.scopHyb : 0);
+    if (v === 'cv' || v === 'hyb') { /* warmtevraag uit je echte gasverbruik; bij een hybride is dat 40% van de warmte */
+      const m3 = M.gas, vraag = v === 'hyb' ? M.heatGas / 0.4 : M.heatGas, k = (vraag + M.wwGas) * C.kwhPerM3 / C.scopWp - (v === 'hyb' ? vraag * 0.6 * C.kwhPerM3 / C.scopHyb : 0);
       add({ id: 'wp', laag: 3, ic: '🌀', t: 'Volledige warmtepomp', why: 'Helemaal van het gas af. Daarna kun je ook je gasaansluiting opzeggen; dat scheelt nog eens zo\'n € 250 per jaar aan vaste kosten.',
       gas: m3, kwh: -k, kosten: [11000, 16000], subsidie: '± € 2.000', subMid: 2000, subTxt: 'ISDE voor een 8 kW lucht-water warmtepomp: vanaf 2027 € 1.025 + € 120 per kW, zo\'n € 2.000, plus € 200 (slim) en € 250 (A+++). Gekocht vóór 31 december 2026: zo\'n € 2.800. Reken eventueel € 3.500 extra voor grotere radiatoren of vloerverwarming (Milieu Centraal).',
       prereq: !(b >= 4 || (has('spouw') && has('dak') && has('glas'))),

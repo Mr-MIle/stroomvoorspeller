@@ -191,6 +191,12 @@ jobs:
         continue-on-error: true
         run: node build-salderen.js
 
+      - name: Voorbeeld in /dynamisch-berekenen
+        # Zelfde model als de pagina, met de standaardinvoer. Verandert alleen als er een
+        # maand bij komt. Mag falen.
+        continue-on-error: true
+        run: node build-dynamisch.js
+
       - name: Genereer maandpagina's
         # Statische pagina per afgeronde maand: public/historisch/YYYY-MM.html
         # (/historisch/2026-09). Vóór het jaaroverzicht, zodat de jaarpagina's
@@ -230,7 +236,7 @@ jobs:
           git add public/index.html public/morgen.html public/over/performance.html 2>/dev/null || true
           git add public/aanbieders.html public/historisch.html 2>/dev/null || true
           git add public/kennisbank/dynamisch-contract-vergelijken.html 2>/dev/null || true
-          git add public/salderen-berekenen.html 2>/dev/null || true
+          git add public/salderen-berekenen.html public/dynamisch-berekenen.html 2>/dev/null || true
           git add data/forecast_archive/ 2>/dev/null || true
           git add public/data/voorspelarchief/ 2>/dev/null || true
           git add data/benchmark_archive/ 2>/dev/null || true

@@ -198,7 +198,7 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
         <div class="table-wrap">
           <!-- BUILD:TABEL:START --><table class="res" id="tabel"><thead><tr><th>Per jaar</th><th class="num">2026, met saldering</th><th class="num">2027, zonder</th></tr></thead><tbody><tr><td>Van het net</td><td class="num">1.472 kWh</td><td class="num">1.472 kWh</td></tr><tr><td>Teruggeleverd</td><td class="num">2.072 kWh</td><td class="num">2.072 kWh</td></tr><tr><td>Weggestreept (saldering)</td><td class="num">1.472 kWh</td><td class="num">0 kWh</td></tr><tr class="som"><td>Jouw stroomrekening</td><td class="num terug">-&euro;30<span class="sr"> (je krijgt geld terug)</span></td><td class="num kost">&euro;338</td></tr></tbody></table><!-- BUILD:TABEL:END -->
         </div>
-        <p class="muted kleine" style="margin-top:10px">Alleen de stroom zelf, met belasting en btw. Vastrecht, netbeheer en de vermindering energiebelasting blijven in 2027 gelijk en staan er niet in. Een min-bedrag betekent dat je over het jaar geld terugkrijgt.</p>
+        <p class="muted kleine" style="margin-top:10px">Alleen de stroom zelf, met belasting en btw. Vastrecht, netbeheer en de vermindering energiebelasting staan er niet in, want die hangen niet van salderen af. Netbeheer wordt in 2027 bij de meeste netbeheerders wel duurder. Een min-bedrag betekent dat je over het jaar geld terugkrijgt.</p>
         <p class="check" id="check">Klopt dit met je jaarafrekening? Daar staan je afname en teruglevering. Wijken die veel af van de tabel, pas dan je verbruik of je opwek aan.</p>
         <div class="deel-uitkomst" data-deel-tool="salderen"></div>
       </div>
@@ -466,8 +466,10 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
     laatsteVerschil=v;
     if(v>=0.5){
       $('uitkomst').innerHTML='Zonder saldering betaal je<span class="groot">'+eur(v)+' per jaar meer</span><span class="per-maand">Dat is ongeveer '+eur(v/12)+' per maand.</span>';
+    } else if(v<=-0.5){
+      $('uitkomst').innerHTML='Zonder saldering betaal je<span class="groot">'+eur(-v)+' per jaar minder</span><span class="per-maand">Je aanbieder rekent vanaf 2027 minder voor teruglevering, en dat scheelt jou meer dan salderen opleverde.</span>';
     } else {
-      $('uitkomst').innerHTML='Voor jou verandert er<span class="groot">vrijwel niets</span><span class="per-maand">Je levert bijna niets terug, dus je hoeft ook weinig weg te strepen.</span>';
+      $('uitkomst').innerHTML='Voor jou verandert er<span class="groot">vrijwel niets</span><span class="per-maand">'+(r.afname<r.terug?'Je haalt bijna niets van het net, dus er valt ook weinig weg te strepen.':'Je levert bijna niets terug, dus je hoeft ook weinig weg te strepen.')+'</span>';
     }
     var uitleg='Je panelen leveren ongeveer '+nl(r.terug)+' kWh terug. Tot en met 2026 streep je daarvan '+nl(r.gesaldeerd)+' kWh weg tegen de stroom die je van het net haalt';
     if(c.soort==='dyn'){
@@ -503,7 +505,7 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
       li.push('<li><b>Een hogere terugleververgoeding.</b> Vaste contracten verschillen een paar cent per kWh. Bij '+nl(r.terug)+' kWh scheelt elke cent '+eur(r.terug*0.01)+' per jaar. '+
         '<a class="verder" href="/kennisbank/teruglevertarief-vergelijken" data-tel="salderen-naar-teruglever">Teruglevertarieven vergelijken &#8594;</a></li>');
     } else {
-      li.push('<li><b>Lagere terugleverkosten.</b> Aanbieders verschillen tot 4 cent per teruggeleverde kWh. Bij '+nl(r.terug)+' kWh scheelt elke cent '+eur(r.terug*0.01)+' per jaar. '+
+      li.push('<li><b>Lagere terugleverkosten.</b> Aanbieders verschillen tot bijna 6 cent per teruggeleverde kWh. Bij '+nl(r.terug)+' kWh scheelt elke cent '+eur(r.terug*0.01)+' per jaar. '+
         '<a class="verder" href="/aanbieders" data-tel="salderen-naar-aanbieders">Aanbieders vergelijken &#8594;</a></li>');
       li.push('<li><b>Panelen uit bij een negatieve prijs.</b> Dan betaal je niet voor stroom die je teruglevert. '+
         '<a class="verder" href="/kennisbank/zonnepanelen-uitzetten-negatieve-prijs">Zo werkt het &#8594;</a></li>');
