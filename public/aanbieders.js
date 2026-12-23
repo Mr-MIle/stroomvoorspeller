@@ -67,7 +67,7 @@
     if (!e) { el.hidden = true; return; }
     var basis = e.panelen ? "ongeveer " + e.panelen + " zonnepanelen" : "een huis zonder zonnepanelen";
     el.innerHTML = "Een nieuwe batterij van " + e.kwh + " kWh maakt je hele stroomrekening <strong>± " + R.eur0(e.besparing) + " per jaar</strong> lager" +
-      (c.zon ? " (" + (c.jaar === 2026 ? "2026, met saldering" : "vanaf 2027") + ")" : "") +
+      (c.zon ? " (" + (c.jaar === 2026 ? "2026, met saldering" : "zonder saldering") + ")" : "") +
       ". Dat zit al in de bedragen: je betaalt gemiddeld " + String(e.prijsNa).replace(".", ",") + " in plaats van " + String(e.prijsVoor).replace(".", ",") +
       " cent per kWh van het net, bij elke aanbieder even veel. " +
       "Schatting voor " + basis + " en 2.900 kWh, op de uurprijzen van " + R.maandJaar(batData.periode.van) + " tot en met " + R.maandJaar(batData.periode.tot) +
@@ -100,7 +100,7 @@
   function samenvatting(c) {
     var h = blokje("afname", R.duizend(c.afname) + " kWh van het net");
     h += c.netbeheerder ? blokje("net", R.esc(c.netbeheerder)) : blokje("net", "netbeheerder kiezen", true);
-    if (c.zon) h += blokje("zon", R.duizend(c.terug) + " kWh terug · " + (c.jaar === 2026 ? "2026" : "vanaf 2027"));
+    if (c.zon) h += blokje("zon", R.duizend(c.terug) + " kWh terug · " + c.jaar);
     if (c.ev) h += blokje("ev", R.duizend(c.evKwh) + " kWh laden");
     if (c.bat) h += blokje("bat", "batterij " + batKwhEl.value + " kWh" + (c.batNieuw ? ", nieuw" : ""));
     if (c.api) h += blokje("api", "Home Assistant / API");
