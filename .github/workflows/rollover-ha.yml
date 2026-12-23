@@ -70,17 +70,4 @@ jobs:
           git config user.email "bot@stroomvoorspeller.nl"
           git add public/data/ha.json
           git add public/data/ha-v2.json public/data/ha-kwartier.json public/data/tarief-markt.json public/data/stroomprijs.ics 2>/dev/null || true
-          if git diff --cached --quiet; then
-            echo "Geen wijzigingen, niets te committen."
-            exit 0
-          fi
-          git commit -m "auto: ha.json naar nieuwe dag $(TZ=Europe/Amsterdam date +%Y-%m-%d)"
-          # Een andere workflow kan net gepusht hebben: rebasen en opnieuw proberen.
-          for poging in 1 2 3; do
-            if git pull --rebase -q origin main && git push; then
-              exit 0
-            fi
-            sleep 15
-          done
-          echo "Push mislukt na 3 pogingen."
-          exit 1
+          bash scripts/commit-push.sh "auto: ha.json naar nieuwe dag $(TZ=Europe/Amsterdam date +%Y-%m-%d)"

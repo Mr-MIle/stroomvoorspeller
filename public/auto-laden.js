@@ -268,9 +268,9 @@
     if (tekort) nodig = win.length;
     var rest = tekort ? perQ : kwhNet - (nodig - 1) * perQ;
 
-    function kost(idx) {
-      // het duurste gekozen kwartier krijgt het restdeel: zo rekenen we nooit te gunstig
-      var srt = idx.slice().sort(function (a, b) { return win[b].eur - win[a].eur; });
+    function kost(idx, los) {
+      // losse kwartieren: het duurste krijgt het restdeel; een aaneengesloten blok eindigt met het restdeel
+      var srt = idx.slice().sort(function (a, b) { return los ? win[b].eur - win[a].eur : b - a; });
       return srt.reduce(function (s, k, n) { return s + win[k].eur * (n === 0 ? rest : perQ); }, 0);
     }
     var direct = []; for (var k = 0; k < nodig; k++) direct.push(k);
@@ -282,7 +282,7 @@
 
     toon({
       win: win, slim: slim, nu: nu, accu: accu, kw: kw, eind: eind, tekort: tekort, modus: modus, perQ: perQ,
-      kSlim: kost(slim), kDirect: kost(direct), kDuur: kost(duur), kwhNet: geladen,
+      kSlim: kost(slim, modus === "los"), kDirect: kost(direct), kDuur: kost(duur), kwhNet: geladen,
       bereikt: tekort ? Math.min(100, nu + geladen * VERLIES / accu * 100) : doel,
       uren: kwhNet / kw
     });

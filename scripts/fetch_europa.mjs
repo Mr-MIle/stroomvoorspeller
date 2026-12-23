@@ -122,9 +122,20 @@ const entsoeTijd = (ms) => new Date(ms).toISOString().replace(/[-:T]/g, '').slic
 
 // ---------------------------------------------------------------- ENTSO-E
 
-async function haal(url, pogingen = 3) {
-  let laatste;
-  for (let i = 0; i < pogingen; i++) {
+// ENTSO-E geeft op drukke momenten vaak HTTP 599: hun server antwoordde niet op tijd.
+// Meteen herhalen helpt dan weinig en kost veel tijd. Daarom krijgen mislukte aanvragen
+// pas na de eerste ronde een tweede kans, met minder tegelijk en één poging per aanvraag.
+// Na TIJDSLIMIET begint er niets nieuws meer: de workflow wordt na 15 minuten afgebroken,
+// en dan is alles weg. Wat dan nog mist, komt uit het vorige bestand van dezelfde dag.
+const TIJDSLIMIET_MS = 11 * 60e3;
+const BEGIN = Date.now();
+const tijdOp = () => Date.now() - BEGIN > TIJDSLIMIET_MS;
+let pogingen = 3;
+
+async function haal(url) {
+  let laatste = new Error('tijdslimiet bereikt');
+  for (let i = 0; i < pogingen && !tijdOp(); i++) {
+    if (i > 0) await new Promise((res) => setTimeout(res, [3000, 10000][i - 1]));
     try {
       const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(60_000) });
       const tekst = await r.text();
@@ -136,7 +147,6 @@ async function haal(url, pogingen = 3) {
     } catch (e) {
       laatste = e;
     }
-    await new Promise((res) => setTimeout(res, [3000, 10000, 30000][i]));
   }
   throw laatste;
 }
@@ -362,8 +372,15 @@ async function main() {
       taken.push({ naam: `stroom NL-${code}`, fn: async () => { stromen[code] = await stroomEntsoe(LANDEN.NL.zone, g.gebied, dag, n, token); } });
     }
     const res = await beperkt(taken);
-    const gelukt = res.filter((r) => r.ok).length;
+    let gelukt = res.filter((r) => r.ok).length;
     console.log(`ENTSO-E: ${gelukt}/${taken.length} aanvragen gelukt`);
+    const over = taken.filter((_, i) => !res[i].ok);
+    if (over.length && !tijdOp()) {
+      pogingen = 1;
+      const extra = (await beperkt(over, 3)).filter((r) => r.ok).length;
+      gelukt += extra;
+      console.log(`Tweede ronde: ${extra}/${over.length} alsnog gelukt`);
+    }
     if (gelukt === 0) throw new Error('geen enkele ENTSO-E-aanvraag gelukt');
   } else {
     console.log('Geen ENTSOE_TOKEN: Energy-Charts (alleen prijzen en NL-grensstromen).');
@@ -387,19 +404,25 @@ async function main() {
   }
   for (const k of Object.keys(stromen)) if (!leegNaarNull(stromen[k])) delete stromen[k];
 
-  // Day-ahead prijzen veranderen binnen de dag niet meer. Komt een prijs deze run niet
-  // binnen, dan de prijs uit het vorige bestand van dezelfde dag houden. Op 10 dec 2026
-  // overschreef een run zonder één prijs de goede versie en stond /europa uren leeg.
+  // Komt een reeks deze run niet binnen, dan die uit het vorige bestand van dezelfde dag
+  // houden. Prijzen veranderen binnen de dag niet meer; vraag, opwek en stromen houden dan
+  // eerder op, en de pagina zet de meettijd erbij. Op 10 dec 2026 overschreef een run
+  // zonder één prijs de goede versie en stond /europa uren leeg.
   let bewaard = 0;
   try {
     const oud = JSON.parse(fs.readFileSync(output, 'utf8'));
     if (oud.datum === dag.datum) {
       for (const [code, l] of Object.entries(landen)) {
-        if (!l.prijs && oud.landen?.[code]?.prijs) { l.prijs = oud.landen[code].prijs; bewaard++; }
+        for (const soort of ['prijs', 'vraag', 'vraagVoorspeld', 'opwek']) {
+          if (!l[soort] && oud.landen?.[code]?.[soort]) { l[soort] = oud.landen[code][soort]; bewaard++; }
+        }
+      }
+      for (const code of Object.keys(NL_GRENZEN)) {
+        if (!stromen[code] && oud.stromen?.[code]) { stromen[code] = oud.stromen[code]; bewaard++; }
       }
     }
   } catch { /* geen of onleesbaar vorig bestand */ }
-  if (bewaard) console.warn(`[warn] ${bewaard} prijsreeks(en) niet binnengekomen; vorige versie gehouden`);
+  if (bewaard) console.warn(`[warn] ${bewaard} reeks(en) niet binnengekomen; vorige versie gehouden`);
 
   const uit = {
     generated_at: new Date().toISOString(),

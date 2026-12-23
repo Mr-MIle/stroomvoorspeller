@@ -165,7 +165,9 @@
       uit.gesaldeerd = g;
       uit.stroom = b0.mA * v * f;
       uit.eb = b0.eb * (v - g) * f;
-      uit.terugwaarde = -b0.mT * t;
+      // Met saldering gaat de btw over het netto bedrag, dus telt hij ook mee in de beursprijs van je
+      // teruglevering (Tibber-factuur okt 2026, zelfde regel als dyn-model.js). Vanaf 2027 niet meer.
+      uit.terugwaarde = -b0.mT * t * (c.jaar === 2026 ? f : 1);
       uit.netbeheer = b0.netIncl / (c.btw ? 1 : BTW);
       uit.korting = -b0.korting * f;
       uit.rekening = uit.totaal + uit.stroom + uit.eb + uit.terugwaarde + uit.netbeheer + uit.korting;
@@ -441,7 +443,7 @@
     h += "Stroom tegen de beursprijs: " + eur0(k.stroom) + " (gemiddeld " + ct(b0.mA * f) + " ct × " + kwh(k.afname) + ")<br>";
     h += "Energiebelasting: " + eur0(k.eb) + " (" + ct(b0.eb * f) + " ct × " + kwh(v) +
          (k.gesaldeerd ? ": je afname min " + kwh(k.gesaldeerd) + " gesaldeerde teruglevering" : "") + ")<br>";
-    if (k.terugwaarde) h += "Teruglevering tegen de beursprijs: − " + eur0(k.terugwaarde) + " (gemiddeld " + ct(b0.mT) + " ct × " + kwh(k.teruglevering) + ")<br>";
+    if (k.terugwaarde) h += "Teruglevering tegen de beursprijs: − " + eur0(k.terugwaarde) + " (gemiddeld " + ct(b0.mT * (c.jaar === 2026 ? f : 1)) + " ct × " + kwh(k.teruglevering) + ")<br>";
     h += "Netbeheer (" + esc(b0.netNaam) + "): " + eur0(k.netbeheer) + " " + teken(b0.netHerkomst || "tweede_bron") + "<br>";
     h += "Vermindering energiebelasting: − " + eur0(k.korting) + "<br>";
     h += "<b>Samen " + bedragTekst(k.rekening) + " per jaar.</b></p>";

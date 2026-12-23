@@ -195,22 +195,12 @@ jobs:
           git add data/benchmark_archive/ 2>/dev/null || true
           git add 03-data/prediction_log.json 2>/dev/null || true
           git add public/data/europa.json 2>/dev/null || true
-          if ! git diff --cached --quiet; then
-            git commit -m "auto: update prijzen + voorspelling $(date -u +%Y-%m-%dT%H:%MZ)"
-            # update-europa.yml pusht elk uur naar main. Loopt die tussendoor, dan eerst
-            # rebasen; bij een botsing op europa.json wint de versie van deze run (-X theirs).
-            gepusht=false
-            for poging in 1 2 3; do
-              if git pull --rebase --autostash -X theirs && git push; then gepusht=true; break; fi
-              git rebase --abort 2>/dev/null || true
-              echo "Push mislukt (poging $poging), opnieuw..."
-              sleep $((poging * 10))
-            done
-            $gepusht || { echo "Push na drie pogingen mislukt"; exit 1; }
-            echo "committed=true" >> $GITHUB_OUTPUT
-          else
+          if git diff --cached --quiet; then
             echo "Geen wijzigingen - niets te committen."
             echo "committed=false" >> $GITHUB_OUTPUT
+          else
+            bash scripts/commit-push.sh "auto: update prijzen + voorspelling $(date -u +%Y-%m-%dT%H:%MZ)"
+            echo "committed=true" >> $GITHUB_OUTPUT
           fi
 
   wacht-op-entsoe:

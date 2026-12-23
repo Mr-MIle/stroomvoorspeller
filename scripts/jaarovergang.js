@@ -41,8 +41,10 @@ function pasToe(cfg, jaar) {
     for (const j of Object.keys(tl.per_jaar).filter((k) => +k <= jaar).sort()) {
       const regel = tl.per_jaar[j];
       delete tl.per_jaar[j];
+      // oude regel bewaren: /salderen-berekenen vergelijkt 2026 met 2027
+      const vorig = Object.assign({}, tl.vorig, { [+j - 1]: { opslag_per_kwh: tl.opslag_per_kwh, methode: tl.methode } });
       for (const k of Object.keys(tl)) if (k !== "per_jaar") delete tl[k];
-      Object.assign(tl, regel);
+      Object.assign(tl, regel, { vorig });
       log.push(`${s.id}: teruglevering -> ${j} (opslag ${regel.opslag_per_kwh}, ${regel.methode || "per_kwh"})`);
     }
     // per_jaar achteraan houden; leeg = weg

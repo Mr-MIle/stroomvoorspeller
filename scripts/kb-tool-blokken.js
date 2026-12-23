@@ -30,6 +30,9 @@ const TOOLS = {
 
 // artikel (zonder .html) -> tools, belangrijkste eerst, hooguit twee
 const KOPPELING = {
+  "jaarafrekening-salderen-2027": ["salderen", "aanbieders"],
+  "huis-isoleren-subsidie-2027": ["bespaarplan", "dynamisch"],
+  "huurwoning-zonnepanelen-salderen": ["salderen", "aanbieders"],
   "ac-dc-wisselstroom-gelijkstroom": ["batterij", "batterijen"],
   "airco-dynamisch-tarief": ["dynamisch", "morgen"],
   "balkonzonnepanelen-dynamisch-contract": ["dynamisch", "aanbieders"],

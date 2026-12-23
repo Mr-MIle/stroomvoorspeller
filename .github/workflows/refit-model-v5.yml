@@ -50,12 +50,4 @@ jobs:
           git add data/model_v5_gbm.json 2>/dev/null || true
           git add data/model_v5_fund.json 2>/dev/null || true
           git add data/ttf_daily.json 2>/dev/null || true
-          if git diff --cached --quiet; then
-            echo "Geen wijziging."
-          else
-            git commit -m "auto: gewichten model v5 opnieuw geschat $(date -u +%Y-%m-%d) [skip ci]"
-            for i in 1 2 3; do
-              git pull --rebase --autostash && git push && break
-              sleep 10
-            done
-          fi
+          bash scripts/commit-push.sh "auto: gewichten model v5 opnieuw geschat $(date -u +%Y-%m-%d) [skip ci]"

@@ -106,9 +106,4 @@ jobs:
           git add public/data/voorspelarchief/ 2>/dev/null || true
           git add data/benchmark_archive/ 2>/dev/null || true
           git add 03-data/prediction_log.json 2>/dev/null || true
-          if ! git diff --cached --quiet; then
-            git commit -m "auto: ververs voorspelling $(date -u +%Y-%m-%dT%H:%MZ)"
-            git push
-          else
-            echo "Geen wijzigingen — niets te committen."
-          fi
+          bash scripts/commit-push.sh "auto: ververs voorspelling $(date -u +%Y-%m-%dT%H:%MZ)"

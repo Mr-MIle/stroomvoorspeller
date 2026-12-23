@@ -56,8 +56,4 @@ jobs:
           # Bestand bestaat pas na de eerste echte alert
           [ -f public/data/tweet_state.json ] || { echo "Geen state file, niets te committen."; exit 0; }
           git add public/data/tweet_state.json
-          git diff --cached --quiet && echo "Geen wijzigingen in state." && exit 0
-          git commit -m "chore: update tweet_state.json [skip ci]"
-          # Pull --rebase nádat de lokale commit er al is, anders klaagt rebase over unstaged changes
-          git pull --rebase origin main
-          git push
+          bash scripts/commit-push.sh "chore: update tweet_state.json [skip ci]"

@@ -36,9 +36,4 @@ jobs:
           git config user.name "stroomvoorspeller-bot"
           git config user.email "bot@stroomvoorspeller.nl"
           git add 03-data/bias_corrections.json 2>/dev/null || true
-          if ! git diff --cached --quiet; then
-            git commit -m "auto: bias-correcties bijgewerkt $(date -u +%Y-%m-%dT%H:%MZ)"
-            git push
-          else
-            echo "Geen wijzigingen in bias_corrections.json — niets te committen."
-          fi
+          bash scripts/commit-push.sh "auto: bias-correcties bijgewerkt $(date -u +%Y-%m-%dT%H:%MZ)"
