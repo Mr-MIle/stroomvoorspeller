@@ -40,13 +40,4 @@ jobs:
           git config user.name "stroomvoorspeller-bot"
           git config user.email "bot@stroomvoorspeller.nl"
           git add public/data/teller.json 2>/dev/null || true
-          if git diff --cached --quiet; then
-            echo "Geen wijzigingen."
-            exit 0
-          fi
-          git commit -m "auto: teller aanbieders $(date -u +%Y-%m-%d) [skip ci]"
-          for i in 1 2 3; do
-            git pull --rebase -q origin main && git push && exit 0
-            sleep 10
-          done
-          exit 1
+          bash scripts/commit-push.sh "auto: teller aanbieders $(date -u +%Y-%m-%d) [skip ci]"

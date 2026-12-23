@@ -63,10 +63,4 @@ jobs:
           git config user.name "stroomvoorspeller-bot"
           git config user.email "bot@stroomvoorspeller.nl"
           git add data/forecast_archive/ 2>/dev/null || true
-          if git diff --cached --quiet; then
-            echo "Geen nieuwe snapshot - niets te committen."
-          else
-            git commit -m "auto: voorspelling vastgelegd voor de veiling $(date -u +%Y-%m-%d) [skip ci]"
-            git pull --rebase --autostash
-            git push
-          fi
+          bash scripts/commit-push.sh "auto: voorspelling vastgelegd voor de veiling $(date -u +%Y-%m-%d) [skip ci]"

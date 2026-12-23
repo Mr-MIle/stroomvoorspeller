@@ -20,6 +20,11 @@ on:
 permissions:
   contents: write
 
+# Eén tegelijk: anders kan een oudere run de sitemap van een nieuwere overschrijven.
+concurrency:
+  group: generate-sitemap
+  cancel-in-progress: false
+
 jobs:
   sitemap:
     runs-on: ubuntu-latest
@@ -28,6 +33,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: ${{ github.ref_name }}   # nieuwste main, ook als deze run moest wachten
 
       - name: Genereer sitemap.xml
         run: bash scripts/generate-sitemap.sh
@@ -39,13 +45,7 @@ jobs:
 
       - name: Commit indien gewijzigd
         run: |
-          if git diff --quiet -- public/sitemap.xml public/llms.txt; then
-            echo "Sitemap en llms.txt ongewijzigd — niets te committen."
-          else
-            git config user.name  "github-actions[bot]"
-            git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add public/sitemap.xml public/llms.txt
-            git commit -m "chore: sitemap en llms.txt automatisch bijgewerkt"
-            git push
-            echo "Sitemap en llms.txt bijgewerkt en gepusht."
-          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/sitemap.xml public/llms.txt
+          bash scripts/commit-push.sh "chore: sitemap en llms.txt automatisch bijgewerkt"
