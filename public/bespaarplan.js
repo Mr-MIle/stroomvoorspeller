@@ -16,9 +16,10 @@ if (!app) return;
 const KB = '/kennisbank/';
 const C = { gas: 1.35, stroom: 0.27, terug: 0.05, kwhPerM3: 8.8, scopHyb: 3.5, scopWp: 3.0, co2Gas: 1.78, co2Kwh: 0.25 };
 /* Milieu Centraal, opgehaald 24-11-2026: van geen naar goede isolatie, matig geïsoleerde woning.
-   [m³ gas/jr, kosten €, ISDE € bij 1 maatregel]. Appartement = halve tussenwoning (eigen aanname). */
+   [m³ gas/jr, kosten €, ISDE € bij 1 maatregel]. Appartement = halve tussenwoning (eigen aanname).
+   ISDE spouw omgerekend van € 5,25 naar € 6 per m² (werk vanaf 1-1-2027, RVO). */
 const MC = {
-  spouw: { app: [90, 500, 100], tus: [180, 800, 200], hoek: [400, 1800, 450], '2k': [400, 1900, 450], vrij: [600, 2700, 700] },
+  spouw: { app: [90, 500, 115], tus: [180, 800, 230], hoek: [400, 1800, 515], '2k': [400, 1900, 515], vrij: [600, 2700, 800] },
   dak:   { tus: [320, 6000, 850], hoek: [340, 6500, 900], '2k': [360, 6500, 950], vrij: [550, 10000, 1500] },
   vloer: { tus: [80, 2150, 260], hoek: [130, 2240, 280], '2k': [170, 2900, 350], vrij: [250, 4200, 500] },
   /* glas: MC noemt alleen hoekwoning (22 m²): HR++ € 4.700; t.o.v. dubbel glas 70 m³, t.o.v. enkel glas 260 m³.
@@ -257,7 +258,7 @@ function measures(M) {
   const isolKb = ['https://www.milieucentraal.nl/energie-besparen/isoleren-en-besparen/', 'Achtergrond bij Milieu Centraal'];
   if (koop) {
     if (!has('spouw') && b <= 2) { const x = mc('spouw'); add({ id: 'spouw', laag: 3, isol: 1, ic: '🧱', t: 'Spouwmuur laten vullen', why: 'Huizen van vóór 1975 hebben vaak een lege spouw. Vullen is de goedkoopste grote stap die er is.',
-      gas: x.gas, kosten: x.kosten, subsidie: subLbl(x.sub), subMid: x.sub, subTxt: isdeNa + ' Spouwmuur: € 5,25 per m².',
+      gas: x.gas, kosten: x.kosten, subsidie: subLbl(x.sub), subMid: x.sub, subTxt: isdeNa + ' Spouwmuur: € 6 per m² als het werk vanaf 1 januari 2027 wordt gedaan, daarvoor € 5,25.',
       how: ['Laat 2 of 3 offertes maken door gecertificeerde isolatiebedrijven (vraag naar een spouwscan).', 'Vraag na uitvoering ISDE aan bij RVO.', 'Check bij je gemeente of er extra subsidie of een collectieve actie is.'],
       where: 'Isolatiebedrijf; subsidie bij RVO; gratis advies bij je energieloket.', cta: [RVO_ISOL, 'ISDE isolatie bij RVO', 'isde'], kb: isolKb }); }
     if (!has('dak') && w !== 'app' && b <= 3) { const x = mc('dak'); add({ id: 'dak', laag: 3, isol: 1, ic: '🏠', t: 'Dak isoleren', why: 'Warmte stijgt op. Een ongeïsoleerd dak is vaak het grootste lek, en na de spouwmuur de grootste gaswinst.',
