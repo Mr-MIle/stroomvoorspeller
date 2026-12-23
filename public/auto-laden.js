@@ -233,12 +233,14 @@
   }
 
   // ---- rekenen ----
-  function somBlok(win, n, kies) {
+  function somBlok(win, n, kies, deel) {
     // kies = -1 voor goedkoopste, +1 voor duurste aaneengesloten blok
+    // deel = welk deel van het laatste kwartier nog nodig is (0 tot 1)
     var best = null, bi = 0, sum = 0;
     for (var k = 0; k < win.length; k++) {
       sum += win[k].eur; if (k >= n) sum -= win[k - n].eur;
-      if (k >= n - 1 && (best === null || kies * (sum - best) > 1e-12)) { best = sum; bi = k - n + 1; }
+      var kosten = sum - (1 - deel) * win[k].eur;
+      if (k >= n - 1 && (best === null || kies * (kosten - best) > 1e-12)) { best = kosten; bi = k - n + 1; }
     }
     var idx = []; for (var i = 0; i < n; i++) idx.push(bi + i);
     return idx;
@@ -276,8 +278,8 @@
     var direct = []; for (var k = 0; k < nodig; k++) direct.push(k);
     var slim = modus === "los"
       ? win.map(function (s, k) { return k; }).sort(function (a, b) { return win[a].eur - win[b].eur; }).slice(0, nodig).sort(function (a, b) { return a - b; })
-      : somBlok(win, nodig, -1);
-    var duur = somBlok(win, nodig, 1);
+      : somBlok(win, nodig, -1, rest / perQ);
+    var duur = somBlok(win, nodig, 1, rest / perQ);
     var geladen = tekort ? nodig * perQ : kwhNet;
 
     toon({
