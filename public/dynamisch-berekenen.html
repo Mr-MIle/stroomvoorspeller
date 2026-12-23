@@ -468,7 +468,7 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
       tekst='Staat er een digitaal scherm op je meter met een P1-poort aan de onderkant, dan heb je een slimme meter. Weet je het niet zeker, dan ziet je netbeheerder het aan je aansluiting. De berekening hieronder komt uit op '+(verschil>=0?eur(verschil)+' voordeel per jaar':eur(-verschil)+' nadeel per jaar')+'.';
     } else if(verschil<25 && flex===0){
       kl='nee'; kop='Voor jou levert dynamisch weinig op.';
-      tekst='Je verbruikt vooral op momenten dat stroom duur is en je hebt niets om mee te schuiven. Het verschil blijft steken op '+eur(Math.abs(verschil))+' per jaar'+(verschil<0?' in je nadeel':'')+'. Een vast contract geeft je dezelfde uitkomst zonder dat je ergens op hoeft te letten. Kom terug zodra er een auto, een warmtepomp of een batterij bij komt.';
+      tekst='Je verbruikt vooral op momenten dat stroom duur is en je hebt niets om mee te schuiven. Het verschil blijft steken op '+eur(Math.abs(verschil))+' per jaar'+(verschil<0?' in je nadeel':'')+'. '+(verschil<0?'Met een vast contract ben je dus goedkoper uit en hoef je nergens op te letten. ':'Een vast contract geeft je bijna dezelfde uitkomst zonder dat je ergens op hoeft te letten. ')+'Kom terug zodra er een auto, een warmtepomp of een batterij bij komt.';
     } else if(verschil<0 && !(metBat>0)){
       kl='nee'; kop='Met deze prijzen is vast goedkoper.';
       tekst='Dynamisch komt ongeveer '+eur(-verschil)+' per jaar duurder uit dan '+ct(num('vastPrijs'))+' vast.'+
@@ -483,7 +483,7 @@ details.aannames p,details.aannames li{font-size:.86rem;line-height:1.55;color:v
     } else {
       kl='ja'; kop='Dit past bij wat je in huis hebt.';
       tekst='Het scheelt ongeveer '+eur(verschil)+' per jaar ten opzichte van '+ct(num('vastPrijs'))+' vast. '+
-        (p.evKwh>0?'Je auto op de goedkoopste uren laden doet daarvan het meeste werk. ':'')+
+        (p.evKwh>0&&keuze.evMode!=='avond'?'Je auto op de goedkoopste uren laden doet daarvan het meeste werk. ':'')+
         (p.hpKwh>0?'Je warmtepomp draait veel uren en profiteert van de goedkope nachten. ':'')+
         (heeftZon&&p.batKwh>0?'Met zonnepanelen en een batterij loopt het verschil na 2027 verder op. ':'')+
         (keuze.contract==='vast_lang'?'Je huidige contract loopt nog wel even. Vraag je leverancier daarom eerst wat de opzegvergoeding is: die hangt af van je resterende looptijd en de prijzen van nu, en kan hoger zijn dan wat je bespaart.':keuze.contract==='vast_kort'?'Stap over op de dag dat je contract afloopt, dan betaal je geen opzegvergoeding.':'Je kunt zonder opzegvergoeding weg bij je huidige leverancier.');
