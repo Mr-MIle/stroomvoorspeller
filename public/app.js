@@ -626,6 +626,17 @@
       return new Date(new Date(isoEnd).getTime() + 3600000)
         .toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
     }
+    // Losse blokken apart noemen, zodat er geen betaalde uren tussen vallen.
+    function blokkenTekst(uren) {
+      const blokken = [];
+      uren.forEach((p) => {
+        const t = new Date(p.time).getTime(), b = blokken[blokken.length - 1];
+        if (b && t - b.eindT === 3600000) { b.eind = p.time; b.eindT = t; }
+        else blokken.push({ start: p.time, eind: p.time, eindT: t });
+      });
+      const delen = blokken.map((b) => `${fmtTime(b.start)}–${fmtEnd(b.eind)}`);
+      return delen.length < 2 ? delen.join("") : `${delen.slice(0, -1).join(", ")} en ${delen[delen.length - 1]}`;
+    }
     function setVariant(variant, icon) {
       el.className = `hero-verdict hero-verdict--${variant}`;
       iconEl.textContent = icon;
@@ -639,11 +650,9 @@
       const negHours = tp.filter((p) => priceCents(p.price, "inclusive", p.time) < 0);
 
       if (negHours.length > 0) {
-        const first = negHours[0];
-        const last  = negHours[negHours.length - 1];
         setVariant("neg", "⚡");
         textEl.innerHTML =
-          `<strong>Morgen negatieve prijzen</strong> tussen ${fmtTime(first.time)}–${fmtEnd(last.time)} — gratis stroom, apparaten aan! ` +
+          `<strong>Morgen ${negHours.length} uur gratis stroom</strong>: ${blokkenTekst(negHours)}. Apparaten aan! ` +
           (laadZin ? laadZin + " " : "") +
           `<a href="/morgen">Bekijk alle morgen-uren →</a>`;
 
@@ -664,14 +673,14 @@
           if (expBlock && priceCents(expBlock.avg, "inclusive", expBlock.startIso) > priceyThreshold) {
             setVariant("pricey", "⚠");
             textEl.innerHTML =
-              `<strong>Morgen duur</strong> tussen ${fmtTime(expBlock.startIso)}–${fmtEnd(expBlock.endIso)} — zware apparaten liever 's nachts. ` +
+              `<strong>Morgen duur</strong> tussen ${fmtTime(expBlock.startIso)}–${fmtEnd(expBlock.endIso)}. Het goedkoopst is ${fmtTime(cheapMoments[0].startIso)}–${fmtEnd(cheapMoments[0].endIso)}. ` +
               (duurZin ? duurZin + " " : "") +
               `<a href="/morgen">Bekijk alle morgen-uren →</a>`;
           } else {
             const avg = tp.reduce((s, p) => s + priceCents(p.price, "inclusive", p.time), 0) / tp.length;
             setVariant("neutral", "📊");
             textEl.innerHTML =
-              `Morgen normaal · daggemiddelde ${fmtNum(avg, 1)} ct/kWh. ` +
+              `Morgen ${avg < (thr.cheap ?? 22) ? "goedkoop" : "normaal"} · daggemiddelde ${fmtNum(avg, 1)} ct/kWh. ` +
               `<a href="/morgen">Bekijk alle morgen-uren →</a>`;
           }
         }
@@ -840,7 +849,7 @@
       negative:    "Stroom kost nu niets — een goed moment om wasmachine, droger of auto tegelijk aan te zetten.",
       very_cheap:  "Uitstekend moment. Wasmachine, droger, vaatwasser of auto laden kan nu.",
       cheap:       "Goed moment voor wasmachine, droger of auto laden.",
-      normal:      "Prima moment. Kan het wachten, dan is het straks vaak goedkoper.",
+      normal:      "Prima moment voor wasmachine, droger of vaatwasser.",
       pricey:      "Duurder dan de afgelopen dagen — stel zware apparaten liever even uit.",
       very_pricey: "Een duur moment voor deze week. Stel wasmachine, droger en auto laden uit tot een goedkoper uur.",
     };

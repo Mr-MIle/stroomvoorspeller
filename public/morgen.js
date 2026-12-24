@@ -216,6 +216,46 @@
     }));
   }
 
+  // ---- Teksthulp: drempels en uren in de lopende tekst ----
+  // De grens voor goedkoop en duur schuift per dag mee (22-28 ct, zie relativeThresholds).
+  // Noem in tekst daarom altijd de grens waarmee geteld is, nooit een vast getal.
+  function fmtGrens(ct) { return fmtNum(ct, 1).replace(/,0$/, ""); }
+  function isGoedkoop(p) { const c = classify(p.price, p.time); return c === "cheap" || c === "very_cheap"; }
+  function isDuur(p)     { const c = classify(p.price, p.time); return c === "pricey" || c === "very_pricey"; }
+  function goedkopeUrenTekst(n) {
+    const thr   = (state.config && state.config.thresholds_ct_kwh_inclusive) || {};
+    const grens = effectiveThresholds().cheap;
+    const rel   = grens > (thr.cheap ?? 22) + 0.05 ? "relatief " : "";
+    return `<strong>${n} ${rel}${n === 1 ? "goedkoop uur" : "goedkope uren"}</strong> (onder ${fmtGrens(grens)} ct/kWh)`;
+  }
+  // Het niveau van de hele dag hangt aan de vaste grenzen: de meeschuivende grenzen
+  // vergelijken uren binnen de dag en zeggen niets over de dag zelf.
+  function dagNiveau(avgCt) {
+    const t = (state.config && state.config.thresholds_ct_kwh_inclusive) || {};
+    if (avgCt < 0)                       return "negative";
+    if (avgCt < (t.very_cheap ?? 14))    return "very_cheap";
+    if (avgCt < (t.cheap ?? 22))         return "cheap";
+    if (avgCt > (t.very_pricey ?? 38))   return "very_pricey";
+    if (avgCt > (t.pricey ?? 28))        return "pricey";
+    return "normal";
+  }
+  // "12:00–15:00 en 22:00–23:00": losse blokken apart, zodat er geen betaalde uren tussen vallen.
+  function blokkenTekst(uren) {
+    const blokken = [];
+    uren.forEach(p => {
+      const t = new Date(p.time).getTime(), b = blokken[blokken.length - 1];
+      if (b && t - b.eindT === 3_600_000) { b.eind = p.time; b.eindT = t; }
+      else blokken.push({ start: p.time, eind: p.time, eindT: t });
+    });
+    const delen = blokken.map(b => `${fmtTime(b.start)}–${endTime(b.eind)}`);
+    return delen.length < 2 ? delen.join("") : `${delen.slice(0, -1).join(", ")} en ${delen[delen.length - 1]}`;
+  }
+  // Verschil met vandaag in procenten; bij een gemiddelde rond of onder nul zegt een
+  // percentage niets en staat er het verschil in centen.
+  function verschilTekst(diffCt, basisCt) {
+    return basisCt >= 5 ? `${fmtNum(Math.abs(diffCt / basisCt * 100), 0)}%` : `${fmtNum(Math.abs(diffCt), 1)} ct`;
+  }
+
   // ---- Fetch ----
   async function fetchJSON(url) {
     const res = await fetch(url);
@@ -294,11 +334,12 @@
     const negCard = document.getElementById("hl-neg-card");
     if (negEl) {
       if (negHours.length > 0) {
-        negEl.textContent = `${negHours.length} uur${negHours.length > 1 ? "" : ""}`;
-        if (negCard) negCard.classList.add("is-free");
+        negEl.textContent = `${negHours.length} uur`;
       } else {
         negEl.textContent = "Geen";
       }
+      if (negCard) negCard.classList.toggle("is-free", negHours.length > 0);
+      setText("hl-neg-sub", negHours.length > 0 ? "gratis stroom" : "uren met gratis stroom");
     }
 
     // Vergelijking met vandaag
@@ -306,11 +347,11 @@
     if (cmpEl && state.todayPrices.length) {
       const todayAvg = state.todayPrices.reduce((s, p) => s + p.price, 0) / state.todayPrices.length;
       const diffCt = priceCents(avg, "inclusive") - priceCents(todayAvg, "inclusive", state.todayPrices[0].time);
-      const diffPct = Math.abs(diffCt / priceCents(todayAvg, "inclusive", state.todayPrices[0].time) * 100);
+      const verschil = verschilTekst(diffCt, priceCents(todayAvg, "inclusive", state.todayPrices[0].time));
       if (Math.abs(diffCt) > 0.5) {
         const sign = diffCt < 0 ? "−" : "+";
         const word = diffCt < 0 ? "lager" : "hoger";
-        cmpEl.innerHTML = `Morgen gemiddeld <strong>${sign}${fmtNum(diffPct, 0)}%</strong> ${word} dan vandaag`;
+        cmpEl.innerHTML = `Morgen gemiddeld <strong>${sign}${verschil}</strong> ${word} dan vandaag`;
         cmpEl.className = `morgen-compare ${diffCt < 0 ? "is-cheaper" : "is-pricier"}`;
       } else {
         cmpEl.textContent = "Vergelijkbaar met vandaag";
@@ -518,15 +559,15 @@
     const avgEpex  = prices.reduce((s, p) => s + p.price, 0) / prices.length;
     const avgCt    = priceCents(avgEpex, "inclusive");
     const negHours = prices.filter(p => priceCents(p.price, "inclusive", p.time) < 0);
-    const cheapHrs = prices.filter(p => { const c = classify(p.price, p.time); return c === "cheap" || c === "very_cheap"; });
+    const cheapHrs = prices.filter(isGoedkoop);
     const valley   = prices.reduce((a, b) => a.price <= b.price ? a : b);
     const peak     = prices.reduce((a, b) => a.price >= b.price ? a : b);
-    const cls      = classify(avgEpex);
+    const cls      = dagNiveau(avgCt);
     const bestM    = findBestMoments(prices, 1, 2)[0];
 
     const levelZin = {
-      negative:   `Morgen worden de stroomprijzen uitzonderlijk laag — met negatieve uren.`,
-      very_cheap: `Morgen zijn de stroomprijzen uitstekend laag.`,
+      negative:   `Morgen is stroom gemiddeld gratis.`,
+      very_cheap: `Morgen zijn de stroomprijzen heel laag.`,
       cheap:      `Morgen zijn de stroomprijzen relatief laag.`,
       normal:     `Morgen liggen de stroomprijzen op een normaal niveau.`,
       pricey:     `Morgen zijn de stroomprijzen aan de hoge kant.`,
@@ -539,10 +580,10 @@
 
     if (negHours.length > 0) {
       parts.push(`Bijzonder: <strong>${negHours.length} uur${negHours.length > 1 ? "en" : ""} met negatieve prijs</strong>
-        (${fmtTime(negHours[0].time)}–${endTime(negHours[negHours.length - 1].time)}) — stroom is dan gratis.`);
+        (${blokkenTekst(negHours)}). Stroom is dan gratis.`);
     } else if (cheapHrs.length > 0) {
-      parts.push(`Er zijn <strong>${cheapHrs.length} goedkope uren</strong> (onder 22 ct/kWh),
-        waarvan het goedkoopste om <strong>${fmtTime(valley.time)}</strong>
+      parts.push(`Er ${cheapHrs.length === 1 ? "is" : "zijn"} ${goedkopeUrenTekst(cheapHrs.length)}.
+        Het goedkoopste uur is om <strong>${fmtTime(valley.time)}</strong>
         (${fmtNum(priceCents(valley.price, "inclusive", valley.time), 1)} ct/kWh).`);
     }
 
@@ -552,9 +593,12 @@
         — het gunstigste moment voor EV laden, wasmachine of warmtepomp.`);
     }
 
-    if (priceCents(peak.price, "inclusive", peak.time) > 28) {
+    if (isDuur(peak)) {
+      const spreiding = priceCents(peak.price, "inclusive", peak.time) - priceCents(valley.price, "inclusive", valley.time);
       parts.push(`Het duurste uur is om <strong>${fmtTime(peak.time)}</strong>
-        (${fmtNum(priceCents(peak.price, "inclusive", peak.time), 1)} ct/kWh) — zware apparaten dan liever uitstellen.`);
+        (${fmtNum(priceCents(peak.price, "inclusive", peak.time), 1)} ct/kWh)${spreiding >= 3
+          ? ". Zet zware apparaten dan liever niet aan."
+          : ". Het verschil met het goedkoopste uur is klein."}`);
     }
 
     el.className = `morgen-summary-box morgen-summary-${cls}`;
@@ -577,8 +621,9 @@
       const cheapest = prices.reduce((a, b) => a.price <= b.price ? a : b);
       const priciest = prices.reduce((a, b) => a.price >= b.price ? a : b);
       const negHrs  = prices.filter(p => priceCents(p.price, "inclusive", p.time) < 0).length;
-      const cheapHrs = prices.filter(p => { const c = classify(p.price, p.time); return c === "cheap" || c === "very_cheap"; }).length;
-      const expHrs  = prices.filter(p => { const c = classify(p.price, p.time); return c === "pricey" || c === "very_pricey"; }).length;
+      // Uren onder nul liggen ook onder de grens en tellen dus mee.
+      const cheapHrs = prices.filter(p => isGoedkoop(p) || classify(p.price, p.time) === "negative").length;
+      const expHrs  = prices.filter(isDuur).length;
       const spread  = priceCents(priciest.price, "inclusive", priciest.time) - priceCents(cheapest.price, "inclusive", cheapest.time);
       return { avg, cheapest, priciest, negHrs, cheapHrs, expHrs, spread };
     }
@@ -589,7 +634,7 @@
     const todAvgCt = priceCents(T.avg, "inclusive", T.cheapest.time);
     const tomAvgCt = priceCents(M.avg, "inclusive");
     const diffCt   = tomAvgCt - todAvgCt;
-    const diffPct  = todAvgCt !== 0 ? Math.abs(diffCt / todAvgCt * 100) : 0;
+    const grens    = effectiveThresholds();
 
     // helper: richting-pijl (groen/rood)
     function arrow(todNum, tomNum, lowerIsBetter) {
@@ -597,13 +642,6 @@
       if (Math.abs(d) < 0.05) return `<span class="cmp-neutral">≈</span>`;
       const better = lowerIsBetter ? d < 0 : d > 0;
       return `<span class="cmp-arrow ${better ? "cmp-better" : "cmp-worse"}">${d < 0 ? "↓" : "↑"}</span>`;
-    }
-
-    function diffStr(val, unit, lowerIsBetter) {
-      if (Math.abs(val) < 0.05) return "—";
-      const sign = val < 0 ? "−" : "+";
-      const better = lowerIsBetter ? val < 0 : val > 0;
-      return `<span class="${better ? "cmp-diff-better" : "cmp-diff-worse"}">${sign}${fmtNum(Math.abs(val), unit === "%" ? 0 : 1)} ${unit}</span>`;
     }
 
     const rows = [];
@@ -614,11 +652,9 @@
       today: `${fmtNum(todAvgCt, 1)} ct/kWh`,
       tomorrow: `${fmtNum(tomAvgCt, 1)} ct/kWh`,
       arrow: arrow(todAvgCt, tomAvgCt, true),
-      diff: diffStr(diffCt < 0 ? -diffPct : diffPct, "%", true).replace(
-        fmtNum(diffPct, 0), fmtNum(diffPct, 0)
-      ) || (Math.abs(diffCt) > 0.5
-        ? `<span class="${diffCt < 0 ? "cmp-diff-better" : "cmp-diff-worse"}">${diffCt < 0 ? "−" : "+"}${fmtNum(diffPct, 0)}%</span>`
-        : `<span class="cmp-neutral">≈</span>`),
+      diff: Math.abs(diffCt) > 0.5
+        ? `<span class="${diffCt < 0 ? "cmp-diff-better" : "cmp-diff-worse"}">${diffCt < 0 ? "−" : "+"}${verschilTekst(diffCt, todAvgCt)}</span>`
+        : `<span class="cmp-neutral">≈</span>`,
     });
 
     // Negatieve uren (alleen als minstens één dag ze heeft)
@@ -663,7 +699,7 @@
 
     // Goedkope uren
     rows.push({
-      label: "Goedkope uren (<22 ct)",
+      label: `Goedkope uren (<${fmtGrens(grens.cheap)} ct)`,
       today:    `${T.cheapHrs} uur`,
       tomorrow: `${M.cheapHrs} uur`,
       arrow: arrow(T.cheapHrs, M.cheapHrs, false),
@@ -674,7 +710,7 @@
 
     // Dure uren
     rows.push({
-      label: "Dure uren (>28 ct)",
+      label: `Dure uren (>${fmtGrens(grens.pricey)} ct)`,
       today:    `${T.expHrs} uur`,
       tomorrow: `${M.expHrs} uur`,
       arrow: arrow(T.expHrs, M.expHrs, true),
@@ -717,21 +753,21 @@
     const avgEpex  = prices.reduce((s, p) => s + p.price, 0) / prices.length;
     const avgCt    = priceCents(avgEpex, "inclusive");
     const negHours = prices.filter(p => priceCents(p.price, "inclusive", p.time) < 0);
-    const cheapHrs = prices.filter(p => { const c = classify(p.price, p.time); return c === "cheap" || c === "very_cheap"; });
-    const expHrs   = prices.filter(p => { const c = classify(p.price, p.time); return c === "pricey" || c === "very_pricey"; });
+    const cheapHrs = prices.filter(isGoedkoop);
+    const expHrs   = prices.filter(isDuur);
     const peak     = prices.reduce((a, b) => a.price >= b.price ? a : b);
     const valley   = prices.reduce((a, b) => a.price <= b.price ? a : b);
-    const cls      = classify(avgEpex);
+    const cls      = dagNiveau(avgCt);
     const dateStr  = state.tomorrowDate.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" });
 
     // — Alinea 1: openingszin + vergelijking met vandaag —
     const openingZin = {
-      negative:   `Met ${negHours.length} uur${negHours.length > 1 ? "en" : ""} negatieve consumentenprijs belooft morgen, ${dateStr}, een bijzondere dag te worden op de elektriciteitsmarkt.`,
-      very_cheap: `Morgen, ${dateStr}, zijn de stroomprijzen uitstekend laag — een goede dag om grote verbruikers in te plannen.`,
+      negative:   `Morgen, ${dateStr}, is stroom gemiddeld gratis: ${negHours.length} uur${negHours.length > 1 ? "en" : ""} met een prijs onder nul, ook na belasting.`,
+      very_cheap: `Morgen, ${dateStr}, zijn de stroomprijzen heel laag. Een goede dag voor je grote verbruikers.`,
       cheap:      `Morgen, ${dateStr}, liggen de stroomprijzen relatief laag, wat gunstige mogelijkheden biedt voor bewust verbruik.`,
-      normal:     `Morgen, ${dateStr}, zijn de stroomprijzen normaal — geen bijzondere uitslagen, maar timing blijft loont.`,
+      normal:     `Morgen, ${dateStr}, liggen de stroomprijzen op een normaal niveau.`,
       pricey:     `Morgen, ${dateStr}, zijn de stroomprijzen aan de hoge kant. Timing van zware verbruikers wordt dan extra relevant.`,
-      very_pricey:`Morgen, ${dateStr}, zijn de stroomprijzen hoog. Zware apparaten zijn het best te vermijden buiten de nachtdal.`,
+      very_pricey:`Morgen, ${dateStr}, zijn de stroomprijzen hoog. Gebruik zware apparaten alleen in de goedkoopste uren.`,
     }[cls] || `Morgen, ${dateStr}, liggen de stroomprijzen op een normaal niveau.`;
 
     let para1 = openingZin;
@@ -739,10 +775,10 @@
       const todayEpex = state.todayPrices.reduce((s, p) => s + p.price, 0) / state.todayPrices.length;
       const todayCt   = priceCents(todayEpex, "inclusive", state.todayPrices[0].time);
       const diff      = avgCt - todayCt;
-      const pct       = todayCt !== 0 ? Math.abs(diff / todayCt * 100) : 0;
+      const verschil  = verschilTekst(diff, todayCt);
       if (Math.abs(diff) > 1) {
         para1 += ` Het daggemiddelde van <strong>${fmtNum(avgCt, 1)} ct/kWh</strong> is
-          ${diff < 0 ? `<strong>${fmtNum(pct, 0)}% lager</strong>` : `<strong>${fmtNum(pct, 0)}% hoger</strong>`}
+          <strong>${verschil} ${diff < 0 ? "lager" : "hoger"}</strong>
           dan het gemiddelde van vandaag (${fmtNum(todayCt, 1)} ct/kWh).`;
       } else {
         para1 += ` Met een daggemiddelde van <strong>${fmtNum(avgCt, 1)} ct/kWh</strong>
@@ -758,16 +794,12 @@
     const valCt = fmtNum(priceCents(valley.price, "inclusive", valley.time), 1);
 
     if (negHours.length > 0) {
-      const negStart = fmtTime(negHours[0].time);
-      const negEnd   = endTime(negHours[negHours.length - 1].time);
-      para2 = `Bijzonder zijn de <strong>${negHours.length} uren met negatieve consumentenprijs</strong>
-        van ${negStart} tot ${negEnd}. In die uren kost stroom effectief niets — sommige leveranciers
-        betalen je zelfs voor afname. Het absolute dieptepunt valt om ${fmtTime(valley.time)}
-        (${valCt} ct/kWh). Dit zijn uitgelezen momenten voor intensief verbruik: EV volladen,
-        wasmachine, droger en warmtepomp op volle kracht.`;
+      para2 = `Morgen ${negHours.length === 1 ? "is" : "zijn"} er <strong>${negHours.length} uur${negHours.length === 1 ? "" : "en"} met een prijs onder nul</strong>,
+        ook na belasting: ${blokkenTekst(negHours)}. Je krijgt dan geld toe voor de stroom die je afneemt. Het laagste punt
+        is om ${fmtTime(valley.time)} (${valCt} ct/kWh). Laad dan je auto en zet de wasmachine en droger aan.`;
     } else if (cheapHrs.length >= 2) {
       const bestCt = fmtNum(priceCents(bestM.avg, "inclusive"), 1);
-      para2 = `Er zijn morgen <strong>${cheapHrs.length} goedkope uren</strong> (onder 22 ct/kWh).
+      para2 = `Er zijn morgen ${goedkopeUrenTekst(cheapHrs.length)}.
         Het goedkoopste uur valt om ${fmtTime(valley.time)} (${valCt} ct/kWh). Het beste
         aaneengesloten blok van twee uur loopt van <strong>${fmtTime(bestM.startIso)}
         tot ${endTime(bestM.endIso)}</strong> met een gemiddelde van ${bestCt} ct/kWh —
@@ -775,27 +807,25 @@
     } else {
       const bestCt = bestM ? fmtNum(priceCents(bestM.avg, "inclusive"), 1) : valCt;
       para2 = `De goedkoopste uren morgen vallen rond ${fmtTime(valley.time)} (${valCt} ct/kWh).
-        Ook in een relatief duur scenario loont het om zware apparaten naar het goedkoopste
-        venster te verschuiven${bestM ? ` — het beste 2-uurs blok loopt van ${fmtTime(bestM.startIso)}
-        tot ${endTime(bestM.endIso)} (gem. ${bestCt} ct/kWh)` : ""}.`;
+        ${bestM ? `Het beste blok van twee uur loopt van <strong>${fmtTime(bestM.startIso)}
+        tot ${endTime(bestM.endIso)}</strong> (gem. ${bestCt} ct/kWh).` : ""}`;
     }
 
     // — Alinea 3: dure uren / spreiding —
     let para3 = "";
     if (expHrs.length > 0) {
       const peakCt = fmtNum(priceCents(peak.price, "inclusive", peak.time), 1);
-      const spread = fmtNum(priceCents(peak.price, "inclusive", peak.time) - priceCents(valley.price, "inclusive", valley.time), 1);
-      para3 = `De piek concentreert zich rond <strong>${fmtTime(peak.time)}</strong>
-        (${peakCt} ct/kWh). Het prijsverschil tussen goedkoopste en duurste uur bedraagt
-        <strong>${spread} ct/kWh</strong> — ruim genoeg om bewust te timen.
-        Met name de droger, elektrische oven en het opladen van grote accu's zijn het
-        best te vermijden in het dure venster.`;
-    } else if (priceCents(peak.price, "inclusive", peak.time) > 22) {
+      const spreadCt = priceCents(peak.price, "inclusive", peak.time) - priceCents(valley.price, "inclusive", valley.time);
+      para3 = `Het duurste uur is om <strong>${fmtTime(peak.time)}</strong>
+        (${peakCt} ct/kWh). Dat is <strong>${fmtNum(spreadCt, 1)} ct/kWh</strong> meer dan het goedkoopste uur.
+        ${spreadCt >= 5
+          ? "Gebruik de droger, de oven en de laadpaal liever niet in de dure uren."
+          : "Dat verschil is klein, dus verschuiven levert morgen weinig op."}`;
+    } else {
       const peakCt = fmtNum(priceCents(peak.price, "inclusive", peak.time), 1);
       const spread = fmtNum(priceCents(peak.price, "inclusive", peak.time) - priceCents(valley.price, "inclusive", valley.time), 1);
       para3 = `Het duurste uur valt om ${fmtTime(peak.time)} (${peakCt} ct/kWh),
-        met een spreiding van ${spread} ct/kWh ten opzichte van het goedkoopste uur.
-        Geen extreme pieken, maar tijdsbewust verbruik blijft de moeite waard.`;
+        ${spread} ct/kWh meer dan het goedkoopste uur.`;
     }
 
     // — Alinea 4: forecast-factoren als verhaal —
@@ -861,12 +891,12 @@
     const cheapT   = fmtTime(cheapest.time);
     const negHrs   = prices.filter(p => priceCents(p.price, "inclusive", p.time) < 0).length;
 
-    const cls = classify(avgEpex);
+    const cls = dagNiveau(priceCents(avgEpex, "inclusive"));
     let goedkoopAntw;
-    if (cls === "very_cheap" || cls === "cheap") {
+    if (cls === "negative" || cls === "very_cheap" || cls === "cheap") {
       goedkoopAntw = `Ja, morgen is stroom relatief goedkoop. Het daggemiddelde is ${avgCt} ct/kWh (all-in). Het goedkoopste uur is om ${cheapT} (${cheapCt} ct/kWh). Goed moment om apparaten in te plannen.`;
     } else if (cls === "pricey" || cls === "very_pricey") {
-      goedkoopAntw = `Morgen zijn de stroomprijzen aan de hoge kant. Het daggemiddelde is ${avgCt} ct/kWh (all-in). Plan zware apparaten bij voorkeur in de nacht of vroege ochtend — het goedkoopste uur is om ${cheapT} (${cheapCt} ct/kWh).`;
+      goedkoopAntw = `Morgen zijn de stroomprijzen aan de hoge kant. Het daggemiddelde is ${avgCt} ct/kWh (all-in). Het goedkoopste uur is om ${cheapT} (${cheapCt} ct/kWh).`;
     } else {
       goedkoopAntw = `Morgen zijn de stroomprijzen normaal. Het daggemiddelde is ${avgCt} ct/kWh (all-in). Het goedkoopste uur is om ${cheapT} (${cheapCt} ct/kWh).`;
     }
@@ -877,8 +907,8 @@
     const bestTot = endTime(bestM.endIso);
 
     const negAntw = negHrs > 0
-      ? `Morgen zijn er ${negHrs} uur(en) met een negatieve stroomprijs. Stroom is dan gratis of je wordt betaald voor afname. Zet grote verbruikers aan in die uren.`
-      : "Morgen zijn er geen negatieve uren verwacht. De prijzen blijven positief voor alle 24 uur.";
+      ? `Morgen ${negHrs === 1 ? "is er 1 uur" : `zijn er ${negHrs} uren`} met een negatieve stroomprijs, ook na belasting. Je krijgt dan geld toe voor de stroom die je afneemt.`
+      : "Nee, incl. belasting blijft de stroomprijs morgen de hele dag boven nul.";
 
     const faqItems = [
       {
@@ -895,7 +925,7 @@
       },
       {
         q: "Wat is de gemiddelde stroomprijs voor morgen?",
-        a: `De gemiddelde stroomprijs voor morgen is ${avgCt} ct/kWh all-in (energiebelasting + btw + gemiddelde leveranciersopslag). De exacte prijs hangt af van jouw leverancier en opslag.`,
+        a: `De gemiddelde stroomprijs voor morgen is ${avgCt} ct/kWh all-in (energiebelasting + btw + ${state.supplierId === "average" ? "gemiddelde leveranciersopslag" : "de opslag van je gekozen aanbieder"}). De exacte prijs hangt af van jouw leverancier en opslag.`,
       },
       {
         q: "Wat is de verwachting voor de stroomprijs morgen?",
