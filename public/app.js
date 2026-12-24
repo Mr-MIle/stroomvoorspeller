@@ -179,27 +179,6 @@
     return (eurMwh / 1000 + feedinOffset()) * 100;
   }
 
-  // ---- #13: relatieve drempels (hybride, begrensd) ----
-  // Goedkoop/duur volgen de kwartielen (P25/P75) van de getoonde prijzen, maar
-  // begrensd op de vaste cheap/pricey-band uit config (22-28 ct): nooit "goedkoop"
-  // boven 28, nooit "duur" onder 22. Negatief en de extremen (14/38) blijven
-  // absoluut. Vlakke dagen (kwartielspreiding < 3 ct) vallen terug op de vaste
-  // drempels; de banners blijven bewust op de absolute drempels (uitzonderings-
-  // signalen, geen dagelijkse kwartielen).
-  function relativeThresholds(cts, thr) {
-    const fixedCheap  = thr.cheap  ?? 22;
-    const fixedPricey = thr.pricey ?? 28;
-    const vals = (cts || []).filter(Number.isFinite).sort((a, b) => a - b);
-    if (vals.length < 12) return { cheap: fixedCheap, pricey: fixedPricey };
-    const q = (frac) => {
-      const i = (vals.length - 1) * frac, lo = Math.floor(i), hi = Math.ceil(i);
-      return vals[lo] + (vals[hi] - vals[lo]) * (i - lo);
-    };
-    const p25 = q(0.25), p75 = q(0.75);
-    if (p75 - p25 < 3) return { cheap: fixedCheap, pricey: fixedPricey };
-    const clamp = (v) => Math.min(Math.max(v, fixedCheap), fixedPricey);
-    return { cheap: clamp(p25), pricey: clamp(p75) };
-  }
   // ---- Nov 2026: labels t.o.v. het gemiddelde van de afgelopen 7 dagen ----
   // Vaste drempels (22/28/38 ct) gaven bij een hoog prijsniveau bijna elk uur
   // "extreem duur". Nu vergelijken we met het voortschrijdende 7-daagse gemiddelde
@@ -385,20 +364,6 @@
     });
   }
 
-  function findMostExpensiveBlock(prices, windowHours) {
-    if (prices.length < windowHours) return null;
-    let best = null;
-    for (let i = 0; i <= prices.length - windowHours; i++) {
-      let sum = 0;
-      for (let k = 0; k < windowHours; k++) sum += prices[i + k].price;
-      const avg = sum / windowHours;
-      if (!best || avg > best.avg) {
-        best = { startIso: prices[i].time, endIso: prices[i + windowHours - 1].time, avg };
-      }
-    }
-    return best;
-  }
-
   function findBestMoments(prices, fromIdx, count = 3, windowHours = 2) {
     const candidates = [];
     for (let i = fromIdx; i <= prices.length - windowHours; i++) {
@@ -517,90 +482,6 @@
     document.body.classList.add("has-neg-alert");
   }
 
-  // ---- Morgen-tip banner ----
-  // Verschijnt als morgen-data beschikbaar is (≥12 uren) met een opvallend scenario.
-  // Prioriteit: negatieve uren > goedkoop blok > duur spitsuur > geen banner.
-  // Verdwijnt vanzelf bij middernacht (morgen wordt vandaag, geen morgen-data meer).
-  function renderTomorrowTip() {
-    const banner = document.getElementById("tomorrow-tip");
-    if (!banner) return;
-
-    const now = new Date();
-    const tomorrowStart      = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
-    const dayAfterTomorrow   = new Date(tomorrowStart.getTime() + 24 * 3600 * 1000);
-
-    // Filter morgen-uren uit dayPrices (uurresolutie)
-    const tp = state.dayPrices.filter((p) => {
-      const t = new Date(p.time);
-      return t >= tomorrowStart && t < dayAfterTomorrow;
-    });
-
-    // Minimaal 12 uren nodig — anders nog niet gepubliceerd
-    if (tp.length < 12) {
-      banner.setAttribute("hidden", "");
-      return;
-    }
-
-    const tipTextEl = document.getElementById("tomorrow-tip-text");
-    if (!tipTextEl) return;
-
-    const t  = (state.config && state.config.thresholds_ct_kwh_inclusive) || {};
-    const cheapThreshold  = t.very_cheap ?? 14;
-    const priceyThreshold = t.pricey    ?? 28;
-
-    // 1. Negatieve uren?
-    const negHours = tp.filter((p) => priceCents(p.price, "inclusive", p.time) < 0);
-    if (negHours.length > 0) {
-      const first = negHours[0];
-      const last  = negHours[negHours.length - 1];
-      const endDate = new Date(new Date(last.time).getTime() + 3600000);
-      const startT = fmtTime(first.time);
-      const endT   = endDate.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
-      banner.className = "tomorrow-tip tomorrow-tip--neg";
-      tipTextEl.innerHTML =
-        `<strong>Morgen negatieve prijzen</strong> tussen ${startT}–${endT} — gratis stroom, apparaten aan! ` +
-        `<a href="/morgen">Bekijk alle morgen-uren →</a>`;
-      banner.removeAttribute("hidden");
-      return;
-    }
-
-    // 2. Goedkoop 2-uurs blok (gem. < cheapThreshold ct incl. btw)?
-    const cheapMoments = findBestMoments(tp, 0, 1, 2);
-    if (cheapMoments.length > 0) {
-      const m = cheapMoments[0];
-      const avgCents = priceCents(m.avg, "inclusive", m.startIso);
-      if (avgCents < cheapThreshold) {
-        const endDate = new Date(new Date(m.endIso).getTime() + 3600000);
-        const startT = fmtTime(m.startIso);
-        const endT   = endDate.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
-        banner.className = "tomorrow-tip tomorrow-tip--cheap";
-        tipTextEl.innerHTML =
-          `<strong>Morgen goedkoop laden</strong> tussen ${startT}–${endT} ` +
-          `(gem. ${fmtNum(avgCents, 1)} ct/kWh incl. btw). ` +
-          `<a href="/morgen">Bekijk alle morgen-uren →</a>`;
-        banner.removeAttribute("hidden");
-        return;
-      }
-    }
-
-    // 3. Duur spitsuur (gem. > priceyThreshold ct incl. btw)?
-    const expBlock = findMostExpensiveBlock(tp, 2);
-    if (expBlock && priceCents(expBlock.avg, "inclusive", expBlock.startIso) > priceyThreshold) {
-      const endDate = new Date(new Date(expBlock.endIso).getTime() + 3600000);
-      const startT = fmtTime(expBlock.startIso);
-      const endT   = endDate.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
-      banner.className = "tomorrow-tip tomorrow-tip--pricey";
-      tipTextEl.innerHTML =
-        `<strong>Morgen duur</strong> tussen ${startT}–${endT} — zware apparaten liever 's nachts. ` +
-        `<a href="/morgen">Bekijk alle morgen-uren →</a>`;
-      banner.removeAttribute("hidden");
-      return;
-    }
-
-    // Geen bijzonderheden — banner verbergen
-    banner.setAttribute("hidden", "");
-  }
-
   // ---- Hero-verdict: morgen/nu-samenvatting bovenaan (#58) ----
   // Vervangt de voormalige tomorrow-tip banner — zelfde logica, zelfde kleurvarianten,
   // maar boven de now-card in plaats van tussen hero en grafiek.
@@ -617,10 +498,6 @@
       const t = new Date(p.time);
       return t >= tomorrowStart && t < dayAfterTomorrow;
     });
-
-    const thr             = state.config.thresholds_ct_kwh_inclusive || {};
-    const cheapThreshold  = thr.very_cheap ?? 14;
-    const priceyThreshold = thr.pricey     ?? 28;
 
     function fmtEnd(isoEnd) {
       return new Date(new Date(isoEnd).getTime() + 3600000)
@@ -657,33 +534,23 @@
           `<a href="/morgen">Bekijk alle morgen-uren →</a>`;
 
       } else {
-        const cheapMoments = findBestMoments(tp, 0, 1, 2);
-        if (cheapMoments.length > 0 && priceCents(cheapMoments[0].avg, "inclusive", cheapMoments[0].startIso) < cheapThreshold) {
-          const m     = cheapMoments[0];
-          const avgCt = fmtNum(priceCents(m.avg, "inclusive", m.startIso), 1);
-          setVariant("cheap", "⚡");
-          textEl.innerHTML =
-            `<strong>Morgen goedkoop laden</strong> tussen ${fmtTime(m.startIso)}–${fmtEnd(m.endIso)} ` +
-            `(gem. ${avgCt} ct/kWh incl. btw). ` +
-            (laadZin ? laadZin + " " : "") +
-            `<a href="/morgen">Bekijk alle morgen-uren →</a>`;
-
-        } else {
-          const expBlock = findMostExpensiveBlock(tp, 2);
-          if (expBlock && priceCents(expBlock.avg, "inclusive", expBlock.startIso) > priceyThreshold) {
-            setVariant("pricey", "⚠");
-            textEl.innerHTML =
-              `<strong>Morgen duur</strong> tussen ${fmtTime(expBlock.startIso)}–${fmtEnd(expBlock.endIso)}. Het goedkoopst is ${fmtTime(cheapMoments[0].startIso)}–${fmtEnd(cheapMoments[0].endIso)}. ` +
-              (duurZin ? duurZin + " " : "") +
-              `<a href="/morgen">Bekijk alle morgen-uren →</a>`;
-          } else {
-            const avg = tp.reduce((s, p) => s + priceCents(p.price, "inclusive", p.time), 0) / tp.length;
-            setVariant("neutral", "📊");
-            textEl.innerHTML =
-              `Morgen ${avg < (thr.cheap ?? 22) ? "goedkoop" : "normaal"} · daggemiddelde ${fmtNum(avg, 1)} ct/kWh. ` +
-              `<a href="/morgen">Bekijk alle morgen-uren →</a>`;
-          }
-        }
+        // Zelfde norm als de nu-kaart en /morgen: het daggemiddelde t.o.v. het weekgemiddelde.
+        const avg   = tp.reduce((s, p) => s + priceCents(p.price, "inclusive", p.time), 0) / tp.length;
+        const eff   = effectiveThresholds();
+        const laag  = avg < eff.cheap, hoog = avg > eff.pricey;
+        const best  = findBestMoments(tp, 0, 1, 2)[0];
+        const pct   = eff.relative ? Math.round((avg / eff.avg - 1) * 100) : 0;
+        const kop   = !eff.relative ? (laag ? "Morgen goedkoop" : hoog ? "Morgen duur" : "Morgen normaal")
+          : laag ? "Morgen goedkoper dan de afgelopen week"
+          : hoog ? "Morgen duurder dan de afgelopen week"
+          : "Morgen ongeveer even duur als de afgelopen week";
+        const actie = laag ? laadZin : hoog ? duurZin : "";
+        setVariant(laag ? "cheap" : hoog ? "pricey" : "neutral", laag ? "⚡" : hoog ? "⚠" : "📊");
+        textEl.innerHTML =
+          `<strong>${kop}</strong>: gemiddeld ${fmtNum(avg, 1)} ct/kWh${pct ? ` (${pct > 0 ? "+" : "−"}${Math.abs(pct)}%)` : ""}. ` +
+          (best ? `Goedkoopst ${fmtTime(best.startIso)}–${fmtEnd(best.endIso)}. ` : "") +
+          (actie ? actie + " " : "") +
+          `<a href="/morgen">Bekijk alle morgen-uren →</a>`;
       }
       el.removeAttribute("hidden");
 
@@ -2012,7 +1879,6 @@
       return;
     }
 
-    const thr      = state.config.thresholds_ct_kwh_inclusive || {};
     const NEG_PROB = 0.30; // model-kans op negatieve kale marktprijs
     const p        = state.profile || {};
 
@@ -2022,9 +1888,8 @@
       return { time: f.time, t: new Date(f.time), ct, prob };
     });
 
-    // #13: goedkoopst/duurst relatief aan het voorspelvenster (begrensd), zodat
-    // er ook in vlakke zomers/winters altijd een bruikbaar signaal is.
-    const effW    = relativeThresholds(hours.map((h) => h.ct), thr);
+    // Zelfde grenzen als de nu-kaart: t.o.v. het gemiddelde van de afgelopen week.
+    const effW    = effectiveThresholds();
     const cheapT  = effW.cheap;
     const priceyT = effW.pricey;
 

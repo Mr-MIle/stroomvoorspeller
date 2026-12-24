@@ -18,6 +18,7 @@
     tomorrowPrices:    [],   // {time, price} uurdata voor morgen
     tomorrowPrices15m: [],   // {time, price} kwartierdata voor morgen (PT15M)
     todayPrices:       [],   // {time, price} voor vandaag (vergelijking)
+    allPrices:         [],   // alle uren in prices.json, voor het weekgemiddelde
     tomorrowForecasts: [],   // forecast-entries voor morgen (optioneel)
     hasPt15m:          false,
     chartRes:          "hourly",   // 'hourly' | 'quarter'
@@ -102,44 +103,52 @@
     return (eurMwh / 1000 + off) * 100;
   }
 
-  // #13: relatieve drempels (hybride, begrensd) — zelfde regels als app.js.
-  // Kwartielen van de morgen-uren, geklemd op de vaste cheap/pricey-band (22-28 ct);
-  // negatief en de extremen (14/38) blijven absoluut, vlakke dagen vallen terug op vast.
-  function relativeThresholds(cts, thr) {
-    const fixedCheap  = thr.cheap  ?? 22;
-    const fixedPricey = thr.pricey ?? 28;
-    const vals = (cts || []).filter(Number.isFinite).sort((a, b) => a - b);
-    if (vals.length < 12) return { cheap: fixedCheap, pricey: fixedPricey };
-    const q = (frac) => {
-      const i = (vals.length - 1) * frac, lo = Math.floor(i), hi = Math.ceil(i);
-      return vals[lo] + (vals[hi] - vals[lo]) * (i - lo);
-    };
-    const p25 = q(0.25), p75 = q(0.75);
-    if (p75 - p25 < 3) return { cheap: fixedCheap, pricey: fixedPricey };
-    const clamp = (v) => Math.min(Math.max(v, fixedCheap), fixedPricey);
-    return { cheap: clamp(p25), pricey: clamp(p75) };
+  // ---- Grenzen t.o.v. het gemiddelde van de afgelopen 7 dagen ----
+  // Zelfde regels als weekAverage/effectiveThresholds in app.js, widget.js en
+  // genereer_duiding.py: binnen 10% is rond het gemiddelde, vanaf 30% veel goedkoper of
+  // duurder. Te weinig historie of een gemiddelde onder 5 ct valt terug op vaste grenzen.
+  const WEEK_BANDS = { veryCheap: 0.70, cheap: 0.90, pricey: 1.10, veryPricey: 1.30 };
+  let weekAvgCache = null;
+  function weekAverage() {
+    const all = state.allPrices || [];
+    const now = Date.now();
+    const key = state.supplierId + "|" + state.customMarkup + "|" + all.length + "|" + Math.floor(now / 3600000);
+    if (weekAvgCache && weekAvgCache.key === key) return weekAvgCache.value;
+    const from = now - 7 * 86400000;
+    const cts = all
+      .filter(p => { const t = new Date(p.time).getTime(); return t >= from && t < now; })
+      .map(p => priceCents(p.price, "inclusive", p.time))
+      .filter(Number.isFinite);
+    let value = null;
+    if (cts.length >= 72) {
+      const avg = cts.reduce((a, b) => a + b, 0) / cts.length;
+      if (avg >= 5) value = avg;
+    }
+    weekAvgCache = { key: key, value: value };
+    return value;
   }
-  let effThrCache = null;
   function effectiveThresholds() {
     const thr = (state.config && state.config.thresholds_ct_kwh_inclusive) || {};
-    const d   = state.tomorrowPrices || [];
-    const key = state.supplierId + "|" + state.customMarkup + "|" + d.length + "|" + (d[0] ? d[0].time : "");
-    if (effThrCache && effThrCache.key === key) return effThrCache;
-    const r = relativeThresholds(d.map((pp) => priceCents(pp.price, "inclusive", pp.time)), thr);
-    effThrCache = { key: key, cheap: r.cheap, pricey: r.pricey };
-    return effThrCache;
+    const avg = weekAverage();
+    if (avg == null) {
+      return { relative: false, avg: null, very_cheap: thr.very_cheap ?? 14, cheap: thr.cheap ?? 22,
+               pricey: thr.pricey ?? 28, very_pricey: thr.very_pricey ?? 38 };
+    }
+    return { relative: true, avg: avg, very_cheap: avg * WEEK_BANDS.veryCheap, cheap: avg * WEEK_BANDS.cheap,
+             pricey: avg * WEEK_BANDS.pricey, very_pricey: avg * WEEK_BANDS.veryPricey };
+  }
+  function classifyCt(ct) {
+    const eff = effectiveThresholds();
+    if (ct < 0)               return "negative";
+    if (ct < eff.very_cheap)  return "very_cheap";
+    if (ct < eff.cheap)       return "cheap";
+    if (ct > eff.very_pricey) return "very_pricey";
+    if (ct > eff.pricey)      return "pricey";
+    return "normal";
   }
 
   function classify(eurMwh, time) {
-    const ct  = priceCents(eurMwh, "inclusive", time);
-    const t   = state.config.thresholds_ct_kwh_inclusive || {};
-    const eff = effectiveThresholds();
-    if (ct < 0)                          return "negative";
-    if (ct < (t.very_cheap ?? 14))       return "very_cheap";
-    if (ct < eff.cheap)                  return "cheap";
-    if (ct > (t.very_pricey ?? 38))      return "very_pricey";
-    if (ct > eff.pricey)                 return "pricey";
-    return "normal";
+    return classifyCt(priceCents(eurMwh, "inclusive", time));
   }
 
   const CLASS_COLOR = {
@@ -152,12 +161,18 @@
   };
   const CLASS_LABEL = {
     negative:   "Negatief / gratis",
-    very_cheap: "Uitstekend goedkoop",
-    cheap:      "Goedkoop",
-    normal:     "Normaal",
-    pricey:     "Duur",
-    very_pricey:"Extreem duur",
+    very_cheap: "Ruim onder weekgemiddelde",
+    cheap:      "Onder weekgemiddelde",
+    normal:     "Rond weekgemiddelde",
+    pricey:     "Boven weekgemiddelde",
+    very_pricey:"Ruim boven weekgemiddelde",
   };
+  // Terugval zonder weekhistorie.
+  const CLASS_LABEL_VAST = {
+    negative: "Negatief / gratis", very_cheap: "Uitstekend goedkoop", cheap: "Goedkoop",
+    normal: "Normaal", pricey: "Duur", very_pricey: "Extreem duur",
+  };
+  function classLabel(c) { return (effectiveThresholds().relative ? CLASS_LABEL : CLASS_LABEL_VAST)[c] || c; }
 
   // ---- Format ----
   function fmtNum(v, d) {
@@ -217,27 +232,31 @@
   }
 
   // ---- Teksthulp: drempels en uren in de lopende tekst ----
-  // De grens voor goedkoop en duur schuift per dag mee (22-28 ct, zie relativeThresholds).
+  // De grens voor goedkoop en duur schuift mee met het weekgemiddelde.
   // Noem in tekst daarom altijd de grens waarmee geteld is, nooit een vast getal.
   function fmtGrens(ct) { return fmtNum(ct, 1).replace(/,0$/, ""); }
   function isGoedkoop(p) { const c = classify(p.price, p.time); return c === "cheap" || c === "very_cheap"; }
   function isDuur(p)     { const c = classify(p.price, p.time); return c === "pricey" || c === "very_pricey"; }
   function goedkopeUrenTekst(n) {
-    const thr   = (state.config && state.config.thresholds_ct_kwh_inclusive) || {};
-    const grens = effectiveThresholds().cheap;
-    const rel   = grens > (thr.cheap ?? 22) + 0.05 ? "relatief " : "";
-    return `<strong>${n} ${rel}${n === 1 ? "goedkoop uur" : "goedkope uren"}</strong> (onder ${fmtGrens(grens)} ct/kWh)`;
+    return `<strong>${n} ${n === 1 ? "goedkoop uur" : "goedkope uren"}</strong> (onder ${fmtGrens(effectiveThresholds().cheap)} ct/kWh)`;
   }
-  // Het niveau van de hele dag hangt aan de vaste grenzen: de meeschuivende grenzen
-  // vergelijken uren binnen de dag en zeggen niets over de dag zelf.
-  function dagNiveau(avgCt) {
-    const t = (state.config && state.config.thresholds_ct_kwh_inclusive) || {};
-    if (avgCt < 0)                       return "negative";
-    if (avgCt < (t.very_cheap ?? 14))    return "very_cheap";
-    if (avgCt < (t.cheap ?? 22))         return "cheap";
-    if (avgCt > (t.very_pricey ?? 38))   return "very_pricey";
-    if (avgCt > (t.pricey ?? 28))        return "pricey";
-    return "normal";
+  // Niveau van de hele dag, als vergelijking met de afgelopen week.
+  function dagNiveauTekst(cls) {
+    if (!effectiveThresholds().relative) {
+      return { very_cheap: "heel goedkoop", cheap: "goedkoop", normal: "normaal geprijsd",
+               pricey: "duur", very_pricey: "heel duur" }[cls];
+    }
+    return { very_cheap: "veel goedkoper dan de afgelopen week", cheap: "goedkoper dan de afgelopen week",
+             normal: "ongeveer even duur als de afgelopen week", pricey: "duurder dan de afgelopen week",
+             very_pricey: "veel duurder dan de afgelopen week" }[cls];
+  }
+  // ", 9% onder het weekgemiddelde van 32,0 ct/kWh"
+  function weekVergelijking(ct) {
+    const avg = effectiveThresholds().avg;
+    if (avg == null || ct < 0) return "";
+    const pct = Math.round((ct / avg - 1) * 100);
+    return pct === 0 ? `, gelijk aan het weekgemiddelde`
+      : `, ${Math.abs(pct)}% ${pct > 0 ? "boven" : "onder"} het weekgemiddelde van ${fmtNum(avg, 1)} ct/kWh`;
   }
   // "12:00–15:00 en 22:00–23:00": losse blokken apart, zodat er geen betaalde uren tussen vallen.
   function blokkenTekst(uren) {
@@ -363,6 +382,7 @@
   // ---- Render: bar chart ----
   function renderChart() {
     const canvas = document.getElementById("morgenChart");
+    document.querySelectorAll("[data-legend]").forEach(el => { el.textContent = classLabel(el.dataset.legend); });
     if (!canvas || !window.Chart) return;
 
     const isQuarter = state.chartRes === "quarter" && state.tomorrowPrices15m.length > 0;
@@ -423,7 +443,7 @@
                 const p   = prices[i];
                 const cls = classes[i];
                 const lines = [
-                  CLASS_LABEL[cls] || cls,
+                  classLabel(cls),
                   `Incl. belasting: ${fmtNum(priceCents(p.price, "inclusive", p.time), 2)} ct/kWh`,
                   `Excl. belasting: ${fmtNum(priceCents(p.price, "exclusive", p.time), 2)} ct/kWh`,
                   `Kale EPEX: ${fmtNum(priceCentsRaw(p.price), 2)} ct/kWh`,
@@ -562,20 +582,13 @@
     const cheapHrs = prices.filter(isGoedkoop);
     const valley   = prices.reduce((a, b) => a.price <= b.price ? a : b);
     const peak     = prices.reduce((a, b) => a.price >= b.price ? a : b);
-    const cls      = dagNiveau(avgCt);
+    const cls      = classifyCt(avgCt);
     const bestM    = findBestMoments(prices, 1, 2)[0];
 
-    const levelZin = {
-      negative:   `Morgen is stroom gemiddeld gratis.`,
-      very_cheap: `Morgen zijn de stroomprijzen heel laag.`,
-      cheap:      `Morgen zijn de stroomprijzen relatief laag.`,
-      normal:     `Morgen liggen de stroomprijzen op een normaal niveau.`,
-      pricey:     `Morgen zijn de stroomprijzen aan de hoge kant.`,
-      very_pricey:`Morgen zijn de stroomprijzen hoog.`,
-    }[cls] || `Morgen liggen de stroomprijzen op een normaal niveau.`;
+    const levelZin = cls === "negative" ? "Morgen is stroom gemiddeld gratis." : `Morgen is stroom ${dagNiveauTekst(cls)}.`;
 
     let parts = [
-      `${levelZin} Het daggemiddelde bedraagt <strong>${fmtNum(avgCt, 1)} ct/kWh</strong> all-in.`,
+      `${levelZin} Het daggemiddelde bedraagt <strong>${fmtNum(avgCt, 1)} ct/kWh</strong> all-in${weekVergelijking(avgCt)}.`,
     ];
 
     if (negHours.length > 0) {
@@ -757,18 +770,13 @@
     const expHrs   = prices.filter(isDuur);
     const peak     = prices.reduce((a, b) => a.price >= b.price ? a : b);
     const valley   = prices.reduce((a, b) => a.price <= b.price ? a : b);
-    const cls      = dagNiveau(avgCt);
+    const cls      = classifyCt(avgCt);
     const dateStr  = state.tomorrowDate.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" });
 
     // — Alinea 1: openingszin + vergelijking met vandaag —
-    const openingZin = {
-      negative:   `Morgen, ${dateStr}, is stroom gemiddeld gratis: ${negHours.length} uur${negHours.length > 1 ? "en" : ""} met een prijs onder nul, ook na belasting.`,
-      very_cheap: `Morgen, ${dateStr}, zijn de stroomprijzen heel laag. Een goede dag voor je grote verbruikers.`,
-      cheap:      `Morgen, ${dateStr}, liggen de stroomprijzen relatief laag, wat gunstige mogelijkheden biedt voor bewust verbruik.`,
-      normal:     `Morgen, ${dateStr}, liggen de stroomprijzen op een normaal niveau.`,
-      pricey:     `Morgen, ${dateStr}, zijn de stroomprijzen aan de hoge kant. Timing van zware verbruikers wordt dan extra relevant.`,
-      very_pricey:`Morgen, ${dateStr}, zijn de stroomprijzen hoog. Gebruik zware apparaten alleen in de goedkoopste uren.`,
-    }[cls] || `Morgen, ${dateStr}, liggen de stroomprijzen op een normaal niveau.`;
+    const openingZin = cls === "negative"
+      ? `Morgen, ${dateStr}, is stroom gemiddeld gratis: ${negHours.length} uur${negHours.length > 1 ? "en" : ""} met een prijs onder nul, ook na belasting.`
+      : `Morgen, ${dateStr}, is stroom ${dagNiveauTekst(cls)}.`;
 
     let para1 = openingZin;
     if (state.todayPrices.length) {
@@ -891,15 +899,13 @@
     const cheapT   = fmtTime(cheapest.time);
     const negHrs   = prices.filter(p => priceCents(p.price, "inclusive", p.time) < 0).length;
 
-    const cls = dagNiveau(priceCents(avgEpex, "inclusive"));
-    let goedkoopAntw;
-    if (cls === "negative" || cls === "very_cheap" || cls === "cheap") {
-      goedkoopAntw = `Ja, morgen is stroom relatief goedkoop. Het daggemiddelde is ${avgCt} ct/kWh (all-in). Het goedkoopste uur is om ${cheapT} (${cheapCt} ct/kWh). Goed moment om apparaten in te plannen.`;
-    } else if (cls === "pricey" || cls === "very_pricey") {
-      goedkoopAntw = `Morgen zijn de stroomprijzen aan de hoge kant. Het daggemiddelde is ${avgCt} ct/kWh (all-in). Het goedkoopste uur is om ${cheapT} (${cheapCt} ct/kWh).`;
-    } else {
-      goedkoopAntw = `Morgen zijn de stroomprijzen normaal. Het daggemiddelde is ${avgCt} ct/kWh (all-in). Het goedkoopste uur is om ${cheapT} (${cheapCt} ct/kWh).`;
-    }
+    const avgNum = priceCents(avgEpex, "inclusive");
+    const cls    = classifyCt(avgNum);
+    const begin  = cls === "negative" ? "Ja, morgen is stroom gemiddeld gratis."
+      : cls === "very_cheap" || cls === "cheap" ? `Ja, morgen is stroom ${dagNiveauTekst(cls)}.`
+      : cls === "normal" ? `Morgen is stroom ${dagNiveauTekst(cls)}.`
+      : `Nee, morgen is stroom ${dagNiveauTekst(cls)}.`;
+    const goedkoopAntw = `${begin} Het daggemiddelde is ${avgCt} ct/kWh (all-in)${weekVergelijking(avgNum)}. Het goedkoopste uur is om ${cheapT} (${cheapCt} ct/kWh).`;
 
     const bestM   = findBestMoments(prices, 1, 2)[0];
     const bestCt  = fmtNum(priceCents(bestM.avg, "inclusive"), 1);
@@ -1087,6 +1093,7 @@
       } catch (e) { /* deelrij blijft dan verborgen */ }
 
       state.config      = config;
+      state.allPrices   = pricesData.prices || [];
       state.tomorrowDate = getTomorrow();
       const today        = getToday();
 

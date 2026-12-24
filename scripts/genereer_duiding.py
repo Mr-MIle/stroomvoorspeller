@@ -34,8 +34,11 @@ from __future__ import annotations
 import json
 import re
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from belasting import eb_voor  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Belastingconfig — terugval voor de backtest. In productie leest _prod_uit_ha() de
@@ -58,11 +61,14 @@ NL_FEESTDAGEN_2026 = {
 ANOM_PIEK_FACTOR = 3.0   # piek > 3x het dagmidden -> mogelijk extra oorzaak
 ANOM_PIEK_ABS = 300.0    # of piek > 300 EUR/MWh absoluut
 
-# Grenzen in ct/kWh all-in, gelijk aan thresholds_ct_kwh_inclusive in config.json.
-# De samenvatting op /morgen gebruikt dezelfde, anders spreken de blokken elkaar tegen.
-GRENS_GOEDKOOP = 22.0
-GRENS_DUUR = 28.0
-GRENS_EXTREEM = 38.0
+# Norm op de hele site: de prijs t.o.v. het gemiddelde van de afgelopen 7 dagen. Zelfde
+# banden als WEEK_BANDS in app.js, morgen.js en generate_ha_v2.py, anders spreken de
+# blokken op /morgen elkaar tegen. Zonder bruikbare week gelden de vaste grenzen (ct/kWh).
+WEEK_BANDS = {"veel_goedkoper": 0.70, "goedkoop": 0.90, "duur": 1.10, "veel_duurder": 1.30}
+VASTE_GRENZEN = {"veel_goedkoper": 14.0, "goedkoop": 22.0, "duur": 28.0, "veel_duurder": 38.0}
+MIN_WEEK_UREN = 72
+MIN_WEEK_GEM = 5.0       # ct/kWh; daaronder zegt een verhouding niets
+EXTREEM_MIN = 38.0       # onder dit bedrag noemen we een piek nooit extreem
 
 BRONNEN = {
     "prijs": "ENTSO-E day-ahead (EPEX NL) — https://transparency.entsoe.eu",
@@ -246,10 +252,25 @@ def ct_kwh(market_mwh: float) -> float:
     return all_in(market_mwh) * 100.0
 
 
-def _niveau_klasse(ct: float) -> str:
-    if ct < GRENS_GOEDKOOP:
+def grenzen_voor(week_gem: float | None) -> dict:
+    """Grenzen in ct/kWh all-in; week_gem None = terugval op de vaste grenzen."""
+    if week_gem is None or week_gem < MIN_WEEK_GEM:
+        return VASTE_GRENZEN
+    return {k: week_gem * f for k, f in WEEK_BANDS.items()}
+
+
+def week_gemiddelde(cents: list) -> float | None:
+    """Gemiddelde all-in prijs (ct/kWh) van de afgelopen 7 dagen, of None."""
+    if len(cents) < MIN_WEEK_UREN:
+        return None
+    gem = sum(cents) / len(cents)
+    return gem if gem >= MIN_WEEK_GEM else None
+
+
+def _niveau_klasse(ct: float, g: dict) -> str:
+    if ct < g["goedkoop"]:
         return "goedkoop"
-    if ct <= GRENS_DUUR:
+    if ct <= g["duur"]:
         return "normaal"
     return "duur"
 
@@ -423,11 +444,13 @@ def _publieke_redenen(heeft_dal: bool, avond_piek: bool, anom: bool,
     return redenen
 
 
-def bouw_publiek(date: str, prices: list, weer: dict | None = None) -> dict:
+def bouw_publiek(date: str, prices: list, weer: dict | None = None,
+                 week_gem: float | None = None) -> dict:
     """Bouwt de publieke duiding (B2) uit het feiten-skelet.
 
     weer: optioneel de gemeten weersfactoren uit lees_factoren(); als die er
     zijn, gebruikt de duiding de gemeten wind/zon in plaats van een afleiding.
+    week_gem: gemiddelde all-in prijs van de afgelopen 7 dagen (ct/kWh).
     """
     s = bouw_skelet(date, prices, weer)
     dt = datetime.fromisoformat(date)
@@ -437,6 +460,8 @@ def bouw_publiek(date: str, prices: list, weer: dict | None = None) -> dict:
     goed_h = min(cents, key=cents.get)
     duur_h = max(cents, key=cents.get)
     goed, duur = cents[goed_h], cents[duur_h]
+    g = grenzen_voor(week_gem)
+    rel = g is not VASTE_GRENZEN
     goed_ct, duur_ct = round(goed), round(duur)
     goed_uur, duur_uur = fmt_uur(goed_h), fmt_uur(duur_h)
     spreiding = duur - goed
@@ -445,34 +470,36 @@ def bouw_publiek(date: str, prices: list, weer: dict | None = None) -> dict:
     dag_uren = [v for h, v in cents.items() if 9 <= h <= 16]
     overdag = median(dag_uren or list(cents.values()))
     overdag_ct = round(overdag)
-    overdag_klasse = _niveau_klasse(overdag)
+    overdag_klasse = _niveau_klasse(overdag, g)
 
     avond_piek = 17 <= duur_h <= 23
     # Alleen een dal als het goedkoopste uur echt overdag valt, niet om 04:00.
-    heeft_dal = goed <= 16 and 9 <= goed_h <= 16
+    heeft_dal = goed < g["veel_goedkoper"] and 9 <= goed_h <= 16
     # De verhouding piek/dagmidden slaat ook uit als het dagmidden rond nul ligt.
     # Extreem noemen we het pas als de bezoeker ook echt een extreme prijs betaalt.
-    anom = s["anomalie"]["flag"] and duur > GRENS_EXTREEM
-    niveau = _niveau_klasse(gem)
+    anom = s["anomalie"]["flag"] and duur > max(g["veel_duurder"], EXTREEM_MIN)
+    niveau = _niveau_klasse(gem, g)
 
     # Kop (de conclusie, eerst).
+    dan = " dan de afgelopen week" if rel else ""
+    goedkoop, duurder = ("goedkoper", "duurder") if rel else ("goedkoop", "duur")
     if anom and avond_piek:
-        begin = {"goedkoop": "overdag goedkoop", "normaal": "overdag normaal",
-                 "duur": "overdag al duur"}[overdag_klasse]
+        begin = {"goedkoop": "goedkoop", "normaal": "normaal", "duur": "al duur"}[overdag_klasse]
         verbinding = "en" if overdag_klasse == "duur" else "maar"
-        kop = f"Morgen {begin}, {verbinding} in de avond extreem duur"
-    elif heeft_dal and avond_piek and duur > GRENS_DUUR:
+        kop = f"Morgen overdag {begin}, {verbinding} in de avond extreem duur"
+    elif heeft_dal and avond_piek and duur > g["duur"]:
         kop = "Morgen overdag heel goedkoop, in de avond juist duur"
-    elif duur < GRENS_GOEDKOOP:
-        kop = "Morgen is stroom de hele dag goedkoop"
+    elif duur < g["goedkoop"]:
+        kop = f"Morgen is stroom de hele dag {goedkoop}{dan}"
     elif niveau == "goedkoop":
-        kop = "Morgen is stroom gemiddeld goedkoop"
+        kop = f"Morgen is stroom gemiddeld {goedkoop}{dan}"
     elif niveau == "normaal":
-        kop = "Morgen liggen de stroomprijzen op een normaal niveau"
-    elif goed > GRENS_DUUR:
-        kop = "Morgen is stroom de hele dag aan de prijzige kant"
+        kop = ("Morgen is stroom ongeveer even duur als de afgelopen week" if rel
+               else "Morgen liggen de stroomprijzen op een normaal niveau")
+    elif goed > g["duur"]:
+        kop = f"Morgen is stroom de hele dag {duurder}{dan}"
     else:
-        kop = "Morgen is stroom aan de prijzige kant"
+        kop = f"Morgen is stroom gemiddeld {duurder}{dan}"
 
     # Uitleg: korte zinnen met concrete centen, geen ratio-jargon.
     if heeft_dal and goed < 0:
@@ -480,12 +507,12 @@ def bouw_publiek(date: str, prices: list, weer: dict | None = None) -> dict:
                   f"dan is stroom gratis."]
     elif heeft_dal:
         zinnen = [f"Overdag is stroom goedkoop, rond {goed_uur} maar {goed_ct} cent per kWh."]
-    elif overdag_klasse == "goedkoop":
-        zinnen = [f"Overdag is stroom goedkoop, rond {overdag_ct} cent per kWh."]
     elif overdag_klasse == "normaal":
-        zinnen = [f"Overdag betaal je een normale prijs, rond {overdag_ct} cent per kWh."]
+        zinnen = [f"Overdag betaal je rond {overdag_ct} cent per kWh"
+                  + (", ongeveer het gemiddelde van de afgelopen week." if rel else ", een normale prijs.")]
     else:
-        zinnen = [f"Overdag is de prijs aan de hoge kant, rond {overdag_ct} cent per kWh."]
+        woord = goedkoop if overdag_klasse == "goedkoop" else duurder
+        zinnen = [f"Overdag is stroom {woord}{dan}, rond {overdag_ct} cent per kWh."]
 
     stijging = duur - (goed if heeft_dal else overdag)
     if avond_piek and stijging >= 8:
@@ -560,7 +587,27 @@ def _belasting_uit_ha(ha: dict) -> None:
         ENERGY_TAX = uur["all_in"] / VAT - uur["market"] - AVG_MARKUP
 
 
-def _prod_uit_ha(ha_path: str, out_path: str, forecast_path: str) -> int:
+def _week_uit_prijzen(prices_path: str) -> float | None:
+    """Weekgemiddelde uit prices.json: de 7 dagen tot nu, zoals weekAverage() in app.js.
+
+    Rekent met de energiebelasting van het jaar van elk uur (config.json ernaast).
+    """
+    try:
+        rijen = json.loads(Path(prices_path).read_text(encoding="utf-8"))["prices"]
+        config = json.loads(Path(prices_path).with_name("config.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError, KeyError):
+        return None
+    nu = datetime.now(timezone.utc)
+    vanaf = nu - timedelta(days=7)
+    return week_gemiddelde([
+        (r["price"] / 1000.0 + eb_voor(config, r["time"], ENERGY_TAX) + AVG_MARKUP) * VAT * 100.0
+        for r in rijen
+        if r.get("price") is not None and vanaf <= datetime.fromisoformat(r["time"]) < nu
+    ])
+
+
+def _prod_uit_ha(ha_path: str, out_path: str, forecast_path: str,
+                 prices_path: str = "public/data/prices.json") -> int:
     """
     Productiemodus. Leest public/data/ha.json (morgen-prijzen) en de gemeten
     weersfactoren uit public/data/forecast.json, en schrijft public/data/duiding.json
@@ -584,7 +631,8 @@ def _prod_uit_ha(ha_path: str, out_path: str, forecast_path: str) -> int:
     weer = lees_factoren(forecast_path, date)
     bron = "gemeten weer" if weer else "afgeleid uit de prijzen"
 
-    publiek = bouw_publiek(date, prices, weer)
+    week = _week_uit_prijzen(prices_path)
+    publiek = bouw_publiek(date, prices, weer, week)
     Path(out_path).write_text(
         json.dumps(publiek, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"[duiding] {out_path} geschreven voor {date} ({bron}): {publiek['kop']}")
@@ -597,7 +645,8 @@ def main(argv: list) -> int:
         ha = rest[0] if len(rest) > 0 else "public/data/ha.json"
         out = rest[1] if len(rest) > 1 else "public/data/duiding.json"
         forecast = rest[2] if len(rest) > 2 else "public/data/forecast.json"
-        return _prod_uit_ha(ha, out, forecast)
+        prijzen = rest[3] if len(rest) > 3 else "public/data/prices.json"
+        return _prod_uit_ha(ha, out, forecast, prijzen)
 
     if len(argv) < 2:
         print("gebruik: genereer_duiding.py <prijzen.json> [--datum YYYY-MM-DD]\n"

@@ -41,6 +41,7 @@
       normal: 'Normaal',
       pricey: 'Duur',
       very_pricey: 'Heel duur',
+      week: { very_cheap: 'Ruim onder weekgemiddelde', cheap: 'Onder weekgemiddelde', normal: 'Rond weekgemiddelde', pricey: 'Boven weekgemiddelde', very_pricey: 'Ruim boven weekgemiddelde' },
       no_data: 'Geen data beschikbaar',
       loading: 'Laden…',
       per_kwh: '/kWh',
@@ -60,6 +61,7 @@
       normal: 'Normal',
       pricey: 'Expensive',
       very_pricey: 'Very expensive',
+      week: { very_cheap: 'Well below weekly average', cheap: 'Below weekly average', normal: 'Around weekly average', pricey: 'Above weekly average', very_pricey: 'Well above weekly average' },
       no_data: 'No data available',
       loading: 'Loading…',
       per_kwh: '/kWh',
@@ -90,13 +92,28 @@
 
   // ── Helpers ───────────────────────────────────────────────────────────────
 
-  function classify(inclCt) {
-    if (inclCt < 0)  return 'negative';
-    if (inclCt < 14) return 'very_cheap';
-    if (inclCt < 22) return 'cheap';
-    if (inclCt < 28) return 'normal';
-    if (inclCt < 38) return 'pricey';
-    return 'very_pricey';
+  // Zelfde regels als effectiveThresholds in app.js: de prijs t.o.v. het gemiddelde van
+  // de afgelopen 7 dagen. Te weinig historie of een gemiddelde onder 5 ct: vaste grenzen.
+  function grenzen(entries) {
+    var nu = Date.now(), van = nu - 7 * 86400000, som = 0, n = 0;
+    for (var i = 0; i < entries.length; i++) {
+      var e = entries[i];
+      if (!e._dt || !isFinite(e._inclCt)) continue;
+      var t = e._dt.getTime();
+      if (t >= van && t < nu) { som += e._inclCt; n++; }
+    }
+    var gem = n >= 72 ? som / n : 0;
+    if (gem < 5) return { rel: false, vc: 14, c: 22, p: 28, vp: 38 };
+    return { rel: true, vc: gem * 0.70, c: gem * 0.90, p: gem * 1.10, vp: gem * 1.30 };
+  }
+
+  function classify(inclCt, g) {
+    if (inclCt < 0)    return 'negative';
+    if (inclCt < g.vc) return 'very_cheap';
+    if (inclCt < g.c)  return 'cheap';
+    if (inclCt > g.vp) return 'very_pricey';
+    if (inclCt > g.p)  return 'pricey';
+    return 'normal';
   }
 
   // Energiebelasting van het jaar waarin het uur valt (zelfde regel als ebVoor in app.js):
@@ -277,9 +294,10 @@
     // Classificatie altijd op all-in consumentenprijs (incl.), ook als excl. getoond wordt
     var currentInclCt = currentEntry ? currentEntry._inclCt : null;
     var currentCt     = currentEntry ? ctFor(currentEntry)  : null;
-    var bucket  = currentInclCt !== null ? classify(currentInclCt) : 'normal';
+    var g       = grenzen(allPrices);
+    var bucket  = currentInclCt !== null ? classify(currentInclCt, g) : 'normal';
     var palette = (theme === 'dark' ? COLORS_DARK : COLORS)[bucket];
-    var statusLabel = t[bucket] || t.normal;
+    var statusLabel = (g.rel && t.week[bucket]) || t[bucket] || t.normal;
 
     // ── Bouw HTML ─────────────────────────────────────────────────────────
 
