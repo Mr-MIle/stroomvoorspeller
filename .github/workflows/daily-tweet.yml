@@ -51,10 +51,11 @@ jobs:
         run: pip install tweepy pillow matplotlib
 
       - name: Genereer + post X-bericht
-        # Mag falen zonder dat dit alarm geeft — een hobbysite zonder cijfers vandaag
-        # is geen incident. De volgende run probeert het opnieuw. daily_post.py slaat
-        # over als er voor deze morgen-datum al getweet is (tweet_state.json).
-        continue-on-error: true
+        # Bewust géén continue-on-error (sinds 24 dec 2026): een mislukte post, zoals bij
+        # opgebruikte X-credits, bleef zo onzichtbaar achter een groen vinkje. Nu wordt de
+        # run rood, met de oorzaak bovenaan. De prijzen staan dan al online; pushmelding en
+        # Europa-kaart zijn losse jobs en lopen door. Geen prijzen voor morgen of al
+        # getweet (tweet_state.json) is geen fout: dan slaat daily_post.py over.
         env:
           X_API_KEY: ${{ secrets.X_API_KEY }}
           X_API_SECRET: ${{ secrets.X_API_SECRET }}
