@@ -58,17 +58,21 @@ jobs:
 
       - name: Post artikel-tweet per nieuw bestand
         if: steps.find.outputs.files != ''
-        continue-on-error: true   # X-API-fout stopt de deploy niet
+        # Bewust géén continue-on-error (sinds 24 dec 2026): een mislukte post maakt de
+        # run rood, met de oorzaak bovenaan (scripts/tweet_fout.py). De deploy loopt via
+        # Vercel en merkt hier niets van. Eén fout houdt de andere artikelen niet tegen.
         env:
           X_API_KEY:        ${{ secrets.X_API_KEY }}
           X_API_SECRET:     ${{ secrets.X_API_SECRET }}
           X_ACCESS_TOKEN:   ${{ secrets.X_ACCESS_TOKEN }}
           X_ACCESS_SECRET:  ${{ secrets.X_ACCESS_SECRET }}
         run: |
-          echo "${{ steps.find.outputs.files }}" | while IFS= read -r file; do
+          fout=0
+          while IFS= read -r file; do
             [ -z "$file" ] && continue
             echo "→ Verwerken: $file"
-            python scripts/article_tweet.py "$file"
+            python scripts/article_tweet.py "$file" || fout=1
             # Kleine pauze bij meerdere artikelen tegelijk (X rate limit)
             sleep 5
-          done
+          done <<< "${{ steps.find.outputs.files }}"
+          exit $fout

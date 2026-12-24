@@ -15,6 +15,8 @@ import re
 import sys
 from pathlib import Path
 
+from tweet_fout import meld_postfout
+
 SITE_BASE = "https://stroomvoorspeller.nl"
 KENNISBANK_PREFIX = "kennisbank"
 MAX_TWEET_CHARS = 280
@@ -127,7 +129,16 @@ def main():
         print("DRY RUN -- niet gepost.")
         return
 
-    post_tweet(text)
+    try:
+        post_tweet(text)
+    except Exception as exc:
+        # Melden en doorgooien: de run moet rood worden, anders merkt niemand het.
+        meld_postfout(
+            exc, "artikeltweet",
+            f"Het gaat om {url}. Kies daarna 'Re-run failed jobs' in deze run om hem alsnog "
+            "te plaatsen.",
+        )
+        raise
 
 
 if __name__ == "__main__":

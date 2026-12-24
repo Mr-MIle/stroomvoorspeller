@@ -26,6 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from belasting import eb_voor  # noqa: E402
+from tweet_fout import meld_postfout  # noqa: E402
 
 # ---- Paden ----
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -392,30 +393,6 @@ def post_tweet(text: str, image_path: Path) -> None:
     print(f"OK tweet gepost: id={tweet_id}")
 
 
-def meld_postfout(exc: Exception, target_date: str) -> None:
-    """Maak een mislukte post zichtbaar: foutmelding bovenaan de GitHub-run + samenvatting."""
-    status = getattr(getattr(exc, "response", None), "status_code", None)
-    detail = " ".join(str(exc).split()) or type(exc).__name__
-    if status == 402:
-        titel = "X-credits op - dagelijkse tweet NIET gepost"
-        actie = "Koop credits bij in de X Developer Console."
-    else:
-        titel = "Dagelijkse tweet NIET gepost"
-        actie = "Bekijk de log van deze stap voor de oorzaak."
-    tekst = (
-        f"De tweet met de prijzen van {target_date} is niet geplaatst. {actie} "
-        "Start daarna nog vandaag 'Dagelijkse X-post' via Run workflow om hem alsnog "
-        f"te plaatsen. Melding van X: {detail}"
-    )
-    # Workflow-commando's lezen % als escape-teken.
-    print(f"::error title={titel}::{tekst.replace('%', '%25')}", flush=True)
-
-    summary_pad = os.environ.get("GITHUB_STEP_SUMMARY")
-    if summary_pad:
-        with open(summary_pad, "a", encoding="utf-8") as f:
-            f.write(f"## ❌ {titel}\n\n{tekst}\n")
-
-
 def already_posted(target_date: str) -> bool:
     """True als er voor deze morgen-datum al een tweet is gepost (zie TWEET_STATE_FILE)."""
     try:
@@ -515,7 +492,11 @@ def main() -> None:
         post_tweet(text, out)
     except Exception as exc:
         # Melden en doorgooien: de run moet rood worden, anders merkt niemand het.
-        meld_postfout(exc, target_date_str)
+        meld_postfout(
+            exc, "dagelijkse tweet",
+            f"Het gaat om de prijzen van {target_date_str}. Start daarna nog vandaag "
+            "'Dagelijkse X-post' via Run workflow om hem alsnog te plaatsen.",
+        )
         raise
     # Pas ná een geslaagde post markeren. Faalt post_tweet, dan blijft de markering
     # uit en kan de tweet alsnog geplaatst worden.

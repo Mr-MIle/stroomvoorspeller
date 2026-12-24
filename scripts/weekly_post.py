@@ -30,6 +30,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from belasting import eb_voor  # noqa: E402
+from tweet_fout import meld_postfout  # noqa: E402
 
 # ── Paden ─────────────────────────────────────────────────────────────────────
 
@@ -255,7 +256,16 @@ def main() -> None:
         print("DRY RUN — niet gepost.")
         return
 
-    post_tweet(text)
+    try:
+        post_tweet(text)
+    except Exception as exc:
+        # Melden en doorgooien: de run moet rood worden, anders merkt niemand het.
+        meld_postfout(
+            exc, "weektweet",
+            f"Het gaat om week {week_nr}. Start daarna nog vandaag 'Wekelijkse X-post' via "
+            "Run workflow; vanaf maandag gaat het overzicht over de nieuwe week.",
+        )
+        raise
 
 
 if __name__ == "__main__":

@@ -36,8 +36,8 @@ jobs:
         run: pip install tweepy
 
       - name: Genereer + post weekoverzicht
-        # Mag falen zonder alarm — volgende zondag proberen we opnieuw.
-        continue-on-error: true
+        # Bewust géén continue-on-error (sinds 24 dec 2026): een mislukte post maakt de
+        # run rood, met de oorzaak bovenaan (scripts/tweet_fout.py).
         env:
           X_API_KEY:        ${{ secrets.X_API_KEY }}
           X_API_SECRET:     ${{ secrets.X_API_SECRET }}

@@ -31,6 +31,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from belasting import eb_voor  # noqa: E402
+from tweet_fout import meld_postfout  # noqa: E402
 
 # ---- Paden ----
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -229,6 +230,19 @@ def post_tweet(text: str) -> None:
     print(f"OK tweet gepost: id={tweet_id}")
 
 
+def post_alert(text: str, wat: str) -> None:
+    """Post een alert; meldt een fout en gooit hem door zodat de run rood wordt."""
+    try:
+        post_tweet(text)
+    except Exception as exc:
+        meld_postfout(
+            exc, wat,
+            "De volgende run (elke 3 uur) probeert het vanzelf opnieuw, zolang er vandaag "
+            "nog uren met zo'n prijs komen.",
+        )
+        raise
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Post alert-tweet bij extreme stroomprijzen.")
     ap.add_argument("--dry-run", action="store_true",
@@ -278,8 +292,9 @@ def main() -> None:
             print(f"\n=== Alert NEGATIEF ===\n{tweet}\n=====================")
             validate_length(tweet, "negatief")
             if not args.dry_run:
-                post_tweet(tweet)
+                post_alert(tweet, "alert negatieve prijs")
                 state = mark_alerted(state, today_str, "negative")
+                save_json(STATE_FILE, state)
                 state_changed = True
             else:
                 print("DRY RUN -- niet gepost.")
@@ -305,8 +320,9 @@ def main() -> None:
             print(f"\n=== Alert PIEK ===\n{tweet}\n==================")
             validate_length(tweet, "piek")
             if not args.dry_run:
-                post_tweet(tweet)
+                post_alert(tweet, "alert piekprijs")
                 state = mark_alerted(state, today_str, "peak")
+                save_json(STATE_FILE, state)
                 state_changed = True
             else:
                 print("DRY RUN -- niet gepost.")
@@ -316,9 +332,9 @@ def main() -> None:
             f"(minimum {MIN_PEAK_HOURS} vereist)."
         )
 
-    # ---- State opslaan ----
+    # De state is per alert al opgeslagen, zodat een fout bij de tweede alert de eerste
+    # niet dubbel laat uitgaan.
     if state_changed:
-        save_json(STATE_FILE, state)
         print(f"\nState bijgewerkt: {STATE_FILE}")
 
 

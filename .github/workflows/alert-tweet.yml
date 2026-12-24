@@ -39,8 +39,9 @@ jobs:
         run: pip install tweepy
 
       - name: Check extreme prijzen + post alert indien nodig
-        # continue-on-error zodat een X-API-fout de state-commit niet blokkeert
-        continue-on-error: true
+        # Bewust géén continue-on-error (sinds 24 dec 2026): een mislukte post maakt de
+        # run rood, met de oorzaak bovenaan (scripts/tweet_fout.py). De state-commit
+        # hieronder draait dankzij if: always() toch.
         id: alert
         env:
           X_API_KEY:        ${{ secrets.X_API_KEY }}
@@ -50,6 +51,7 @@ jobs:
         run: python scripts/alert_post.py
 
       - name: Commit tweet_state.json indien gewijzigd
+        if: always()
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
