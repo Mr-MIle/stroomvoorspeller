@@ -32,7 +32,6 @@ te hebben (werkdag 7d, weekend 14d, feestdag 7d). De frontend filtert op
 from __future__ import annotations
 
 import json
-import math
 import os
 import random
 import sys

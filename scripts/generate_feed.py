@@ -20,7 +20,7 @@ from __future__ import annotations
 import json
 import sys
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone, timedelta
+from datetime import datetime
 from email.utils import formatdate
 from pathlib import Path
 
