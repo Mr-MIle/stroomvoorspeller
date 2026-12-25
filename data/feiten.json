@@ -1,0 +1,44 @@
+{
+  "_uitleg": "Bedragen, regels en eigen cijfers die in meerdere artikelen terugkomen. scripts/feitencontrole.mjs vergelijkt ze met de teksten. bedragen: elk bedrag geldt van/t/m een datum; daarna mag het alleen nog met een jaartal erbij in een alinea staan. cijfers: komen uit onze eigen data en worden elke keer nagerekend. fout: beweringen die bij een feitencheck onjuist bleken en niet terug mogen komen. nakijken: dag waarop iemand de bron opnieuw moet openen. zoek/fout zijn reguliere expressies, zonder hoofdlettergevoeligheid.",
+  "bedragen": [
+    { "id": "eb-stroom-2026", "wat": "Energiebelasting stroom 2026 per kWh (9,16 ct excl., 11,08 ct incl. btw)", "zoek": "\\b(9,16|11,08|11,1)\\d?\\s?(ct|cent)", "van": "2026-01-01", "tot": "2026-12-31", "config": "2026" },
+    { "id": "eb-stroom-2027", "wat": "Energiebelasting stroom 2027 per kWh (8,80 ct excl., 10,65 ct incl. btw)", "zoek": "\\b(8,80|10,65)\\s?(ct|cent)", "van": "2027-01-01", "tot": "2027-12-31", "config": "2027" },
+    { "id": "eb-gas-2026", "wat": "Energiebelasting gas 2026 per m³ incl. btw", "zoek": "\\b72,68\\s?(ct|cent)", "van": "2026-01-01", "tot": "2026-12-31" },
+    { "id": "eb-gas-2027", "wat": "Energiebelasting gas 2027 per m³ incl. btw", "zoek": "\\b74,57\\s?(ct|cent)", "van": "2027-01-01", "tot": "2027-12-31" },
+    { "id": "vermindering-2026", "wat": "Vermindering energiebelasting 2026 per jaar", "zoek": "(€\\s?628,96|628,96 euro)", "van": "2026-01-01", "tot": "2026-12-31" },
+    { "id": "vermindering-2027", "wat": "Vermindering energiebelasting 2027 per jaar", "zoek": "(€\\s?628,69|628,69 euro)", "van": "2027-01-01", "tot": "2027-12-31" },
+    { "id": "netbeheer-stroom-2026", "wat": "Netbeheerkosten stroom 2026 (Liander, Enexis, Stedin)", "zoek": "€\\s?(478,04|475,84|476,76|478|476|477)(?![\\d.])", "van": "2026-01-01", "tot": "2026-12-31" },
+    { "id": "netbeheer-stroom-2027", "wat": "Netbeheerkosten stroom 2027 (Liander, Enexis, Stedin)", "zoek": "€\\s?(582,45|550,19|556,86|582|557)(?![\\d.])", "van": "2027-01-01", "tot": "2027-12-31" },
+    { "id": "isde-startbedrag", "wat": "ISDE startbedrag eerste lucht-waterwarmtepomp, 2026 en 2027 gelijk", "zoek": "€\\s?1\\.025(?!\\d)", "van": "2026-01-01", "tot": "2027-12-31" }
+  ],
+  "cijfers": [
+    { "id": "negatieve-uren", "wat": "Aantal uren met een negatieve beursprijs in een afgesloten jaar", "soort": "negatief-per-jaar", "zoek": "(?<![\\d.,€])(\\d{3})\\s(?:negatieve )?(?:uren|uur)\\b", "alinea": "negatie|onder nul", "getallen": [250, 900] },
+    { "id": "negatieve-uren-tabel", "wat": "Tabelregel met jaar en aantal negatieve uren", "soort": "negatief-tabel", "zoek": "^(20(?:1[5-9]|2\\d))[^|]*\\|\\s*(\\d{1,3})(?: \\(record\\))?\\s*(?:\\||$)", "bestanden": ["kennisbank/negatieve-stroomprijzen.html", "kennisbank/dynamische-stroomprijzen-2026.html"] },
+    { "id": "duurste-uur", "wat": "Duurste uur sinds 2015, kale beursprijs", "soort": "hoogste-uur", "verwacht_eur_mwh": 900.99, "dag": "2026-12-03", "zoek": "3 december" },
+    { "id": "goedkoopste-uur", "wat": "Laagste uur sinds 2015, kale beursprijs", "soort": "laagste-uur", "verwacht_eur_mwh": -500, "dag": "2023-07-02", "zoek": "2 juli 2023" }
+  ],
+  "fout": [
+    { "fout": "(?:prijzen|morgen)[^.\\n]{0,60}(?:vanaf|om|rond) (?:±\\s?)?15[:.]00", "goed": "De prijzen van morgen zijn rond 13:00 bekend." },
+    { "fout": "geen (?:wettelijke )?bedenktijd", "goed": "Bij een nieuw energiecontract heb je 14 dagen bedenktijd." },
+    { "fout": "opzegboete[^.\\n]{0,40}maximaal €\\s?50\\b", "goed": "De boete van maximaal € 50 bestaat niet meer; de vergoeding hangt af van je resterende looptijd en verbruik (ACM)." },
+    { "fout": "(?:KOR|kleineondernemersregeling)[^.\\n]{0,80}(?:3|drie) jaar", "goed": "Je zit niet meer 3 jaar vast aan de KOR (Belastingdienst)." },
+    { "fout": "(?:btw|registratie|omzet)[^.\\n]{0,60}(?:€\\s?1\\.800|1\\.800 euro)", "goed": "De registratiedrempel is € 2.200 omzet per jaar." },
+    { "fout": "meer dan (?:1|één) euro[^.\\n]{0,40}(?:kWh|juni)", "goed": "De piek van 23 juni 2026 was 90 cent kaal." },
+    { "fout": "meter (?:die )?terugloopt", "goed": "Een slimme meter loopt niet terug; hij telt afname en teruglevering apart." },
+    { "fout": "RJ11", "goed": "De P1-poort gebruikt een RJ12-stekker." },
+    { "fout": "Nederland[^.\\n]{0,40}netto[- ]?importeur", "goed": "Nederland is netto-exporteur van stroom (CBS)." },
+    { "fout": "geld toe[^.\\n]{0,40}beursprijs (?:van )?nul", "goed": "Bij een beursprijs van nul betaal je nog belasting, opslag en btw: zo'n 13 cent." }
+  ],
+  "nakijken": [
+    { "wat": "ACM: minimale terugleververgoeding en wat leveranciers inhouden na het einde van de saldering", "bron": "https://www.acm.nl", "artikelen": ["salderingsregeling", "teruglevertarief-vergelijken", "huurwoning-zonnepanelen-salderen"], "op": "2027-02-01" },
+    { "wat": "Subsidie thuisbatterij in Flevoland: weer open?", "bron": "https://www.flevoland.nl/wat-doen-we/energie/subsidie-thuisbatterijen", "artikelen": ["thuisbatterij-subsidie-2026"], "op": "2027-02-01" },
+    { "wat": "Netcongestie: overgang naar de nieuwe volgorde voor aansluitingen liep tot 1 januari 2027", "bron": "https://www.netbeheernederland.nl", "artikelen": ["netcongestie-aansluiting-2026"], "op": "2027-02-01" },
+    { "wat": "Demand-response: rekenvoorbeelden vervangen of artikel samenvoegen", "bron": "eigen data", "artikelen": ["demand-response"], "op": "2027-02-15" },
+    { "wat": "Btw en KOR voor thuisbatterij: drempels € 2.200 en € 20.000", "bron": "https://www.belastingdienst.nl/kleineondernemersregeling", "artikelen": ["thuisbatterij-onbalansmarkt", "thuisbatterij-kosten", "thuisbatterij-subsidie-2026"], "op": "2027-04-01" },
+    { "wat": "Prijzen en tarieven van snelladers en laadpassen", "bron": "sites van de aanbieders", "artikelen": ["kosten-elektrische-auto-laden"], "op": "2027-04-01" },
+    { "wat": "Gasprijs per kuub (€ 1,50) in artikelen over verwarmen", "bron": "https://gasprijzen.eu/", "artikelen": ["dynamisch-gascontract", "elektrische-kachel-of-cv", "gas-besparen-zonder-investeren", "warmtepomp-of-cv-ketel"], "op": "2027-04-01" },
+    { "wat": "Tijdsafhankelijk nettarief: stand van het voorstel van de netbeheerders", "bron": "https://www.acm.nl/nl/publicaties/voorstel-codewijziging-volume-en-tijdsafhankelijke-transporttarieven-voor-kleinverbruikers", "artikelen": ["netbeheerkosten-capaciteitstarief"], "op": "2027-07-01" },
+    { "wat": "Prinsjesdag: energiebelasting, vermindering en ISDE voor 2028", "bron": "https://www.rijksoverheid.nl", "artikelen": ["energiebelasting-2027", "isde-subsidie-warmtepomp-2027", "huis-isoleren-subsidie-2027"], "op": "2027-09-22" },
+    { "wat": "Netbeheerkosten 2028 (tarievenbladen ACM)", "bron": "https://www.acm.nl", "artikelen": ["netbeheerkosten-capaciteitstarief", "energiebelasting-2027"], "op": "2027-12-01" }
+  ]
+}

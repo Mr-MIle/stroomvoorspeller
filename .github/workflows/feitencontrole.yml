@@ -1,0 +1,23 @@
+name: Feitencontrole artikelen
+
+# Elke maand op de 3e: noemen de artikelen nog bedragen die verlopen zijn, en welke bronnen moeten
+# opnieuw bekeken worden? Staat er iets open, dan mislukt de run en stuurt GitHub een mail.
+# De lijst staat in data/feiten.json. Klaar met een punt? Zet daar de nieuwe datum neer.
+on:
+  schedule:
+    - cron: "23 6 3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: node scripts/feitencontrole.mjs
