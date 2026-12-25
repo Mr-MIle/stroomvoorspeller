@@ -37,6 +37,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from belasting import eb_voor  # noqa: E402
+from dagkalender import op_tijd  # noqa: E402
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 PRICES_FILE   = PROJECT_ROOT / "public" / "data" / "prices.json"
@@ -120,7 +121,7 @@ def hourly_only(prices: list[dict]) -> list[dict]:
 
 def build_day(date: str, day_prices: list[dict], tax: dict) -> dict | None:
     """Bouw het vandaag/morgen-object voor één datum, of None als er niets is."""
-    day_prices = sorted(day_prices, key=lambda p: p["time"])
+    day_prices = sorted(day_prices, key=op_tijd)
     if not day_prices:
         return None
 

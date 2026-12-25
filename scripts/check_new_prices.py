@@ -35,6 +35,8 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from dagkalender import uren_nodig
+
 NL_EIC = "10YNL----------L"
 DOC_TYPE_DAY_AHEAD = "A44"
 ENTSOE_BASE = "https://web-api.tp.entsoe.eu/api"
@@ -89,7 +91,7 @@ def prices_json_day_count(day: str) -> int:
 def prices_json_tomorrow_source(tomorrow: str) -> str | None:
     """
     Geeft de bron ('entsoe' / 'energyzero' / 'energy-charts') waarmee morgen al
-    volledig (>=24 uur) in prices.json staat, of None als morgen er (nog) niet
+    volledig (alle uren) in prices.json staat, of None als morgen er (nog) niet
     volledig in staat. Zo kan de caller onderscheid maken tussen "al via ENTSO-E"
     (klaar) en "via achtervang" (mag nog naar ENTSO-E upgraden).
     """
@@ -101,7 +103,7 @@ def prices_json_tomorrow_source(tomorrow: str) -> str | None:
         if src not in ("entsoe", "energyzero", "energy-charts"):
             return None
         count = sum(1 for p in data.get("prices", []) if p.get("time", "")[:10] == tomorrow)
-        if count < 24:
+        if count < uren_nodig(tomorrow):
             return None
         # `source` blijft "entsoe" zodra ENTSO-E de historie leverde, ook als morgen
         # van de achtervang kwam (30 sep 2026: morgen via EnergyZero, geen kwartieren,
@@ -216,7 +218,7 @@ def energyzero_has_tomorrow(tomorrow: str) -> bool:
             for r in (data.get("Prices") or [])
             if r.get("price") is not None
         }
-        has_data = len(hours) >= 24
+        has_data = len(hours) >= uren_nodig(tomorrow)
         if has_data:
             print(f"[go] EnergyZero heeft {len(hours)} uren voor {tomorrow}.", file=sys.stderr)
         else:
@@ -252,7 +254,7 @@ def epex_has_tomorrow(tomorrow: str) -> bool:
             if pr is None:
                 continue
             hours.add(datetime.fromtimestamp(int(ts), tz=timezone.utc).strftime("%Y%m%d%H"))
-        has_data = len(hours) >= 24
+        has_data = len(hours) >= uren_nodig(tomorrow)
         if has_data:
             print(f"[go] energy-charts heeft {len(hours)} uren voor {tomorrow}.", file=sys.stderr)
         else:
@@ -284,9 +286,9 @@ def main() -> None:
     # site staan. Deze check gaat vóór de morgen-logica en forceert altijd een run.
     today = today_date_ams()
     today_count = prices_json_day_count(today)
-    if today_count < 24:
+    if today_count < uren_nodig(today):
         print(
-            f"[go] prices.json mist vandaag ({today}): {today_count}/24 uur aanwezig "
+            f"[go] prices.json mist vandaag ({today}): {today_count}/{uren_nodig(today)} uur aanwezig "
             f"— pipeline starten.", file=sys.stderr,
         )
         sys.exit(0)

@@ -44,6 +44,8 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 from pathlib import Path
 
+from dagkalender import op_tijd, uren_nodig
+
 # Nederland EIC-code (zie ENTSO-E EIC list)
 NL_EIC = "10YNL----------L"
 
@@ -68,6 +70,9 @@ CONFIG_FILE = PROJECT_ROOT / "public" / "data" / "config.json"
 # Map met de scripts zelf, voor sibling-imports (load_archive). Zelfde patroon als
 # run_forecast.py.
 _SCRIPT_DIR = Path(__file__).resolve().parent
+
+# Bronnen met echte day-ahead-prijzen (alles behalve "sample").
+ECHTE_BRONNEN = ("entsoe", "energyzero", "energy-charts")
 
 # Amsterdam tijdzone via IANA zoneinfo (DST automatisch correct)
 AMS_TZ = ZoneInfo("Europe/Amsterdam")
@@ -177,7 +182,7 @@ def fetch_epex(start_date: str, end_date: str) -> list[dict]:
             continue
         dt_utc = datetime.fromtimestamp(int(ts), tz=timezone.utc)
         out.append({"time": utc_to_amsterdam(dt_utc).isoformat(), "price": round(float(pr), 2)})
-    out.sort(key=lambda x: x["time"])
+    out.sort(key=op_tijd)
     return out
 
 
@@ -218,7 +223,7 @@ def fetch_energyzero(start_date: str, end_date: str) -> list[dict]:
             continue
         dt_utc = datetime.fromisoformat(rd.replace("Z", "+00:00"))
         out.append({"time": utc_to_amsterdam(dt_utc).isoformat(), "price": round(float(pr) * 1000.0, 2)})
-    out.sort(key=lambda x: x["time"])
+    out.sort(key=op_tijd)
     return out
 
 
@@ -281,7 +286,7 @@ def parse_entsoe_xml(xml_text: str, default_start_utc: datetime) -> list[dict]:
             point_ams = utc_to_amsterdam(point_utc)
             results.append({"time": point_ams.isoformat(), "price": round(last_price, 2)})
 
-    results.sort(key=lambda x: x["time"])
+    results.sort(key=op_tijd)
     return results
 
 
@@ -312,7 +317,7 @@ def aggregate_to_hourly(prices: list[dict]) -> list[dict]:
         buckets.setdefault(key, []).append(float(p["price"]))
         times.setdefault(key, key)
     out = []
-    for key in sorted(buckets.keys()):
+    for key in sorted(buckets, key=datetime.fromisoformat):
         vals = buckets[key]
         avg = sum(vals) / len(vals)
         out.append({"time": times[key], "price": round(avg, 2)})
@@ -320,8 +325,8 @@ def aggregate_to_hourly(prices: list[dict]) -> list[dict]:
 
 
 def find_missing_days(prices: list[dict], start_date: str, end_date: str) -> list[str]:
-    """Geeft de dagen (YYYY-MM-DD) in [start_date, end_date] die geen 24 volledige
-    uurprijzen hebben in `prices`. Dient om gaten te vinden die de ENTSO-E-parser
+    """Geeft de dagen (YYYY-MM-DD) in [start_date, end_date] die niet alle uurprijzen
+    hebben in `prices` (24, of 23 op de dag dat de zomertijd ingaat). Dient om gaten te vinden die de ENTSO-E-parser
     stilzwijgend kan laten vallen (parse_entsoe_xml: 'if not given: continue', geen
     foutmelding) — niet alleen in morgen, maar in elke dag van de gecheckte periode.
     """
@@ -335,7 +340,7 @@ def find_missing_days(prices: list[dict], start_date: str, end_date: str) -> lis
     d = d0
     while d <= d1:
         key = d.isoformat()
-        if counts.get(key, 0) < 24:
+        if counts.get(key, 0) < uren_nodig(key):
             missing.append(key)
         d += timedelta(days=1)
     return missing
@@ -445,7 +450,7 @@ def archive_prices(prices: list[dict], archive_dir: Path = ARCHIVE_DIR, extra: d
         if added == 0 and archive_file.exists():
             continue  # niets nieuws — bestand niet aanraken
 
-        existing_prices.sort(key=lambda x: x["time"])
+        existing_prices.sort(key=op_tijd)
 
         payload = {
             "month": month_key,
@@ -565,6 +570,8 @@ def main() -> int:
     if token:
         try:
             raw_prices = fetch_entsoe_with_retry(token, start_utc, end_utc)
+            if not raw_prices:  # antwoord zonder prijzen: behandelen als storing, dan komt alles van de achtervang
+                raise RuntimeError("antwoord zonder prijzen")
             source = "entsoe"
             print(f"[ok] {len(raw_prices)} ruwe prijspunten opgehaald van ENTSO-E.", file=sys.stderr)
             before = len(raw_prices)
@@ -627,7 +634,7 @@ def main() -> int:
                 added = [p for p in hourly if p["time"][:13] not in have_hours]
                 if added:
                     prices.extend(added)
-                    prices.sort(key=lambda x: x["time"])
+                    prices.sort(key=op_tijd)
                     added_hours = {p["time"][:13] for p in added}
                     if any(h[:10] == tomorrow_date for h in added_hours):
                         tomorrow_source = name
@@ -673,7 +680,7 @@ def main() -> int:
             covered_hours.add(hour)
             supplemented += 1
         if supplemented:
-            prices_15m.sort(key=lambda p: p["time"])
+            prices_15m.sort(key=op_tijd)
             print(
                 f"[ok] {supplemented} uren zonder ENTSO-E-kwartierdata aangevuld in prices_15m.",
                 file=sys.stderr,
@@ -701,7 +708,7 @@ def main() -> int:
 
     # Archiveer alle opgehaalde uurprijzen (alleen bij echte day-ahead data).
     # Dit gebeurt ook als prices leeg is na een fout — in dat geval is er niets te archiveren.
-    if prices and source in ("entsoe", "energyzero", "energy-charts"):
+    if prices and source in ECHTE_BRONNEN:
         try:
             archive_prices(prices)
         except Exception as exc:  # noqa: BLE001
@@ -715,7 +722,9 @@ def main() -> int:
             print(f"[warn] Kwartierarchief mislukt (niet kritiek): {exc}", file=sys.stderr)
 
     if not prices:
-        # Probeer de bestaande prices.json te bewaren als die echte ENTSO-E data bevat.
+        # Probeer de bestaande prices.json te bewaren als die echte prijzen bevat, van welke bron
+        # ook. Tot 25 dec 2026 telde alleen "entsoe": kwam de vorige run van de achtervang en viel
+        # daarna alles uit, dan kwamen er verzonnen prijzen op de site.
         # Bezoekers krijgen dan verouderde echte data (met stale-banner na >6 uur)
         # in plaats van neppe sample-data. Sample-data is alleen voor de eerste run
         # of als er echt nog geen prices.json bestaat (ontwikkelmodus zonder token).
@@ -723,7 +732,7 @@ def main() -> int:
         if OUTPUT_FILE.exists():
             try:
                 existing = json.loads(OUTPUT_FILE.read_text(encoding="utf-8"))
-                if existing.get("source") == "entsoe":
+                if existing.get("source") in ECHTE_BRONNEN and existing.get("prices"):
                     if error_msg:
                         existing["last_error"] = error_msg
                     OUTPUT_FILE.write_text(
@@ -741,6 +750,12 @@ def main() -> int:
 
         if preserved:
             return 0  # bestaande data is bewaard, niets meer te schrijven
+
+        # Met een token is dit productie. Dan nooit verzonnen prijzen schrijven: liever een rode run.
+        if token:
+            print("[err] geen enkele prijsbron bereikbaar en geen bruikbare prices.json; niets geschreven.",
+                  file=sys.stderr)
+            return 1
 
         # Geen bestaande echte data beschikbaar: genereer sample (eerste run / dev zonder token).
         prices = generate_sample_prices(now_ams)
@@ -767,7 +782,7 @@ def main() -> int:
 
     # Referentielijn 'wat is normaal' (#63): 30-daags gemiddelde consumentenprijs.
     # Alleen bij echte day-ahead data — over sample-data is het gemiddelde betekenisloos.
-    if source in ("entsoe", "energyzero", "energy-charts"):
+    if source in ECHTE_BRONNEN:
         try:
             avg_30d, avg_window = compute_avg_30d(now_ams, prices)
             if avg_30d is not None:
