@@ -299,6 +299,15 @@
           tabel([{ t: "Route" }, { t: "Per dag", n: 1 }], Object.keys(namen).filter(function (k) { return gm[k] != null; })
             .map(function (k) { return [esc(namen[k]), nf.format(gm[k])]; })) + "</section>";
       }
+      var ws = d.websites || { ok: false, fout: "geen gegevens" };
+      if (!ws.ok) h += fout("Andere websites", ws.fout);
+      else {
+        h += '<section class="st-blok"><h2>Websites met onze widget of data</h2><p class="uitleg">Aantal keer geladen in deze periode, geteld sinds 25 december 2026. Alleen het domein; een site die de data via een eigen server ophaalt, staat hier niet bij.</p>' +
+          tabel([{ t: "Website", pad: 1 }, { t: "Widget", n: 1 }, { t: "Data", n: 1 }, { t: "Laatst", n: 1 }], ws.data.domeinen.slice(0, 40).map(function (x) {
+            var w = x.bestanden["widget.js"] || 0;
+            return [esc(x.domein), g(w), g(x.totaal - w), esc(x.laatst)];
+          })) + "</section>";
+      }
       if (gc.ok) {
         var toolEvents = d.tools.map(function (t) { return t.event; });
         var overig = ev.filter(function (e) { return toolEvents.indexOf(e.naam) < 0; });

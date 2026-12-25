@@ -38,6 +38,12 @@
 //   opgehaald; met een steekproef zouden we gebruikers missen. Die tellen volledig.
 // Alle HyperLogLogs gebruiken dezelfde hash (geheime sleutel|dag|IP), zodat
 // /api/ha-stats?overzicht=1 ze kan samentellen zonder dubbeltellingen.
+//
+// Sinds 25 dec 2026: welke andere websites laden widget.js of een databestand?
+// Een browser stuurt daarbij het domein van die site mee (Origin of Referer).
+// Alleen dat domein wordt geteld, per bestand en per dag (dom:<dag>): geen
+// pagina, geen IP-adres, geen browser. Onze eigen site telt niet mee.
+// Uitlezen via /api/data-stats?domeinen=1.
 
 export const NIEUW = ['ha-v2.json', 'ha-kwartier.json', 'tarief-markt.json', 'stroomprijs.ics'];
 // Volledig geteld (geen steekproef); moet gelijk zijn aan VOLLEDIG in api/data-stats.js.
@@ -53,6 +59,8 @@ export const config = {
     '/data/ha-kwartier.json',
     '/data/tarief-markt.json',
     '/data/stroomprijs.ics',
+    '/data/prices.json',
+    '/widget.js',
     '/blueprints/:path*',
   ],
 };
@@ -64,8 +72,21 @@ const UA_MAX = 160; // user-agent ingekort opslaan
 export default function middleware(request, context) {
   if (!process.env.KV_REST_API_URL || !process.env.KV_REST_API_TOKEN) return;
 
-  let task;
   const pad = new URL(request.url).pathname;
+  const taken = [];
+  const domein = externDomein(request);
+  if (domein) taken.push(telDomein(pad, domein).catch(() => {}));
+  // widget.js en prices.json tellen alleen per domein, niet per gebruiker.
+  if (!ALLEEN_DOMEIN.includes(pad)) {
+    const task = telGebruik(request, pad);
+    if (task) taken.push(task);
+  }
+  if (taken.length && context && typeof context.waitUntil === 'function') context.waitUntil(Promise.all(taken));
+}
+
+// Bestaande tellingen per bestand; geeft niets terug als het verzoek buiten de steekproef valt.
+function telGebruik(request, pad) {
+  let task;
   const naam = bestandsnaam(pad);
   if (naam) {
     // Blueprints worden zelden opgehaald (alleen bij importeren): volledig tellen.
@@ -83,7 +104,40 @@ export default function middleware(request, context) {
     if (Math.random() * SAMPLE >= 1) return;
     task = tel(request).catch(() => {});
   }
-  if (context && typeof context.waitUntil === 'function') context.waitUntil(task);
+  return task;
+}
+
+const ALLEEN_DOMEIN = ['/widget.js', '/data/prices.json'];
+const EIGEN = /(^|\.)stroomvoorspeller\.(nl|online)$/;
+// Diensten waar particulieren een eigen subdomein hebben: dat subdomein kan naar
+// een persoon wijzen, dus alleen de dienst zelf wordt geteld.
+const PERSOONLIJK = /(?:^|\.)(duckdns\.org|nabu\.casa|synology\.me|myqnapcloud\.com|ddns\.net|no-ip\.org|hopto\.org|ts\.net)$/;
+
+// Domein van de andere website die dit bestand laadt, of null (eigen site, script, onbekend).
+export function externDomein(request) {
+  for (const kop of ['origin', 'referer']) {
+    const waarde = request.headers.get(kop);
+    if (!waarde || waarde === 'null') continue;
+    let u;
+    try { u = new URL(waarde); } catch { continue; }
+    if (/-extension:$/.test(u.protocol)) return '(browserextensie)';
+    if (!/^https?:$/.test(u.protocol)) return '(app)';
+    const host = u.hostname.toLowerCase().replace(/\.$/, '').replace(/^www\./, '');
+    if (EIGEN.test(host) || host === new URL(request.url).hostname.replace(/^www\./, '')) return null;
+    // Thuisnetwerk of los IP-adres: nooit het adres zelf bewaren.
+    if (/^[\d.]+$/.test(host) || host.startsWith('[') || !host.includes('.') || /\.(local|lan|home|internal|localdomain|arpa)$/.test(host)) return '(thuisnetwerk of IP-adres)';
+    const p = host.match(PERSOONLIJK);
+    if (p) return '*.' + p[1];
+    return /^[a-z0-9.-]{3,100}$/.test(host) ? host : null;
+  }
+  return null;
+}
+
+export async function telDomein(pad, domein, now = new Date()) {
+  const k = `dom:${now.toISOString().slice(0, 10)}`;
+  const cmds = [['HINCRBY', k, `${pad.replace(/^\/(data\/)?/, '')}|${domein}`, 1], ['EXPIRE', k, TTL]];
+  await upstash(cmds);
+  return cmds;
 }
 
 // Naam waaronder een nieuw bestand geteld wordt, of null voor ha.json/forecast.json.

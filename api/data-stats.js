@@ -14,6 +14,10 @@
 // bestand=blueprints voor alle blueprints samen): per dag de geschatte unieke
 // gebruikers en verzoeken per user-agent. Zonder 'bestand' is de uitvoer gelijk
 // aan vroeger (forecast.json).
+//
+// GET /api/data-stats?token=...&dagen=30&domeinen=1
+// Welke andere websites widget.js of een databestand laden (sinds 25 dec 2026):
+// per domein het aantal keer laden per bestand en de laatste dag. Volledig geteld.
 
 const SAMPLE = 6; // moet gelijk zijn aan SAMPLE in middleware.js
 const NIEUW = ['ha-v2.json', 'ha-kwartier.json', 'tarief-markt.json', 'stroomprijs.ics'];
@@ -43,6 +47,39 @@ export default async function handler(req, res) {
   const vandaag = Date.now();
   for (let i = 0; i < n; i++) {
     dagen.push(new Date(vandaag - i * 86400000).toISOString().slice(0, 10));
+  }
+
+  if (url.searchParams.get('domeinen')) {
+    const r = await fetch(`${kvUrl}/pipeline`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${kvToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(dagen.map((d) => ['HGETALL', `dom:${d}`])),
+    });
+    if (!r.ok) {
+      res.status(502).json({ error: `Upstash gaf ${r.status}` });
+      return;
+    }
+    const per = new Map();
+    (await r.json()).forEach((x, i) => {
+      const l = Array.isArray(x.result) ? x.result : [];
+      for (let j = 0; j < l.length; j += 2) {
+        const [naam, domein] = l[j].split('|');
+        const aantal = Number(l[j + 1]) || 0;
+        // dagen loopt van nieuw naar oud: de eerste keer is de laatste dag.
+        if (!per.has(domein)) per.set(domein, { domein, totaal: 0, laatst: dagen[i], bestanden: {} });
+        const d = per.get(domein);
+        d.totaal += aantal;
+        d.bestanden[naam] = (d.bestanden[naam] || 0) + aantal;
+      }
+    });
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(200).json({
+      toelichting:
+        'Andere websites die widget.js of een databestand laden, aantal keer per bestand. Dag = UTC, geteld sinds 25 dec 2026. ' +
+        'Alleen zichtbaar als de browser het domein meestuurt; een site die de data via een eigen server ophaalt staat hier niet bij.',
+      domeinen: [...per.values()].sort((a, b) => b.totaal - a.totaal),
+    });
+    return;
   }
 
   const bestand = url.searchParams.get('bestand');

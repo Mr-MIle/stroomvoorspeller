@@ -25,6 +25,7 @@
 // 3. /api/ha-stats?overzicht=1: de Home Assistant- en datafeed-cijfers.
 // 4. /api/push (GET): aantal abonnees op de pushmelding en de dagtellingen
 //    (aan, uit, verlopen, verstuurd) van de laatste 14 dagen.
+// 5. /api/data-stats?domeinen=1: andere websites die de widget of data laden.
 //
 // Er wordt niets opgeslagen. De repo is openbaar; daarom geen JSON-bestand
 // met bezoekcijfers in public/data, maar deze beveiligde route.
@@ -346,6 +347,15 @@ async function push(req, token) {
   return r.json();
 }
 
+async function websites(req, token, n) {
+  const host = req.headers['x-forwarded-host'] || req.headers.host;
+  const r = await fetch(`https://${host}/api/data-stats?domeinen=1&dagen=${n}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!r.ok) throw new Error(`/api/data-stats gaf ${r.status}`);
+  return r.json();
+}
+
 const veilig = (p) => p.then((data) => ({ ok: true, data }), (e) => ({ ok: false, fout: String(e.message || e) }));
 
 export default async function handler(req, res) {
@@ -358,11 +368,12 @@ export default async function handler(req, res) {
   }
 
   const n = url.searchParams.get('periode') === '7' ? 7 : 30;
-  const [vc, gc, ha, pu] = await Promise.all([
+  const [vc, gc, ha, pu, ws] = await Promise.all([
     veilig(vercel(n)),
     veilig(goatcounter(n)),
     veilig(homeAssistant(req, expected)),
     veilig(push(req, expected)),
+    veilig(websites(req, expected, n)),
   ]);
   // Cloudflare alleen als terugval, als Vercel faalt.
   const cf = vc.ok ? { ok: false, fout: 'niet opgehaald (Vercel werkt)' } : await veilig(cloudflare(n));
@@ -379,5 +390,6 @@ export default async function handler(req, res) {
     goatcounter: gc,
     home_assistant: ha,
     push: pu,
+    websites: ws,
   });
 }
