@@ -22,7 +22,7 @@ concurrency:
 jobs:
   refit:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120   # normaal 20 min; 20 dec 2026 deed Open-Meteo 45 min over het weer
     steps:
       - uses: actions/checkout@v4
 

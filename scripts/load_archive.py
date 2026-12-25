@@ -8,7 +8,6 @@ archief zonder kennis van de bestandsindeling.
 
 Belangrijkste functies:
     load_range(start, end)              -> uurprijzen tussen twee datums (incl./excl.)
-    load_same_period(target, years, w)  -> "zelfde kalenderweek, vorige jaren" baseline
 
 Alle functies geven lijsten van {"time": iso-string, "price": float} terug,
 gesorteerd op tijd en ontdubbeld. Ontbrekende maanden/uren worden stil overgeslagen.
@@ -96,46 +95,6 @@ def load_range(
             if start_ams <= dt < end_ams and t[:19] not in seen:
                 seen.add(t[:19])
                 out.append({"time": t, "price": float(p["price"])})
-    out.sort(key=lambda x: x["time"])
-    return out
-
-
-def load_same_period(
-    target,
-    *,
-    years_back: int = 3,
-    window_days: int = 7,
-    archive_dir: Path | str | None = None,
-) -> list[dict]:
-    """Verzamel uurprijzen rond dezelfde kalenderdatum in de voorgaande N jaren.
-
-    Voor target-datum D pakt deze functie, voor elk van de vorige `years_back`
-    jaren, het venster [D - window_days, D + window_days] (zelfde maand/dag, ander
-    jaar). Handig als seizoens-baseline: hoe gedroegen de prijzen zich rond deze
-    tijd van het jaar in eerdere jaren?
-
-    Let op: het lopende jaar zelf wordt NIET meegenomen (dat is je korte venster
-    in forecast.py al). Schrikkeldag 29-2 valt terug op 28-2 in niet-schrikkeljaren.
-    """
-    if isinstance(target, str):
-        target = datetime.strptime(target[:10], "%Y-%m-%d")
-    target = _to_ams(target)
-
-    out: list[dict] = []
-    seen: set[str] = set()
-    for k in range(1, years_back + 1):
-        year = target.year - k
-        try:
-            anchor = target.replace(year=year)
-        except ValueError:
-            # 29 feb in een niet-schrikkeljaar -> 28 feb
-            anchor = target.replace(year=year, day=28)
-        start = anchor - timedelta(days=window_days)
-        end = anchor + timedelta(days=window_days + 1)  # exclusief -> +1 dag
-        for p in load_range(start, end, archive_dir=archive_dir):
-            if p["time"][:19] not in seen:
-                seen.add(p["time"][:19])
-                out.append(p)
     out.sort(key=lambda x: x["time"])
     return out
 

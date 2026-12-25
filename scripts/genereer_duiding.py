@@ -96,10 +96,6 @@ def daytype(dt: datetime, d: str) -> str:
     return "weekend" if dt.weekday() >= 5 else "werkdag"
 
 
-def _is_zomer(month: int) -> bool:
-    return 4 <= month <= 9
-
-
 def median(xs: list) -> float:
     s = sorted(xs)
     n = len(s)

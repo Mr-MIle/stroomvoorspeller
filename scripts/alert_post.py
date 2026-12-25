@@ -24,13 +24,13 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from belasting import eb_voor  # noqa: E402
+from post_hulp import get_now_local, fmt_ct, post_tweet  # noqa: E402
 from tweet_fout import meld_postfout  # noqa: E402
 
 # ---- Paden ----
@@ -76,24 +76,6 @@ def save_json(path: Path, data: dict) -> None:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 
-def get_now_local() -> datetime:
-    """Huidige tijd in Europe/Amsterdam, naive datetime."""
-    try:
-        from zoneinfo import ZoneInfo
-        return datetime.now(ZoneInfo("Europe/Amsterdam")).replace(tzinfo=None)
-    except Exception:
-        utc = datetime.now(timezone.utc).replace(tzinfo=None)
-        y = utc.year
-        m_last = datetime(y, 3, 31)
-        while m_last.weekday() != 6:
-            m_last -= timedelta(days=1)
-        o_last = datetime(y, 10, 31)
-        while o_last.weekday() != 6:
-            o_last -= timedelta(days=1)
-        is_summer = m_last <= utc < o_last
-        return utc + timedelta(hours=2 if is_summer else 1)
-
-
 def consumer_price_ct(eur_mwh: float, config: dict, tijd=None) -> float:
     """All-in consumentenprijs in ct/kWh incl. btw, gemiddelde leverancier."""
     suppliers = config.get("suppliers", [])
@@ -128,11 +110,6 @@ def peak_threshold_ct(week_avg):
     if week_avg is None:
         return PEAK_THRESHOLD_CT
     return max(week_avg * PEAK_WEEK_FACTOR, PEAK_FLOOR_CT)
-
-
-def fmt_ct(ct: float) -> str:
-    """Formateer ct-waarde in NL-notatie, bijv. '3,2' of '-12,5'."""
-    return f"{ct:.1f}".replace(".", ",")
 
 
 def already_alerted(state: dict, date_str: str, alert_type: str) -> bool:
@@ -213,21 +190,6 @@ def validate_length(text: str, label: str) -> bool:
         return False
     print(f"  Lengte {label}: {n}/{MAX_CHARS} tekens -- OK")
     return True
-
-
-def post_tweet(text: str) -> None:
-    import tweepy
-
-    creds = {
-        "consumer_key":        os.environ["X_API_KEY"],
-        "consumer_secret":     os.environ["X_API_SECRET"],
-        "access_token":        os.environ["X_ACCESS_TOKEN"],
-        "access_token_secret": os.environ["X_ACCESS_SECRET"],
-    }
-    client = tweepy.Client(**creds)
-    response = client.create_tweet(text=text)
-    tweet_id = response.data.get("id") if response and response.data else "?"
-    print(f"OK tweet gepost: id={tweet_id}")
 
 
 def post_alert(text: str, wat: str) -> None:
