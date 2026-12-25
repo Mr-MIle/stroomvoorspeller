@@ -59,6 +59,8 @@
         "@type": "FAQPage",
         "@id": "https://stroomvoorspeller.nl/morgen#faq",
         "mainEntity": [
+          {"@type":"Question","name":"Komen er ook in het weekend en op feestdagen nieuwe prijzen?","acceptedAnswer":{"@type":"Answer","text":"Ja. De veiling draait elke dag van het jaar. De prijzen voor zaterdag komen op vrijdag rond 13:00 uur, die voor zondag op zaterdag en die voor maandag op zondag."}},
+          {"@type":"Question","name":"Waarom lijkt de Nederlandse stroomprijs op die van Duitsland?","acceptedAnswer":{"@type":"Answer","text":"De veiling rekent de meeste landen van Europa in één keer door. Is er tussen twee landen genoeg ruimte op de stroomkabels, dan krijgen ze dezelfde prijs. Zit de grens vol, dan lopen de prijzen uiteen."}},
           {"@type": "Question", "name": "Hoe laat zijn de stroomprijzen van morgen bekend?", "acceptedAnswer": {"@type": "Answer", "text": "De day-ahead veiling van de Europese stroombeurs sluit elke dag om 12:00 uur. Rond 13:00 uur ligt de uitslag vast: een prijs voor elk kwartier van morgen. Deze pagina toont ze vanaf ongeveer 13:15 uur. Kijk je eerder, dan staat hier dat de prijzen nog niet bekend zijn."}},
           {"@type": "Question", "name": "Kunnen de prijzen van morgen nog veranderen?", "acceptedAnswer": {"@type": "Answer", "text": "Nee. Na de veiling liggen ze vast. Met een dynamisch contract betaal je precies deze beursprijs, plus de opslag van je aanbieder, energiebelasting en btw. Wat je nog wel kunt veranderen, is wanneer je stroom gebruikt."}},
           {"@type": "Question", "name": "Wat betaal ik bovenop de beursprijs?", "acceptedAnswer": {"@type": "Answer", "text": "De opslag van je aanbieder (bij de meeste tussen 1,5 en 2,5 cent per kWh), energiebelasting (in 2026 9,16 cent per kWh) en over het geheel 21% btw. De all-in prijs is dus (beursprijs + opslag + energiebelasting) × 1,21. Bij een beursprijs van 0 cent betaal je zo nog ruim 13 cent per kWh."}},
@@ -422,7 +424,7 @@
         <!-- Vaste vragen: staan woordelijk ook in de FAQPage-JSON-LD in de head -->
         <div class="morgen-faq-vast">
           <div class="morgen-faq-item">
-            <h3>Hoe laat zijn de stroomprijzen van morgen bekend?</h3>
+            <h3 id="hoe-laat">Hoe laat zijn de stroomprijzen van morgen bekend?</h3>
             <p>De day-ahead veiling van de Europese stroombeurs sluit elke dag om 12:00 uur. Rond 13:00 uur ligt de uitslag vast: een prijs voor elk kwartier van morgen. Deze pagina toont ze vanaf ongeveer 13:15 uur. Kijk je eerder, dan staat hier dat de prijzen nog niet bekend zijn.</p>
             <!-- Door publicatie.js gevuld uit /data/publicatie.json; blijft verborgen zonder data -->
             <details class="static-details publicatie-details" id="publicatie" hidden>
@@ -449,6 +451,14 @@
           <div class="morgen-faq-item">
             <h3>Waarom is stroom 's avonds het duurst?</h3>
             <p>Tussen 17:00 en 21:00 uur kookt iedereen en gaat de verwarming aan, terwijl de zon al onder is. Dan zijn gascentrales nodig en die bepalen de prijs. In de zomer is stroom midden op de dag het goedkoopst, door de zonnepanelen. In de winter is dat meestal tussen 2:00 en 5:00 uur 's nachts.</p>
+          </div>
+          <div class="morgen-faq-item">
+            <h3>Komen er ook in het weekend en op feestdagen nieuwe prijzen?</h3>
+            <p>Ja. De veiling draait elke dag van het jaar. De prijzen voor zaterdag komen op vrijdag rond 13:00 uur, die voor zondag op zaterdag en die voor maandag op zondag.</p>
+          </div>
+          <div class="morgen-faq-item">
+            <h3>Waarom lijkt de Nederlandse stroomprijs op die van Duitsland?</h3>
+            <p>De veiling rekent de meeste landen van Europa in één keer door. Is er tussen twee landen genoeg ruimte op de stroomkabels, dan krijgen ze dezelfde prijs. Zit de grens vol, dan lopen de prijzen uiteen.</p>
           </div>
         </div>
         <!-- Vragen over de prijzen van morgen zelf: door morgen.js ingevuld, bewust zonder JSON-LD -->

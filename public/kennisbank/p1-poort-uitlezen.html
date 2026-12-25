@@ -28,6 +28,51 @@
 
   <link rel="stylesheet" href="/styles.css" />
 
+  <style>
+    .artikel-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin: 1.25rem 0 1.75rem;
+    }
+    .artikel-table th {
+      background: var(--c-brand-fill, #1D2B53);
+      color: #fff;
+      text-align: left;
+      padding: 0.55rem 0.75rem;
+      font-weight: 600;
+    }
+    .artikel-table td {
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid var(--border, #e1e5ef);
+      vertical-align: top;
+    }
+    .artikel-table tbody tr:nth-child(even) td {
+      background: var(--c-surface-soft);
+    }
+    .artikel-table .col-label {
+      font-weight: 600;
+      color: var(--c-brand-deep);
+      white-space: nowrap;
+    }
+    .table-wrap { overflow-x: auto; }
+    .callout {
+      background: var(--c-surface-soft);
+      border-left: 4px solid var(--c-brand);
+      padding: 0.85rem 1.1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+      margin: 1.25rem 0;
+      font-size: 0.93rem;
+    }
+    .callout-warn {
+      background: var(--c-normal-bg);
+      border-left-color: var(--c-warn);
+    }
+    .callout p { margin: 0.5rem 0; }
+    .callout p:first-child { margin-top: 0; }
+    .callout p:last-child { margin-bottom: 0; }
+  </style>
+
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -83,7 +128,7 @@
           "@id": "https://stroomvoorspeller.nl/#organization"
         },
         "datePublished": "2026-05-13",
-        "dateModified": "2026-12-23",
+        "dateModified": "2026-12-25",
         "inLanguage": "nl-NL",
         "image": "https://stroomvoorspeller.nl/og-image.png",
         "mainEntityOfPage": "https://stroomvoorspeller.nl/kennisbank/p1-poort-uitlezen"
@@ -91,6 +136,8 @@
       {
         "@type": "FAQPage",
         "mainEntity": [
+          {"@type":"Question","name":"Wat is een normaal sluipverbruik voor een huishouden?","acceptedAnswer":{"@type":"Answer","text":"Onder de 80 watt zit je goed. Tussen 80 en 150 watt is er meestal iets te halen. Boven de 150 watt draait er waarschijnlijk iets dat uit kan. Heb je zonnepanelen of een thuisbatterij, tel daar dan 10 tot 30 watt voor de omvormer bij op."}},
+          {"@type":"Question","name":"Kan ik met een P1-meter zien welk apparaat stroom verbruikt?","acceptedAnswer":{"@type":"Answer","text":"Niet rechtstreeks. De P1-poort geeft het totaal van je hele huis. Je herkent een apparaat aan de sprong in de grafiek als het aangaat. Wil je het precies weten, gebruik dan een slimme stekker met meting."}},
           {
             "@type": "Question",
             "name": "Wat is de beste P1-meter zonder abonnement?",
@@ -176,11 +223,11 @@
   <main class="legal-page container">
     <p class="legal-breadcrumb"><a href="/kennisbank">← terug naar de kennisbank</a></p>
     <h1>P1-poort uitlezen zonder abonnement: zo zie je je verbruik per seconde</h1>
-    <p class="legal-meta">13 mei 2026 · bijgewerkt 23 december 2026 · leestijd ~9 minuten</p>
+    <p class="legal-meta">13 mei 2026 · bijgewerkt 25 december 2026 · leestijd ~11 minuten</p>
     <p class="kb-author">Geschreven door Emile, beheerder van stroomvoorspeller.nl, AI- en energie-enthousiast en zelf klant op een dynamisch contract</p>
 
     <p>Je betaalt elk uur een andere stroomprijs. Weet je ook hoeveel je elk uur verbruikt? Je slimme meter weet dat wel, en via de P1-poort lees je het zelf uit, zonder abonnement. Een kleine wifi-dongle van €25 tot €50 laat je per seconde je verbruik, teruglevering en gasverbruik zien. Met een dynamisch energiecontract is dit de eerste stap om te besparen.</p>
-    <p class="kb-wegwijzer">Dit stuk helpt je een P1-uitlezer kiezen en aansluiten. Hangt de dongle er al, dan lees je in <a href="/kennisbank/p1-data-gebruiken">je P1-meter draait, en dan?</a> wat je met de cijfers doet.</p>
+    <p class="kb-wegwijzer">Dit stuk helpt je een P1-uitlezer kiezen en aansluiten. Hangt de dongle er al, ga dan meteen naar <a href="#wat-doe-je-met-die-data">wat je met de cijfers doet</a>.</p>
 
     <nav class="kb-toc" aria-label="Inhoud van dit artikel">
       <p class="kb-toc-title">In dit artikel</p>
@@ -293,9 +340,32 @@
 
     <section>
       <h2 id="wat-doe-je-met-die-data">Wat doe je met die data?</h2>
-      <p>Je P1-data levert pas geld op als je er iets mee doet. Dit zijn de meest praktische toepassingen. Wil je het stap voor stap doorrekenen, lees dan <a href="/kennisbank/p1-data-gebruiken">wat je met je P1-data doet</a>: van je basislast opsporen tot je eigen gewogen kWh-prijs berekenen.</p>
-      <p><strong>Verbruikspieken ontdekken.</strong> Welk apparaat verbruikt het meeste? De P1-meter toont precies wanneer het stroomverbruik omhoogschiet. Zo kom je erachter dat je wasdroger 2.000 watt trekt en je standby-apparaten samen 80 watt. Wat dat aan euro’s scheelt, hangt af van wat je daarna verandert; in <a href="/kennisbank/p1-data-gebruiken">het vervolgartikel</a> staat de rekensom.</p>
-      <p><strong>Koppelen aan dag-ahead prijzen.</strong> Op <a href="/morgen">stroomvoorspeller.nl/morgen</a> zie je de uurprijzen voor morgen. Met je P1-data weet je hoeveel je op elk uur verbruikt. Die combinatie laat zien hoeveel je kunt besparen door de vaatwasser naar 14:00 te verschuiven in plaats van 18:00.</p>
+      <p>Je P1-data levert pas geld op als je er iets mee doet. Begin met stap 1, die levert bijna iedereen iets op. Stap 3 is alleen nuttig met een dynamisch contract.</p>
+      <h3 id="basislast">Stap 1: kijk wat er 's nachts doorloopt</h3>
+      <p>Open de grafiek tussen 02:00 en 05:00 uur. De laagste vlakke lijn is je basislast: wat dag en nacht aan staat. Elke watt die het hele jaar doorloopt, is 8,76 kWh. Bij 29 cent per kWh kost dat ongeveer €2,50 per jaar.</p>
+      <div class="table-wrap">
+        <table class="artikel-table">
+          <thead><tr><th>Basislast 's nachts</th><th>Per jaar</th><th>Wat het zegt</th></tr></thead>
+          <tbody>
+            <tr><td>40 tot 80 watt</td><td>350 tot 700 kWh, €100 tot €200</td><td>Normaal</td></tr>
+            <tr><td>80 tot 150 watt</td><td>700 tot 1.300 kWh, €200 tot €380</td><td>Er draait iets dat uit kan</td></tr>
+            <tr><td>Meer dan 150 watt</td><td>Meer dan 1.300 kWh, meer dan €380</td><td>Ga zoeken</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Trek één stekker tegelijk uit het stopcontact, wacht 2 minuten en kijk of de lijn zakt. Een omvormer van zonnepanelen of een batterij gebruikt zelf 10 tot 30 watt. Welke apparaten vaak de oorzaak zijn, staat bij <a href="/kennisbank/stroomverbruik-apparaten#sluipverbruik">sluipverbruik opsporen</a>.</p>
+
+      <h3>Stap 2: herken je apparaten aan de sprong</h3>
+      <p>De P1-poort geeft het totaal van je huis en zegt niet welk apparaat stroom gebruikt. Je ziet wel hoe hoog de lijn springt. Een warmtepompdroger of koelkast is 300 tot 800 watt, een vaatwasser, wasmachine of oven 1.800 tot 2.500 watt, en een auto aan een gewone laadpaal 3.700 of 11.000 watt.</p>
+      <p>Let op wat lang duurt. Een waterkoker van 2.200 watt staat 3 minuten aan en kost minder dan 3 cent. Een auto die 4 uur laadt op 3.700 watt, gebruikt bijna 15 kWh.</p>
+
+      <h3 id="eigen-prijs">Stap 3: reken je eigen kWh-prijs uit</h3>
+      <p>Vermenigvuldig per uur je verbruik met <a href="/historisch">de prijs van dat uur</a>, tel alles op en deel door je totale verbruik. Zo zie je wat jij gemiddeld betaalt.</p>
+      <p>Een voorbeeld: een gezin gebruikt op een dag 8 kWh, vooral tussen 17:00 en 21:00. Dat kost 86 cent aan kale stroom, dus 10,75 cent per kWh. Het gemiddelde van die dag was 8 cent. Bij 2.500 kWh per jaar kost dat verschil ruim €80, met btw.</p>
+      <p>Doe dit voor 5 verschillende dagen. Zit je steeds boven het daggemiddelde, dan levert verschuiven iets op. Hoeveel, staat in <a href="/kennisbank/hoeveel-bespaar-je-dynamisch-contract">hoeveel bespaar je met een dynamisch contract</a>.</p>
+
+      <h3>Stap 4: verschuiven en automatisch sturen</h3>
+      <p><strong>Zelf plannen.</strong> Op <a href="/morgen">stroomvoorspeller.nl/morgen</a> zie je de uurprijzen voor morgen. Met je P1-data weet je hoeveel je op elk uur verbruikt. Die combinatie laat zien hoeveel je kunt besparen door de vaatwasser naar 14:00 te verschuiven in plaats van 18:00.</p>
       <p><strong>Automatisch sturen.</strong> Via Home Assistant of Homey koppel je je P1-data aan slimme schakelaars, laadpalen of de <a href="/kennisbank/wateraccu">wateraccu</a>. Voorbeeld: laad de elektrische auto op als de dag-ahead prijs onder 5 cent/kWh zakt én de meter meer teruglevering dan verbruik ziet. Homey heeft hier de meest uitgebreide 'flows' voor.</p>
       <p><strong>Rekenvoorbeeld.</strong> Stel: je hebt een EV die je normaal om 19:00 inplugt (piekuur, ~€0,35/kWh) maar dankzij P1-sturing automatisch laadt tussen 01:00 en 06:00 (dal, ~€0,28/kWh, het gemiddelde van 2026). Bij 4.000 kWh laadverbruik per jaar scheelt dat €280, voor een investering van €25 tot €50. Leuker wordt het wanneer je via bijvoorbeeld Homey de auto écht helemaal dynamisch laat laden op de feitelijke energieprijs van dat moment.</p>
     </section>
@@ -328,6 +398,12 @@
 
       <h3>Kan ik mijn P1-data real-time uitlezen?</h3>
       <p>Ja. Een wifi-dongle als de HomeWizard of Powerbaas leest de P1-poort elke seconde uit en toont je verbruik en teruglevering direct in een app. Die real-time data blijft lokaal op je eigen netwerk en je hebt er geen abonnement voor nodig.</p>
+
+      <h3>Wat is een normaal sluipverbruik voor een huishouden?</h3>
+      <p>Onder de 80 watt zit je goed. Tussen 80 en 150 watt is er meestal iets te halen. Boven de 150 watt draait er waarschijnlijk iets dat uit kan. Heb je zonnepanelen of een thuisbatterij, tel daar dan 10 tot 30 watt voor de omvormer bij op.</p>
+
+      <h3>Kan ik met een P1-meter zien welk apparaat stroom verbruikt?</h3>
+      <p>Niet rechtstreeks. De P1-poort geeft het totaal van je hele huis. Je herkent een apparaat aan de sprong in de grafiek als het aangaat. Wil je het precies weten, gebruik dan een slimme stekker met meting.</p>
 
       <h3>Is er een P1-meter zonder wifi?</h3>
       <p>Ja. Er zijn P1-dongles met een netwerkkabel in plaats van wifi. Die zijn vooral bedoeld voor Home Assistant en vragen wat meer instelwerk. Handig als het wifi-signaal in je meterkast zwak is.</p>
@@ -371,11 +447,6 @@
           <span class="kb-lees-ook-tag">⚡ Dynamisch contract · Beginner</span>
           <span class="kb-lees-ook-title">Negatieve stroomprijzen uitgelegd: wanneer kost terugleveren jou geld?</span>
           <span class="kb-lees-ook-meta">⏱ 6 min leestijd</span>
-        </a>
-        <a class="kb-lees-ook-card" href="/kennisbank/p1-data-gebruiken">
-          <span class="kb-lees-ook-tag">💡 Slim besparen · Gemiddeld</span>
-          <span class="kb-lees-ook-title">Je P1-meter draait, en dan? Van sluipverbruik tot je eigen kWh-prijs</span>
-          <span class="kb-lees-ook-meta">⏱ 9 min leestijd</span>
         </a>
         <a class="kb-lees-ook-card" href="/">
           <span class="kb-lees-ook-tag">⚡ Live prijzen</span>
