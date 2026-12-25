@@ -104,7 +104,10 @@
     /* Op een telefoon tikvlakken van 44 px (waren 32 en 33 px, #111). */
     @media (max-width: 640px) {
       .month-nav button { min-width: 44px; min-height: 44px; }
-      .hist-supplier-select { min-height: 44px; }
+      .hist-supplier-select { min-height: 44px; flex: 1; min-width: 0; }
+      .hist-supplier-wrap { width: 100%; }
+      .neg-toggle-wrap label { min-height: 44px; }
+      .neg-toggle-wrap input[type=checkbox] { width: 24px; height: 24px; }
     }
     .month-label {
       font-weight: 600;
@@ -185,6 +188,7 @@
       grid-template-columns: repeat(7, 1fr);
       gap: 3px;
     }
+    .cal-grid:empty { aspect-ratio: 7 / 5; } /* plek voor 5 weken tot de dagen er zijn */
     .cal-day {
       aspect-ratio: 1;
       border-radius: var(--radius-sm);
@@ -230,6 +234,7 @@
       font-size: 0.78rem;
       color: var(--c-text-soft);
     }
+    .legend-item::before { content: none; } /* de algemene legenda tekent zelf ook een blokje */
     .legend-dot {
       width: 12px; height: 12px;
       border-radius: 3px;
@@ -257,7 +262,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 200px;
+      min-height: 299px;
       color: var(--c-text-mute);
       font-size: 0.9rem;
     }
@@ -332,7 +337,7 @@
     /* ── Responsive ── */
     @media (max-width: 720px) {
       .hist-main-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
       .hist-controls { gap: 8px; }
       .hist-supplier-wrap { margin-left: 0; }

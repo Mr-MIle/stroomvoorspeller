@@ -347,7 +347,7 @@
     setText("hl-cheapest-time", `om ${fmtTime(cheapest.time)}`);
     setText("hl-priciest-val",  `${fmtCt(priciest.price)} ct`);
     setText("hl-priciest-time", `om ${fmtTime(priciest.time)}`);
-    setText("hl-avg-val",       `${fmtCt(avg)} ct/kWh`);
+    setText("hl-avg-val",       `${fmtCt(avg)} ct`);
 
     const negEl = document.getElementById("hl-neg-val");
     const negCard = document.getElementById("hl-neg-card");
@@ -962,7 +962,7 @@
         .forEach(s => {
           const opt = document.createElement("option");
           opt.value = s.id;
-          opt.textContent = `${s.name}  (€${fmtNum(s.markup_per_kwh, 4)}/kWh opslag)`;
+          opt.textContent = `${s.name} (${fmtNum(s.markup_per_kwh * (state.config.taxes.btw_factor || 1) * 100, 2)} ct)`;
           select.appendChild(opt);
         });
       select.dataset.populated = "1";

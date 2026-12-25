@@ -135,7 +135,7 @@
         var t = String(p.time || "");
         return t.slice(0, 10) === datum && t.slice(14, 16) === "00" && typeof p.price === "number";
       })
-      .sort(function (a, b) { return a.time < b.time ? -1 : a.time > b.time ? 1 : 0; })
+      .sort(function (a, b) { return Date.parse(a.time) - Date.parse(b.time); })
       .map(function (p) {
         return {
           start: p.time,

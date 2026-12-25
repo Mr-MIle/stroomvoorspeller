@@ -699,7 +699,7 @@ def main() -> int:
         weather, hourly_radiation = fetch_open_meteo_forecast(forecast_days=8)
         print(f"[info] {len(weather)} dagen dagrapporten; "
               f"{len(hourly_radiation)} uurwaarden straling.", file=sys.stderr)
-    except (urllib.error.URLError, urllib.error.HTTPError, KeyError) as exc:
+    except Exception as exc:  # noqa: BLE001  (ook een time-out of een storingspagina in plaats van JSON)
         print(f"[err] Open-Meteo fout: {exc}", file=sys.stderr)
         weather           = {}
         hourly_radiation  = {}
@@ -837,6 +837,9 @@ def main() -> int:
 
         for hour in range(24):
             target_dt = cursor.replace(hour=hour, minute=0, second=0, microsecond=0)
+            # Op de dag dat de zomertijd ingaat bestaat 02:00 niet: dat uur overslaan.
+            if target_dt.astimezone(timezone.utc).astimezone(target_dt.tzinfo).hour != hour:
+                continue
 
             # v1.14: uurlijkse solar_ratio
             hour_key    = target_dt.strftime("%Y-%m-%dT%H:00")
@@ -971,6 +974,10 @@ def main() -> int:
                 fc_dict["P_negative"] = 0.0
 
             forecasts.append(fc_dict)
+            # Op de dag dat de wintertijd ingaat komt 02:00 twee keer voor: zelfde voorspelling.
+            tweede = target_dt.replace(fold=1)
+            if tweede.utcoffset() != target_dt.utcoffset():
+                forecasts.append({**fc_dict, "time": tweede.isoformat()})
 
         cursor += timedelta(hours=24)
 

@@ -41,6 +41,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from dagkalender import op_tijd  # noqa: E402
 from generate_ha import (  # noqa: E402  (zelfde berekening als ha.json)
     CONFIG_FILE,
     FORECAST_FILE,
@@ -181,7 +182,7 @@ def build_v2(prices, prices_payload, forecast, config, tax, today, tomorrow, now
     week_avg = week_average(prices, today, tax)
 
     known = sorted((p for p in prices if p["time"][:10] in (today, tomorrow)),
-                   key=lambda p: p["time"])
+                   key=op_tijd)
     day_ahead = []
     for p in known:
         ai = all_in_kwh(p["price"], tax, p["time"])
@@ -251,7 +252,7 @@ def build_v2(prices, prices_payload, forecast, config, tax, today, tomorrow, now
 def quarters_for(prices_payload: dict, today: str, tomorrow: str) -> list[dict]:
     q = prices_payload.get("prices_15m") or []
     return sorted((p for p in q if p.get("time", "")[:10] in (today, tomorrow)),
-                  key=lambda p: p["time"])
+                  key=op_tijd)
 
 
 def tomorrow_resolution(qs: list[dict], tomorrow: str) -> str | None:
@@ -309,7 +310,7 @@ def build_tarief(prices, prices_payload, today, tomorrow) -> list[dict]:
     else:
         step = timedelta(hours=1)
         rows = sorted((p for p in prices if p["time"][:10] in (today, tomorrow)),
-                      key=lambda p: p["time"])
+                      key=op_tijd)
     out = []
     for p in rows:
         s = parse(p["time"])
@@ -477,7 +478,7 @@ def main() -> int:
         first = (datetime.fromisoformat(today) - timedelta(days=7)).strftime("%Y-%m-%d")
         hours = [{"start": p["time"], "market": market_kwh(p["price"]),
                   "all_in": all_in_kwh(p["price"], tax, p["time"])}
-                 for p in sorted(prices, key=lambda p: p["time"])
+                 for p in sorted(prices, key=op_tijd)
                  if first <= p["time"][:10] <= tomorrow]
         with open(OUT_ICS, "w", encoding="utf-8", newline="") as f:
             f.write(build_ics(hours, now))

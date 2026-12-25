@@ -57,32 +57,7 @@ jobs:
         # ze al bekend waren (= niet opnieuw tweeten).
         id: morgen_check_voor
         run: |
-          python - <<'PYEOF' >> $GITHUB_OUTPUT
-          import json
-          from datetime import datetime, timedelta, timezone
-          from pathlib import Path
-
-          def amsterdam_offset():
-              now_utc = datetime.now(timezone.utc)
-              year = now_utc.year
-              march = datetime(year, 3, 31, 1, 0, tzinfo=timezone.utc)
-              while march.weekday() != 6:
-                  march -= timedelta(days=1)
-              october = datetime(year, 10, 31, 1, 0, tzinfo=timezone.utc)
-              while october.weekday() != 6:
-                  october -= timedelta(days=1)
-              return timedelta(hours=2) if march <= now_utc < october else timedelta(hours=1)
-
-          now_ams = datetime.now(timezone.utc) + amsterdam_offset()
-          tomorrow = (now_ams + timedelta(days=1)).strftime('%Y-%m-%d')
-          p = Path('public/data/prices.json')
-          aanwezig = False
-          if p.exists():
-              data = json.loads(p.read_text())
-              count = sum(1 for e in data.get('prices', []) if e.get('time', '')[:10] == tomorrow)
-              aanwezig = count >= 24
-          print(f'morgen_voor={"true" if aanwezig else "false"}')
-          PYEOF
+          echo "morgen_voor=$(python scripts/dagkalender.py morgen)" >> $GITHUB_OUTPUT
 
       - name: Haal prijzen op
         env:
@@ -248,43 +223,11 @@ jobs:
           bash scripts/commit-push.sh "auto: update prijzen + voorspelling $(date -u +%Y-%m-%dT%H:%MZ)"
 
       - name: Check of morgen-prijzen aanwezig zijn
-        # Kijkt of prices.json >=24 uurprijzen voor morgen bevat (Amsterdam-tijd).
+        # Staan alle uurprijzen van morgen in prices.json? Ook goed op dagen van 23 of 25 uur.
         # Uitkomst wordt als job output doorgegeven aan de tweet-job hieronder.
-        # Gebruikt bash heredoc (python - <<'PYEOF') zodat de Python-code niet
-        # aan YAML-inspringing hoeft te voldoen en er geen syntax-fouten ontstaan.
         id: morgen_check
         run: |
-          python - <<'PYEOF' >> $GITHUB_OUTPUT
-          import json, sys
-          from datetime import datetime, timedelta, timezone
-          from pathlib import Path
-
-          def amsterdam_offset():
-              now_utc = datetime.now(timezone.utc)
-              year = now_utc.year
-              march = datetime(year, 3, 31, 1, 0, tzinfo=timezone.utc)
-              while march.weekday() != 6:
-                  march -= timedelta(days=1)
-              october = datetime(year, 10, 31, 1, 0, tzinfo=timezone.utc)
-              while october.weekday() != 6:
-                  october -= timedelta(days=1)
-              return timedelta(hours=2) if march <= now_utc < october else timedelta(hours=1)
-
-          offset = amsterdam_offset()
-          now_ams = datetime.now(timezone.utc) + offset
-          tomorrow = (now_ams + timedelta(days=1)).strftime('%Y-%m-%d')
-
-          p = Path('public/data/prices.json')
-          if not p.exists():
-              print('morgen_aanwezig=false')
-              sys.exit(0)
-
-          data = json.loads(p.read_text())
-          count = sum(1 for e in data.get('prices', []) if e.get('time', '')[:10] == tomorrow)
-          result = 'true' if count >= 24 else 'false'
-          print(f'[morgen_check] {count} uurprijzen gevonden voor {tomorrow} -> morgen_aanwezig={result}', file=sys.stderr)
-          print(f'morgen_aanwezig={result}')
-          PYEOF
+          echo "morgen_aanwezig=$(python scripts/dagkalender.py morgen)" >> $GITHUB_OUTPUT
 
   tweet:
     name: Post dagelijkse X-tweet
