@@ -315,7 +315,6 @@ function paren(by, kale, zon, k, waarschuw) {
     "VIER-PAAR-TA": "Zonder zonnepanelen is ANWB " + eur(kk(A) - kk(T)) + " per jaar duurder. Met zonnepanelen blijft het verschil " + eur(kz(A) - kz(T)) +
       ": Tibber en ANWB leggen allebei niets bij voor teruggeleverde stroom. Tibber heeft de betere app en de officiële koppeling met Home Assistant, ANWB een Nederlands callcenter.",
     "VIER-KEUZE-ANWB": range(kk(A) - kk(F), kk(A) - kk(Z)),
-    "VIER-CONCL-ANWB": range(kk(A) - kk(F), kk(A) - kk(Z)),
   };
   const dTZ = Math.abs(kk(T) - kk(Z));
   const blokTZ = "Zonder zonnepanelen scheelt het in kosten " + (Math.round(dTZ) < 1 ? "minder dan " + eur(1) : "ongeveer " + eur(dTZ)) +
