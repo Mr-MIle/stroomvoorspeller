@@ -57,14 +57,9 @@ from pathlib import Path
 
 # Importeer modelmodules
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from forecast import forecast_one, POINT_WEIGHT          # noqa: E402
-import forecast as _forecast_mod                          # noqa: E402  (v3.0 seizoenstoggle)
+from forecast import ENABLED_FACTORS, forecast_one        # noqa: E402
 from fetch_prices import amsterdam_now                   # noqa: E402
 from event_plausibility import compute_event_plausibility  # noqa: E402  (v2.1)
-try:
-    from load_archive import load_same_period as _load_same_period  # noqa: E402
-except Exception:  # noqa: BLE001
-    _load_same_period = None
 try:
     from load_archive import load_range as _load_range  # noqa: E402
 except Exception:  # noqa: BLE001
@@ -79,58 +74,9 @@ except Exception as _exc:  # noqa: BLE001
     _m5 = None
     print(f"[warn] model_v5 niet te laden: {_exc}", file=sys.stderr)
 
-# Modelversie — komt mee in de output zodat de frontend hem kan tonen.
-# v2.1: EVENT_PLAUSIBILITY_LAYER toegevoegd als post-processing stap.
-MODEL_VERSION = "3.2"   # v3.2: zomerschaarste-regime + amplifier (factor 11, #71) live;
-                        # v3.1: schaarste-amplifier (factor 10); v3.0: seizoensfactor
-
-# Seizoensfactor (v3.0): niveaucorrectie uit het prijsarchief van de voorgaande
-# jaren. Nj=2 gekozen na backtest winter+zomer 2024/25 (verslaat de naïeve baseline
-# op vrijwel alle horizonten; winterbias +8 -> +3). Kill-switch: zet ENABLE_SEASONAL
-# op False om de factor uit te zetten zonder verdere code te wijzigen.
-ENABLE_SEASONAL = True
-SEASONAL_YEARS = 2
-SEASONAL_WINDOW = 10
-
-# Schaarste-amplifier (v3.1): niet-lineaire opwaartse correctie tijdens Dunkelflaute
-# (REGIME_SCARCITY), spiegelbeeld van de oversupply-correctie. Lost de structurele
-# winteronderschatting (~-45 EUR/MWh in schaarste) gericht op zonder het normaal-regime
-# te raken (factor is strikt gated op REGIME_SCARCITY). LIVE sinds v3.1 (13 juni 2026)
-# na archief-backtest winter 24/25 + 23/24: schaarste-bias -52 -> -24 (24/25), MAE 65 -> 59,
-# normaal-regime ongewijzigd, bias nooit positief. SCARCITY_SCALE 1.5 = MAE-optimum.
-# Kill-switch: terug op False.
-ENABLE_SCARCITY = True
-SCARCITY_SCALE = 1.5
-
-# Zomer-schaarste-regime + amplifier (v3.2, #71): windstille hitte-avondpieken
-# (juni 2026: 78-122 EUR/MWh te laag op 20-21u). LIVE sinds 5 juli 2026 na
-# backtest Z0/Z1 (45d t/m 4 jul): mechanisme bevestigd — overall MAE op elke
-# horizon lager, trigger selectief (120/3923 uren, precies de rampzalige),
-# uurblokken buiten de trigger byte-identiek. Afstelling v2 (TEMP_MIN 20,
-# K_WIND 1.5) na diagnose dat v1 te zwak was en 1+23 juni miste.
-# Kill-switch: terug op False.
-ENABLE_SUMMER_SCARCITY = True
-SUMMER_SCARCITY_SCALE = 1.0
-
-# v4 (backlog #75): nieuwe niveauschatter + opgeschoonde factorset + eerlijke band.
-# Uitkomst van de A/B van 17 augustus 2026 (rapport:
-# 01-documenten/ab-model-v4-uitkomst.md), gemeten op 334.501 backtestrijen
-# 2021-2026 en op 15.425 teruggerekende productievoorspellingen mei-aug 2026:
-#   - niveauschatter v4 (28-daagse mediaan op de werkdag/weekend-groep, kwart
-#     gewicht op de oude korte mediaan, gedempte trendfactor): -9,3% MAE
-#   - bodem onder de niet-lineaire oversupply-correctie: haalt de uitschieters weg
-#     die het model in dat regime op MAE 136 brachten (kale baseline: 39)
-#   - factorset teruggebracht tot wind, gas, vorige_dag, dagtype, schaarste,
-#     zomerschaarste en nonlinear; zon, temperatuur, uurpatroon en seizoen
-#     dubbelden met de per-uur-baseline en maakten de fout groter
-#   - puntgewicht van 0,030 naar 0,015
-# Samen: MAE 30,46 -> 24,1 op de replay, en voor het eerst beter dan de naieve
-# baseline op elke horizon. Kill-switch: terug op False.
-ENABLE_MODEL_V4 = True
-V4_POINT_WEIGHT = 0.015
-V4_FACTORS = {"wind", "gas", "vorige_dag", "dagtype", "nonlinear",
-              "scarcity", "zomerschaarste"}
-V4_NONLINEAR_FLOOR = -3.0
+# Modelversie — komt mee in de output zodat de frontend hem kan tonen. Model 4 (forecast.py)
+# is de terugval; zodra model 5 uren levert, schrijft main() die versie.
+MODEL_VERSION = "4.0"
 
 # v5 (3 okt 2026, rapport 01-documenten/ab-model-v5-uitkomst.md):
 #   - basis = half v4-baseline over 28 dagen, half het profiel van de 5 dagen uit de
@@ -742,53 +688,6 @@ def main() -> int:
         return 1
     print(f"[info] {len(history)} prijzen ingelezen uit prices.json", file=sys.stderr)
 
-    # v3.0: seizoensfactor aanzetten (alleen hier, in main, zodat het importeren van
-    # run_forecast door andere scripts de globale ENABLED_FACTORS niet muteert).
-    # v4: de seizoensfactor telt niet meer mee, dus het archief inlezen kost alleen
-    # tijd. Zet ENABLE_MODEL_V4 uit en de oude route komt ongewijzigd terug.
-    seasonal_enabled = (ENABLE_SEASONAL and not ENABLE_MODEL_V4
-                        and _load_same_period is not None)
-    if seasonal_enabled:
-        _forecast_mod.ENABLED_FACTORS.add("seizoen")
-        print(f"[info] Seizoensfactor AAN (Nj={SEASONAL_YEARS}, w={SEASONAL_WINDOW}).",
-              file=sys.stderr)
-    elif ENABLE_SEASONAL:
-        print("[warn] Seizoensfactor gewenst maar load_archive niet beschikbaar; uit.",
-              file=sys.stderr)
-
-    # v3.1: schaarste-amplifier (default uit). Zelfde uitrolpad als de seizoensfactor:
-    # alleen hier in main() aanzetten zodat het importeren van run_forecast door andere
-    # scripts de globale ENABLED_FACTORS niet muteert.
-    if ENABLE_SCARCITY:
-        _forecast_mod.ENABLED_FACTORS.add("scarcity")
-        _forecast_mod.SCARCITY_SCALE = SCARCITY_SCALE
-        print(f"[info] Schaarste-amplifier AAN (scale={SCARCITY_SCALE}).", file=sys.stderr)
-
-    # v3.2 (#71): zomer-schaarste-regime + amplifier (default uit). Zet zowel de
-    # regime-detectie als de factor aan — alleen hier in main(), zodat importeren
-    # van run_forecast de globale forecast-state niet muteert.
-    if ENABLE_SUMMER_SCARCITY:
-        _forecast_mod.ENABLE_SUMMER_SCARCITY_REGIME = True
-        _forecast_mod.ENABLED_FACTORS.add("zomerschaarste")
-        _forecast_mod.SUMMER_SCARCITY_SCALE = SUMMER_SCARCITY_SCALE
-        print(f"[info] Zomerschaarste-amplifier AAN (scale={SUMMER_SCARCITY_SCALE}).",
-              file=sys.stderr)
-
-    # v4 (#75): niveauschatter, factorset, puntgewicht en band in een keer.
-    # Staat na de andere vlaggen zodat V4_FACTORS de eerder toegevoegde factoren
-    # overschrijft in plaats van andersom.
-    if ENABLE_MODEL_V4:
-        _forecast_mod.BASELINE_MODE = "v4"
-        _forecast_mod.NONLINEAR_FLOOR = V4_NONLINEAR_FLOOR
-        _forecast_mod.UNCERTAINTY_MODE = "v4"
-        _forecast_mod.POINT_WEIGHT = V4_POINT_WEIGHT
-        _forecast_mod.ENABLED_FACTORS = set(V4_FACTORS)
-        globals()["MODEL_VERSION"] = "4.0"   # komt mee in forecast.json en het log
-        print(f"[info] Model v4 rekent mee als schaduw en terugval voor v5 "
-              f"(baseline v4, punten x{V4_POINT_WEIGHT}, factoren {sorted(V4_FACTORS)}, "
-              f"band 80%); welk model de voorspelling levert staat verderop "
-              f"('v5 gebruikt voor ... uren').", file=sys.stderr)
-
     now_ams     = amsterdam_now()
     today_start = now_ams.replace(hour=0, minute=0, second=0, microsecond=0)
     horizon_start = today_start + timedelta(days=1)
@@ -917,16 +816,6 @@ def main() -> int:
         temp           = wx["temp_c"]
         days_ahead     = (cursor.replace(hour=0) - today_start).days
 
-        # v3.0: seizoensdata uit het archief voor deze target-dag (1x per dag).
-        seasonal_history = None
-        if seasonal_enabled:
-            try:
-                seasonal_history = _load_same_period(
-                    cursor, years_back=SEASONAL_YEARS, window_days=SEASONAL_WINDOW)
-            except Exception as exc:  # noqa: BLE001
-                print(f"[warn] seizoensdata laden mislukt ({day_key}): {exc}", file=sys.stderr)
-                seasonal_history = None
-
         # v5: één berekening per doeldag
         v5_day = None
         if v5_inputs is not None:
@@ -973,7 +862,6 @@ def main() -> int:
                 ttf_ratio=ttf_ratio,
                 days_ahead=days_ahead,
                 prior_day_price=prior_day_price,
-                seasonal_history=seasonal_history,
             )
             if fc is None:
                 skipped += 1
@@ -1006,7 +894,7 @@ def main() -> int:
                 "factors":         [
                     {"name": fs.name, "points": fs.points, "reason": fs.reason}
                     for fs in fc.factors
-                    if fs.name in _forecast_mod.ENABLED_FACTORS
+                    if fs.name in ENABLED_FACTORS
                 ],
             }
 

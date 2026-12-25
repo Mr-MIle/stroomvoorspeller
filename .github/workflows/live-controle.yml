@@ -1,0 +1,23 @@
+name: Controle live site
+
+# Twee keer per dag: ochtend (is alles vannacht goed doorgerold?) en avond (staan de prijzen
+# van morgen erop?). Gaat er iets mis, dan mislukt de run en stuurt GitHub een mail.
+on:
+  schedule:
+    - cron: "37 5 * * *"
+    - cron: "52 17 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: node scripts/live_controle.mjs

@@ -16,7 +16,6 @@ Output:
 
 import json
 import os
-import glob
 import statistics
 from datetime import date, datetime, timezone, timedelta
 from pathlib import Path

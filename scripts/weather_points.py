@@ -144,19 +144,3 @@ def fetch_point_series(base_url: str, variables: dict[str, list], extra: dict) -
         time.sleep(0.5)
     return out
 
-
-def weighted_index(values_by_point: dict[str, list], points, i: int, transform=None):
-    """Gewogen gemiddelde over de punten op positie i (None-waarden tellen niet mee)."""
-    num = den = 0.0
-    for name, _lat, _lon, w in points:
-        series = values_by_point.get(name) or []
-        if i >= len(series) or series[i] is None:
-            continue
-        v = float(series[i])
-        if transform is not None:
-            v = transform(v)
-            if v is None:
-                continue
-        num += w * v
-        den += w
-    return num / den if den > 0 else None

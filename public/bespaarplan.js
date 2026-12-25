@@ -225,11 +225,11 @@ function measures(M) {
     gas: Math.min(26 * M.p, M.wwGas * 26 / 70), how: ['Een douchetimer of een liedje van 5 minuten helpt.'], where: 'Zelf.', kb: ['gas-besparen-zonder-investeren#douche', 'Meer over douchen'] });
   add({ id: 'sluip', laag: 1, ic: '🔌', t: 'Spoor sluipverbruik op', why: 'Apparaten op standby gebruiken in een gemiddeld huis 300 tot 500 kWh per jaar. Dat is € 80 tot € 135, voor niets.',
     kwh: 150, how: ['Kijk \'s nachts (alles uit) op je slimme meter hoeveel watt er doorloopt.', 'Schakel kastjes één voor één uit: tv-ontvanger, oude vriezer, router-spullen, laders.', 'Zet een stekkerdoos met schakelaar bij de tv-hoek.'],
-    where: 'Zelf, met je slimme meter of P1-meter.', kb: ['led-en-sluipverbruik#sluipverbruik', 'Zo vind je sluipverbruik'] });
+    where: 'Zelf, met je slimme meter of P1-meter.', kb: ['stroomverbruik-apparaten#sluipverbruik', 'Zo vind je sluipverbruik'] });
   if (!has('dyn')) { /* bedragen uit dyn-model.js bij € 0,27 vast, zonder saldering: batterij van 10 kWh ± € 140, auto op de goedkoopste uren ± € 35, anders geen vast voordeel */
     const dynEuro = has('bat') ? 140 : has('ev') ? 35 : null; add({ id: 'dyn', laag: 1, ic: '📈', t: 'Overstappen naar een dynamisch contract', why: has('bat') ? 'Je batterij laadt dan op de goedkope uren en levert stroom op de dure uren.' : has('ev') ? 'Je auto kan dan laden op de goedkoopste uren van de nacht.' : 'Zonder auto of batterij hangt het af van het vaste tarief dat je nu betaalt. Bij 27 cent per kWh levert het meestal niets op.',
     kwh: 0, euro: dynEuro, how: ['Reken eerst met je eigen verbruik uit of het voor jou loont.', 'Vergelijk de opslag en vaste kosten per aanbieder.', 'Let op: in een koude, windstille winterweek kan het duurder uitvallen.'],
-    where: 'Online overstappen bij een aanbieder; je oude contract opzeggen gaat vanzelf (let op een opzegboete bij een vast contract).', cta: ['/dynamisch-berekenen', 'Reken het uit'], kb: ['variabel-of-dynamisch-contract', 'Variabel of dynamisch?'] }); }
+    where: 'Online overstappen bij een aanbieder; je oude contract opzeggen gaat vanzelf (let op een opzegboete bij een vast contract).', cta: ['/dynamisch-berekenen', 'Reken het uit'], kb: ['dynamisch-of-vast-contract', 'Vast, variabel of dynamisch?'] }); }
   else add({ id: 'schuif', laag: 1, ic: '⏰', t: 'Was, droog en laad in de goedkope uren', why: 'Je hebt al een dynamisch contract. Haal er alles uit.', euro: 60,
     how: ['Kijk na 13:15 naar de prijzen van morgen.', 'Zet vaatwasser en wasmachine op uitgestelde start.'], where: 'Stroomvoorspeller.nl, elke dag.', cta: ['/morgen', 'Prijzen van morgen'] });
   if (has('ev')) add({ id: 'ere', laag: 1, ic: '🚗', t: 'Laat je thuisladen iets opleveren', why: 'Voor elke kWh die je thuis laadt, kun je ERE-certificaten laten verkopen.', euro: null,
@@ -237,7 +237,7 @@ function measures(M) {
 
   /* laag 2 */
   if (!has('led')) add({ id: 'led', laag: 2, ic: '💡', t: 'Vervang de laatste gloei- en halogeenlampen', why: 'Een halogeenspot van 35 W wordt een LED van 4 W. Tien spots die 3 uur per dag branden: zo\'n 300 kWh per jaar.',
-    kwh: 300, kosten: [60, 120], how: ['Begin bij de lampen die het langst branden (keuken, woonkamer).', 'Let op lumen (lichtsterkte) en 2700 K voor warm licht.'], where: 'Bouwmarkt of online. Vervangen doe je zelf.', kb: ['led-en-sluipverbruik#led', 'LED en sluipverbruik'] });
+    kwh: 300, kosten: [60, 120], how: ['Begin bij de lampen die het langst branden (keuken, woonkamer).', 'Let op lumen (lichtsterkte) en 2700 K voor warm licht.'], where: 'Bouwmarkt of online. Vervangen doe je zelf.', kb: ['stroomverbruik-apparaten#led', 'Led: welke lampen eerst'] });
   if (M.heatGas > 0) add({ id: 'tocht', laag: 2, ic: '🧣', t: 'Tochtstrips en radiatorfolie', why: 'Kieren bij deuren en ramen en een koude muur achter de radiator kosten warmte.',
     gas: M.heatGas * 0.04, kosten: [60, 120], how: ['Tochtstrips rond ramen en buitendeuren, een borstel onder de voordeur.', 'Radiatorfolie achter radiatoren op een buitenmuur.', 'Een borstel in de brievenbus.'], where: 'Bouwmarkt. Zelf aan te brengen in een middag.', kb: ['gas-besparen-zonder-investeren#kleine-dingen', 'Radiatoren, gordijnen en tocht'] });
   if (M.wwGas > 0) add({ id: 'douchekop', laag: 2, ic: '🚿', t: 'Waterbesparende douchekop', why: 'Zelfde douchegevoel, zo\'n 20% minder warm water. Milieu Centraal rekent met zo\'n € 25 per persoon per jaar.', gas: Math.min(18 * M.p, M.wwGas * 18 / 70), kosten: [20, 40],

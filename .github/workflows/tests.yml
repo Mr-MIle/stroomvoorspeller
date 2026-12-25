@@ -1,0 +1,38 @@
+name: Tests
+
+# Draait bij elke handmatige push naar main en bij pull requests. Commits van de bots (met het
+# GITHUB_TOKEN) starten geen workflows, dus de dagelijkse data-updates draaien dit niet.
+# Lokaal: node --test "tests/*.test.js"  en  node scripts/paginacontrole.mjs alle
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rekenen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: node --test "tests/*.test.js"
+      - run: python -m unittest discover -s tests
+
+  paginas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: node scripts/paginacontrole.mjs alle

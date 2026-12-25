@@ -29,6 +29,7 @@
       // Laadplanner: wanneer laad je de auto het goedkoopst tot je vertrek.
       { href: "/auto-laden", label: "Auto laden: beste moment" },
       { href: "/salderen-berekenen", label: "Einde salderen" },
+      { href: "/jaarafrekening-check", label: "Jaarafrekening-check" },
       { href: "/batterij", label: "Batterij: dag voor dag" },
       { href: "/batterij-berekenen", label: "Batterij: terugverdientijd" }
     ] },

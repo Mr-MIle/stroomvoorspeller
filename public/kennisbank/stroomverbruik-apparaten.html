@@ -128,7 +128,7 @@
         "@id": "https://stroomvoorspeller.nl/#organization"
       },
       "datePublished": "2026-11-08",
-      "dateModified": "2026-12-23",
+      "dateModified": "2026-12-25",
       "inLanguage": "nl-NL",
       "image": "https://stroomvoorspeller.nl/og-image.png",
       "mainEntityOfPage": "https://stroomvoorspeller.nl/kennisbank/stroomverbruik-apparaten"
@@ -136,6 +136,8 @@
     {
       "@type": "FAQPage",
       "mainEntity": [
+          {"@type":"Question","name":"Hoeveel kost sluipverbruik per jaar?","acceptedAnswer":{"@type":"Answer","text":"Elke watt die het hele jaar doorloopt, is 8,76 kWh. Bij 27 cent per kWh kost dat zo'n €2,40 per jaar. Een huis met 50 watt sluipverbruik betaalt dus zo'n €120 per jaar voor apparaten die niets doen."}},
+          {"@type":"Question","name":"Is led de moeite waard?","acceptedAnswer":{"@type":"Answer","text":"Ja, voor lampen die vaak branden. Een halogeenspot van 35 watt die 3 uur per dag brandt, kost zo'n €10 per jaar. Een ledspot van 4 watt kost ruim €1. Een ledspot van een paar euro verdien je zo binnen een jaar terug."}},
         {
           "@type": "Question",
           "name": "Welk apparaat verbruikt het meeste stroom in huis?",
@@ -205,7 +207,7 @@
   <main class="legal-page container">
     <p class="legal-breadcrumb"><a href="/kennisbank">← terug naar de kennisbank</a></p>
     <h1>Wat verbruikt elk apparaat in huis — en wat kost dat op een dynamisch contract?</h1>
-    <p class="legal-meta">8 november 2026 · bijgewerkt 23 december 2026 · leestijd ~7 minuten</p>
+    <p class="legal-meta">8 november 2026 · bijgewerkt 25 december 2026 · leestijd ~9 minuten</p>
     <p class="kb-author">Geschreven door Emile, beheerder van stroomvoorspeller.nl, AI- en energie-enthousiast en zelf klant op een dynamisch contract</p>
 
     <p>Een gemiddeld huishouden verbruikt zo'n 2.900 kWh stroom per jaar, en een handvol apparaten vreet daar het grootste deel van op. De was, de vaat, de koelkast: samen goed voor meer dan de helft van je rekening. Hoeveel elk apparaat kost, hangt op een dynamisch contract van twee dingen af: hoeveel kWh het trekt, en wanneer. Dezelfde droogbeurt kost op een goedkoop uur zo'n 45 cent en in een dure avondpiek ruim 1,30 euro. Hieronder staan de verbruikscijfers per apparaat, en wat je ermee kunt op een contract waar de prijs per uur beweegt.</p>
@@ -218,6 +220,8 @@
         <li><a href="#het-verschil-dat-een-dynamisch-tarief-maakt">Het verschil dat een dynamisch tarief maakt</a></li>
         <li><a href="#wat-je-wel-en-niet-kunt-verschuiven">Wat je wél en niet kunt verschuiven</a></li>
         <li><a href="#verbruik-kan-sterk-verschillen-per-apparaat">Verbruik kan sterk verschillen per apparaat</a></li>
+        <li><a href="#sluipverbruik">Sluipverbruik opsporen</a></li>
+        <li><a href="#led">Led: welke lampen eerst</a></li>
         <li><a href="#veelgestelde-vragen">Veelgestelde vragen</a></li>
       </ol>
     </nav>
@@ -293,11 +297,51 @@
     <section>
       <h2 id="verbruik-kan-sterk-verschillen-per-apparaat">Verbruik kan sterk verschillen per apparaat</h2>
       <p>Elke tabel, deze ook, geeft een gemiddelde. Jouw oude koelkast in de schuur of je gaming-pc kan er flink van afwijken. Alleen door het te meten weet je hoeveel je (sluip)verbruik is.</p>
-      <p>Voor één apparaat gebruik je een slimme stekker met meting, te koop vanaf zo'n 10 euro. Je ziet dan per apparaat hoeveel kWh het trekt, inclusief het sluipverbruik dat doorloopt als het "uit" staat. Voor je hele huis tegelijk lees je de P1-poort van je slimme meter uit; die laat per moment zien hoeveel je verbruikt. Zet een apparaat een paar keer aan, kijk wat de meter extra wegtikt, en je weet wat het jou kost in plaats van wat het een gemiddeld huishouden kost. Hoe je die P1-poort uitleest, staat in <a href="/kennisbank/p1-data-gebruiken">zo gebruik je je P1-data</a>.</p>
+      <p>Voor één apparaat gebruik je een slimme stekker met meting, te koop vanaf zo'n 10 euro. Je ziet dan per apparaat hoeveel kWh het trekt, inclusief het sluipverbruik dat doorloopt als het "uit" staat. Voor je hele huis tegelijk lees je de P1-poort van je slimme meter uit; die laat per moment zien hoeveel je verbruikt. Zet een apparaat een paar keer aan, kijk wat de meter extra wegtikt, en je weet wat het jou kost in plaats van wat het een gemiddeld huishouden kost. Hoe dat werkt, staat in <a href="/kennisbank/p1-poort-uitlezen">P1-poort uitlezen</a>.</p>
       <div class="callout">
         <p>Een rondje meten levert vaak één verrassing op: een apparaat dat je vergeten was. Een tweede koelkast voor de drankjes, een vloerverwarming die 's nachts doorstookt, of een oude luidspeaker die 15 watt blijft trekken. Dat laatste is 130 kWh per jaar, voor een kastje dat je nooit aanzet.</p>
       </div>
-      <p>Hoe je sluipverbruik stap voor stap opspoort, staat in <a href="/kennisbank/led-en-sluipverbruik">LED en sluipverbruik</a>. Wat er daarna in jouw huis het meeste oplevert, zie je in het <a href="/bespaarplan">Bespaarplan</a>.</p>
+    </section>
+
+    <section>
+      <h2 id="sluipverbruik">Sluipverbruik opsporen</h2>
+      <p>Elke watt die dag en nacht doorloopt, kost ongeveer €2,40 per jaar bij 27 cent per kWh. Zo vind je wat er bij jou doorloopt:</p>
+      <ol>
+        <li><strong>Lees je basislast af.</strong> Kijk 's avonds laat, als alles uit is, op je slimme meter of in de app van je P1-meter. Wacht tot de koelkast even niet draait.</li>
+        <li><strong>Reken het om.</strong> Doe het aantal watt keer 2,40. Een basislast van 80 watt kost zo'n €190 per jaar.</li>
+        <li><strong>Zoek de grootste.</strong> Zet de groepen in de meterkast één voor één uit en kijk hoeveel de meter zakt. Of loop met een meetstekker langs de apparaten.</li>
+      </ol>
+      <div class="table-wrap">
+        <table class="artikel-table">
+          <thead><tr><th>Apparaat</th><th>Wat je eraan doet</th></tr></thead>
+          <tbody>
+            <tr><td>Tv en tv-ontvanger op stand-by</td><td>Een stekkerdoos met schakelaar</td></tr>
+            <tr><td>Spelcomputer in “snelle start”</td><td>Kies in de instellingen de energiebesparende stand</td></tr>
+            <tr><td>Oude tweede koelkast of vriezer</td><td>Weg ermee als hij half leeg is</td></tr>
+            <tr><td>Pc, printer en speakers</td><td>Op een stekkerdoos die uitgaat als je klaar bent</td></tr>
+            <tr><td>Aquarium, waterbed, kleine boiler</td><td>Bewust laten staan of vervangen; ze tellen fors mee</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Koelkast, vriezer, cv-ketel, ventilatie en rookmelders laat je aan. De router ook, als je alarm of thermostaat hem nodig heeft. Boven de 100 watt basislast is er bijna altijd iets te halen.</p>
+    </section>
+
+    <section>
+      <h2 id="led">Led: welke lampen eerst</h2>
+      <p>Begin met halogeenspots en gloeilampen die lang branden, zoals in de keuken en woonkamer. Een lamp op zolder kun je laten zitten tot hij stukgaat.</p>
+      <div class="table-wrap">
+        <table class="artikel-table">
+          <thead><tr><th>3 uur per dag aan</th><th>Verbruik per jaar</th><th>Kosten per jaar</th></tr></thead>
+          <tbody>
+            <tr><td>Halogeenspot 35 W</td><td>38 kWh</td><td>~€10</td></tr>
+            <tr><td>Ledspot 4 W</td><td>4 kWh</td><td>~€1,20</td></tr>
+            <tr><td>Gloeilamp 60 W</td><td>66 kWh</td><td>~€18</td></tr>
+            <tr><td>Ledlamp 8 W</td><td>9 kWh</td><td>~€2,40</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Een plafond met 10 halogeenspots kost zo'n €100 per jaar, met led ruim €10. Kijk op de verpakking naar lumen voor de lichtsterkte. 2700 K is warm licht voor de woonkamer, 4000 K is koeler. Hangt de lamp aan een dimmer, neem dan een dimbare led. Een oude dimmer kan gaan zoemen.</p>
+      <p>Wat er daarna in jouw huis het meeste oplevert, zie je in het <a href="/bespaarplan">Bespaarplan</a>.</p>
     </section>
 
     <section>
@@ -314,6 +358,12 @@
       <h3>Loont het om apparaten te timen op een dynamisch contract?</h3>
       <p>Voor de apparaten die je kunt uitstellen wel. Een wasbeurt van 1 kWh kost in een goedkoop uur rond 15 cent en in de avondpiek rond 45 cent. Over een jaar met de was, de droger, de vaatwasser en het laden van een auto erbij loopt dat op tot honderd euro of meer. De apparaten die altijd aanstaan, zoals je koelkast en vriezer, kun je niet verschuiven; daar helpt alleen een zuiniger apparaat.</p>
 
+      <h3>Hoeveel kost sluipverbruik per jaar?</h3>
+      <p>Elke watt die het hele jaar doorloopt, is 8,76 kWh. Bij 27 cent per kWh kost dat zo'n €2,40 per jaar. Een huis met 50 watt sluipverbruik betaalt dus zo'n €120 per jaar voor apparaten die niets doen.</p>
+
+      <h3>Is led de moeite waard?</h3>
+      <p>Ja, voor lampen die vaak branden. Een halogeenspot van 35 watt die 3 uur per dag brandt, kost zo'n €10 per jaar. Een ledspot van 4 watt kost ruim €1. Een ledspot van een paar euro verdien je zo binnen een jaar terug.</p>
+
       <h3>Hoe meet ik het verbruik van één apparaat?</h3>
       <p>Met een slimme stekker met meting (vanaf ongeveer 10 euro) zie je per apparaat hoeveel kWh het trekt, ook het sluipverbruik in de standby-stand. Voor je hele huis samen gebruik je de P1-poort van je slimme meter. Zet een apparaat een paar keer aan en kijk wat de meter extra wegtikt, dan weet je het echte getal voor jouw situatie in plaats van een gemiddelde uit een tabel.</p>
     </section>
@@ -324,7 +374,7 @@
         <li><a href="https://www.milieucentraal.nl/energie-besparen/apparaten-en-verlichting/" rel="noopener noreferrer" target="_blank">Milieu Centraal: stroomverbruik van huishoudelijke apparaten</a></li>
         <li><a href="https://www.nibud.nl/onderwerpen/uitgaven/energie-water/" rel="noopener noreferrer" target="_blank">Nibud: gemiddeld energieverbruik van een huishouden</a></li>
         <li><a href="/kennisbank/energiebelasting-vaste-kosten-uitgelegd">Stroomvoorspeller.nl: wat je écht per kWh betaalt (energiebelasting en btw)</a></li>
-        <li><a href="/kennisbank/p1-data-gebruiken">Stroomvoorspeller.nl: je verbruik meten met de P1-poort</a></li>
+        <li><a href="/kennisbank/p1-poort-uitlezen">Stroomvoorspeller.nl: je verbruik meten met de P1-poort</a></li>
       </ul>
     </section>
 
@@ -352,10 +402,10 @@
           <span class="kb-lees-ook-title">Hoeveel kWh verbruikt een warmtepomp per jaar — en wat kost dat?</span>
           <span class="kb-lees-ook-meta">⏱ 7 min leestijd</span>
         </a>
-        <a class="kb-lees-ook-card" href="/kennisbank/p1-data-gebruiken">
-          <span class="kb-lees-ook-tag">💡 Slim besparen · Gemiddeld</span>
-          <span class="kb-lees-ook-title">Zo gebruik je de data uit je P1-poort om te besparen</span>
-          <span class="kb-lees-ook-meta">⏱ 8 min leestijd</span>
+        <a class="kb-lees-ook-card" href="/kennisbank/p1-poort-uitlezen">
+          <span class="kb-lees-ook-tag">💡 Slim thuis · Beginner</span>
+          <span class="kb-lees-ook-title">P1-poort uitlezen zonder abonnement, en wat je met de cijfers doet</span>
+          <span class="kb-lees-ook-meta">⏱ 11 min leestijd</span>
         </a>
         <a class="kb-lees-ook-card" href="/kennisbank/energiebelasting-vaste-kosten-uitgelegd">
           <span class="kb-lees-ook-tag">⚡ Dynamisch contract · Gemiddeld</span>

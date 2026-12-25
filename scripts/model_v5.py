@@ -170,11 +170,6 @@ GBM_PARAMS = dict(objective="l1", n_estimators=600, learning_rate=0.03, num_leav
 # Hulpjes
 # ---------------------------------------------------------------------------
 
-def _mean(xs):
-    xs = [x for x in xs if x is not None]
-    return sum(xs) / len(xs) if xs else None
-
-
 def _median(xs):
     s = sorted(xs)
     n = len(s)

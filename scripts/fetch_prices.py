@@ -32,7 +32,6 @@ te hebben (werkdag 7d, weekend 14d, feestdag 7d). De frontend filtert op
 from __future__ import annotations
 
 import json
-import math
 import os
 import random
 import sys
@@ -67,7 +66,7 @@ ARCHIVE15_DIR = PROJECT_ROOT / "public" / "data" / "archief15"
 CONFIG_FILE = PROJECT_ROOT / "public" / "data" / "config.json"
 
 # Map met de scripts zelf, voor sibling-imports (load_archive). Zelfde patroon als
-# run_forecast.py / backtest.py.
+# run_forecast.py.
 _SCRIPT_DIR = Path(__file__).resolve().parent
 
 # Amsterdam tijdzone via IANA zoneinfo (DST automatisch correct)
