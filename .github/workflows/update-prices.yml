@@ -172,6 +172,12 @@ jobs:
         continue-on-error: true
         run: node build-dynamisch.js
 
+      - name: Cijfers jaarartikel 2026
+        # Vult /kennisbank/dynamische-stroomprijzen-2026 uit het archief; op 1 januari de
+        # eindstand, daarna verandert er niets meer. Mag falen.
+        continue-on-error: true
+        run: node build-jaarartikel.js
+
       - name: Genereer maandpagina's
         # Statische pagina per afgeronde maand: public/historisch/YYYY-MM.html
         # (/historisch/2026-09). Vóór het jaaroverzicht, zodat de jaarpagina's
@@ -210,7 +216,7 @@ jobs:
           git add public/data/batterij-effect.json 2>/dev/null || true
           git add public/index.html public/morgen.html public/over/performance.html 2>/dev/null || true
           git add public/aanbieders.html public/historisch.html 2>/dev/null || true
-          git add public/kennisbank/dynamisch-contract-vergelijken.html 2>/dev/null || true
+          git add public/kennisbank/dynamisch-contract-vergelijken.html public/kennisbank/dynamische-stroomprijzen-2026.html 2>/dev/null || true
           git add public/salderen-berekenen.html public/dynamisch-berekenen.html 2>/dev/null || true
           git add data/forecast_archive/ 2>/dev/null || true
           git add public/data/voorspelarchief/ 2>/dev/null || true
