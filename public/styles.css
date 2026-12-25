@@ -77,9 +77,9 @@
   --shadow-md: 0 4px 16px rgba(29, 43, 83, 0.09);
   --radius: 14px;
   --radius-sm: 8px;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+  --font-sans: "Inter", "Inter reserve", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Manrope", var(--font-sans);
+  --font-display: "Manrope", "Manrope reserve", var(--font-sans);
 
   /* aliassen: oudere paginastijlen gebruiken deze namen */
   --surface: var(--c-surface);
@@ -116,6 +116,27 @@
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
+}
+/* Tot Inter en Manrope binnen zijn, toont de telefoon een eigen letter. Die rekken we op
+   tot dezelfde breedte en hoogte; anders breken de regels daarna anders af en verspringt
+   de pagina (25 dec 2026). Verhoudingen gemeten op een Nederlandse zin. */
+@font-face {
+  font-family: "Inter reserve";
+  src: local("Roboto"), local("Arial");
+  font-weight: 100 599;
+  size-adjust: 106.2%; ascent-override: 92.5%; descent-override: 23.2%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Inter reserve";
+  src: local("Roboto Bold"), local("Arial Bold");
+  font-weight: 600 900;
+  size-adjust: 102.1%; ascent-override: 96.2%; descent-override: 24.1%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Manrope reserve";
+  src: local("Roboto Bold"), local("Arial Bold");
+  font-weight: 600 900;
+  size-adjust: 100.3%; ascent-override: 106.3%; descent-override: 29.9%; line-gap-override: 0%;
 }
 h1, h2, h3, .brand-name { font-family: var(--font-display); }
 .brand-name { font-weight: 800; letter-spacing: -0.01em; }
@@ -1945,7 +1966,7 @@ body.has-neg-alert .site-header { top: 56px; }
   margin-top: 2px;
 }
 .kb-featured-badge {
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -2035,7 +2056,7 @@ body.has-neg-alert .site-header { top: 56px; }
   margin-bottom: 8px;
 }
 .kb-card-tag {
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -2044,7 +2065,7 @@ body.has-neg-alert .site-header { top: 56px; }
 }
 /* Niveaubadges */
 .kb-level {
-  font-size: 0.65rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -2101,7 +2122,7 @@ body.has-neg-alert .site-header { top: 56px; }
 /* "Nieuw" badge — toon alleen bij artikelen < 30 dagen oud */
 .kb-new-badge {
   display: inline-block;
-  font-size: 0.62rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -2198,7 +2219,7 @@ body.has-neg-alert .site-header { top: 56px; }
   text-decoration: none;
 }
 .kb-lees-ook-tag {
-  font-size: 0.65rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -3688,3 +3709,26 @@ p a, li a, td a, p code, li code, .aanbieder-meta span {
 .publicatie-details { margin-top: .75rem; }
 .publicatie-details .publicatie-tekst { padding: .75rem 1rem 0; margin: 0; }
 .publicatie-details .static-prices-meta { padding: 0 1rem 1rem; }
+
+/* ----- Telefoon: ruimte vrijhouden en grotere tikvlakken (25 dec 2026) -----
+   Nameten: node scripts/mobielcontrole.mjs alle 360 en met --snelheid. */
+@media (max-width: 640px) {
+  /* Losse links krijgen een tikvlak van 40-44 px; de opmaak blijft gelijk. */
+  .legal-breadcrumb a, .morgen-breadcrumb a, .hist-breadcrumb a, .maand-breadcrumb a, .jaar-breadcrumb a {
+    display: inline-block; padding: 12px 0; margin: -12px 0;
+  }
+  .legal-page code.lnk a, .legal-page li > a:only-child { display: inline-block; padding: 5px 0; }
+  /* Titels van artikelen: 1.6rem in plaats van 2rem, dan staat de tekst op het eerste scherm. */
+  .legal-page h1, .eu-page h1 { font-size: 1.6rem; line-height: 1.25; }
+  .legal-page .kb-toc li { margin: 0; }
+  .legal-page .kb-toc a { display: block; padding: 8px 0; }
+  .legal-related a, .maand-nav-link, .jaar-nav-link, .naar-invoer a { display: inline-block; padding: 9px 0; }
+  details.aannames > summary { padding: 12px 0; margin: -12px 0; }
+  main td > a:only-child { display: inline-block; padding: 8px 0; margin: -8px 0; }
+}
+/* /morgen: titel met datum, samenvatting en daggemiddelde vullen zich na het laden. */
+.morgen-summary-box { min-height: 104px; }
+@media (max-width: 640px) {
+  #morgen-h1 { min-height: 2.4em; }
+  .morgen-summary-box { min-height: 260px; }
+}

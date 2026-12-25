@@ -35,6 +35,14 @@
     .eu-oud { background: var(--c-normal-bg); border: 1px solid var(--c-normal-border); color: var(--c-normal-text);
       border-radius: 10px; padding: 8px 12px; }
 
+    /* De inhoud houdt vanaf het begin zijn plek; zichtbaar zodra de cijfers er zijn. */
+    .eu-wacht { visibility: hidden; }
+    .eu-laden { height: 0; margin: 0; overflow: visible; }
+    .eu-stat-noot:empty { min-height: 1.3em; }
+    .eu-wacht #eu-kaart:not([viewBox]) { aspect-ratio: 350 / 374; }
+    #eu-legenda:empty { min-height: 36px; }
+    #eu-stromen-lijst:empty { min-height: 270px; }
+    @media (max-width: 640px) { .eu-stat:nth-child(-n+2) .eu-stat-noot { min-height: 2.6em; } }
     .eu-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
     .eu-stat { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 14px; padding: 12px 14px; }
     .eu-stat-label { font-size: .8rem; color: var(--c-text-mute); margin: 0; }
@@ -83,7 +91,7 @@
     .eu-zoom { display: flex; gap: 6px; padding: 2px 2px 8px; }
     .eu-zoom .eu-knop[aria-pressed="true"] { background: var(--c-brand-fill); color: #fff; border-color: var(--c-brand-fill); }
     .eu-tijdbalk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 4px 2px; }
-    .eu-tijdbalk input[type=range] { flex: 1 1 220px; accent-color: var(--c-brand); }
+    .eu-tijdbalk input[type=range] { height: 32px; flex: 1 1 220px; accent-color: var(--c-brand); }
     .eu-tijd { font-weight: 800; font-variant-numeric: tabular-nums; min-width: 6.5em; }
     .eu-knop { border: 1px solid var(--c-border-strong); background: var(--c-surface); color: var(--c-text);
       border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .9rem; cursor: pointer; }
@@ -175,13 +183,14 @@
       verbindingen van Nederland met het buitenland.
     </p>
 
-    <p id="eu-laden">Kaart laden…</p>
+    <p id="eu-laden" class="eu-laden">Kaart laden…</p>
     <p id="eu-oud" class="eu-oud" hidden></p>
 
-    <div id="eu-inhoud" hidden>
+    <noscript><style>#eu-inhoud { display: none; }</style></noscript>
+    <div id="eu-inhoud" class="eu-wacht">
       <div class="eu-stats">
         <div class="eu-stat">
-          <p class="eu-stat-label">Nederland om <span id="eu-tijd"></span></p>
+          <p class="eu-stat-label">Nederland om <span id="eu-tijd">00:00</span></p>
           <p class="eu-stat-waarde" id="eu-nl-prijs">–</p>
           <p class="eu-stat-noot" id="eu-nl-rang"></p>
         </div>

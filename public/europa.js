@@ -623,7 +623,7 @@
     }
     zetSlot(data.datum === vandaag ? nuSlot() : data.kwartieren - 1);
     el("eu-laden").hidden = true;
-    el("eu-inhoud").hidden = false;
+    el("eu-inhoud").classList.remove("eu-wacht");
     // Pas nu is de kaart zichtbaar en weten we hoe breed hij is: labelgrootte opnieuw zetten.
     zetBox(huidigBox);
     werkKaartBij();
@@ -645,6 +645,8 @@
     data = res[0]; kaart = res[1];
     start();
   }).catch(function (e) {
+    el("eu-inhoud").hidden = true;
+    el("eu-laden").style.height = "auto";
     el("eu-laden").textContent = "De kaart kon niet geladen worden. Probeer het later nog eens.";
     if (window.console) console.error(e);
   });

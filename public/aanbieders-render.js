@@ -578,7 +578,7 @@
         if (i === 0) kaart.badge = BADGE[sleutel];
         if (sleutel === "kosten") {
           if (i === 0 && lijst.length > 1) { kaart.delta = "laagste van " + lijst.length; kaart.deltaGoed = true; }
-          else if (i > 0) kaart.delta = eur0(bedrag(lijst[i]) - eerste) + " per jaar duurder dan nr. 1";
+          else if (i > 0) kaart.delta = eur0(bedrag(lijst[i]) - eerste) + " per jaar duurder";
         }
         h += regelHtml(lijst[i], c, i + 1, { open: opts.open, gekozen: opts.gekozen, kaart: kaart }) + "\n";
       }

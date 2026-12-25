@@ -800,7 +800,7 @@
       li.innerHTML = `
         <span class="moment-rank">${i + 1}</span>
         <span class="moment-when">
-          ${fmtDateTime(m.startIso)} – ${fmtTime(m.endIso, { hour: "2-digit", minute: "2-digit" })}
+          ${fmtDateTime(m.startIso)} – ${fmtTime(new Date(new Date(m.endIso).getTime() + 3_600_000), { hour: "2-digit", minute: "2-digit" })}
           <small>(${w} uur)</small>
         </span>
         <span class="moment-price">${fmtCents(m.avg, 1, m.startIso)} ct/kWh${badge}</span>

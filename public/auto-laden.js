@@ -344,11 +344,11 @@
     var stap = hi - lo > 0.5 ? 0.1 : 0.05;
     for (var v = Math.ceil(lo / stap) * stap; v <= hi + 1e-9; v += stap) {
       o += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--c-border)"/>';
-      o += '<text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="11" fill="var(--c-text-mute)">' + Math.round(v * 100) + "</text>";
+      o += '<text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="12" fill="var(--c-text-mute)">' + Math.round(v * 100) + "</text>";
     }
-    o += '<text x="' + (L - 6) + '" y="' + (T - 8) + '" text-anchor="end" font-size="11" fill="var(--c-text-mute)">cent</text>';
-    o += '<text x="' + (W - R + 5) + '" y="' + (T - 8) + '" font-size="11" fill="var(--c-accent)">accu</text>';
-    [0, 50, 100].forEach(function (p) { o += '<text x="' + (W - R + 5) + '" y="' + (yP(p) + 4) + '" font-size="11" fill="var(--c-accent)">' + p + "%</text>"; });
+    o += '<text x="' + (L - 6) + '" y="' + (T - 8) + '" text-anchor="end" font-size="12" fill="var(--c-text-mute)">cent</text>';
+    o += '<text x="' + (W - R + 5) + '" y="' + (T - 8) + '" font-size="12" fill="var(--c-accent)">accu</text>';
+    [0, 50, 100].forEach(function (p) { o += '<text x="' + (W - R + 5) + '" y="' + (yP(p) + 4) + '" font-size="12" fill="var(--c-accent)">' + p + "%</text>"; });
 
     r.win.forEach(function (s, k) {
       var x = L + k * bw, top = y(Math.max(0, s.eur)), bot = y(Math.min(0, s.eur));
@@ -361,9 +361,9 @@
       var h = uurVan(s.t), min = +fmt(s.t, { minute: "numeric" }), x = L + k * bw;
       if (h === 0 && min === 0) {
         o += '<line x1="' + x + '" x2="' + x + '" y1="' + (T - 4) + '" y2="' + (H - B) + '" stroke="var(--c-text-mute)" stroke-dasharray="3 3" opacity=".6"/>';
-        o += '<text x="' + (x + 4) + '" y="' + (T + 6) + '" font-size="11" font-weight="600" fill="var(--c-text-soft)">' + fmt(s.t, { weekday: "short" }) + "</text>";
+        o += '<text x="' + (x + 4) + '" y="' + (T + 6) + '" font-size="12" font-weight="600" fill="var(--c-text-soft)">' + fmt(s.t, { weekday: "short" }) + "</text>";
       }
-      if (min === 0 && h % stapUur === 0) o += '<text x="' + x + '" y="' + (H - B + 16) + '" text-anchor="middle" font-size="11" fill="var(--c-text-mute)">' + String(h).padStart(2, "0") + ":00</text>";
+      if (min === 0 && h % stapUur === 0) o += '<text x="' + x + '" y="' + (H - B + 16) + '" text-anchor="middle" font-size="12" fill="var(--c-text-mute)">' + String(h).padStart(2, "0") + ":00</text>";
     });
 
     var soc = r.nu, pts = [L + "," + yP(soc)], stijg = r.perQ * VERLIES / r.accu * 100;
@@ -373,8 +373,8 @@
     });
     o += '<polyline points="' + pts.join(" ") + '" fill="none" stroke="var(--c-accent)" stroke-width="2.5" stroke-linejoin="round"/>';
     o += '<line x1="' + (W - R) + '" x2="' + (W - R) + '" y1="' + (T - 4) + '" y2="' + (H - B) + '" stroke="var(--c-coral)" stroke-width="2"/>';
-    o += '<text x="' + (W - R - 4) + '" y="' + (H - B - 6) + '" text-anchor="end" font-size="11" font-weight="600" fill="var(--c-coral)">vertrek ' + hm(r.eind) + "</text>";
-    o += '<text x="' + (L + 4) + '" y="' + (H - B - 6) + '" font-size="11" font-weight="600" fill="var(--c-text-soft)">nu</text>';
+    o += '<text x="' + (W - R - 4) + '" y="' + (H - B - 6) + '" text-anchor="end" font-size="12" font-weight="600" fill="var(--c-coral)">vertrek ' + hm(r.eind) + "</text>";
+    o += '<text x="' + (L + 4) + '" y="' + (H - B - 6) + '" font-size="12" font-weight="600" fill="var(--c-text-soft)">nu</text>';
     o += '<rect class="raak" x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '" fill="transparent"/>';
     svg.innerHTML = o;
 
