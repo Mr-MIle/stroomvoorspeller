@@ -38,6 +38,7 @@ export const TOOLS = [
   { naam: 'Batterij berekenen', event: 'rekentool-batterij', pad: '/batterij-berekenen' },
   { naam: 'Dynamisch contract berekenen', event: 'rekentool-dynamisch', pad: '/dynamisch-berekenen' },
   { naam: 'Salderen berekenen', event: 'rekentool-salderen', pad: '/salderen-berekenen' },
+  { naam: 'Jaarafrekening-check', event: 'rekentool-jaarafrekening', pad: '/jaarafrekening-check' },
   { naam: 'Auto laden', event: 'rekentool-autoladen', pad: '/auto-laden' },
   { naam: 'ERE vergelijken', event: 'rekentool-ere', pad: '/ere-vergelijken' },
   { naam: 'Bespaarplan', event: 'bp-start', pad: '/bespaarplan' },

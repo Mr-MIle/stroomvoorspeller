@@ -25,12 +25,13 @@ const TOOLS = {
   archief: { href: "/over/voorspelarchief", titel: "Wat voorspelde het model vooraf?", tekst: "Kies een dag en vergelijk de voorspelling met de echte prijs." },
   bespaarplan: { href: "/bespaarplan", titel: "Waar begin ik met besparen?", tekst: "Negen vragen, dan zie je welke maatregelen bij jouw huis passen, met kosten, subsidie en waar je het regelt." },
   salderen: { href: "/salderen-berekenen", titel: "Wat kost het einde van salderen jou?", tekst: "Vul je zonnepanelen en verbruik in en zie je stroomrekening in 2026 en 2027, op echte uurprijzen." },
+  jaarafrekening: { href: "/jaarafrekening-check", titel: "Klopt je jaarafrekening?", tekst: "Reken je stroomafrekening over 2026 en 2027 na, met de knip op 1 januari. Alles blijft in je browser." },
   nauwkeurigheid: { href: "/over/performance", titel: "Hoe nauwkeurig is de voorspelling?", tekst: "De gemeten afwijking over de laatste 30 dagen, per horizon." },
 };
 
 // artikel (zonder .html) -> tools, belangrijkste eerst, hooguit twee
 const KOPPELING = {
-  "jaarafrekening-salderen-2027": ["salderen", "aanbieders"],
+  "jaarafrekening-salderen-2027": ["jaarafrekening", "salderen"],
   "huis-isoleren-subsidie-2027": ["bespaarplan", "dynamisch"],
   "huurwoning-zonnepanelen-salderen": ["salderen", "aanbieders"],
   "ac-dc-wisselstroom-gelijkstroom": ["batterij", "batterijen"],
