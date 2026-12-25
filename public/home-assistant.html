@@ -203,7 +203,7 @@
     <div class="ha-new">
       <span class="ha-new-label">Nieuw · 4 december 2026</span>
       <ul>
-        <li><a href="#blueprints">Vijf blueprints</a> die je met één knop importeert: auto laden, vaatwasser of wasmachine in het goedkoopste blok, thuisbatterij, teruglevering stoppen bij een negatieve prijs (vanaf 2027) en een melding met de prijzen van morgen.</li>
+        <li><a href="#blueprints">Vijf blueprints</a> die je met één knop importeert: auto laden, vaatwasser of wasmachine in het goedkoopste blok, thuisbatterij, teruglevering stoppen bij een negatieve prijs en een melding met de prijzen van morgen.</li>
         <li><a href="#v2">Een tweede bestand</a> met de verwachte prijs per uur voor de komende dagen, een prijsniveau per uur en de tarieven van 25 leveranciers.</li>
         <li><a href="#planners">Koppelingen</a> voor EV Smart Charging en evcc, <a href="#kwartier">kwartierprijzen</a> en een <a href="#agenda">agenda</a> met de goedkoopste uren.</li>
       </ul>
@@ -361,9 +361,9 @@
       <div class="ha-note">
         Wil je je <strong>eigen</strong> exacte tarief? Vervang in de eerste sensor <code>h.all_in</code>
         door een eigen berekening op <code>h.market</code>, bijvoorbeeld:
-        <code>{{ (h.market + 0.0182 + 0.0916) * 1.21 }}</code> waarbij <code>0.0182</code> de
+        <code>{{ (h.market + 0.0182 + 0.088) * 1.21 }}</code> waarbij <code>0.0182</code> de
         leverancieropslag van jóuw contract is (incl. btw delen door 1,21 als je excl. btw rekent) en
-        <code>0.0916</code> de energiebelasting van 2026. Vanaf 1 januari 2027 is dat <code>0.088</code>.
+        <code>0.088</code> de energiebelasting van 2027.
       </div>
     </section>
 
@@ -697,7 +697,7 @@ template:
     forecast:
       source: http
       uri: https://stroomvoorspeller.nl/data/tarief-markt.json
-    charges: 0.1086   # gemiddelde opslag 0,017 + energiebelasting 0,0916 (2026), excl. btw
+    charges: 0.105    # gemiddelde opslag 0,017 + energiebelasting 0,088 (2027), excl. btw
     tax: 0.21         # 21% btw</code></div>
       <p class="ha-small">
         Vanaf 1 januari 2027 is de energiebelasting 0,088. Met de gemiddelde opslag wordt

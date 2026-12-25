@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Thuisbatterij berekenen: terugverdientijd na 2027</title>
-<meta name="description" content="Bereken op echte uurprijzen wat een thuisbatterij je oplevert als de saldering in 2027 stopt, welke capaciteit het meeste bespaart en de terugverdientijd." />
+<meta name="description" content="Bereken op echte uurprijzen wat een thuisbatterij je oplevert zonder saldering, welke capaciteit het meeste bespaart en de terugverdientijd." />
 <meta name="theme-color" content="#1D2B53" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="canonical" href="https://stroomvoorspeller.nl/batterij-berekenen" />
@@ -12,12 +12,12 @@
 <meta property="og:locale" content="nl_NL" />
 <meta property="og:site_name" content="Stroomvoorspeller.nl" />
 <meta property="og:title" content="Thuisbatterij berekenen: wat levert hij op na 2027?" />
-<meta property="og:description" content="Bereken op echte uurprijzen wat een thuisbatterij je oplevert als de saldering in 2027 stopt, welke capaciteit het meeste bespaart en de terugverdientijd." />
+<meta property="og:description" content="Bereken op echte uurprijzen wat een thuisbatterij je oplevert zonder saldering, welke capaciteit het meeste bespaart en de terugverdientijd." />
 <meta property="og:url" content="https://stroomvoorspeller.nl/batterij-berekenen" />
 <meta property="og:image" content="https://stroomvoorspeller.nl/og-image.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Thuisbatterij berekenen: wat levert hij op na 2027?" />
-<meta name="twitter:description" content="Bereken op echte uurprijzen wat een thuisbatterij je oplevert als de saldering in 2027 stopt, welke capaciteit het meeste bespaart en de terugverdientijd." />
+<meta name="twitter:description" content="Bereken op echte uurprijzen wat een thuisbatterij je oplevert zonder saldering, welke capaciteit het meeste bespaart en de terugverdientijd." />
 <meta name="twitter:image" content="https://stroomvoorspeller.nl/og-image.png" />
 <link rel="stylesheet" href="/styles.css" />
 <script defer src="/vendor/chart-4.4.4.umd.min.js"></script>
@@ -28,10 +28,10 @@
    {"@type":"ListItem","position":1,"name":"Home","item":"https://stroomvoorspeller.nl/"},
    {"@type":"ListItem","position":2,"name":"Batterij berekenen","item":"https://stroomvoorspeller.nl/batterij-berekenen"}]},
  {"@type":"FAQPage","mainEntity":[
-   {"@type":"Question","name":"Heb ik een dynamisch energiecontract nodig?","acceptedAnswer":{"@type":"Answer","text":"Voor het meeste voordeel wel. Met een dynamisch contract betaal je elk uur de marktprijs, en juist die verschillen maken slim laden winstgevend. Heb je een vast contract, dan blijft alleen het opslaan van je eigen zonnestroom over; dat levert nu weinig op en wordt pas interessant zodra de saldering stopt."}},
+   {"@type":"Question","name":"Heb ik een dynamisch energiecontract nodig?","acceptedAnswer":{"@type":"Answer","text":"Voor het meeste voordeel wel. Met een dynamisch contract betaal je elk uur de marktprijs, en juist die verschillen maken slim laden winstgevend. Heb je een vast contract, dan blijft alleen het opslaan van je eigen zonnestroom over; sinds de saldering is gestopt, levert dat wel meer op dan eerst."}},
    {"@type":"Question","name":"Werkt een thuisbatterij ook zonder zonnepanelen?","acceptedAnswer":{"@type":"Answer","text":"Ja. De batterij koopt dan goedkope stroom in en gebruikt die tijdens de dure uren, of levert terug. De opbrengst is kleiner dan met panelen."}},
    {"@type":"Question","name":"Hoe lang gaat een thuisbatterij mee?","acceptedAnswer":{"@type":"Answer","text":"Reken op zo'n 15 jaar of ongeveer 6.000 laadbeurten; fabrieksgarantie is meestal 10 jaar."}},
-   {"@type":"Question","name":"Wat verandert er als de saldering stopt?","acceptedAnswer":{"@type":"Answer","text":"Vanaf 2027 mag je opgewekte stroom niet meer wegstrepen tegen je verbruik. Terugleveren levert dan minder op en zelf gebruiken juist meer, precies waar een batterij bij helpt."}},
+   {"@type":"Question","name":"Wat verandert er nu de saldering is gestopt?","acceptedAnswer":{"@type":"Answer","text":"Sinds 1 januari 2027 mag je opgewekte stroom niet meer wegstrepen tegen je verbruik. Terugleveren levert minder op en zelf gebruiken juist meer, precies waar een batterij bij helpt."}},
    {"@type":"Question","name":"Hoe zeker zijn deze bedragen?","acceptedAnswer":{"@type":"Answer","text":"Het zijn schattingen op de echte uurprijzen van de afgelopen 12 maanden. Hoe de prijzen zich de komende jaren ontwikkelen, kan niemand voorspellen. Aan de uitkomsten kun je geen rechten ontlenen."}}
  ]}
 ]}
@@ -233,7 +233,7 @@ table.ex td.num,table.ex th.num{white-space:nowrap}
   <main>
 <div class="wrap">
   <h1>Thuisbatterij berekenen: wat levert hij op na 2027?</h1>
-  <p class="lead">Zie wat een thuisbatterij jou per jaar oplevert en wanneer hij is terugverdiend. Gerekend op de echte stroomprijzen van de afgelopen 12 maanden, zonder saldering: zoals het vanaf 2027 is.</p>
+  <p class="lead">Zie wat een thuisbatterij jou per jaar oplevert en wanneer hij is terugverdiend. Gerekend op de echte stroomprijzen van de afgelopen 12 maanden, zonder saldering.</p>
   <p class="byline">Bijgewerkt op <time datetime="2026-12-22">22 december 2026</time> &#183; prijzen elke dag aangevuld &#183; <a href="#bronnen">bronnen</a> &#183; <a href="#rekenvoorbeeld">rekenvoorbeeld</a></p>
   <div class="proto-note" id="protoNote"><b>Prijzen laden…</b> Een moment, de tool haalt de echte uurprijzen op.</div>
 
@@ -505,7 +505,7 @@ table.ex td.num,table.ex th.num{white-space:nowrap}
       <li>Day-ahead stroomprijzen: EPEX Spot via het <a href="https://transparency.entsoe.eu/" rel="noopener">ENTSO-E Transparency Platform</a>, elke dag aangevuld in ons <a href="/historisch">prijsarchief</a>.</li>
       <li>Kwartierprijzen van oktober 2025 tot november 2026: <a href="https://www.energy-charts.info/" rel="noopener">Energy-Charts</a> (Fraunhofer ISE), CC BY 4.0, data van Bundesnetzagentur | SMARD.de. Daarna van ENTSO-E.</li>
       <li>Opslag en terugleverkosten per aanbieder: dezelfde gegevens als op <a href="/aanbieders">aanbieders vergelijken</a>, met de datum van controle per aanbieder.</li>
-      <li>Energiebelasting <span id="ebTxt">2026: 9,16 cent per kWh</span> exclusief btw, volgens de <a href="https://www.belastingdienst.nl/" rel="noopener">Belastingdienst</a>.</li>
+      <li>Energiebelasting <span id="ebTxt">2027: 8,80 cent per kWh</span> exclusief btw, volgens de <a href="https://www.belastingdienst.nl/" rel="noopener">Belastingdienst</a>.</li>
       <li>Richtprijzen en modellen: prijzen van november 2026 met hun bron per model, zie <a href="/batterijen-vergelijken">thuisbatterijen vergelijken</a> en <a href="/kennisbank/thuisbatterij-kosten">wat een thuisbatterij kost</a>.</li>
       <li>Sluipverbruik: opgave van de fabrikant waar die er is; meetbereik uit de test van stekkerbatterijen door <a href="https://www.test-aankoop.be/woning-energie/hernieuwbare-energie/nieuws/beste-plug-and-play-thuisbatterijen" rel="noopener">Test-Aankoop</a> (2026).</li>
     </ul>
@@ -516,17 +516,17 @@ table.ex td.num,table.ex th.num{white-space:nowrap}
       <li><a href="/kennisbank/welke-thuisbatterij-past-bij-mij">Welke thuisbatterij past bij mij?</a> Hoeveel kWh en kW je nodig hebt.</li>
       <li><a href="/kennisbank/thuisbatterij-na-2027">Thuisbatterij na 2027</a>. Wat een batterij oplevert met en zonder saldering, per huishouden.</li>
       <li><a href="/kennisbank/thuisbatterij-kosten">Wat kost een thuisbatterij?</a> Prijs per kWh en installatiekosten.</li>
-      <li><a href="/kennisbank/salderingsregeling">De saldering stopt in 2027</a>. Wat dat doet met je zonnepanelen.</li>
+      <li><a href="/kennisbank/salderingsregeling">De saldering is gestopt</a>. Wat dat doet met je zonnepanelen.</li>
       <li><a href="/kennisbank/stekker-thuisbatterij-vergelijken">Stekkerbatterijen vergelijken</a>. Kleiner, goedkoper, zelf aan te sluiten.</li>
       <li><a href="/batterij">Mijn eigen batterij, dag voor dag</a>. Gemeten cijfers, geen schatting.</li>
     </ul>
 
     <h2>Veelgestelde vragen over thuisbatterijen</h2>
     <div class="faq">
-      <details><summary>Heb ik een dynamisch energiecontract nodig?</summary><p>Voor het meeste voordeel wel. Met een dynamisch contract betaal je elk uur de marktprijs, en juist die verschillen maken slim laden winstgevend. Heb je een vast contract, dan blijft alleen het opslaan van je eigen zonnestroom over; dat levert nu weinig op en wordt pas interessant zodra de saldering stopt.</p></details>
+      <details><summary>Heb ik een dynamisch energiecontract nodig?</summary><p>Voor het meeste voordeel wel. Met een dynamisch contract betaal je elk uur de marktprijs, en juist die verschillen maken slim laden winstgevend. Heb je een vast contract, dan blijft alleen het opslaan van je eigen zonnestroom over; sinds de saldering is gestopt, levert dat wel meer op dan eerst.</p></details>
       <details><summary>Werkt een thuisbatterij ook zonder zonnepanelen?</summary><p>Ja. De batterij koopt dan goedkope stroom in en gebruikt die tijdens de dure uren, of levert terug. De opbrengst is kleiner dan met panelen. Vul hierboven 0 panelen in en je ziet direct wat het in jouw situatie oplevert. Meer hierover in <a href="/kennisbank/thuisbatterij-zonder-zonnepanelen">thuisbatterij zonder zonnepanelen</a>.</p></details>
       <details><summary>Hoe lang gaat een thuisbatterij mee?</summary><p>Reken op zo&#8217;n 15 jaar of ongeveer 6.000 laadbeurten; fabrieksgarantie is meestal 10 jaar. In de grafiek bij jouw resultaat rekenen we daarom over 15 jaar, met elk jaar 2% minder opbrengst door slijtage.</p></details>
-      <details><summary>Wat verandert er als de saldering stopt?</summary><p>Vanaf 2027 mag je opgewekte stroom niet meer wegstrepen tegen je verbruik. Terugleveren levert dan minder op en zelf gebruiken juist meer &#8211; precies waar een batterij bij helpt. Deze tool rekent nu al zonder saldering, dus de uitkomsten gelden voor na 2027. Wat er verandert ten opzichte van nu, per huishouden doorgerekend, lees je in <a href="/kennisbank/thuisbatterij-na-2027">thuisbatterij na 2027</a>.</p></details>
+      <details><summary>Wat verandert er nu de saldering is gestopt?</summary><p>Sinds 1 januari 2027 mag je opgewekte stroom niet meer wegstrepen tegen je verbruik. Terugleveren levert minder op en zelf gebruiken juist meer &#8211; precies waar een batterij bij helpt. Deze tool rekent zonder saldering. Wat dat verschilt met 2026, per huishouden doorgerekend, lees je in <a href="/kennisbank/thuisbatterij-na-2027">thuisbatterij na 2027</a>.</p></details>
       <details><summary>Hoe zeker zijn deze bedragen?</summary><p>Het zijn schattingen op de echte uurprijzen van de afgelopen 12 maanden. Hoe de prijzen zich de komende jaren ontwikkelen, kan niemand voorspellen; wij ook niet. Zie de uitkomst als een onderbouwd startpunt en ontleen er geen rechten aan.</p></details>
     </div>
   </section>
