@@ -8,11 +8,12 @@
   function num(x) { return x.toLocaleString("nl-NL", { maximumFractionDigits: 1 }); }
   function datum(s, lang) { return new Date(s + "T12:00:00").toLocaleDateString("nl-NL", lang ? { weekday: "long", day: "numeric", month: "long" } : { day: "numeric", month: "short" }); }
   function dag(i) { var d = new Date(o.van + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + i); return d.toISOString().slice(0, 10); }
+  var STAND = { leverancier: "leverancier stuurt aan", handelen: "maximaal handelen", evenwicht: "evenwichtig", eigen: "maximaal eigen gebruik" }, stand = "";
   function maat(b) { return b.kwh === 3 ? "3 kWh of kleiner" : b.kwh === 30 ? "30 kWh of groter" : "ongeveer " + b.kwh + " kWh"; }
 
   function teken() {
     var v = gekozen ? gekozen.d.map(function (x) { return x && x[0]; }) : o.dagen, el = $("graf");
-    $("kopDagen").textContent = gekozen ? "Batterij van " + maat(gekozen) + ", " + (gekozen.zon ? "met" : "zonder") + " zonnepanelen" : "Middelste besparing per dag";
+    $("kopDagen").textContent = gekozen ? "Batterij van " + maat(gekozen) + ", " + (gekozen.zon ? "met" : "zonder") + " zonnepanelen" + (STAND[gekozen.stand] ? ", " + STAND[gekozen.stand] : "") : "Middelste besparing per dag";
     var B = Math.max(300, el.clientWidth || 600), H = 220, L = 50, T = 10, O = 24, vak = (B - L - 6) / v.length, goed = v.filter(function (x) { return x != null; });
     var hi = Math.max.apply(0, goed.concat(20)), lo = Math.min.apply(0, goed.concat(0)), ruw = (hi - lo) / 4, stap = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000].find(function (x) { return x >= ruw; }) || ruw;
     hi = Math.ceil(hi / stap) * stap; lo = Math.floor(lo / stap) * stap;
@@ -36,9 +37,9 @@
       (gekozen ? " Er ging " + num(gekozen.d[dagNu][1]) + " kWh in en er kwam " + num(gekozen.d[dagNu][2]) + " kWh uit." : "");
   }
   function lijst() {
-    var l = o.batterijen.filter(function (b) { return filter === "alle" || (filter === "zon" ? b.zon : filter === "geen" ? !b.zon : b.kwh <= 5); }), top = Math.max.apply(0, o.batterijen.map(function (b) { return b.som; }).concat(1));
+    var l = o.batterijen.filter(function (b) { return (!stand || b.stand === stand) && (filter === "alle" || (filter === "zon" ? b.zon : filter === "geen" ? !b.zon : b.kwh <= 5)); }), top = Math.max.apply(0, o.batterijen.map(function (b) { return b.som; }).concat(1));
     $("leeg").hidden = !!l.length;
-    $("lijst").innerHTML = l.map(function (b) { return '<button type="button" class="bat" data-i="' + o.batterijen.indexOf(b) + '" aria-pressed="' + (b === gekozen) + '"><span>' + maat(b) + '</span><span class="z">' + (b.zon ? "met" : "zonder") + ' zonnepanelen</span><span class="b" aria-hidden="true"><i style="width:' + Math.max(0, b.som / top * 100) + '%"></i></span><span class="e">' + eur(b.som) + "</span></button>"; }).join("");
+    $("lijst").innerHTML = l.map(function (b) { return '<button type="button" class="bat" data-i="' + o.batterijen.indexOf(b) + '" aria-pressed="' + (b === gekozen) + '"><span>' + maat(b) + '</span><span class="z">' + (b.zon ? "met" : "zonder") + ' zonnepanelen<br>' + (STAND[b.stand] || "instelling onbekend") + '</span><span class="b" aria-hidden="true"><i style="width:' + Math.max(0, b.som / top * 100) + '%"></i></span><span class="e">' + eur(b.som) + "</span></button>"; }).join("");
   }
   $("lijst").addEventListener("click", function (e) {
     var k = e.target.closest(".bat"); if (!k) return; var b = o.batterijen[+k.dataset.i]; gekozen = gekozen === b ? null : b;
@@ -49,6 +50,8 @@
     if (!e.target.dataset.f) return; filter = e.target.dataset.f;
     document.querySelectorAll("#filter button").forEach(function (x) { x.setAttribute("aria-pressed", x === e.target); }); lijst();
   });
+  $("standFilter").innerHTML = '<option value="">Alle instellingen</option>' + Object.keys(STAND).map(function (k) { return '<option value="' + k + '">' + STAND[k].charAt(0).toUpperCase() + STAND[k].slice(1) + "</option>"; }).join("");
+  $("standFilter").addEventListener("change", function () { stand = this.value; lijst(); });
   var breed = innerWidth; addEventListener("resize", function () { if (o && o.batterijen && innerWidth !== breed) { breed = innerWidth; teken(); } });
 
   fetch(ADRES + "/v1/overzicht").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {

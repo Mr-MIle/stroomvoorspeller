@@ -180,18 +180,45 @@
     return "sv1_" + btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
 
+  // ---------- instelling van de batterij ----------
+  // Zelfde codes als STANDEN in ontvangstpunt/delen.mjs en in batterijen-van-anderen.js.
+  var STAND = {
+    leverancier: ["Leverancier stuurt aan", "Je energieleverancier of een ander bedrijf bepaalt wanneer hij laadt en ontlaadt."],
+    handelen: ["Maximaal handelen", "Hij laadt als stroom goedkoop is en ontlaadt als stroom duur is, zo veel mogelijk."],
+    evenwicht: ["Evenwichtig", "Hij bewaart je eigen zonnestroom en handelt daarnaast op de prijs."],
+    eigen: ["Maximaal eigen gebruik", "Hij bewaart je eigen zonnestroom voor later en levert zo min mogelijk terug."],
+  };
+  function standOpties(leeg) { return '<option value="">' + leeg + "</option>" + Object.keys(STAND).map(function (k) { return '<option value="' + k + '">' + STAND[k][0] + "</option>"; }).join(""); }
+  function toonStand(fout) {
+    if (!STAND[keuze.stand]) keuze.stand = null;
+    $("stand").value = keuze.stand || ""; $("standUitleg").textContent = keuze.stand ? STAND[keuze.stand][1] : "";
+    $("onbalansVak").hidden = keuze.stand !== "leverancier" && !keuze.onbalans; $("onbalans").checked = !!keuze.onbalans;
+    $("standDelen").textContent = fout || (!gedeeld ? "Dit blijft in je browser. Deel je later je cijfers, dan vragen we het daar nog een keer." : keuze.onbalans ? "Je deelt je cijfers. Met de onbalansmarkt vallen die te laag uit. Stop daarom onderaan met delen." : "Je deelt je cijfers, dus anderen zien deze instelling ook.");
+  }
+  $("stand").innerHTML = standOpties("Nog niet gekozen");
+  $("stand").addEventListener("change", function () {
+    var oud = keuze.stand, k = this; keuze.stand = k.value || null; if (keuze.stand !== "leverancier") keuze.onbalans = false;
+    bewaar(); toonStand(); if (!gedeeld) return;
+    k.disabled = true; var nieuw = { v: 1, kwh: gedeeld.kwh, zon: gedeeld.zon, stand: keuze.stand };
+    vraag("POST", "/v1/delen", nieuw).then(function () { gedeeld = nieuw; toonDelen(); }, function () { keuze.stand = oud; bewaar(); toonStand("Opslaan lukte niet. Probeer het later opnieuw."); }).then(function () { k.disabled = false; });
+  });
+  $("onbalans").addEventListener("change", function () { keuze.onbalans = this.checked; bewaar(); toonStand(); });
+
   // ---------- delen met anderen ----------
   var gedeeld = null;
   function delenVorm(waar) {
     waar.innerHTML = '<label class="boven">Hoe groot is je batterij, ongeveer?<select class="dGroot"><option value="">Kies</option>' + [3, 5, 10, 15, 20, 30].map(function (k) { return "<option value=" + k + ">" + (k === 3 ? "3 kWh of kleiner" : k === 30 ? "30 kWh of groter" : k + " kWh") + "</option>"; }).join("") + '</select></label>' +
       '<label class="boven">Heb je zonnepanelen?<select class="dZon"><option value="">Kies</option><option value="ja">Ja</option><option value="nee">Nee</option></select></label>' +
-      '<label class="boven">Stuurt een bedrijf je batterij aan voor de onbalansmarkt?<select class="dOnbalans"><option value="nee">Nee</option><option value="ja">Ja</option></select></label>';
+      '<label class="boven">Hoe staat je batterij ingesteld?<select class="dStand">' + standOpties("Kies") + '<option value="weet">Weet ik niet</option></select></label><p class="klein dUitleg"></p>' +
+      '<label class="boven dMarkt" hidden>Wordt hij ook gebruikt voor de onbalansmarkt?<select class="dOnbalans"><option value="">Kies</option><option value="nee">Nee</option><option value="ja">Ja</option></select></label>';
+    var st = waar.querySelector(".dStand"), wissel = function () { waar.querySelector(".dUitleg").textContent = STAND[st.value] ? STAND[st.value][1] : ""; waar.querySelector(".dMarkt").hidden = st.value !== "leverancier"; };
+    st.value = keuze.stand || ""; if (keuze.onbalans) waar.querySelector(".dOnbalans").value = "ja"; st.addEventListener("change", wissel); wissel();
   }
   // Geeft {kwh, zon}, of een zin die zegt wat er nog mist.
   function delenLees(waar) {
-    var g = waar.querySelector(".dGroot").value, z = waar.querySelector(".dZon").value;
-    if (waar.querySelector(".dOnbalans").value === "ja") return "Wat je met de onbalansmarkt verdient staat niet op je meter. Je cijfers zouden te laag zijn, dus delen kan nu niet. Kies “Nee, houd ze privé”.";
-    return g && z ? { v: 1, kwh: +g, zon: z === "ja" } : "Kies hoe groot je batterij is en of je zonnepanelen hebt.";
+    var g = waar.querySelector(".dGroot").value, z = waar.querySelector(".dZon").value, st = waar.querySelector(".dStand").value, m = st === "leverancier" ? waar.querySelector(".dOnbalans").value : "nee";
+    if (m === "ja") return "Wat je met de onbalansmarkt verdient staat niet op je meter. Je cijfers zouden te laag zijn, dus delen kan nu niet. Kies “Nee, houd ze privé”.";
+    return g && z && st && m ? { v: 1, kwh: +g, zon: z === "ja", stand: STAND[st] ? st : null } : "Beantwoord eerst alle vragen over je batterij.";
   }
   // De code gaat na het laden uit de adresbalk. Voor een favoriet zetten we hem er even in terug.
   $("favoriet").addEventListener("click", function () {
@@ -209,8 +236,11 @@
   $("openCode").addEventListener("click", openCode);
   $("oudeCode").addEventListener("keydown", function (e) { if (e.key === "Enter") openCode(); });
   function toonDelen() {
-    $("delenStand").innerHTML = gedeeld ? "Je deelt je dagcijfers, zonder naam of plaats: ongeveer " + gedeeld.kwh + " kWh, " + (gedeeld.zon ? "met" : "zonder") + ' zonnepanelen. Ze komen een week later op <a href="/batterijen-van-anderen">Batterijen van anderen</a>.' : 'Je dagcijfers zijn privé. Wil je mensen helpen die nog twijfelen? Deel ze dan zonder naam of plaats op <a href="/batterijen-van-anderen">Batterijen van anderen</a>.';
+    $("delenStand").innerHTML = gedeeld ? "Je deelt je dagcijfers, zonder naam of plaats: ongeveer " + gedeeld.kwh + " kWh, " + (gedeeld.zon ? "met" : "zonder") + " zonnepanelen" + (STAND[gedeeld.stand] ? ", instelling: " + STAND[gedeeld.stand][0].toLowerCase() : "") + '. Ze komen een week later op <a href="/batterijen-van-anderen">Batterijen van anderen</a>.' : 'Je dagcijfers zijn privé. Wil je mensen helpen die nog twijfelen? Deel ze dan zonder naam of plaats op <a href="/batterijen-van-anderen">Batterijen van anderen</a>.';
     $("delenKnop").textContent = gedeeld ? "Stop met delen" : "Deel mijn dagcijfers"; $("delenVorm").hidden = true; $("delenFout").textContent = "";
+    // Wie deelt, heeft overal dezelfde instelling: die van het ontvangstpunt.
+    if (gedeeld && gedeeld.stand !== undefined && gedeeld.stand !== keuze.stand) { keuze.stand = gedeeld.stand; if (keuze.stand !== "leverancier") keuze.onbalans = false; bewaar(); }
+    toonStand();
   }
   $("delenKnop").addEventListener("click", function () {
     var waar = $("delenVorm"), k = this;
@@ -287,7 +317,6 @@
   function bewaar() { zet(KEUZE, JSON.stringify(keuze)); toon(); }
   $("leverancier").addEventListener("change", function () { keuze.leverancier = this.value; $("eigen").hidden = keuze.leverancier !== "eigen"; bewaar(); });
   ["opslag", "terug"].forEach(function (k) { $(k).value = keuze[k]; $(k).addEventListener("input", function () { var v = parseFloat(this.value.replace(",", ".")); if (isFinite(v) && Math.abs(v) < 50) { keuze[k] = v; bewaar(); } }); });
-  $("onbalans").checked = !!keuze.onbalans; $("onbalans").addEventListener("change", function () { keuze.onbalans = this.checked; bewaar(); });
   $("dagKeuze").addEventListener("change", function () { gekozenDag = this.value; toonDag(); });
   document.querySelectorAll("#periode button").forEach(function (b) {
     b.addEventListener("click", function () {

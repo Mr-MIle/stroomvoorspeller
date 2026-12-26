@@ -28,6 +28,7 @@
 .graf{position:relative;margin:8px 0 0}.graf svg{display:block;width:100%;height:auto;touch-action:pan-y}.graf .raster{stroke:var(--c-border)}.graf .nul{stroke:var(--c-border-strong)}.graf .as{fill:var(--c-text-mute);font-size:11.5px}.graf .plus{fill:var(--c-cheap)}.graf .min{fill:var(--c-pricey-deep)}.graf .aan{stroke:var(--c-text);stroke-width:1.5}
 #dagTekst{min-height:3.2em;margin:6px 0 0}
 .filter{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.filter button{min-height:44px;padding:8px 14px;border:1px solid var(--c-border-strong);border-radius:22px;background:var(--c-surface);color:var(--c-text-soft);font:inherit;font-size:.9rem;cursor:pointer}.filter button[aria-pressed=true]{background:var(--c-brand-fill);border-color:var(--c-brand-fill);color:#fff;font-weight:600}
+.standF{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 12px;font-size:.9rem;font-weight:600}.standF select{min-height:44px;max-width:100%;padding:8px 11px;border:1px solid var(--c-border-strong);border-radius:var(--radius-sm);background:var(--c-surface);color:var(--c-text);font:inherit;font-weight:400}
 .bat{display:grid;grid-template-columns:1.1fr 1.3fr 1.5fr auto;gap:4px 12px;align-items:center;width:100%;min-height:48px;padding:8px 10px;border:0;border-bottom:1px solid var(--c-border);background:none;color:var(--c-text);font:inherit;font-size:.95rem;text-align:left;cursor:pointer}.bat:hover{background:var(--c-surface-soft)}.bat[aria-pressed=true]{background:var(--c-surface-soft);box-shadow:inset 4px 0 0 var(--c-brand)}
 .bat .z{color:var(--c-text-soft);font-size:.88rem}.bat .b{height:8px;border-radius:4px;background:var(--c-border)}.bat .b i{display:block;height:8px;border-radius:4px;background:var(--c-cheap)}.bat .e{font-weight:700;text-align:right;min-width:78px}
 .knop{display:inline-block;min-height:44px;padding:10px 18px;border-radius:var(--radius-sm);background:var(--c-brand-fill);color:#fff;font-weight:600;text-decoration:none}.knop.licht{background:var(--c-surface);color:var(--c-text);border:1px solid var(--c-border-strong)}.knoppen{display:flex;flex-wrap:wrap;gap:10px}
@@ -71,6 +72,7 @@
   <h2 id="kopLijst">Alle batterijen</h2>
   <p class="klein">Kies een batterij om hierboven zijn dagen te zien. Kies hem nog een keer voor het middelste beeld.</p>
   <div class="filter" id="filter" role="group" aria-label="Welke batterijen"><button type="button" data-f="alle" aria-pressed="true">Alle</button><button type="button" data-f="zon" aria-pressed="false">Met zonnepanelen</button><button type="button" data-f="geen" aria-pressed="false">Zonder zonnepanelen</button><button type="button" data-f="klein" aria-pressed="false">Tot en met 5 kWh</button></div>
+  <label class="standF">Instelling <select id="standFilter"></select></label>
   <div id="lijst"></div>
   <p id="leeg" hidden>Er is nu geen batterij die hierbij past.</p>
 </section>
@@ -83,6 +85,9 @@
     <li>Per kwartier rekenen we uit wat de stroom kostte, en wat hij zonder batterij had gekost. Het verschil is de besparing.</li>
     <li>Iedereen rekenen we met hetzelfde gemiddelde dynamische contract, zonder salderen. Zo kun je batterijen vergelijken. De echte rekening kan anders zijn.</li>
     <li>De grootte is afgerond. Mist een batterij dagen, dan vullen we het bedrag over 30 dagen aan met zijn eigen gemiddelde. Met minder dan 20 dagen telt hij niet mee.</li>
+    <li>De instelling geeft de eigenaar zelf op. <b>Leverancier stuurt aan</b>: een bedrijf bepaalt wanneer de batterij laadt en ontlaadt. <b>Maximaal handelen</b>: laden als stroom goedkoop is, ontladen als stroom duur is. <b>Maximaal eigen gebruik</b>: eigen zonnestroom bewaren voor later. <b>Evenwichtig</b>: van allebei wat.</li>
+    <li>Je ziet de instelling van nu. In de 30 dagen ervoor kan de batterij anders hebben gestaan.</li>
+    <li>Batterijen die geld verdienen op de onbalansmarkt vragen we om niet mee te doen. Die opbrengst staat niet op de meter.</li>
     <li>Met zonnepanelen is de echte besparing meestal 5 tot 15% hoger dan je hier ziet.</li>
     <li>De deelnemers zijn geen doorsnee van Nederland. Ze gebruiken Home Assistant of Homey, en letten waarschijnlijk meer op hun verbruik.</li>
   </ul>

@@ -5,6 +5,7 @@ import model from "../public/batterij-besparing-model.js";
 
 const DAG = 86400, SITE = "https://stroomvoorspeller.nl";
 export const GROOTTES = [3, 5, 10, 15, 20, 30];   // kWh, afgerond door de gebruiker zelf
+export const STANDEN = ["leverancier", "handelen", "evenwicht", "eigen"];   // hoe de batterij is ingesteld, door de gebruiker gekozen
 export const WACHT_DAGEN = 7, TOON_DAGEN = 30, MIN_DAGEN = 20, NODIG = 10;
 const PER_KEER = 3;
 
@@ -49,7 +50,7 @@ export function maakOverzicht(rijen, dagen) {
     const data = JSON.parse(r.data), d = dagen.map((x) => data[x] || null), v = d.filter(Boolean), som = (i) => v.reduce((a, x) => a + x[i], 0);
     // Te weinig dagen, een batterij die niets doet, of laden en ontladen omgewisseld: niet tonen.
     if (v.length < MIN_DAGEN || som(1) < 3 || som(2) > som(1) * 1.1 + 5) continue;
-    batterijen.push({ kwh: r.kwh, zon: !!r.zon, som: Math.round(som(0) / v.length * TOON_DAGEN), d });
+    batterijen.push({ kwh: r.kwh, zon: !!r.zon, stand: r.stand ?? null, som: Math.round(som(0) / v.length * TOON_DAGEN), d });
   }
   if (batterijen.length < NODIG) return { v: 1, n: batterijen.length, nodig: NODIG };
   batterijen.sort((a, b) => b.som - a.som);
@@ -61,7 +62,7 @@ export function maakOverzicht(rijen, dagen) {
   };
 }
 export async function bouw(env, nu) {
-  const dagen = periode(nu), { results } = await env.DB.prepare("SELECT kwh, zon, data FROM delen").all();
+  const dagen = periode(nu), { results } = await env.DB.prepare("SELECT kwh, zon, stand, data FROM delen").all();
   await env.DB.prepare("INSERT INTO overzicht (id, tot, json) VALUES (1, ?, ?) ON CONFLICT (id) DO UPDATE SET tot = excluded.tot, json = excluded.json")
     .bind(dagen[TOON_DAGEN - 1], JSON.stringify(maakOverzicht(results, dagen))).run();
 }

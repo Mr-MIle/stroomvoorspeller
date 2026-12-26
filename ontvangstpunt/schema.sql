@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS delen (
   sinds INTEGER NOT NULL,            -- moment van toestemming
   kwh INTEGER NOT NULL,              -- afgeronde grootte
   zon INTEGER NOT NULL,
+  stand TEXT,                        -- instelling van de batterij, zie STANDEN in delen.mjs; NULL = niet opgegeven
   tot TEXT,                          -- laatste verwerkte dag
   data TEXT NOT NULL DEFAULT '{}'    -- {"jjjj-mm-dd": [cent bespaard, kWh geladen, kWh ontladen]}
 ) WITHOUT ROWID;
