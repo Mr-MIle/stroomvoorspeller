@@ -36,6 +36,7 @@ test("elke pagina heeft een titel, omschrijving en het statistiekscript", () => 
     const n = naam(f); if (/^(uit|beheer)\//.test(n) || /noindex/.test(t)) continue;
     if (!/<title>[^<]{5,}/.test(t)) mis.push(n + ": titel");
     if (!/<meta name="description"\s+content="[^"]{20,}/.test(t)) mis.push(n + ": omschrijving");
+    if (n === "batterij-besparing.html") continue;   // geheime link, bewust zonder statistieken
     if (!t.includes("/_vercel/insights/script.js")) mis.push(n + ": statistiekscript");
   }
   assert.deepEqual(mis, []);

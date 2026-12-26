@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8" />
+<script>
+/* Eerst de geheime sleutel uit de adresbalk halen, vóór er iets anders laadt. */
+(function(){var m=/^#k=(sv1_[A-Za-z0-9_-]{43})$/.exec(location.hash);if(!m)return;try{localStorage.setItem('sv.batterij.sleutel',m[1])}catch(e){}history.replaceState(null,'',location.pathname)})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="referrer" content="no-referrer" />
+<title>Wat bespaart je thuisbatterij? Koppel hem en zie het</title>
+<meta name="description" content="Koppel je thuisbatterij via Home Assistant en zie wat je stroom kost met batterij, en wat hij zonder had gekost. Zonder account, met uitleg stap voor stap." />
+<!-- Testfase: weghalen zodra de pagina in het menu komt. -->
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#1D2B53" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="canonical" href="https://stroomvoorspeller.nl/batterij-besparing" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="nl_NL" />
+<meta property="og:site_name" content="Stroomvoorspeller.nl" />
+<meta property="og:title" content="Wat bespaart je thuisbatterij?" />
+<meta property="og:description" content="Koppel je thuisbatterij en zie wat je stroom kost met en zonder batterij. Zonder account." />
+<meta property="og:url" content="https://stroomvoorspeller.nl/batterij-besparing" />
+<meta property="og:image" content="https://stroomvoorspeller.nl/og-image.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="stylesheet" href="/styles.css" />
+<!-- Bewust zonder bezoekstatistieken (Vercel, Cloudflare, GoatCounter): deze pagina werkt met een geheime link. -->
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+.wrap{max-width:860px;margin:0 auto;padding:24px 18px 60px;display:flex;flex-direction:column}
+h1{font-size:1.7rem;margin:.2em 0 .2em}.lead{color:var(--c-text-soft);max-width:64ch;margin:.2em 0 1em;line-height:1.6}
+.card{background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--radius);box-shadow:var(--shadow-md);padding:20px;margin:0 0 22px;min-width:0}
+.card h2{font-size:1.2rem;margin:0 0 6px}.card h3{font-size:1rem;margin:22px 0 6px}.card p,.card li{line-height:1.6}
+.kop{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;justify-content:space-between}
+.label{background:var(--c-normal-bg);color:var(--c-normal-text);border:1px solid var(--c-normal-border);border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:700}
+.tegels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.tegel{background:var(--c-surface-soft);border-radius:var(--radius-sm);padding:12px 14px}.tegel p{margin:0;font-size:.85rem;color:var(--c-text-soft)}.tegel b{display:block;font-size:1.55rem;line-height:1.25;color:var(--c-text)}
+.tegel.hoofd{background:var(--c-cheap-bg)}.tegel.hoofd p,.tegel.hoofd b{color:var(--c-cheap-text)}
+@media(max-width:600px){.tegels{grid-template-columns:1fr 1fr}.tegel.hoofd{grid-column:1/-1;order:-1}.card{padding:16px}}
+.seg{display:flex;border:1px solid var(--c-border);border-radius:var(--radius-sm);overflow:hidden}
+.seg button{flex:1;min-height:44px;padding:8px 14px;border:0;background:var(--c-surface);color:var(--c-text-soft);font:inherit;font-size:.9rem;cursor:pointer}
+.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--c-brand-fill);color:#fff;font-weight:600}
+.let{background:var(--c-surface-soft);border-left:4px solid var(--c-accent);border-radius:0 8px 8px 0;padding:10px 14px;margin:14px 0;font-size:.92rem}.let:empty{display:none}.let p{margin:4px 0}
+.graf{position:relative;margin:6px 0 4px;overflow:hidden}.graf svg{display:block;max-width:100%;height:auto;touch-action:pan-y}
+.graf .raster{stroke:var(--c-border)}.graf .nul{stroke:var(--c-border-strong)}.graf .as{fill:var(--c-text-mute);font-size:11.5px}
+.graf .lijn{fill:none;stroke-width:2;stroke-linejoin:round}.graf .vlak{opacity:.12;stroke:none}.graf .kruis{stroke:var(--c-text-mute);stroke-dasharray:3 3}
+.besp{stroke:var(--c-cheap);fill:var(--c-cheap)}.met{stroke:var(--met)}.zonder{stroke:var(--zonder)}.prijs{stroke:var(--c-text-mute)}
+.graf,.legenda{--met:var(--c-accent);--zonder:var(--c-warn)}@media(prefers-color-scheme:dark){.graf,.legenda{--met:#6f86d6;--zonder:#d9822b}}
+.tip{position:absolute;top:8px;pointer-events:none;background:var(--c-surface);color:var(--c-text);border:1px solid var(--c-border-strong);border-radius:8px;box-shadow:var(--shadow-md);padding:7px 10px;font-size:.82rem;line-height:1.45;white-space:nowrap}
+.legenda{display:flex;gap:16px;font-size:.86rem;color:var(--c-text-soft);margin:8px 0 0}.legenda span::before{content:"";display:inline-block;width:18px;border-top:3px solid var(--k);margin-right:6px;vertical-align:middle}
+.klein{font-size:.86rem;color:var(--c-text-mute)}
+select,input[type=text],textarea{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--c-border-strong);border-radius:var(--radius-sm);font:inherit;font-size:.95rem;background:var(--c-surface);color:var(--c-text)}
+textarea,.code{font-family:ui-monospace,Menlo,Consolas,monospace!important;font-size:.84rem!important}
+label.boven{display:block;font-weight:600;font-size:.9rem;margin:14px 0 5px}.vink{display:flex;gap:10px;align-items:flex-start;margin:14px 0;line-height:1.5}.vink input{width:20px;height:20px;flex:none;margin:2px 0 0}
+.twee{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rij{display:flex;gap:8px}.rij input{flex:1;min-width:0}
+.knop{display:inline-block;min-height:44px;padding:10px 18px;border:0;border-radius:var(--radius-sm);background:var(--c-brand-fill);color:#fff!important;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.knop:disabled{opacity:.45;cursor:default}.knop.licht{background:var(--c-surface);color:var(--c-text)!important;border:1px solid var(--c-border-strong)}.knop.weg{background:var(--c-surface);color:var(--c-pricey-deep)!important;border:1px solid var(--c-pricey-border)}
+.status{padding:10px 14px;border-radius:var(--radius-sm);background:var(--c-surface-soft);margin:12px 0}.status.ok{background:var(--c-cheap-bg);color:var(--c-cheap-text)}.status.let{background:var(--c-normal-bg);color:var(--c-normal-text);border:0}
+.startFout{color:var(--c-pricey-deep);font-weight:600}
+ol.stap{list-style:none;padding:0;margin:0;counter-reset:s}ol.stap>li{counter-increment:s;border-top:1px solid var(--c-border);padding:20px 0 8px}
+ol.stap>li>h3{margin:0 0 6px;font-size:1.08rem}ol.stap>li>h3::before{content:counter(s);display:inline-flex;width:28px;height:28px;align-items:center;justify-content:center;border-radius:50%;background:var(--c-brand-fill);color:#fff;font-size:.9rem;margin-right:10px}
+ol.doe{padding-left:22px}ol.doe li{margin:7px 0}
+#stappen{margin-top:22px}#stappen>.seg{margin-top:14px}details{border:1px solid var(--c-border);border-radius:var(--radius-sm);padding:10px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}
+.card a:not(.knop){text-decoration:underline}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--c-border);vertical-align:top}.num{text-align:right;white-space:nowrap}
+.table-wrap{overflow-x:auto;max-height:420px}
+.heeft-data #resultaat{order:1}.heeft-data #koppelen{order:2}.heeft-data #vragen{order:3}
+</style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" href="/"><img src="/favicon.svg" width="28" height="28" alt="" aria-hidden="true" class="brand-mark"><span class="brand-name">stroomvoorspeller<span class="brand-tld">.nl</span></span></a>
+      <nav class="primary-nav" aria-label="hoofdmenu"><a href="/">Prijzen</a><a href="/morgen">Morgen</a><a href="/aanbieders">Aanbieders</a><a href="/kennisbank/">Kennisbank</a><a href="/batterij-berekenen">Batterij berekenen</a></nav>
+    </div>
+  </header>
+<main><div class="wrap">
+<h1>Wat bespaart je thuisbatterij?</h1>
+<p class="lead">Koppel je batterij en zie wat je stroom kost, en wat hij zonder batterij had gekost. De cijfers komen uit je eigen slimme meter. Je hebt er Home Assistant of Homey voor nodig, en geen account bij ons.</p>
+<p id="laadFout" class="startFout" hidden>De pagina kon niet alle gegevens laden. Ververs de pagina of probeer het later opnieuw.</p>
+<noscript><p>Deze pagina heeft JavaScript nodig.</p></noscript>
+
+<section class="card" id="resultaat" hidden aria-labelledby="resTitel">
+  <div class="kop"><h2 id="resTitel">Jouw batterij</h2><span class="label" id="vbLabel" hidden>Voorbeeld</span></div>
+  <p class="klein" id="resPeriode"></p>
+  <div class="seg" id="periode" role="group" aria-label="Periode"><button type="button" data-d="7" aria-pressed="false">7 dagen</button><button type="button" data-d="30" aria-pressed="true">30 dagen</button><button type="button" data-d="0" aria-pressed="false">Alles</button></div>
+  <div class="tegels">
+    <div class="tegel"><p>Zonder batterij</p><b id="kZonder">–</b></div>
+    <div class="tegel"><p>Met batterij</p><b id="kMet">–</b></div>
+    <div class="tegel hoofd"><p id="kBespaardLabel">Bespaard met je batterij</p><b id="kBespaard">–</b></div>
+  </div>
+  <p class="klein" id="kCijfers"></p>
+  <div class="let" id="meldingen"></div>
+  <h3>Opgeteld over de dagen</h3>
+  <div class="graf" id="lijn"></div>
+  <p class="klein">Klik op een dag om hem per uur te bekijken.</p>
+  <div id="dagblok">
+    <h3><label for="dagKeuze">Eén dag van dichtbij</label></h3>
+    <select id="dagKeuze"></select>
+    <p id="dagTekst"></p>
+    <p class="legenda"><span style="--k:var(--zonder)">Zonder batterij</span><span style="--k:var(--met)">Met batterij</span></p>
+    <p class="klein">Stroom van het net per uur, in kWh. Onder nul lever je terug.</p>
+    <div class="graf" id="dagNet"></div>
+    <p class="klein">Stroomprijs per uur, in cent per kWh met belasting.</p>
+    <div class="graf" id="dagPrijs"></div>
+  </div>
+  <details><summary>Alle dagen in een tabel</summary><div class="table-wrap"><table><thead><tr><th>Dag</th><th class="num">Zonder</th><th class="num">Met</th><th class="num">Bespaard</th></tr></thead><tbody id="dagTabel"></tbody></table></div></details>
+  <label class="boven" for="leverancier">Je leverancier (dynamisch contract)</label>
+  <select id="leverancier"><option value="average">Algemeen gemiddelde</option></select>
+  <div class="twee" id="eigen" hidden>
+    <div><label class="boven" for="opslag">Opslag, ct per kWh zonder btw</label><input type="text" inputmode="decimal" id="opslag"></div>
+    <div><label class="boven" for="terug">Terugleverkosten, ct per kWh</label><input type="text" inputmode="decimal" id="terug"></div>
+  </div>
+  <label class="vink"><input type="checkbox" id="onbalans"><span>Mijn leverancier of een ander bedrijf stuurt mijn batterij aan voor de onbalansmarkt.</span></label>
+  <p class="klein">Deze keuzes blijven in je browser.</p>
+</section>
+
+<section class="card" id="koppelen" aria-labelledby="kopKoppelen">
+  <h2 id="kopKoppelen">Je batterij koppelen</h2>
+  <p id="nogNiet" hidden>Koppelen kan nog niet. We testen het nu. Hierboven zie je alvast hoe je pagina eruit komt te zien.</p>
+  <div id="start" hidden>
+    <p>Je maakt hier een koppelcode en vult die in bij Home Assistant of Homey. Dat stuurt daarna 4 tellerstanden: stroom van het net, stroom naar het net, geladen en ontladen. Reken op 15 minuten als je meter en batterij al in Home Assistant staan.</p>
+    <label class="vink"><input type="checkbox" id="akkoord"><span>Ik vind het goed dat stroomvoorspeller.nl mijn meterstanden per kwartier bewaart, hooguit 13 maanden. Aan zulke standen kun je zien wanneer iemand thuis is. Ik kan alles op elk moment zelf wissen. <a href="/privacy#batterij">Meer over privacy</a></span></label>
+    <button type="button" class="knop" id="maak" disabled>Maak mijn koppelcode</button>
+    <p class="startFout" id="startFout" role="alert"></p>
+  </div>
+  <div id="gekoppeld" hidden>
+    <label class="boven" for="code">Je koppelcode</label>
+    <div class="rij"><input type="text" class="code" id="code" readonly><button type="button" class="knop" data-kopieer="code">Kopieer</button></div>
+    <p class="status" id="status" role="status"></p>
+    <button type="button" class="knop licht" id="nuKijken">Kijk nu opnieuw</button>
+    <label class="boven" for="link">Je geheime link, voor je telefoon of een andere computer</label>
+    <div class="rij"><input type="text" class="code" id="link" readonly><button type="button" class="knop licht" data-kopieer="link">Kopieer</button></div>
+    <p class="klein">Bewaar deze link op een veilige plek, bijvoorbeeld in je wachtwoordmanager. Wie hem heeft, kan je gegevens zien en wissen. Ben je hem kwijt, dan kunnen wij hem niet terugvinden.</p>
+  </div>
+
+  <details id="stappen" open hidden><summary>Stap voor stap</summary>
+  <div class="seg" role="tablist" aria-label="Waarmee koppel je?"><button type="button" role="tab" id="tab-ha" aria-controls="uitleg-ha" aria-selected="true">Home Assistant</button><button type="button" role="tab" id="tab-homey" aria-controls="uitleg-homey" aria-selected="false" tabindex="-1">Homey (proef)</button></div>
+
+  <div id="uitleg-ha" role="tabpanel" aria-labelledby="tab-ha">
+  <p>De schermen hieronder zijn van Home Assistant 2026.12 in het Nederlands. Je moet ingelogd zijn als beheerder.</p>
+  <details><summary>Ik heb nog geen Home Assistant</summary>
+    <p>Home Assistant is een gratis programma dat de apparaten in je huis bij elkaar brengt. Het draait thuis op een klein kastje dat altijd aanstaat, zoals een Home Assistant Green of een Raspberry Pi. De makers leggen op <a href="https://www.home-assistant.io/installation/" rel="noopener" target="_blank">hun site (Engels)</a> uit hoe je begint.</p>
+    <p>Je slimme meter en je batterij moeten er daarna in staan. Alleen voor deze pagina is dat veel werk. Wil je weten of een batterij loont, dan ben je sneller klaar met <a href="/batterij-berekenen">Batterij berekenen</a>.</p>
+  </details>
+  <ol class="stap">
+    <li><h3>Kijk of je meter en batterij erin staan</h3>
+      <ol class="doe">
+        <li>Open Home Assistant en klik linksonder op <b>Instellingen</b>.</li>
+        <li>Klik op <b>Energie</b>. Bovenaan staan de meters die Home Assistant kent.</li>
+        <li>Zoek 4 soorten tellers: stroom van het net, stroom naar het net, batterij geladen en batterij ontladen.</li>
+        <li>Staan ze in de lijst “meters zitten nog niet in je energiedashboard”? Kies dan bij elke teller wat het is en klik op <b>Toevoegen</b>:
+          <div class="table-wrap"><table><thead><tr><th>Teller</th><th>Kies</th></tr></thead><tbody>
+          <tr><td>Van het net (import, afname, verbruik)</td><td><b>Netverbruik</b></td></tr>
+          <tr><td>Naar het net (export, teruglevering)</td><td><b>Teruglevering</b></td></tr>
+          <tr><td>Batterij geladen (charged)</td><td><b>Batterij opladen</b></td></tr>
+          <tr><td>Batterij ontladen (discharged)</td><td><b>Batterij ontladen</b></td></tr></tbody></table></div></li>
+      </ol>
+      <p>Heeft je meter een teller voor dal (tarief 1) en een voor normaal (tarief 2), voeg ze dan allebei toe. Dit scherm invullen is handig: in stap 4 staan je sensoren dan al klaar.</p>
+      <details id="meter-ontbreekt"><summary>Mijn slimme meter staat er niet bij</summary><p>Je hebt een P1-lezer nodig: een klein apparaatje in de P1-poort van je slimme meter, bijvoorbeeld van HomeWizard. Steek hem erin en stel hem in met zijn eigen app. Ga daarna in Home Assistant naar <b>Instellingen</b>, <b>Apparaten en diensten</b>. Vaak heeft Home Assistant hem dan al gevonden. Zo niet, klik op <b>Integratie toevoegen</b> en zoek op het merk.</p></details>
+      <details id="batterij-ontbreekt"><summary>Mijn batterij staat er niet bij</summary><p>Ga naar <b>Instellingen</b>, <b>Apparaten en diensten</b>, <b>Integratie toevoegen</b> en zoek op het merk van je batterij of omvormer. Staat het merk er niet, zoek dan in <b>Instellingen</b>, <b>Marketplace</b>.</p><p>Geeft je batterij alleen vermogen in watt en geen totaal in kWh? Dan kun je zelf een teller maken: <b>Instellingen</b>, <b>Apparaten en diensten</b>, tabblad <b>Helpers</b>, en dan een helper die vermogen optelt (de <a href="https://www.home-assistant.io/integrations/integration/" rel="noopener" target="_blank">integraalsensor</a>, uitleg in het Engels). Je hebt er een nodig voor laden en een voor ontladen.</p></details>
+    </li>
+    <li><h3>Installeer onze integratie</h3>
+      <p>Onze integratie staat nog niet in de lijst van de Marketplace. Je voegt hem daarom toe via een link. Home Assistant vraagt je dan om een gratis account bij GitHub, de site waar de code staat.</p>
+      <p><a class="knop" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Mr-MIle&amp;repository=stroomvoorspeller-ha&amp;category=integration" rel="noopener" target="_blank">Openen in mijn Home Assistant</a></p>
+      <ol class="doe">
+        <li>Klik op de knop. De eerste keer vraagt de site My Home Assistant naar het adres van jouw Home Assistant. Dat is het adres waarmee je hem altijd opent, vaak <span class="code">http://homeassistant.local:8123</span>.</li>
+        <li>Je komt in de <b>Marketplace</b>. De eerste keer staat daar een waarschuwing: wat je installeert, is niet gecontroleerd door Home Assistant. Dat geldt ook voor onze integratie. De <a href="https://github.com/Mr-MIle/stroomvoorspeller-ha" rel="noopener" target="_blank">code staat open op GitHub</a>.</li>
+        <li>Vraagt hij om GitHub te koppelen? Klik op <b>GitHub koppelen</b> en volg de stappen. Klik daarna nog een keer op de knop hierboven.</li>
+        <li>Bevestig dat je de repository wilt toevoegen. Klik op <b>Installeren</b>, en in het venster dat opent nog een keer op <b>Installeren</b>.</li>
+        <li>Vraagt Home Assistant om opnieuw te starten, doe dat dan. Dat duurt een paar minuten.</li>
+      </ol>
+      <details><summary>De knop werkt niet</summary><p>Ga in Home Assistant naar <b>Instellingen</b>, <b>Marketplace</b> en kies <b>Via link toevoegen</b>. Plak <span class="code">https://github.com/Mr-MIle/stroomvoorspeller-ha</span> en kies bij type <b>Integratie</b>.</p></details>
+      <details><summary>Ik heb Home Assistant 2026.10 of ouder</summary><p>Dan heet de Marketplace nog HACS en moet je die eerst zelf installeren. De uitleg staat op <a href="https://www.hacs.xyz/docs/use/" rel="noopener" target="_blank">hacs.xyz (Engels)</a>. Heb je HACS al, dan werkt de knop hierboven ook. Bijwerken naar een nieuwere Home Assistant is makkelijker. Maak wel eerst een back-up.</p></details>
+      <details><summary>Ik wil geen GitHub-account</summary><p>Download op <a href="https://github.com/Mr-MIle/stroomvoorspeller-ha/releases" rel="noopener" target="_blank">GitHub</a> de nieuwste versie (Source code, zip). Pak hem uit en zet de map <span class="code">custom_components/stroomvoorspeller</span> in de map <span class="code">config/custom_components</span> van je Home Assistant. Start daarna opnieuw. Bijwerken moet je dan ook zelf doen.</p></details>
+    </li>
+    <li><h3>Voeg Stroomvoorspeller toe</h3>
+      <ol class="doe">
+        <li>Opent het venster vanzelf na het installeren? Ga dan door bij punt 3.</li>
+        <li>Zo niet: ga naar <b>Instellingen</b>, <b>Apparaten en diensten</b>, klik op <b>Integratie toevoegen</b> en zoek <b>Stroomvoorspeller</b>.</li>
+        <li>Kies je leverancier en klik op <b>Verzend</b>. Staat hij er niet bij, kies dan “Algemeen gemiddelde”.</li>
+      </ol>
+      <p>Je krijgt er meteen sensoren met de stroomprijs bij. Had je de integratie al? Dan heb je versie 0.4.0 of nieuwer nodig. Bijwerken doe je in de Marketplace.</p>
+    </li>
+    <li><h3>Vul je koppelcode in en kies je sensoren</h3>
+      <ol class="doe">
+        <li>Ga naar <b>Instellingen</b>, <b>Apparaten en diensten</b> en klik op <b>Stroomvoorspeller</b>.</li>
+        <li>Klik op het tandwiel (<b>Configureer</b>) en kies <b>Mijn batterij koppelen</b>.</li>
+        <li>Plak je koppelcode. Die staat bovenaan dit blok; heb je hem nog niet, maak hem dan eerst.</li>
+        <li>Kijk de sensoren na, of kies ze zelf:
+          <div class="table-wrap"><table><thead><tr><th>Veld</th><th>Wat je kiest</th></tr></thead><tbody>
+          <tr><td><b>Stroom van het net</b></td><td>De teller voor afname. Bij dal en normaal kies je er 2, bijvoorbeeld “Energie-import tarief 1” en “tarief 2”.</td></tr>
+          <tr><td><b>Stroom naar het net</b></td><td>De teller voor teruglevering, ook als je geen zonnepanelen hebt. Bij dal en normaal weer 2.</td></tr>
+          <tr><td><b>In de batterij geladen</b></td><td>Het totaal dat ooit geladen is, in kWh.</td></tr>
+          <tr><td><b>Uit de batterij gehaald</b></td><td>Het totaal dat ooit ontladen is, in kWh.</td></tr>
+          <tr><td><b>Hoe vol is de batterij?</b></td><td>Het percentage. Dit mag leeg blijven.</td></tr></tbody></table></div></li>
+        <li>Klik op <b>Verzend</b>.</li>
+      </ol>
+      <p>Heb je meer batterijen, kies dan bij laden en ontladen de tellers van allemaal.</p>
+    </li>
+    <li><h3>Klaar: kijk hier naar je cijfers</h3>
+      <p>Home Assistant stuurt meteen de laatste 9 dagen. Deze pagina laat ze binnen een halve minuut zien. Daarna komt er elke nacht een dag bij, tussen 00:15 en 03:00. Je hoeft niets meer te doen.</p>
+      <p>Wil je tussendoor de nieuwste cijfers? Klik in Home Assistant bij Stroomvoorspeller op <b>Batterijgegevens nu versturen</b>.</p>
+    </li>
+  </ol>
+  <h3>Lukt het niet?</h3>
+  <details><summary>Mijn sensor staat niet in de lijst</summary><p>De lijst laat alleen sensoren zien die energie meten (kWh). Een sensor in watt staat er dus niet bij. Zoek de versie met “totaal” of “energie” in de naam. Sommige integraties zetten die standaard uit. Je vindt ze bij het apparaat, onder de entiteiten die niet worden getoond.</p></details>
+  <details><summary>“Deze sensor is geen oplopende teller”</summary><p>Je koos een sensor die ook omlaag kan. Kies het totaal sinds het begin.</p></details>
+  <details><summary>“Deze koppelcode is niet bekend”</summary><p>Kopieer de code nog een keer met de knop. Heb je intussen alles gewist, dan geldt de oude code niet meer en maak je een nieuwe. Een code die je 14 dagen niet gebruikt, vervalt ook.</p></details>
+  <details><summary>Er staat “nog geen cijfers van alle gekozen sensoren”</summary><p>Home Assistant houdt pas cijfers bij vanaf het moment dat een sensor bestaat. Heb je hem net toegevoegd, wacht dan even. De integratie probeert het elk kwartier zelf opnieuw. Met <b>Batterijgegevens nu versturen</b> doe je het meteen.</p></details>
+  <details><summary>De besparing is negatief of heel vreemd</summary><p>Kijk eerst of laden en ontladen niet zijn omgewisseld. Bij sommige merken betekent “uit” dat er stroom uit het net de batterij in gaat. Let ook op de periode: een batterij die net vol is, heeft wel gekost maar nog niets opgeleverd. Kijk daarom naar een week of langer.</p></details>
+  <p>Kom je er niet uit? Mail naar <a href="mailto:contactstroomvoorspeller@gmail.com">contactstroomvoorspeller@gmail.com</a>. Stuur je koppelcode niet mee.</p>
+  </div>
+
+  <div id="uitleg-homey" role="tabpanel" aria-labelledby="tab-homey" hidden>
+  <div class="let"><p><b>Dit is een proef.</b> Ik heb zelf geen Homey en kon het script alleen in een nagebootste Homey testen. Werkt het bij jou wel of niet, dan hoor ik het graag.</p></div>
+  <ol class="stap">
+    <li><h3>Kijk of je meter en batterij in Homey staan</h3><p>Je hebt een slimme meter nodig (via een P1-lezer) en een batterij die zijn totalen in kWh bijhoudt.</p></li>
+    <li><h3>Installeer HomeyScript</h3><p>Dat is een gratis app van Homey zelf. Je vindt hem in de <a href="https://homey.app/nl-nl/app/com.athom.homeyscript/" rel="noopener" target="_blank">Homey App Store</a>.</p></li>
+    <li><h3>Plak het script</h3>
+      <ol class="doe"><li>Open op je computer <a href="https://my.homey.app" rel="noopener" target="_blank">my.homey.app</a> en ga naar <b>Script</b>.</li><li>Maak een nieuw script en noem het “Batterij besparing”.</li><li>Haal weg wat er staat, plak dit script en sla het op. Je koppelcode staat er al in.</li></ol>
+      <textarea id="homeyScript" rows="8" readonly aria-label="Script voor Homey">Maak eerst een koppelcode.</textarea>
+      <p><button type="button" class="knop" data-kopieer="homeyScript">Kopieer het script</button></p></li>
+    <li><h3>Test het</h3><p>Klik op de testknop in HomeyScript. Er verschijnt welke meter en batterij gevonden zijn. Vindt het script er geen of meer dan één, dan toont het de namen. Zet de goede naam dan bovenaan het script tussen de aanhalingstekens.</p></li>
+    <li><h3>Laat het elk kwartier draaien</h3><p>Maak een flow. Kies bij <b>Als</b> de kaart die elke 15 minuten start, en bij <b>Dan</b> de HomeyScript-kaart die een script uitvoert, met “Batterij besparing”. Homey stuurt geen oude cijfers mee. Je eerste cijfer verschijnt dus na ongeveer een halfuur.</p></li>
+  </ol>
+  </div>
+  </details>
+
+  <div id="beheer" hidden>
+    <h3>Stoppen of wissen</h3>
+    <p>Alles wissen haalt je meterstanden en je koppelcode weg. Ontkoppel daarna ook in Home Assistant (<b>Configureer</b>, <b>Batterij loskoppelen</b>) of zet je Homey-flow uit.</p>
+    <p><button type="button" class="knop weg" id="wis">Alles wissen</button> <button type="button" class="knop licht" id="vergeet">Alleen vergeten in deze browser</button></p>
+  </div>
+</section>
+
+<section class="card" id="vragen">
+  <h2>Hoe rekenen we?</h2>
+  <p>Per kwartier weten we wat je meter zag en wat je batterij deed. Kwam er stroom uit de batterij, dan had je die anders van het net gehaald, of je had minder teruggeleverd. Ging er stroom in, dan is het andersom. Zo weten we wat je meter zonder batterij had gezien.</p>
+  <p>Beide kanten rekenen we af met de beursprijs van dat kwartier, de opslag van je leverancier, energiebelasting en btw. Voor teruglevering rekenen we de beursprijs min de terugleverkosten, zonder salderen. Stroom die bij laden en ontladen verloren gaat, zit er vanzelf in.</p>
+  <p>De aanschaf van je batterij zit er niet in. Die reken je uit bij <a href="/batterij-berekenen">Batterij berekenen</a>. Heb je een vast contract, dan klopt het bedrag niet, want we rekenen met prijzen die per kwartier verschillen.</p>
+  <p>Benieuwd naar een echte batterij? Op <a href="/batterij">Batterij: dag voor dag</a> staan de cijfers van die van mij.</p>
+</section>
+</div></main>
+<script type="text/plain" id="homeySjabloon">
+// Stroomvoorspeller.nl: stuurt de standen van je meter en batterij. Laat dit elke 15 minuten draaien.
+const SLEUTEL = '__SLEUTEL__';   // geheim, niet delen
+const METER = '';      // leeg = zelf zoeken, anders de naam van je slimme meter in Homey
+const BATTERIJ = '';   // leeg = zelf zoeken, anders de naam van je batterij in Homey
+
+const IMPORT = [['meter_power.imported'], ['meter_power.consumed'], ['meter_power.consumed.t1', 'meter_power.consumed.t2'], ['meter_power.peak', 'meter_power.offPeak']];
+const EXPORT = [['meter_power.exported'], ['meter_power.returned'], ['meter_power.produced.t1', 'meter_power.produced.t2'], ['meter_power.producedPeak', 'meter_power.producedOffPeak']];
+const LADEN = [['meter_power.charged'], ['meter_power.imported']], ONTLADEN = [['meter_power.discharged'], ['meter_power.exported']];
+
+function teller(apparaat, keuzes) {
+  for (const namen of keuzes) {
+    const w = namen.map((n) => apparaat.capabilitiesObj && apparaat.capabilitiesObj[n] ? apparaat.capabilitiesObj[n].value : null);
+    if (w.every((x) => typeof x === 'number')) return w.reduce((a, b) => a + b, 0);
+  }
+  return null;
+}
+const alle = Object.values(await Homey.devices.getDevices());
+const isBatterij = (d) => teller(d, [LADEN[0]]) !== null && teller(d, [ONTLADEN[0]]) !== null;
+function kies(wat, naam, past) {
+  const l = alle.filter((d) => naam ? d.name === naam : past(d));
+  if (l.length === 1) return l[0];
+  const namen = (l.length ? l : alle.filter((d) => (d.capabilities || []).some((c) => c.startsWith('meter_power')))).map((d) => d.name);
+  throw new Error((l.length ? 'Meer dan één ' : 'Geen ') + wat + ' gevonden. Zet de naam bovenaan het script. Mogelijk: ' + namen.join(', '));
+}
+const batterij = kies('batterij', BATTERIJ, isBatterij);
+const meter = kies('slimme meter', METER, (d) => d.id !== batterij.id && !isBatterij(d) && teller(d, IMPORT) !== null && teller(d, EXPORT) !== null);
+const standen = [teller(meter, IMPORT), teller(meter, EXPORT), teller(batterij, LADEN), teller(batterij, ONTLADEN)];
+['afname', 'teruglevering', 'geladen', 'ontladen'].forEach((n, i) => { if (standen[i] === null) throw new Error('Teller ontbreekt: ' + n + '. Deze app van je meter of batterij houdt dat totaal niet bij.'); });
+const vol = batterij.capabilitiesObj.measure_battery ? batterij.capabilitiesObj.measure_battery.value : null;
+const antwoord = await fetch('__ADRES__/v1/standen', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + SLEUTEL },
+  body: JSON.stringify({ v: 1, bron: 'homey/1', standen: [[Math.floor(Date.now() / 1000), ...standen, typeof vol === 'number' ? vol : null]] }),
+});
+if (!antwoord.ok) throw new Error('Versturen mislukt (' + antwoord.status + '). ' + (antwoord.status === 401 ? 'De koppelcode bestaat niet meer.' : 'Probeer het later opnieuw.'));
+log('Verstuurd. Meter: ' + meter.name + ', batterij: ' + batterij.name + '. Standen: ' + standen.map((x) => x.toFixed(1)).join(' / ') + ' kWh');
+return true;
+</script>
+<script src="/nav.js" defer></script>
+<script src="/batterij-besparing-model.js" defer></script>
+<script src="/batterij-besparing.js" defer></script>
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <p class="footer-brand"><strong>stroomvoorspeller.nl</strong></p>
+        <p class="footer-tag">Onafhankelijk, eenvoudig, eerlijk over wat we wel en niet weten.</p>
+      </div>
+      <div>
+        <p class="footer-meta">
+          <a href="/privacy">Privacy</a> ·
+          <a href="/cookies">Cookies</a> ·
+          <a href="/disclaimer">Disclaimer</a>
+        </p>
+        <p class="footer-meta-small">Project van één persoon met een zwak voor tech, smart home en AI. <a href="https://github.com/Mr-MIle/stroomvoorspeller" rel="noopener">Broncode op GitHub ↗</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
