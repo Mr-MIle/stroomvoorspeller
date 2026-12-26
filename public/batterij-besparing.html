@@ -65,10 +65,11 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;
 #nodig a,.lead a{text-decoration:underline}@media(max-width:600px){.nodig{grid-template-columns:1fr;gap:8px}}
 .eigenBlok{background:var(--c-cheap-bg);color:var(--c-cheap-text);border-radius:var(--radius-sm);padding:14px 16px;margin:0 0 18px}.eigenBlok .eigenKop{margin:0 0 8px;font-weight:700;font-size:1.05rem}.eigenBlok .klein{color:inherit;margin:8px 0 0}
 .naamRij{display:flex;gap:10px;align-items:center}.naamRij label{font-size:.9rem}.naamRij input{flex:1;min-width:0}.eigenBlok dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px 16px;margin:12px 0 0}.eigenBlok dt{font-size:.8rem}.eigenBlok dd{margin:0;font-weight:600}
-.stappen{counter-reset:s}.stap{border-top:1px solid var(--c-border);padding:18px 0 10px;margin-top:14px}.stap>h3{counter-increment:s;margin:0 0 8px!important;font-size:1.08rem!important}.stap>h3::before{content:counter(s);display:inline-flex;width:28px;height:28px;align-items:center;justify-content:center;border-radius:50%;background:var(--c-brand-fill);color:#fff;font-size:.9rem;margin-right:10px}
+.stappen{counter-reset:s}.stap{counter-increment:s;padding:0;margin:10px 0;scroll-margin-top:76px}.stap[open]{border-color:var(--c-brand)}.stap>summary{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 14px;list-style:none}.stap>summary::-webkit-details-marker{display:none}.stap>summary::before{content:counter(s);display:inline-flex;width:28px;height:28px;flex:none;align-items:center;justify-content:center;border-radius:50%;background:var(--c-brand-fill);color:#fff;font-size:.9rem}.stap>summary::after{content:"";width:8px;height:8px;flex:none;margin:0 4px 4px auto;border:solid var(--c-text-mute);border-width:0 2px 2px 0;transform:rotate(45deg)}.stap[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}.stap>summary h3{margin:0!important;font-size:1.05rem!important}.stapIn{padding:0 14px 14px}.stapIn>:first-child{margin-top:0}.stap.klaar>summary::before{content:"✓";background:var(--c-cheap-bg);color:var(--c-cheap-text)}.verder{margin:16px 0 0}
 .bewaar{border:1px solid var(--c-normal-border);background:var(--c-normal-bg);color:var(--c-normal-text);border-radius:var(--radius-sm);padding:4px 14px 10px;margin:16px 0 0}.bewaar h4{margin:10px 0 4px;font-size:1rem}.bewaar p{margin:8px 0}.favUitleg{background:var(--c-surface);color:var(--c-text);border-radius:var(--radius-sm);padding:10px 12px}.bewaar .klein{color:inherit}
 fieldset{border:1px solid var(--c-border);border-radius:var(--radius-sm);padding:6px 14px 14px;margin:14px 0;min-width:0}legend{font-weight:600;padding:0 4px}.keus{display:flex;flex-wrap:wrap;gap:10px}.keus label{display:flex;flex:1 1 180px;gap:10px;align-items:center;min-height:48px;padding:8px 14px;border:1px solid var(--c-border-strong);border-radius:var(--radius-sm);cursor:pointer;font-weight:600}.keus label:has(input:checked){border-color:var(--c-brand);box-shadow:inset 0 0 0 1px var(--c-brand)}.keus input{width:20px;height:20px;margin:0;flex:none}
-.waarmee{font-weight:600;margin:14px 0 6px}#stappen{border:0;padding:0;margin:0}#stappen>.seg{margin:0}#stappen>summary{display:none}.heeft-data #stappen>summary{display:block;border-top:1px solid var(--c-border);padding:14px 0 4px;margin-top:16px}.heeft-data #stap1{border:0;padding:0;margin:0}.heeft-data #stap1>h3{display:none}.heeft-data #nodig,.heeft-data #kopUitleg{display:none}
+.waarmee{font-weight:600;margin:18px 0 6px}#stappen{border:0;padding:0;margin:0}#stappen>.seg{margin:0 0 14px}#stappen>summary{display:none}.heeft-data #stappen>summary{display:block;border-top:1px solid var(--c-border);padding:14px 0 4px;margin-top:16px}.heeft-data #stap1{border:0;margin:0}.heeft-data #stap1>summary,.heeft-data #stap1 .verder{display:none}.heeft-data #stap1>.stapIn{padding:0}.heeft-data #nodig,.heeft-data #kopUitleg,.heeft-data #eerst,.heeft-data .nieuw{display:none}
+.eerst details{padding:2px 14px}.eerst summary{padding:12px 0}.eerst{border:2px solid var(--c-brand);border-radius:var(--radius-sm);padding:14px 16px;margin:14px 0 4px}.eerst h3{margin:0 0 6px!important;font-size:1.1rem!important}.eerst p{margin:8px 0}.eerst ul{margin:8px 0;padding-left:20px;line-height:1.6}
 .hulp h4{margin:16px 0 4px;font-size:.95rem}.hulp p{margin:0 0 6px}.knoppen{display:flex;flex-wrap:wrap;gap:10px}#statusBlok{margin-top:14px}.stap th{width:36%;font-weight:600}
 </style>
 </head>
@@ -81,7 +82,7 @@ fieldset{border:1px solid var(--c-border);border-radius:var(--radius-sm);padding
   </header>
 <main><div class="wrap">
 <h1>Zie wat jouw thuisbatterij bespaart</h1>
-<p class="lead" id="intro">Koppel je batterij en je ziet per dag wat je stroom kost, en wat hij zonder batterij had gekost. De cijfers komen uit je eigen slimme meter.</p>
+<p class="lead" id="intro">Staat je batterij in Home Assistant of Homey? Koppel hem dan hier en je ziet per dag wat je stroom kost, en wat hij zonder batterij had gekost. De cijfers komen uit je eigen slimme meter.</p>
 <p id="laadFout" class="startFout" hidden>De pagina kon niet alle gegevens laden. Ververs de pagina of probeer het later opnieuw.</p>
 <noscript><p>Deze pagina heeft JavaScript nodig.</p></noscript>
 
@@ -96,7 +97,7 @@ fieldset{border:1px solid var(--c-border);border-radius:var(--radius-sm);padding
   <ul class="nodig">
     <li><b>Een thuisbatterij</b>die bijhoudt hoeveel kWh hij laadt en ontlaadt</li>
     <li><b>Een slimme meter</b>met een P1-lezer, bijvoorbeeld van HomeWizard</li>
-    <li><b>Home Assistant of Homey</b>waar je meter en batterij al in staan</li>
+    <li><b>Home Assistant of Homey</b>met je batterij én je slimme meter er al in</li>
   </ul>
   <p class="klein">Mis je iets? Reken met <a href="/batterij-berekenen">Batterij berekenen</a> uit wat een batterij jou oplevert, of kijk naar de <a href="/batterijen-van-anderen">batterijen van anderen</a>. Benieuwd hoe je eigen pagina eruitziet? <a href="#resultaat">Bekijk het voorbeeld</a>.</p>
 </section>
@@ -105,8 +106,26 @@ fieldset{border:1px solid var(--c-border);border-radius:var(--radius-sm);padding
   <h2 id="kopKoppelen">Koppelen in 4 stappen</h2>
   <p class="klein" id="kopUitleg">Reken op een kwartier. Een account bij ons is niet nodig. De koppeling is nieuw en nog niet met een echte batterij getest. Gaat er iets mis, <a href="mailto:contactstroomvoorspeller@gmail.com">laat het me weten</a>.</p>
   <p id="nogNiet" hidden>Koppelen kan nog niet. Hieronder zie je alvast hoe je pagina eruit komt te zien.</p>
-  <div class="stappen">
-  <div class="stap" id="stap1"><h3>Maak je koppelcode en bewaar je link</h3>
+  <div class="eerst" id="eerst">
+    <h3>Eerst dit: staat je batterij al in Home Assistant of Homey?</h3>
+    <p>Daar komen je cijfers vandaan. Met alleen de app van je batterijmerk lukt koppelen niet. Kijk dit na voordat je begint:</p>
+    <ul>
+      <li><b>Home Assistant:</b> ga naar <b>Instellingen</b>, <b>Apparaten en diensten</b>. Je batterij en je slimme meter staan er allebei.</li>
+      <li><b>Homey:</b> open <b>Apparaten</b>. Je batterij en je slimme meter staan er allebei.</li>
+    </ul>
+    <p>Zie je ze allebei? Ga dan door met stap 1.</p>
+    <p><b>Staat je batterij er nog niet in?</b> Zoek online op je merk met “Home Assistant” of “Homey” erbij, bijvoorbeeld <b>“Solis Home Assistant”</b>. Voor veel merken vind je een handleiding, vaak in het Engels en door gebruikers gemaakt. Kies een koppeling die bijhoudt hoeveel kWh je batterij laadt en ontlaadt, want die tellers hebben we nodig.</p>
+    <details><summary>Zo voeg je een batterij of meter toe</summary>
+      <p><b>Home Assistant:</b> ga naar <b>Instellingen</b>, <b>Apparaten en diensten</b>, <b>Integratie toevoegen</b> en zoek op het merk van je batterij, omvormer of P1-lezer. Staat het merk er niet, zoek dan in <b>Instellingen</b>, <b>Marketplace</b>.</p>
+      <p><b>Homey:</b> zoek in de Homey App Store de app van het merk, installeer hem en voeg je batterij of P1-lezer toe als apparaat.</p>
+      <p>Vind je je merk nergens, dan kun je je batterij hier helaas niet koppelen. Heb je geen Home Assistant of Homey, dan ook niet. Met <a href="/batterij-berekenen">Batterij berekenen</a> kun je de besparing wel schatten.</p>
+    </details>
+  </div>
+  <details id="stappen" class="stappen" open><summary>Uitleg: opnieuw koppelen of iets herstellen</summary>
+  <p class="waarmee" id="waarmee">Waarmee koppel je?</p>
+  <div class="seg" id="keusHub" role="tablist" aria-labelledby="waarmee"><button type="button" role="tab" id="tab-ha" aria-controls="uitleg-ha" aria-selected="true">Home Assistant</button><button type="button" role="tab" id="tab-homey" aria-controls="uitleg-homey" aria-selected="false" tabindex="-1">Homey (proef)</button></div>
+  <details class="stap" id="stap1" open><summary><h3>Maak je koppelcode en bewaar je link</h3></summary>
+  <div class="stapIn">
   <div id="start" hidden>
     <details id="heeftCode"><summary>Ik heb al een code</summary>
       <p>Plak je koppelcode of je geheime link. Link kwijt? Je code staat ook in Home Assistant (Stroomvoorspeller, <b>Configureer</b>, <b>Mijn batterij koppelen</b>) of bovenaan je Homey-script.</p>
@@ -135,15 +154,14 @@ fieldset{border:1px solid var(--c-border);border-radius:var(--radius-sm);padding
       <p><b>Let op:</b> gebruik voor je favorieten deze knop. In het gewone webadres van deze pagina staat je code niet. Zo'n favoriet werkt niet meer zodra je browser je code vergeet.</p>
       <p class="klein">Behandel de link als een wachtwoord: wie hem heeft, kan je cijfers zien en wissen. Link kwijt? Zolang je koppeling bestaat, vind je je code terug in Home Assistant (Stroomvoorspeller, <b>Configureer</b>, <b>Mijn batterij koppelen</b>) of bovenaan je Homey-script.</p>
     </div>
+    <p class="verder"><button type="button" class="knop" data-verder>Naar de volgende stap</button></p>
   </div>
-  </div>
+  </div></details>
 
-  <details id="stappen" open><summary>Uitleg: opnieuw koppelen of iets herstellen</summary>
-  <p class="waarmee" id="waarmee">Waarmee koppel je?</p>
-  <div class="seg" role="tablist" aria-labelledby="waarmee"><button type="button" role="tab" id="tab-ha" aria-controls="uitleg-ha" aria-selected="true">Home Assistant</button><button type="button" role="tab" id="tab-homey" aria-controls="uitleg-homey" aria-selected="false" tabindex="-1">Homey (proef)</button></div>
 
   <div id="uitleg-ha" role="tabpanel" aria-labelledby="tab-ha">
-  <div class="stap"><h3>Installeer onze integratie</h3>
+  <details class="stap"><summary><h3>Installeer onze integratie</h3></summary>
+  <div class="stapIn">
     <p><a class="knop" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Mr-MIle&amp;repository=stroomvoorspeller-ha&amp;category=integration" rel="noopener" target="_blank">Openen in mijn Home Assistant</a></p>
     <ol class="doe">
       <li>Klik op de knop. Vraagt hij om het adres van je Home Assistant? Dat is vaak <span class="code">http://homeassistant.local:8123</span>.</li>
@@ -151,8 +169,10 @@ fieldset{border:1px solid var(--c-border);border-radius:var(--radius-sm);padding
       <li>Klik op <b>Installeren</b> en start Home Assistant opnieuw als hij dat vraagt.</li>
       <li>Ga naar <b>Instellingen</b>, <b>Apparaten en diensten</b>, <b>Integratie toevoegen</b> en zoek <b>Stroomvoorspeller</b>. Kies je leverancier en klik op <b>Verzend</b>.</li>
     </ol>
-  </div>
-  <div class="stap"><h3>Vul je code in en kies je sensoren</h3>
+    <p class="verder"><button type="button" class="knop" data-verder>Naar de volgende stap</button></p>
+  </div></details>
+  <details class="stap"><summary><h3>Vul je code in en kies je sensoren</h3></summary>
+  <div class="stapIn">
     <ol class="doe">
       <li>Klik bij Stroomvoorspeller op het tandwiel (<b>Configureer</b>) en kies <b>Mijn batterij koppelen</b>.</li>
       <li>Plak je koppelcode uit stap 1.</li>
@@ -164,11 +184,13 @@ fieldset{border:1px solid var(--c-border);border-radius:var(--radius-sm);padding
         <tr><th scope="row">Uit de batterij gehaald</th><td>Totaal ontladen in kWh.</td></tr>
         <tr><th scope="row">Hoe vol is de batterij?</th><td>Het percentage. Mag leeg blijven.</td></tr></tbody></table></div></li>
     </ol>
-  </div>
+    <p class="verder"><button type="button" class="knop" data-verder>Naar de volgende stap</button></p>
+  </div></details>
   </div>
 
   <div id="uitleg-homey" role="tabpanel" aria-labelledby="tab-homey" hidden>
-  <div class="stap"><h3>Zet het script in Homey</h3>
+  <details class="stap"><summary><h3>Zet het script in Homey</h3></summary>
+  <div class="stapIn">
     <ol class="doe">
       <li>Installeer de gratis app <a href="https://homey.app/nl-nl/app/com.athom.homeyscript/" rel="noopener" target="_blank">HomeyScript</a>.</li>
       <li>Open op je computer <a href="https://my.homey.app" rel="noopener" target="_blank">my.homey.app</a>, ga naar <b>Script</b> en maak een nieuw script: “Batterij besparing”.</li>
@@ -176,24 +198,28 @@ fieldset{border:1px solid var(--c-border);border-radius:var(--radius-sm);padding
     </ol>
     <textarea id="homeyScript" rows="5" readonly aria-label="Script voor Homey">Maak eerst je koppelcode in stap 1.</textarea>
     <p><button type="button" class="knop" data-kopieer="homeyScript">Kopieer het script</button></p>
-  </div>
-  <div class="stap"><h3>Test het en laat het elk kwartier draaien</h3>
+    <p class="verder"><button type="button" class="knop" data-verder>Naar de volgende stap</button></p>
+  </div></details>
+  <details class="stap"><summary><h3>Test het en laat het elk kwartier draaien</h3></summary>
+  <div class="stapIn">
     <ol class="doe">
       <li>Klik op de testknop. Je ziet welke meter en batterij gevonden zijn. Is de keuze onduidelijk, zet dan de goede naam bovenaan het script.</li>
       <li>Maak een flow: <b>Als</b> elke 15 minuten, <b>Dan</b> HomeyScript met “Batterij besparing”.</li>
     </ol>
     <p class="klein">Ik heb zelf geen Homey en kon dit alleen in een nagebootste Homey testen.</p>
-  </div>
+    <p class="verder"><button type="button" class="knop" data-verder>Naar de volgende stap</button></p>
+  </div></details>
   </div>
 
-  <div class="stap" id="stap4"><h3>Bekijk hier je cijfers</h3>
+  <details class="stap" id="stap4"><summary><h3>Bekijk hier je cijfers</h3></summary>
+  <div class="stapIn">
     <p id="stap4tekst">Home Assistant stuurt meteen de laatste 9 dagen, daarna elke nacht een dag erbij. Met Homey zie je na ongeveer een halfuur je eerste cijfer.</p>
     <p><b>Later terugkomen?</b> Open dan de geheime link die je bij stap 1 hebt bewaard.</p>
-  </div>
+  </div></details>
 
   <details class="hulp"><summary>Lukt het niet?</summary>
     <h4>Mijn cijfers zijn weg</h4><p>Je browser is je code dan kwijt. Open je geheime link, of klik bij stap 1 op <b>Ik heb al een code</b>.</p>
-    <h4>Mijn meter of batterij staat niet in Home Assistant</h4><p>Ga naar <b>Instellingen</b>, <b>Apparaten en diensten</b>, <b>Integratie toevoegen</b> en zoek op het merk van je P1-lezer, batterij of omvormer. Staat het merk er niet, zoek dan in <b>Instellingen</b>, <b>Marketplace</b>.</p>
+    <h4 class="nieuw">Mijn meter of batterij staat niet in Home Assistant of Homey</h4><p class="nieuw">Voeg hem daar eerst toe. Hoe dat gaat, lees je boven stap 1 bij <a href="#eerst">Eerst dit</a>.</p>
     <h4>Mijn sensor staat niet in de lijst</h4><p>De lijst toont alleen sensoren in kWh. Zoek de versie met “totaal” of “energie” in de naam. Die staat soms uit; je vindt hem bij het apparaat, onder de entiteiten die niet worden getoond. Heb je alleen een sensor in watt, maak dan bij <b>Helpers</b> een <a href="https://www.home-assistant.io/integrations/integration/" rel="noopener" target="_blank">integraalsensor (Engels)</a>, één voor laden en één voor ontladen.</p>
     <h4>De knop werkt niet</h4><p>Ga naar <b>Instellingen</b>, <b>Marketplace</b>, <b>Via link toevoegen</b>. Plak <span class="code">https://github.com/Mr-MIle/stroomvoorspeller-ha</span> en kies het type <b>Integratie</b>. Je krijgt een waarschuwing dat Home Assistant de code niet heeft gecontroleerd. Dat klopt; je kunt hem <a href="https://github.com/Mr-MIle/stroomvoorspeller-ha" rel="noopener" target="_blank">zelf bekijken</a>.</p>
     <h4>Ik zie “Mijn batterij koppelen” niet</h4><p>Je hebt versie 0.4.0 of nieuwer nodig. Bijwerken doe je in de Marketplace. In Home Assistant 2026.10 of ouder heet die nog HACS en installeer je hem eerst zelf (<a href="https://www.hacs.xyz/docs/use/" rel="noopener" target="_blank">uitleg in het Engels</a>).</p>
@@ -204,7 +230,6 @@ fieldset{border:1px solid var(--c-border);border-radius:var(--radius-sm);padding
     <p>Kom je er niet uit? Mail naar <a href="mailto:contactstroomvoorspeller@gmail.com">contactstroomvoorspeller@gmail.com</a>. Stuur je koppelcode niet mee.</p>
   </details>
   </details>
-  </div>
 
   <div id="statusBlok" hidden>
     <p class="status" id="status" role="status"></p>

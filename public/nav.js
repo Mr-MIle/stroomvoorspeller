@@ -16,9 +16,7 @@
       { href: "/historisch", label: "Historisch" },
       { href: "/records", label: "Records" },
       // Prijs per land en stroom van en naar Nederland, vandaag.
-      { href: "/europa", label: "Europa" },
-      // Widget, Home Assistant en open data: dezelfde prijzen in je eigen systeem.
-      { href: "/integraties", label: "Koppelingen" }
+      { href: "/europa", label: "Europa" }
     ] },
     { href: "/aanbieders", label: "Aanbieders" },
     // Rekentools: vragen over je eigen huis. Bespaarplan staat bovenaan als
@@ -40,6 +38,8 @@
       { href: "/batterijen-vergelijken", label: "Batterijen vergelijken" },
       { href: "/batterij", label: "Mijn batterij, dag voor dag" }
     ] },
+    // Onze prijzen in je eigen systeem: Home Assistant, widget, agenda, open data (dec 2026).
+    { href: "/integraties", label: "Integraties" },
     { href: "/kennisbank/", label: "Kennisbank" }
   ];
 

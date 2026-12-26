@@ -151,7 +151,7 @@
   function schermen() {
     var open = !!ADRES;
     $("nogNiet").hidden = open; $("start").hidden = !open || !!sleutel; $("gekoppeld").hidden = !open || !sleutel; $("statusBlok").hidden = !open || !sleutel; $("stap1").hidden = !open;
-    $("beheer").hidden = !open || !sleutel;
+    $("beheer").hidden = !open || !sleutel; $("stap1").classList.toggle("klaar", !!sleutel);
     if (!sleutel) return;
     $("code").value = sleutel; $("link").value = location.origin + "/batterij-besparing#k=" + sleutel;
     $("mailLink").href = "mailto:?subject=" + encodeURIComponent("Mijn thuisbatterij op stroomvoorspeller.nl") + "&body=" + encodeURIComponent("Mijn geheime link, niet delen:\n\n" + $("link").value);
@@ -162,7 +162,7 @@
     return vraag("GET", "/v1/standen" + (van ? "?van=" + van : "")).then(function (j) {
       gedeeld = j.delen; toonDelen(); laatst = j.laatst; geladenVanaf = van; var s = M.uitpakken(j.dagen);
       if (s.length < 2) return wacht(s.length);
-      return laadPrijzen(s).then(function () { standen = s; voorbeeld = false; if (!document.body.classList.contains("heeft-data")) $("stappen").open = false; if (!document.body.classList.contains("heeft-data")) { document.body.classList.add("heeft-data"); $("koppelen").before($("resultaat")); $("kopKoppelen").textContent = "Je koppeling"; $("intro").textContent = "Dit kostte je stroom met je batterij, en dit had hij zonder batterij gekost."; } clearTimeout(poll); toon();
+      return laadPrijzen(s).then(function () { standen = s; voorbeeld = false; if (!document.body.classList.contains("heeft-data")) { document.body.classList.add("heeft-data"); $("stappen").open = false; $("stappen").before($("stap1")); $("stap1").open = true; $("koppelen").before($("resultaat")); $("kopKoppelen").textContent = "Je koppeling"; $("intro").textContent = "Dit kostte je stroom met je batterij, en dit had hij zonder batterij gekost."; } clearTimeout(poll); toon();
         var uur = (Date.now() / 1000 - s[s.length - 1][0]) / 3600;
         status("Gekoppeld. De laatste stand is van " + moment(s[s.length - 1][0]) + "." + (uur > 50 ? " Dat is lang geleden. Kijk of Home Assistant of Homey nog aanstaat." : ""), uur > 50 ? "let" : "ok"); });
     }).catch(function (e) {
@@ -247,7 +247,24 @@
   $("vergeet").addEventListener("click", function () {
     if (confirm("Deze browser vergeet je koppelcode. Je gegevens blijven bewaard. Heb je je geheime link opgeslagen? Die heb je nodig om je cijfers weer te openen.")) { zet(SLEUTEL, null); zet(NAAM, null); location.reload(); }
   });
-  function tab(naam) { ["ha", "homey"].forEach(function (x) { $("tab-" + x).setAttribute("aria-selected", x === naam); $("tab-" + x).tabIndex = x === naam ? 0 : -1; $("uitleg-" + x).hidden = x !== naam; }); }
+  // Stap voor stap: één stap tegelijk open. Een stap die openklapt, blijft in beeld als de vorige dichtgaat.
+  function stappen() { return Array.prototype.filter.call(document.querySelectorAll("#stappen .stap"), function (x) { return !x.closest("[hidden]"); }); }
+  function openStap(d) {
+    stappen().forEach(function (x) { x.open = x === d; });
+    if (d.getBoundingClientRect().top < 70) d.scrollIntoView({ block: "start" });
+  }
+  document.querySelectorAll(".stap > summary").forEach(function (s) {
+    s.addEventListener("click", function (e) { var d = s.parentNode; if (d.open || !d.closest("#stappen")) return; e.preventDefault(); openStap(d); });
+  });
+  document.querySelectorAll("[data-verder]").forEach(function (k) {
+    k.addEventListener("click", function () { var l = stappen(), i = l.indexOf(k.closest(".stap")), d = l[i + 1]; if (!d) return; l[i].classList.add("klaar"); openStap(d); d.querySelector("summary").focus({ preventScroll: true }); });
+  });
+  function tab(naam) {
+    // Wissel je tussen Home Assistant en Homey, dan blijf je bij dezelfde stap.
+    var nr = stappen().findIndex(function (x) { return x.open; });
+    kies(naam); var l = stappen(); if (nr >= 0 && l[nr]) l.forEach(function (x, i) { x.open = i === nr; });
+  }
+  function kies(naam) { ["ha", "homey"].forEach(function (x) { $("tab-" + x).setAttribute("aria-selected", x === naam); $("tab-" + x).tabIndex = x === naam ? 0 : -1; $("uitleg-" + x).hidden = x !== naam; }); }
   ["ha", "homey"].forEach(function (x, i, l) { $("tab-" + x).addEventListener("click", function () { tab(x); }); $("tab-" + x).addEventListener("keydown", function (e) { if (/^Arrow(Left|Right)$/.test(e.key)) { var a = l[1 - i]; tab(a); $("tab-" + a).focus(); } }); });
   // Links naar een ingeklapt stuk uitleg klappen het open.
   document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'), d = a && a.hash.length > 1 && document.getElementById(a.hash.slice(1)); if (d && d.tagName === "DETAILS") d.open = true; });
@@ -281,7 +298,7 @@
   var breed = innerWidth; addEventListener("resize", function () { if (innerWidth !== breed) { breed = innerWidth; toon(); } });
 
   // ---------- start ----------
-  toonDelen(); schermen();
+  toonDelen(); schermen(); if (sleutel) openStap(stappen()[1]); // code is er al: ga verder bij stap 2
   json("/data/config.json").then(function (c) {
     config = c;
     var l = c.suppliers.filter(function (s) { return s.markup_per_kwh != null && s.id !== "custom"; }).sort(function (a, b) { return a.id === "average" ? -1 : b.id === "average" ? 1 : a.name.localeCompare(b.name, "nl"); });
