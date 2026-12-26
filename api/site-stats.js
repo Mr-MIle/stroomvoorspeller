@@ -357,6 +357,13 @@ async function websites(req, token, n) {
   return r.json();
 }
 
+// Aantal gekoppelde batterijen (/batterij-besparing). Het ontvangstpunt bij Cloudflare geeft alleen aantallen.
+async function batterijen() {
+  const r = await fetch('https://batterij.ontvangstpunt.workers.dev/v1/aantal', { signal: AbortSignal.timeout(5000) });
+  if (!r.ok) throw new Error(`Ontvangstpunt gaf ${r.status}`);
+  return r.json();
+}
+
 const veilig = (p) => p.then((data) => ({ ok: true, data }), (e) => ({ ok: false, fout: String(e.message || e) }));
 
 export default async function handler(req, res) {
@@ -369,12 +376,13 @@ export default async function handler(req, res) {
   }
 
   const n = url.searchParams.get('periode') === '7' ? 7 : 30;
-  const [vc, gc, ha, pu, ws] = await Promise.all([
+  const [vc, gc, ha, pu, ws, ba] = await Promise.all([
     veilig(vercel(n)),
     veilig(goatcounter(n)),
     veilig(homeAssistant(req, expected)),
     veilig(push(req, expected)),
     veilig(websites(req, expected, n)),
+    veilig(batterijen()),
   ]);
   // Cloudflare alleen als terugval, als Vercel faalt.
   const cf = vc.ok ? { ok: false, fout: 'niet opgehaald (Vercel werkt)' } : await veilig(cloudflare(n));
@@ -392,5 +400,6 @@ export default async function handler(req, res) {
     home_assistant: ha,
     push: pu,
     websites: ws,
+    batterijen: ba,
   });
 }

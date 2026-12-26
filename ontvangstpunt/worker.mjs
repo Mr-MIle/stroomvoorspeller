@@ -1,7 +1,10 @@
 // Ontvangstpunt voor /batterij-besparing (Cloudflare Worker met een D1-database).
 // Bewaart meterstanden per koppeling en geeft ze terug aan wie de geheime sleutel heeft.
-// Er wordt hier niets uitgerekend: dat doet de pagina zelf (public/batterij-besparing-model.js).
+// De eigen cijfers rekent de pagina zelf uit (public/batterij-besparing-model.js). Alleen voor wie zijn
+// dagcijfers deelt, rekent delen.mjs hier met hetzelfde model.
 // Ontwerp: één sleutel, geen account. Van de sleutel bewaren we alleen de SHA-256.
+
+import { GROOTTES, NODIG, bouw, werkBij } from "./delen.mjs";
 
 const DAG = 86400;
 export const BEWAAR_DAGEN = 396;        // 13 maanden
@@ -102,7 +105,8 @@ async function standenErbij(req, env, nu) {
   const id = await idUit(req);
   await rem(env.LIMIET_SLEUTEL, id);
   await bestaat(env, id);
-  const nieuw = keur(await lees(req), nu);
+  const body = await lees(req), nieuw = keur(body, nu);
+  const via = /^(ha|homey)\b/.exec(typeof body.bron === "string" ? body.bron : "")?.[1] ?? "anders";
   const perDag = new Map();
   for (const x of nieuw) {
     const d = Math.floor(x[0] / DAG);
@@ -122,7 +126,7 @@ async function standenErbij(req, env, nu) {
     if (regels.length > 400) throw new Fout(413, "te_veel_regels_per_dag");
     return zet.bind(id, d, codeer(regels));
   });
-  opdrachten.push(env.DB.prepare("UPDATE sleutels SET laatst = ? WHERE id = ?").bind(nu, id));
+  opdrachten.push(env.DB.prepare("UPDATE sleutels SET laatst = ?, via = ? WHERE id = ?").bind(nu, via, id));
   await env.DB.batch(opdrachten);
   return { ok: true, ontvangen: nieuw.length };
 }
@@ -132,22 +136,52 @@ async function geefStanden(req, env, nu) {
   await rem(env.LIMIET_SLEUTEL, id);
   const s = await bestaat(env, id);
   const q = new URL(req.url).searchParams;
+  const deel = await env.DB.prepare("SELECT kwh, zon FROM delen WHERE id = ?").bind(id).first();
   const van = Number(q.get("van") || nu - BEWAAR_DAGEN * DAG), tot = Number(q.get("tot") || nu);
   if (!Number.isFinite(van) || !Number.isFinite(tot)) throw new Fout(400, "periode_onjuist");
   const { results } = await env.DB.prepare("SELECT data FROM dagen WHERE id = ? AND dag BETWEEN ? AND ? ORDER BY dag")
     .bind(id, Math.floor(van / DAG), Math.floor(tot / DAG)).all();
   // De dagen gaan ongewijzigd door: uitpakken kost rekentijd en kan net zo goed in de browser.
-  return `{"laatst":${s.laatst ?? null},"dagen":[${results.map((r) => r.data).join(",")}]}`;
+  return `{"laatst":${s.laatst ?? null},"delen":${JSON.stringify(deel ? { kwh: deel.kwh, zon: !!deel.zon } : null)},"dagen":[${results.map((r) => r.data).join(",")}]}`;
 }
 
-async function wisAlles(req, env) {
+async function deelAan(req, env, nu) {
+  const id = await idUit(req);
+  await rem(env.LIMIET_SLEUTEL, id);
+  await bestaat(env, id);
+  const b = await lees(req);
+  if (!b || b.v !== 1 || !GROOTTES.includes(b.kwh) || typeof b.zon !== "boolean") throw new Fout(400, "onbekend_formaat");
+  // Een andere grootte: opnieuw rekenen, want de grenzen voor een geloofwaardige dag hangen ervan af.
+  await env.DB.prepare("INSERT INTO delen (id, sinds, kwh, zon) VALUES (?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET kwh = excluded.kwh, zon = excluded.zon, tot = NULL, data = '{}'")
+    .bind(id, nu, b.kwh, b.zon ? 1 : 0).run();
+  return { ok: true };
+}
+async function deelUit(req, env, nu) {
+  const id = await idUit(req);
+  await rem(env.LIMIET_SLEUTEL, id);
+  await env.DB.prepare("DELETE FROM delen WHERE id = ?").bind(id).run();
+  await bouw(env, nu);
+  return { ok: true };
+}
+
+async function wisAlles(req, env, nu) {
   const id = await idUit(req);
   await rem(env.LIMIET_SLEUTEL, id);
   await env.DB.batch([
     env.DB.prepare("DELETE FROM dagen WHERE id = ?").bind(id),
+    env.DB.prepare("DELETE FROM delen WHERE id = ?").bind(id),
     env.DB.prepare("DELETE FROM sleutels WHERE id = ?").bind(id),
   ]);
+  await bouw(env, nu);
   return { ok: true };
+}
+
+// Alleen aantallen, voor de tegel op de statistiekpagina. Gekoppeld = er kwam minstens één keer een stand binnen.
+async function tel(env, nu) {
+  const r = await env.DB.prepare(`SELECT COUNT(laatst) AS gekoppeld, COALESCE(SUM(via = 'ha'), 0) AS ha, COALESCE(SUM(via = 'homey'), 0) AS homey,
+    COALESCE(SUM(via = 'anders'), 0) AS anders, COALESCE(SUM(laatst IS NOT NULL AND gemaakt > ?), 0) AS nieuw7, COUNT(*) - COUNT(laatst) AS wacht,
+    (SELECT COUNT(*) FROM delen) AS delen FROM sleutels`).bind(nu - 7 * DAG).first();
+  return { v: 1, ...r };
 }
 
 export async function ruimOp(env, nu) {
@@ -155,6 +189,8 @@ export async function ruimOp(env, nu) {
     env.DB.prepare("DELETE FROM dagen WHERE dag < ?").bind(Math.floor(nu / DAG) - BEWAAR_DAGEN),
     env.DB.prepare("DELETE FROM sleutels WHERE COALESCE(laatst, gemaakt - ?) < ?").bind((STIL_DAGEN - ONGEBRUIKT_DAGEN) * DAG, nu - STIL_DAGEN * DAG),
     env.DB.prepare("DELETE FROM dagen WHERE id NOT IN (SELECT id FROM sleutels)"),
+    env.DB.prepare("DELETE FROM delen WHERE id NOT IN (SELECT id FROM sleutels)"),
+    env.DB.prepare("DELETE FROM prijsdagen WHERE datum < ?").bind(new Date((nu - 60 * DAG) * 1000).toISOString().slice(0, 10)),
   ]);
 }
 
@@ -170,7 +206,15 @@ export default {
       else if (wat === "GET /v1/sleutel") uit = { ok: true, laatst: (await bestaat(env, await idUit(req))).laatst };
       else if (wat === "POST /v1/standen") uit = await standenErbij(req, env, nu);
       else if (wat === "GET /v1/standen") uit = await geefStanden(req, env, nu);
-      else if (wat === "DELETE /v1/alles") uit = await wisAlles(req, env);
+      else if (wat === "DELETE /v1/alles") uit = await wisAlles(req, env, nu);
+      else if (wat === "POST /v1/delen") uit = await deelAan(req, env, nu);
+      else if (wat === "DELETE /v1/delen") uit = await deelUit(req, env, nu);
+      else if (wat === "GET /v1/aantal") uit = await tel(env, nu);
+      else if (wat === "GET /v1/overzicht") {
+        // Openbaar en voor iedereen gelijk, dus de browser mag het een uur bewaren.
+        uit = (await env.DB.prepare("SELECT json FROM overzicht WHERE id = 1").first())?.json ?? { v: 1, n: 0, nodig: NODIG };
+        kop["Cache-Control"] = "public, max-age=3600";
+      }
       else throw new Fout(404, "onbekend_adres");
       return new Response(typeof uit === "string" ? uit : JSON.stringify(uit), { headers: kop });
     } catch (e) {
@@ -179,5 +223,8 @@ export default {
       return new Response(JSON.stringify({ ok: false, fout: bekend ? e.message : "storing" }), { status: bekend ? e.status : 500, headers: kop });
     }
   },
-  async scheduled(_event, env) { await ruimOp(env, Math.floor(Date.now() / 1000)); },
+  async scheduled(event, env) {
+    const nu = Math.floor(Date.now() / 1000);
+    if (event.cron === "23 2 * * *") await ruimOp(env, nu); else await werkBij(env, nu, decodeer);
+  },
 };

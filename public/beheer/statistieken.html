@@ -254,6 +254,12 @@
         h += tegel("Home Assistant-installaties", g(ha.data.gemiddeld_7_dagen.ha_totaal), "gemiddeld per dag, laatste 7 dagen",
           ha.data.ha_totaal_gemiddeld_gisteren != null ? tovGisteren(ha.data.gemiddeld_7_dagen.ha_totaal, ha.data.ha_totaal_gemiddeld_gisteren, "Stand gisteren") : "");
       }
+      var ba = d.batterijen || { ok: false, fout: "geen gegevens" };
+      if (ba.ok) {
+        var bd = ba.data;
+        h += tegel("Gekoppelde batterijen", g(bd.gekoppeld), "Home Assistant " + g(bd.ha) + " · Homey " + g(bd.homey) + (bd.anders ? " · anders " + g(bd.anders) : ""),
+          '<div class="v">Laatste 7 dagen: +' + g(bd.nieuw7) + "<br>Code gemaakt, nog geen cijfers: " + g(bd.wacht) + "<br>Deelt dagcijfers: " + g(bd.delen) + "</div>");
+      }
       h += "</div>";
 
       if (!vc.ok) h += fout("Vercel", vc.fout + (cf.ok ? " · terugval op Cloudflare" : ""));
@@ -262,6 +268,7 @@
       if (gc.ok && gc.data.info && gc.data.info.length) h += fout("GoatCounter (onvolledig)", gc.data.info.join(" · "));
       if (!ha.ok) h += fout("Home Assistant", ha.fout);
       if (!pu.ok) h += fout("Pushmelding", pu.fout);
+      if (!ba.ok) h += fout("Gekoppelde batterijen", ba.fout);
 
       if (cfd) {
         h += '<section class="st-blok"><h2>' + woord + ' per dag</h2><p class="uitleg">' + (isVc

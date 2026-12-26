@@ -3576,8 +3576,8 @@ p a, li a, td a, p code, li code, .aanbieder-meta span {
 
   /* Menu dicht: weg. Open: paneel in twee kolommen onder de kop.
      Kolom 1: Prijzen-groep, Aanbieders, Kennisbank. Kolom 2: Rekentools en
-     Vergelijken. (Volgt de volgorde van NAV in nav.js: Prijzen, Aanbieders,
-     Rekentools, Vergelijken, Kennisbank.) */
+     Thuisbatterij. (Volgt de volgorde van NAV in nav.js: Prijzen, Aanbieders,
+     Rekentools, Thuisbatterij, Kennisbank.) */
   .has-js .primary-nav { display: none; }
   .has-js .primary-nav.is-open {
     display: grid;
@@ -3732,3 +3732,7 @@ p a, li a, td a, p code, li code, .aanbieder-meta span {
   #morgen-h1 { min-height: 2.4em; }
   .morgen-summary-box { min-height: 260px; }
 }
+
+/* Home: regel onder de prijskaart naar /batterij-besparing (dec 2026) */
+.hero-batterij { margin: 14px 0 0; font-size: 0.95rem; color: var(--c-text-soft); }
+.hero-batterij a { display: inline-block; padding: 10px 0; font-weight: 600; color: var(--c-brand); text-decoration: underline; text-underline-offset: 3px; }

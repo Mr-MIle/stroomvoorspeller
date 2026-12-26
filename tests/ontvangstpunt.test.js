@@ -37,7 +37,7 @@ test("de ene sleutel ziet niets van de andere", async () => {
   const { vraag } = await start();
   for (const l of "ab") await vraag("POST", "/v1/sleutel", S(l));
   await vraag("POST", "/v1/standen", S("a"), bericht([[nu() - 60, 1, 1, 1, 1]]));
-  assert.deepEqual((await vraag("GET", "/v1/standen", S("b"))).j, { laatst: null, dagen: [] });
+  assert.deepEqual((await vraag("GET", "/v1/standen", S("b"))).j, { laatst: null, delen: null, dagen: [] });
   await vraag("DELETE", "/v1/alles", S("b"));
   assert.equal((await vraag("GET", "/v1/standen", S("a"))).j.dagen.length, 1);
 });
@@ -65,7 +65,7 @@ test("alleen de eigen site mag het in een browser lezen", async () => {
 
 test("vol, te vaak en opruimen", async () => {
   const { vraag, env, w } = await start(), n = nu(), D = 86400;
-  const zet = env.DB.db.prepare("INSERT INTO sleutels VALUES (?,?,?)");
+  const zet = env.DB.db.prepare("INSERT INTO sleutels (id, gemaakt, laatst) VALUES (?,?,?)");
   zet.run("actief", n - 300 * D, n - D); zet.run("stil", n - 300 * D, n - 93 * D); zet.run("nooit", n - 15 * D, null); zet.run("vers", n - 13 * D, null);
   const dag = env.DB.db.prepare("INSERT INTO dagen VALUES (?,?,'x')"), vandaag = Math.floor(n / D);
   dag.run("actief", vandaag - 1); dag.run("actief", vandaag - 397); dag.run("stil", vandaag - 93);
@@ -76,6 +76,16 @@ test("vol, te vaak en opruimen", async () => {
   assert.equal((await vraag("POST", "/v1/sleutel", S("a"))).j.fout, "vol");
   env.LIMIET_NIEUW = { limit: async () => ({ success: false }) };
   assert.equal((await vraag("POST", "/v1/sleutel", S("a"))).status, 429);
+});
+
+test("de telling geeft alleen aantallen, per Home Assistant en Homey", async () => {
+  const { vraag } = await start(), t = nu() - 900, leeg = { v: 1, gekoppeld: 0, ha: 0, homey: 0, anders: 0, nieuw7: 0, wacht: 0, delen: 0 };
+  assert.deepEqual((await vraag("GET", "/v1/aantal")).j, leeg);
+  for (const [k, bron] of [["a", "ha/0.4.0"], ["b", "homey/1"], ["c", "hallo"], ["d", null]]) {
+    await vraag("POST", "/v1/sleutel", S(k));
+    if (bron) assert.equal((await vraag("POST", "/v1/standen", S(k), { v: 1, bron, standen: [[t, 1, 1, 1, 1]] })).status, 200);
+  }
+  assert.deepEqual((await vraag("GET", "/v1/aantal")).j, { ...leeg, gekoppeld: 3, ha: 1, homey: 1, anders: 1, nieuw7: 3, wacht: 1 });
 });
 
 test("een volle dag past in 2,5 kB", async () => {

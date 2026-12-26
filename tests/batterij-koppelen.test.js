@@ -8,6 +8,7 @@ const lees = (f) => fs.readFileSync(path.join(PUB, f), "utf8"), html = lees("bat
 
 test("adres van het ontvangstpunt staat ook in de CSP", () => {
   const adres = /var ADRES = "([^"]*)";/.exec(js)[1], csp = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8")).headers[0].headers.find((h) => h.key === "Content-Security-Policy").value;
+  assert.equal(/var ADRES = "([^"]*)";/.exec(lees("batterijen-van-anderen.js"))[1], adres);
   if (adres) { assert.match(adres, /^https:\/\/[a-z0-9.-]+$/); assert.ok(/connect-src([^;]*)/.exec(csp)[1].split(" ").includes(adres), adres + " ontbreekt in connect-src"); }
 });
 test("geen statistieken op de pagina met de geheime link", () => {
@@ -16,6 +17,12 @@ test("geen statistieken op de pagina met de geheime link", () => {
 test("elk id dat het script gebruikt bestaat op de pagina", () => {
   const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
   for (const m of js.matchAll(/\$\("([\w-]+)"\)/g)) assert.ok(ids.has(m[1]), m[1]);
+});
+
+test("delen staat nergens vooraf aangevinkt", () => {
+  const keus = html.match(/<input type="radio" name="delen"[^>]*>/g);
+  assert.equal(keus.length, 2); for (const k of keus) assert.ok(!/checked/.test(k));
+  assert.ok(!/id="akkoord"[^>]*checked/.test(html));
 });
 
 const sjabloon = /id="homeySjabloon">([\s\S]*?)<\/script>/.exec(html)[1].replace("__SLEUTEL__", "sv1_x").replace("__ADRES__", "https://o");
