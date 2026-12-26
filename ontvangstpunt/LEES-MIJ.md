@@ -21,6 +21,8 @@ Hoeveel koppelingen en delers zijn er? Dat staat op `/beheer/statistieken`, in d
 
 Eenmalig op 26 december 2026: `npx wrangler d1 execute batterij --remote --command "ALTER TABLE sleutels ADD COLUMN via TEXT"`. Bij een nieuwe database staat die kolom al in `schema.sql`.
 
+Voor de instelling van de batterij, eenmalig vóór `npx wrangler deploy`: `npx wrangler d1 execute batterij --remote --command "ALTER TABLE delen ADD COLUMN stand TEXT"`.
+
 ## Opnieuw opzetten
 
 1. In deze map: `npx wrangler login` (opent de browser).

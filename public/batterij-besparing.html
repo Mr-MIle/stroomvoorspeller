@@ -64,7 +64,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;
 #nodig{margin:0 0 22px}#nodig h2{font-size:1.1rem;margin:0 0 8px}.nodig{list-style:none;padding:0;margin:0 0 8px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.nodig li{background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--radius-sm);padding:12px 14px;font-size:.9rem;line-height:1.5;color:var(--c-text-soft)}.nodig b{display:block;color:var(--c-text);font-size:1rem}
 #nodig a,.lead a{text-decoration:underline}@media(max-width:600px){.nodig{grid-template-columns:1fr;gap:8px}}
 .eigenBlok{background:var(--c-cheap-bg);color:var(--c-cheap-text);border-radius:var(--radius-sm);padding:14px 16px;margin:0 0 18px}.eigenBlok .eigenKop{margin:0 0 8px;font-weight:700;font-size:1.05rem}.eigenBlok .klein{color:inherit;margin:8px 0 0}
-.naamRij{display:flex;gap:10px;align-items:center}.naamRij label{font-size:.9rem}.naamRij input{flex:1;min-width:0}.eigenBlok dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px 16px;margin:12px 0 0}.eigenBlok dt{font-size:.8rem}.eigenBlok dd{margin:0;font-weight:600}
+.naamRij{display:flex;gap:10px;align-items:center}.naamRij label{font-size:.9rem}.naamRij input{flex:1;min-width:0}.standBlok{margin:12px 0 0}.standBlok>label:first-child{display:block;font-weight:600;font-size:.9rem;margin:0 0 5px}.standBlok .klein:empty{display:none}.standBlok .vink{margin:10px 0 0}.eigenBlok dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px 16px;margin:12px 0 0}.eigenBlok dt{font-size:.8rem}.eigenBlok dd{margin:0;font-weight:600}
 .stappen{counter-reset:s}.stap{counter-increment:s;padding:0;margin:10px 0;scroll-margin-top:76px}.stap[open]{border-color:var(--c-brand)}.stap>summary{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 14px;list-style:none}.stap>summary::-webkit-details-marker{display:none}.stap>summary::before{content:counter(s);display:inline-flex;width:28px;height:28px;flex:none;align-items:center;justify-content:center;border-radius:50%;background:var(--c-brand-fill);color:#fff;font-size:.9rem}.stap>summary::after{content:"";width:8px;height:8px;flex:none;margin:0 4px 4px auto;border:solid var(--c-text-mute);border-width:0 2px 2px 0;transform:rotate(45deg)}.stap[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}.stap>summary h3{margin:0!important;font-size:1.05rem!important}.stapIn{padding:0 14px 14px}.stapIn>:first-child{margin-top:0}.stap.klaar>summary::before{content:"✓";background:var(--c-cheap-bg);color:var(--c-cheap-text)}.verder{margin:16px 0 0}
 .bewaar{border:1px solid var(--c-normal-border);background:var(--c-normal-bg);color:var(--c-normal-text);border-radius:var(--radius-sm);padding:4px 14px 10px;margin:16px 0 0}.bewaar h4{margin:10px 0 4px;font-size:1rem}.bewaar p{margin:8px 0}.favUitleg{background:var(--c-surface);color:var(--c-text);border-radius:var(--radius-sm);padding:10px 12px}.bewaar .klein{color:inherit}
 fieldset{border:1px solid var(--c-border);border-radius:var(--radius-sm);padding:6px 14px 14px;margin:14px 0;min-width:0}legend{font-weight:600;padding:0 4px}.keus{display:flex;flex-wrap:wrap;gap:10px}.keus label{display:flex;flex:1 1 180px;gap:10px;align-items:center;min-height:48px;padding:8px 14px;border:1px solid var(--c-border-strong);border-radius:var(--radius-sm);cursor:pointer;font-weight:600}.keus label:has(input:checked){border-color:var(--c-brand);box-shadow:inset 0 0 0 1px var(--c-brand)}.keus input{width:20px;height:20px;margin:0;flex:none}
@@ -253,6 +253,11 @@ fieldset{border:1px solid var(--c-border);border-radius:var(--radius-sm);padding
   <div class="eigenBlok" id="eigenBlok" hidden>
     <p class="eigenKop">✓ Je kijkt naar je eigen batterij</p>
     <div class="naamRij"><label for="naam">Naam</label><input type="text" id="naam" maxlength="40" placeholder="Bijvoorbeeld: batterij in de garage" autocomplete="off"></div>
+    <div class="standBlok"><label for="stand">Hoe staat je batterij ingesteld?</label>
+      <select id="stand"></select>
+      <p class="klein" id="standUitleg"></p>
+      <label class="vink" id="onbalansVak" hidden><input type="checkbox" id="onbalans"><span>Hij wordt ook gebruikt voor de onbalansmarkt.</span></label>
+      <p class="klein" id="standDelen" role="status"></p></div>
     <dl><div><dt>Laatste stand</dt><dd id="eLaatst"></dd></div><div id="eVolBlok"><dt>Toen vol</dt><dd id="eVol"></dd></div><div><dt id="eDagLabel">Geladen en ontladen</dt><dd id="eDag"></dd></div><div><dt>Einde van je code</dt><dd class="code" id="eCode"></dd></div></dl>
     <p class="klein">Controle: vergelijk geladen en ontladen met de app van je batterij. Kleine verschillen zijn normaal.</p>
   </div>
@@ -286,8 +291,7 @@ fieldset{border:1px solid var(--c-border);border-radius:var(--radius-sm);padding
     <div><label class="boven" for="opslag">Opslag, ct per kWh zonder btw</label><input type="text" inputmode="decimal" id="opslag"></div>
     <div><label class="boven" for="terug">Terugleverkosten, ct per kWh</label><input type="text" inputmode="decimal" id="terug"></div>
   </div>
-  <label class="vink"><input type="checkbox" id="onbalans"><span>Mijn leverancier of een ander bedrijf stuurt mijn batterij aan voor de onbalansmarkt.</span></label>
-  <p class="klein">Deze keuzes blijven in je browser.</p>
+  <p class="klein">Deze keuze blijft in je browser.</p>
 </section>
 
 <section class="card" id="vragen">

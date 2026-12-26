@@ -26,7 +26,7 @@ test("zonder keuze deelt niemand iets, en delen vraagt een geldige grootte", asy
   await vraag("POST", "/v1/sleutel", S(0)); await standen(S(0)); await beurten(4);
   assert.deepEqual((await vraag("GET", "/v1/overzicht")).j, { v: 1, n: 0, nodig: 10 });
   assert.equal((await vraag("GET", "/v1/standen", S(0))).j.delen, null);
-  for (const b of [{}, { v: 1, kwh: 7, zon: true }, { v: 1, kwh: 5 }]) assert.equal((await vraag("POST", "/v1/delen", S(0), b)).status, 400);
+  for (const b of [{}, { v: 1, kwh: 7, zon: true }, { v: 1, kwh: 5 }, { v: 1, kwh: 5, zon: true, stand: "iets" }]) assert.equal((await vraag("POST", "/v1/delen", S(0), b)).status, 400);
   assert.equal((await vraag("POST", "/v1/delen", S(9), { v: 1, kwh: 5, zon: true })).status, 401);
   assert.equal(env.DB.db.prepare("SELECT COUNT(*) n FROM delen").get().n, 0);
 });
@@ -36,16 +36,17 @@ test("vanaf 10 batterijen openbaar, een week vertraagd en zonder herkenbare gege
   for (let i = 0; i < 10; i++) {
     if (i === 9) { await beurten(8); assert.deepEqual((await vraag("GET", "/v1/overzicht")).j, { v: 1, n: 9, nodig: 10 }); }
     await vraag("POST", "/v1/sleutel", S(i)); await standen(S(i), 1 + i / 10);
-    assert.equal((await vraag("POST", "/v1/delen", S(i), { v: 1, kwh: 5, zon: i % 2 === 0 })).status, 200);
+    assert.equal((await vraag("POST", "/v1/delen", S(i), { v: 1, kwh: 5, zon: i % 2 === 0, stand: i ? "eigen" : undefined })).status, 200);
   }
   await beurten(3);
   const r = await vraag("GET", "/v1/overzicht"), o = r.j;
   assert.equal(o.n, 10); assert.equal(o.van, "2026-11-14"); assert.equal(o.tot, "2026-12-13");
   assert.equal(o.batterijen.length, 10); assert.equal(o.dagen.length, 30);
-  assert.deepEqual(Object.keys(o.batterijen[0]).sort(), ["d", "kwh", "som", "zon"]);
+  assert.deepEqual(Object.keys(o.batterijen[0]).sort(), ["d", "kwh", "som", "stand", "zon"]);
   const tekst = JSON.stringify(o); for (let i = 0; i < 10; i++) assert.ok(!tekst.includes(await w.sleutelId(S(i))) && !tekst.includes(S(i)));
   assert.ok(opgehaald.length <= 6, "prijzen maar één keer per maand ophalen: " + opgehaald.length);
-  assert.deepEqual((await vraag("GET", "/v1/standen", S(0))).j.delen, { kwh: 5, zon: true });
+  assert.deepEqual((await vraag("GET", "/v1/standen", S(0))).j.delen, { kwh: 5, zon: true, stand: null });
+  assert.equal(o.batterijen.filter((b) => b.stand === "eigen").length, 9);
   // Volgende dag: één dag erbij, en alleen die dag kost nog prijzen.
   const eerder = opgehaald.length; await beurten(6, NU + 86400);
   assert.equal((await vraag("GET", "/v1/overzicht")).j.tot, "2026-12-14"); assert.equal(opgehaald.length - eerder, 3);
@@ -53,6 +54,20 @@ test("vanaf 10 batterijen openbaar, een week vertraagd en zonder herkenbare gege
   assert.deepEqual((await vraag("GET", "/v1/overzicht")).j, { v: 1, n: 9, nodig: 10 });
   await vraag("DELETE", "/v1/alles", S(1));
   assert.equal((await vraag("GET", "/v1/overzicht")).j.n, 8);
+});
+
+test("andere instelling: meteen zichtbaar en de dagen blijven staan; andere grootte: opnieuw rekenen", async () => {
+  const { env, vraag, standen, beurten, d } = await start(), rij = () => env.DB.db.prepare("SELECT * FROM delen").get();
+  await vraag("POST", "/v1/sleutel", S(0)); await standen(S(0)); await vraag("POST", "/v1/delen", S(0), { v: 1, kwh: 5, zon: true, stand: "eigen" }); await beurten(4);
+  const eerst = rij(); assert.equal(eerst.stand, "eigen"); assert.equal(Object.keys(JSON.parse(eerst.data)).length, 30);
+  await vraag("POST", "/v1/delen", S(0), { v: 1, kwh: 5, zon: true, stand: "handelen" });
+  assert.deepEqual({ ...rij() }, { ...eerst, stand: "handelen" });
+  assert.equal((await vraag("GET", "/v1/standen", S(0))).j.delen.stand, "handelen");
+  await vraag("POST", "/v1/delen", S(0), { v: 1, kwh: 10, zon: true, stand: "handelen" });
+  assert.equal(rij().tot, null); assert.equal(rij().data, "{}"); assert.equal(rij().kwh, 10);
+  // De twee pagina's kennen precies dezelfde instellingen als het ontvangstpunt.
+  const fs = require("fs"), pub = (f) => fs.readFileSync(path.join(__dirname, "..", "public", f), "utf8");
+  for (const f of ["batterij-besparing.js", "batterijen-van-anderen.js"]) { const blok = /var STAND = \{([\s\S]*?)\}/.exec(pub(f))[1]; assert.deepEqual([...blok.matchAll(/(\w+): ["[]/g)].map((m) => m[1]), d.STANDEN, f); }
 });
 
 test("een gat in de prijzen houdt de rest niet tegen, een storing wordt later opnieuw geprobeerd", async () => {

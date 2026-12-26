@@ -4,7 +4,7 @@
 // dagcijfers deelt, rekent delen.mjs hier met hetzelfde model.
 // Ontwerp: één sleutel, geen account. Van de sleutel bewaren we alleen de SHA-256.
 
-import { GROOTTES, NODIG, bouw, werkBij } from "./delen.mjs";
+import { GROOTTES, NODIG, STANDEN, bouw, werkBij } from "./delen.mjs";
 
 const DAG = 86400;
 export const BEWAAR_DAGEN = 396;        // 13 maanden
@@ -136,13 +136,13 @@ async function geefStanden(req, env, nu) {
   await rem(env.LIMIET_SLEUTEL, id);
   const s = await bestaat(env, id);
   const q = new URL(req.url).searchParams;
-  const deel = await env.DB.prepare("SELECT kwh, zon FROM delen WHERE id = ?").bind(id).first();
+  const deel = await env.DB.prepare("SELECT kwh, zon, stand FROM delen WHERE id = ?").bind(id).first();
   const van = Number(q.get("van") || nu - BEWAAR_DAGEN * DAG), tot = Number(q.get("tot") || nu);
   if (!Number.isFinite(van) || !Number.isFinite(tot)) throw new Fout(400, "periode_onjuist");
   const { results } = await env.DB.prepare("SELECT data FROM dagen WHERE id = ? AND dag BETWEEN ? AND ? ORDER BY dag")
     .bind(id, Math.floor(van / DAG), Math.floor(tot / DAG)).all();
   // De dagen gaan ongewijzigd door: uitpakken kost rekentijd en kan net zo goed in de browser.
-  return `{"laatst":${s.laatst ?? null},"delen":${JSON.stringify(deel ? { kwh: deel.kwh, zon: !!deel.zon } : null)},"dagen":[${results.map((r) => r.data).join(",")}]}`;
+  return `{"laatst":${s.laatst ?? null},"delen":${JSON.stringify(deel ? { kwh: deel.kwh, zon: !!deel.zon, stand: deel.stand ?? null } : null)},"dagen":[${results.map((r) => r.data).join(",")}]}`;
 }
 
 async function deelAan(req, env, nu) {
@@ -150,10 +150,12 @@ async function deelAan(req, env, nu) {
   await rem(env.LIMIET_SLEUTEL, id);
   await bestaat(env, id);
   const b = await lees(req);
-  if (!b || b.v !== 1 || !GROOTTES.includes(b.kwh) || typeof b.zon !== "boolean") throw new Fout(400, "onbekend_formaat");
-  // Een andere grootte: opnieuw rekenen, want de grenzen voor een geloofwaardige dag hangen ervan af.
-  await env.DB.prepare("INSERT INTO delen (id, sinds, kwh, zon) VALUES (?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET kwh = excluded.kwh, zon = excluded.zon, tot = NULL, data = '{}'")
-    .bind(id, nu, b.kwh, b.zon ? 1 : 0).run();
+  if (!b || b.v !== 1 || !GROOTTES.includes(b.kwh) || typeof b.zon !== "boolean" || !(b.stand == null || STANDEN.includes(b.stand))) throw new Fout(400, "onbekend_formaat");
+  // Een andere grootte: opnieuw rekenen, want de grenzen voor een geloofwaardige dag hangen ervan af. Anders blijven de dagen staan.
+  await env.DB.prepare(`INSERT INTO delen (id, sinds, kwh, zon, stand) VALUES (?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET zon = excluded.zon, stand = excluded.stand,
+    tot = CASE WHEN kwh = excluded.kwh THEN tot END, data = CASE WHEN kwh = excluded.kwh THEN data ELSE '{}' END, kwh = excluded.kwh`)
+    .bind(id, nu, b.kwh, b.zon ? 1 : 0, b.stand ?? null).run();
+  await bouw(env, nu);
   return { ok: true };
 }
 async function deelUit(req, env, nu) {
