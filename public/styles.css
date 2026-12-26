@@ -261,9 +261,9 @@ a:hover { text-decoration: underline; }
   transform: rotate(180deg);
   opacity: 1;
 }
-@media (max-width: 1100px) {
-  .settings-toggle-prefix { display: none; }
-}
+/* Dec 2026: ook op desktop zonder "Mijn leverancier:", anders past het menu met
+   zes items niet op één regel. Op de telefoon staat het woord er wel (onderaan). */
+.settings-toggle-prefix { display: none; }
 @media (max-width: 640px) {
   .settings-toggle-value { max-width: 130px; }
 }
@@ -2880,7 +2880,7 @@ body.has-neg-alert .site-header { top: 56px; }
 .share-btn.is-copied .share-copied-toast { opacity: 1; }
 
 /* ── Gedeeld dropdown-menu (nav.js) ───────────────────────────────────── */
-.primary-nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.primary-nav { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
 .primary-nav .nav-top {
   color: var(--c-text-soft);
   font-weight: 500;
@@ -2927,6 +2927,10 @@ body.has-neg-alert .site-header { top: 56px; }
 }
 .nav-menu a:hover { background: var(--c-bg); color: var(--c-brand); }
 .nav-menu a[aria-current="page"] { color: var(--c-brand-deep); font-weight: 600; }
+@media (min-width: 641px) and (max-width: 860px) {
+  /* Tablet staand: iets krapper, dan blijft de kop op 820 px één regel. */
+  .primary-nav .nav-top { padding: 8px 4px; }
+}
 @media (hover: hover) and (min-width: 720px) {
   .nav-group:hover > .nav-menu { display: block; }
   .nav-group:hover .nav-caret { transform: rotate(180deg); }
@@ -3575,14 +3579,15 @@ p a, li a, td a, p code, li code, .aanbieder-meta span {
   .nav-burger[aria-expanded="true"] .nav-burger-icon::after { transform: translateY(-5px) rotate(-45deg); }
 
   /* Menu dicht: weg. Open: paneel in twee kolommen onder de kop.
-     Kolom 1: Prijzen-groep, Aanbieders, Kennisbank. Kolom 2: Rekentools en
-     Thuisbatterij. (Volgt de volgorde van NAV in nav.js: Prijzen, Aanbieders,
-     Rekentools, Thuisbatterij, Kennisbank.) */
+     Kolom 1: Prijzen-groep, Aanbieders, Integraties, Kennisbank. Kolom 2:
+     Rekentools en Thuisbatterij. (Volgt de volgorde van NAV in nav.js: Prijzen,
+     Aanbieders, Rekentools, Thuisbatterij, Integraties, Kennisbank.) De laatste
+     rij vangt de resthoogte op, zodat er links geen gaten vallen. */
   .has-js .primary-nav { display: none; }
   .has-js .primary-nav.is-open {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    grid-auto-rows: min-content;
+    grid-template-rows: repeat(4, min-content) 1fr;
     align-items: start;
     column-gap: 16px;
     order: 3;
@@ -3595,8 +3600,9 @@ p a, li a, td a, p code, li code, .aanbieder-meta span {
   .has-js .primary-nav.is-open > :nth-child(1) { grid-row: 1; }
   .has-js .primary-nav.is-open > :nth-child(2) { grid-row: 2; }
   .has-js .primary-nav.is-open > :nth-child(3) { grid-column: 2; grid-row: 1 / span 2; }
-  .has-js .primary-nav.is-open > :nth-child(4) { grid-column: 2; grid-row: 3 / span 2; }
+  .has-js .primary-nav.is-open > :nth-child(4) { grid-column: 2; grid-row: 3 / span 3; }
   .has-js .primary-nav.is-open > :nth-child(5) { grid-row: 3; }
+  .has-js .primary-nav.is-open > :nth-child(6) { grid-row: 4; }
   .has-js .primary-nav .nav-group { display: block; }
   .has-js .primary-nav .nav-toggle {
     display: block;
@@ -3676,22 +3682,25 @@ p a, li a, td a, p code, li code, .aanbieder-meta span {
 
 /* ----- Kop verspringt niet meer als nav.js het menu opbouwt (15 dec 2026) -----
    In de HTML staat een menu zonder JS (7 losse links). nav.js vervangt dat door
-   5 knoppen en zet dan .is-built. Tot dat moment houden we, alleen als JS aan staat,
+   6 knoppen en zet dan .is-built. Tot dat moment houden we, alleen als JS aan staat,
    de plek vast die het opgebouwde menu inneemt; anders verschoof de kop bij een
    eerste bezoek (tablet: menu brak naar een tweede regel; telefoon: strook onder de
    kop waar de menuknop komt). Zonder JS (scripting: none) blijft het gewone menu.
-   Let op: 459 px = breedte van het opgebouwde menu (Prijzen, Aanbieders, Rekentools,
-   Vergelijken, Kennisbank). Verandert het menu in nav.js, meet dit dan opnieuw. */
+   Let op: 571 px = breedte van het opgebouwde menu (Prijzen, Aanbieders, Rekentools,
+   Thuisbatterij, Integraties, Kennisbank). Verandert het menu in nav.js, meet dit dan opnieuw. */
 @media (scripting: enabled) and (min-width: 641px) {
   .primary-nav:not(.is-built) {
     flex: 0 0 auto;
-    width: 459px;
+    width: 571px;
     max-width: 100%;
     height: 33px;
     flex-wrap: nowrap;
     overflow: hidden;
     visibility: hidden;
   }
+}
+@media (scripting: enabled) and (min-width: 641px) and (max-width: 860px) {
+  .primary-nav:not(.is-built) { width: 547px; }
 }
 @media (scripting: enabled) and (max-width: 640px) {
   .primary-nav:not(.is-built) { display: none; }
