@@ -61,7 +61,7 @@
   <main class="legal-page container">
     <p class="legal-breadcrumb"><a href="/">← terug naar de homepage</a></p>
     <h1>Privacyverklaring</h1>
-    <p class="legal-meta">Laatst bijgewerkt: 25 december 2026</p>
+    <p class="legal-meta">Laatst bijgewerkt: 26 december 2026</p>
 
     <section>
       <h2>Wie zijn we?</h2>
@@ -120,6 +120,18 @@
           aangemeld. Dat gebeurt met een onherleidbare code die na een uur verdwijnt.
           Hoe je de melding aan- en uitzet, staat op <a href="/meldingen">Meldingen</a>.
         </li>
+        <li id="batterij">
+          <strong>Meterstanden van je gekoppelde batterij.</strong> Koppel je je batterij op
+          <a href="/batterij-besparing">Wat bespaart je thuisbatterij</a>, dan bewaren we per kwartier
+          de tellerstanden die Home Assistant of Homey stuurt: stroom van het net, stroom naar
+          het net, geladen, ontladen en hoe vol de batterij is. Aan zulke standen kun je zien wanneer
+          iemand thuis is. We gebruiken ze alleen om jou je eigen besparing te laten zien. We weten niet
+          van wie ze zijn: er hoort geen naam, adres of mailadres bij, en van je geheime sleutel
+          bewaren we alleen een onherleidbare code. Wie jouw geheime link heeft, kan de standen wel
+          zien. De berekening gebeurt in je browser. Op die pagina staan geen bezoekstatistieken. Om
+          misbruik te beperken telt Cloudflare per minuut hoe vaak er vanaf één IP-adres een
+          sleutel wordt aangemaakt; wij slaan dat adres niet op.
+        </li>
       </ul>
       <p>We gebruiken <strong>geen tracking-cookies en geen advertentienetwerken</strong>.</p>
     </section>
@@ -135,6 +147,8 @@
         toestemming bij het gebruiken van de instellingen.
         Het push-adres bewaren we op basis van je toestemming (artikel 6 lid 1a AVG): je
         zet de melding zelf aan, en je trekt die toestemming in door hem weer uit te zetten.
+        Ook je meterstanden bewaren we op basis van je toestemming. Die trek je in met de knop
+        "Alles wissen" op de pagina zelf.
       </p>
     </section>
 
@@ -160,8 +174,9 @@
             jsDelivr privacy policy</a>.
         </li>
         <li>
-          <strong>Cloudflare</strong> (bezoekstatistieken) telt paginaweergaven en
-          laadsnelheid zonder cookies. Zie de
+          <strong>Cloudflare</strong> (bezoekstatistieken en meterstanden) telt paginaweergaven en
+          laadsnelheid zonder cookies. Koppel je je batterij, dan staan je meterstanden in een
+          database van Cloudflare in de EU. Zie de
           <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener" target="_blank">
             privacyverklaring van Cloudflare</a>.
         </li>
@@ -208,6 +223,9 @@
         <li>Bezoekstatistieken: als tellingen per pagina en per dag, zonder IP-adressen.</li>
         <li>Lokale voorkeuren in je browser: zo lang jij ze laat staan; je kunt ze zelf wissen.</li>
         <li>Push-adressen: tot je de melding uitzet of je browser het adres opheft.</li>
+        <li>Meterstanden van je batterij: hooguit 13 maanden, of tot je ze zelf wist. Komt er 3 maanden
+          niets binnen, dan wissen we alles van die koppeling. In de reservekopie van Cloudflare
+          verdwijnen gewiste standen na 7 dagen.</li>
       </ul>
     </section>
 
@@ -233,8 +251,9 @@
       <h2>Beveiliging</h2>
       <p>
         We gebruiken HTTPS voor alle verbindingen naar de site. Onze hostingpartner Vercel
-        voldoet aan gangbare beveiligingsstandaarden. Omdat we vrijwel geen persoonsgegevens
-        verwerken, is het risico voor jou beperkt.
+        voldoet aan gangbare beveiligingsstandaarden. Omdat we weinig persoonsgegevens
+        verwerken, is het risico voor jou beperkt. Heb je je batterij gekoppeld, bewaar je geheime
+        link dan op een veilige plek.
       </p>
     </section>
 
