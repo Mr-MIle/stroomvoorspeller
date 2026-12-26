@@ -7,7 +7,7 @@
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) ADRES = "http://localhost:8787";
 
   var M = window.BatterijBesparing, $ = function (id) { return document.getElementById(id); };
-  var SLEUTEL = "sv.batterij.sleutel", KEUZE = "sv.batterij.keuze", GOED = /^sv1_[A-Za-z0-9_-]{43}$/;
+  var NAAM = "sv.batterij.naam", SLEUTEL = "sv.batterij.sleutel", KEUZE = "sv.batterij.keuze", GOED = /^sv1_[A-Za-z0-9_-]{43}$/;
   function lees(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function zet(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); return true; } catch (e) { return false; } }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -20,8 +20,8 @@
   keuze = Object.assign({ leverancier: "average", opslag: 2, terug: 0, onbalans: false }, keuze);
   var config = null, prijzen = new Map(), maandKlaar = {}, standen = [], voorbeeld = true, periode = 30, gekozenDag = null, geladenVanaf = Infinity, laatst = null, poll = null;
 
-  function vraag(methode, pad) {
-    return fetch(ADRES + pad, { method: methode, headers: { Authorization: "Bearer " + sleutel }, cache: "no-store" }).then(function (r) {
+  function vraag(methode, pad, inhoud) {
+    return fetch(ADRES + pad, { method: methode, headers: { Authorization: "Bearer " + sleutel }, cache: "no-store", body: inhoud ? JSON.stringify(inhoud) : undefined }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.fout || "storing"); e.status = r.status; throw e; } return j; });
     });
   }
@@ -52,13 +52,14 @@
     if (!config || !standen.length) return;
     var r = M.bereken(binnenPeriode(), prijzen, M.tarieven(config, { leverancier: keuze.leverancier, opslag: keuze.opslag / 100, terug: keuze.terug / 100 }));
     var t = r.totaal, m = [];
-    $("resultaat").hidden = false; $("vbLabel").hidden = !voorbeeld;
-    $("resTitel").textContent = voorbeeld ? "Zo ziet jouw pagina eruit" : "Jouw batterij";
+    $("resultaat").hidden = false; $("vbLabel").hidden = !voorbeeld; $("resultaat").classList.toggle("voorbeeld", voorbeeld);
+    $("resTitel").textContent = voorbeeld ? "Zo ziet jouw pagina er straks uit" : naam() || "Jouw batterij";
+    eigenBlok(r);
     $("resPeriode").textContent = r.dagen.length ? datum(r.dagen[0].datum) + " tot en met " + datum(r.dagen[r.dagen.length - 1].datum) : "";
     $("kZonder").textContent = eur(t.zonder); $("kMet").textContent = eur(t.met); $("kBespaard").textContent = eur(t.bespaard);
     $("kBespaardLabel").textContent = t.bespaard < 0 ? "Extra kosten door je batterij" : "Bespaard met je batterij";
     if (t.bespaard < 0) $("kBespaard").textContent = eur(-t.bespaard);
-    if (voorbeeld) m.push("Dit is een nagebootst huis met zonnepanelen en een batterij van 9 kWh, op de echte prijzen van oktober 2026.");
+    if (voorbeeld) m.push("Een nagebootst huis met zonnepanelen en een batterij van 9 kWh, op de echte prijzen van oktober 2026.");
     else {
       if (keuze.onbalans) m.push("Je leverancier stuurt je batterij aan. Wat je daarmee verdient staat niet op je meter en zit dus niet in dit bedrag. Je echte voordeel is waarschijnlijk hoger.");
       M.controle(r).forEach(function (c) { m.push(FOUT[c]); });
@@ -78,6 +79,19 @@
     if (!r.dagen.some(function (d) { return d.datum === gekozenDag; })) { var vol = r.dagen.filter(function (d) { return d.kwartieren >= 92; }); gekozenDag = (vol.length ? vol : r.dagen).slice(-1).map(function (d) { return d.datum; })[0]; }
     kies.value = gekozenDag; dagen = r.dagen; toonDag();
   }
+
+  // Laat zien dat dit de eigen batterij is: naam, laatste stand en iets om met de eigen app te vergelijken.
+  function naam() { return (lees(NAAM) || "").trim(); }
+  function eigenBlok(r) {
+    $("eigenBlok").hidden = voorbeeld; if (voorbeeld) return;
+    var s = standen[standen.length - 1], vol = null, d = r.dagen.filter(function (x) { return x.kwartieren >= 92; }).pop();
+    for (var i = standen.length - 1; i >= 0 && standen[i][0] > s[0] - 7200; i--) if (standen[i][5] != null) { vol = standen[i][5]; break; }
+    $("eLaatst").textContent = moment(s[0]); $("eVolBlok").hidden = vol == null; $("eVol").textContent = vol + "%";
+    $("eDagLabel").textContent = d ? "Op " + datum(d.datum, true) : "Geladen en ontladen";
+    $("eDag").textContent = d ? num(d.geladen, 1) + " kWh geladen, " + num(d.ontladen, 1) + " kWh ontladen" : "Nog geen hele dag";
+    $("eCode").textContent = "…" + sleutel.slice(-5);
+  }
+  function moment(t) { return new Date(t * 1000).toLocaleString("nl-NL", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }); }
 
   // ---------- grafieken (SVG) ----------
   var dagen = [];
@@ -136,19 +150,21 @@
   function status(t, soort) { $("status").textContent = t; $("status").className = "status " + (soort || ""); }
   function schermen() {
     var open = !!ADRES;
-    $("nogNiet").hidden = open; $("start").hidden = !open || !!sleutel; $("gekoppeld").hidden = !open || !sleutel; $("beheer").hidden = !open || !sleutel; $("stappen").hidden = !open;
+    $("nogNiet").hidden = open; $("start").hidden = !open || !!sleutel; $("gekoppeld").hidden = !open || !sleutel; $("statusBlok").hidden = !open || !sleutel; $("stap1").hidden = !open;
+    $("beheer").hidden = !open || !sleutel;
     if (!sleutel) return;
     $("code").value = sleutel; $("link").value = location.origin + "/batterij-besparing#k=" + sleutel;
+    $("mailLink").href = "mailto:?subject=" + encodeURIComponent("Mijn thuisbatterij op stroomvoorspeller.nl") + "&body=" + encodeURIComponent("Mijn geheime link, niet delen:\n\n" + $("link").value);
     $("homeyScript").value = homeyScript();
   }
   function haal(dagenTerug) {
     var van = dagenTerug ? Math.floor(Date.now() / 1000) - dagenTerug * 86400 : 0;
     return vraag("GET", "/v1/standen" + (van ? "?van=" + van : "")).then(function (j) {
-      laatst = j.laatst; geladenVanaf = van; var s = M.uitpakken(j.dagen);
+      gedeeld = j.delen; toonDelen(); laatst = j.laatst; geladenVanaf = van; var s = M.uitpakken(j.dagen);
       if (s.length < 2) return wacht(s.length);
-      return laadPrijzen(s).then(function () { standen = s; voorbeeld = false; if (!document.body.classList.contains("heeft-data")) $("stappen").open = false; document.body.classList.add("heeft-data"); clearTimeout(poll); toon();
+      return laadPrijzen(s).then(function () { standen = s; voorbeeld = false; if (!document.body.classList.contains("heeft-data")) $("stappen").open = false; if (!document.body.classList.contains("heeft-data")) { document.body.classList.add("heeft-data"); $("koppelen").before($("resultaat")); $("kopKoppelen").textContent = "Je koppeling"; $("intro").textContent = "Dit kostte je stroom met je batterij, en dit had hij zonder batterij gekost."; } clearTimeout(poll); toon();
         var uur = (Date.now() / 1000 - s[s.length - 1][0]) / 3600;
-        status("Gekoppeld. De laatste stand is van " + new Date(s[s.length - 1][0] * 1000).toLocaleString("nl-NL", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + "." + (uur > 50 ? " Dat is lang geleden. Kijk of Home Assistant of Homey nog aanstaat." : ""), uur > 50 ? "let" : "ok"); });
+        status("Gekoppeld. De laatste stand is van " + moment(s[s.length - 1][0]) + "." + (uur > 50 ? " Dat is lang geleden. Kijk of Home Assistant of Homey nog aanstaat." : ""), uur > 50 ? "let" : "ok"); });
     }).catch(function (e) {
       if (e.status === 401) { zet(SLEUTEL, null); sleutel = null; schermen(); $("startFout").textContent = "Deze koppeling bestaat niet meer. Hij is gewist of er kwam lang niets binnen. Je kunt een nieuwe maken."; return; }
       status(e.status === 429 ? "Even rustig aan. Probeer het over een minuut opnieuw." : "De gegevens zijn nu niet op te halen. Probeer het later opnieuw.", "let");
@@ -156,17 +172,62 @@
   }
   var tel = 0;
   function wacht(n) {
-    status(n ? "De eerste stand is binnen. Over ongeveer een kwartier verschijnt je eerste cijfer." : "Er is nog niets binnen. Volg de stappen hieronder; deze pagina kijkt zelf elke 20 seconden.", "");
+    status(n ? "De eerste stand is binnen. Over ongeveer een kwartier verschijnt je eerste cijfer." : "Er is nog niets binnen. Volg de stappen hierboven; deze pagina kijkt zelf elke 20 seconden.", "");
     clearTimeout(poll); if (tel++ < 90) poll = setTimeout(function () { if (document.hidden) { tel--; return wacht(n); } haal(31); }, 20000);
   }
   function nieuweSleutel() {
     var b = crypto.getRandomValues(new Uint8Array(32)), s = ""; b.forEach(function (x) { s += String.fromCharCode(x); });
     return "sv1_" + btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
-  $("akkoord").addEventListener("change", function () { $("maak").disabled = !this.checked; });
+
+  // ---------- delen met anderen ----------
+  var gedeeld = null;
+  function delenVorm(waar) {
+    waar.innerHTML = '<label class="boven">Hoe groot is je batterij, ongeveer?<select class="dGroot"><option value="">Kies</option>' + [3, 5, 10, 15, 20, 30].map(function (k) { return "<option value=" + k + ">" + (k === 3 ? "3 kWh of kleiner" : k === 30 ? "30 kWh of groter" : k + " kWh") + "</option>"; }).join("") + '</select></label>' +
+      '<label class="boven">Heb je zonnepanelen?<select class="dZon"><option value="">Kies</option><option value="ja">Ja</option><option value="nee">Nee</option></select></label>' +
+      '<label class="boven">Stuurt een bedrijf je batterij aan voor de onbalansmarkt?<select class="dOnbalans"><option value="nee">Nee</option><option value="ja">Ja</option></select></label>';
+  }
+  // Geeft {kwh, zon}, of een zin die zegt wat er nog mist.
+  function delenLees(waar) {
+    var g = waar.querySelector(".dGroot").value, z = waar.querySelector(".dZon").value;
+    if (waar.querySelector(".dOnbalans").value === "ja") return "Wat je met de onbalansmarkt verdient staat niet op je meter. Je cijfers zouden te laag zijn, dus delen kan nu niet. Kies “Nee, houd ze privé”.";
+    return g && z ? { v: 1, kwh: +g, zon: z === "ja" } : "Kies hoe groot je batterij is en of je zonnepanelen hebt.";
+  }
+  // De code gaat na het laden uit de adresbalk. Voor een favoriet zetten we hem er even in terug.
+  $("favoriet").addEventListener("click", function () {
+    history.replaceState(null, "", "/batterij-besparing#k=" + sleutel); document.title = (naam() || "Mijn thuisbatterij") + " | stroomvoorspeller.nl"; $("favUitleg").hidden = false;
+  });
+  function openCode() {
+    var m = /sv1_[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])/.exec($("oudeCode").value), k = $("openCode");
+    if (!m) { $("codeFout").textContent = "Dit is geen hele code. Hij begint met sv1_ en is 47 tekens lang."; return; }
+    $("codeFout").textContent = ""; k.disabled = true; sleutel = m[0];
+    // Eerst kijken of hij bestaat; pas dan bewaren.
+    vraag("GET", "/v1/sleutel").then(function () {
+      zet(SLEUTEL, sleutel); $("oudeCode").value = ""; schermen(); tel = 0; status("Even kijken…"); return haal(31);
+    }, function (e) { sleutel = null; $("codeFout").textContent = e.status === 401 ? "Deze code bestaat niet meer. Hij is gewist of er kwam te lang niets binnen. Maak hieronder een nieuwe." : "Het controleren lukte niet. Probeer het later opnieuw."; }).then(function () { k.disabled = false; });
+  }
+  $("openCode").addEventListener("click", openCode);
+  $("oudeCode").addEventListener("keydown", function (e) { if (e.key === "Enter") openCode(); });
+  function toonDelen() {
+    $("delenStand").innerHTML = gedeeld ? "Je deelt je dagcijfers, zonder naam of plaats: ongeveer " + gedeeld.kwh + " kWh, " + (gedeeld.zon ? "met" : "zonder") + ' zonnepanelen. Ze komen een week later op <a href="/batterijen-van-anderen">Batterijen van anderen</a>.' : 'Je dagcijfers zijn privé. Wil je mensen helpen die nog twijfelen? Deel ze dan zonder naam of plaats op <a href="/batterijen-van-anderen">Batterijen van anderen</a>.';
+    $("delenKnop").textContent = gedeeld ? "Stop met delen" : "Deel mijn dagcijfers"; $("delenVorm").hidden = true; $("delenFout").textContent = "";
+  }
+  $("delenKnop").addEventListener("click", function () {
+    var waar = $("delenVorm"), k = this;
+    if (!gedeeld && waar.hidden) { delenVorm(waar); waar.hidden = false; k.textContent = "Deel ze"; return; }
+    var b = gedeeld ? null : delenLees(waar); if (typeof b === "string") { $("delenFout").textContent = b; return; }
+    k.disabled = true;
+    vraag(b ? "POST" : "DELETE", "/v1/delen", b).then(function () { gedeeld = b; toonDelen(); }, function () { $("delenFout").textContent = "Dat lukte niet. Probeer het later opnieuw."; }).then(function () { k.disabled = false; });
+  });
+  document.querySelectorAll('input[name="delen"]').forEach(function (x) { x.addEventListener("change", function () { var m = $("delenMeer"); if (x.value === "ja" && !m.firstChild) delenVorm(m); m.hidden = x.value !== "ja"; $("startFout").textContent = ""; }); });
+
   $("maak").addEventListener("click", function () {
-    $("maak").disabled = true; $("startFout").textContent = ""; sleutel = nieuweSleutel();
-    vraag("POST", "/v1/sleutel").then(function () {
+    var keus = document.querySelector('input[name="delen"]:checked'), deel = keus && keus.value === "ja" ? delenLees($("delenMeer")) : null;
+    var mist = !$("akkoord").checked ? "Zet eerst het vinkje bij het bewaren van je meterstanden." : !keus ? "Kies of anderen je dagcijfers mogen zien." : typeof deel === "string" ? deel : "";
+    $("startFout").textContent = mist; if (mist) return;
+    $("maak").disabled = true; sleutel = nieuweSleutel();
+    vraag("POST", "/v1/sleutel").then(function () { return deel && vraag("POST", "/v1/delen", deel).then(function () { gedeeld = deel; }, function () {}); }).then(function () {
+      toonDelen(); if (deel && !gedeeld) $("delenFout").textContent = "Delen lukte niet. Probeer het hier nog een keer.";
       if (!zet(SLEUTEL, sleutel)) $("startFout").textContent = "Je browser bewaart niets. Kopieer straks zelf je geheime link.";
       schermen(); tel = 0; wacht(0); $("gekoppeld").scrollIntoView({ behavior: "smooth" });
     }).catch(function (e) { sleutel = null; $("maak").disabled = false; $("startFout").textContent = e.message === "vol" ? "Er zijn op dit moment geen plekken meer vrij. Probeer het later nog eens." : e.status === 429 ? "Even rustig aan. Probeer het over een minuut opnieuw." : "Het maken van de koppelcode lukte niet. Probeer het later opnieuw."; });
@@ -181,10 +242,10 @@
   $("nuKijken").addEventListener("click", function () { tel = 0; status("Even kijken…"); haal(31); });
   $("wis").addEventListener("click", function () {
     if (!confirm("Alle meterstanden en je koppelcode wissen? Dit kun je niet terugdraaien.")) return;
-    vraag("DELETE", "/v1/alles").then(function () { zet(SLEUTEL, null); location.reload(); }, function () { status("Wissen lukte niet. Probeer het later opnieuw.", "let"); });
+    vraag("DELETE", "/v1/alles").then(function () { zet(SLEUTEL, null); zet(NAAM, null); location.reload(); }, function () { status("Wissen lukte niet. Probeer het later opnieuw.", "let"); });
   });
   $("vergeet").addEventListener("click", function () {
-    if (confirm("Deze browser vergeet je koppelcode. Je gegevens blijven bewaard. Heb je je geheime link ergens opgeslagen? Zonder die link kun je er niet meer bij.")) { zet(SLEUTEL, null); location.reload(); }
+    if (confirm("Deze browser vergeet je koppelcode. Je gegevens blijven bewaard. Heb je je geheime link opgeslagen? Die heb je nodig om je cijfers weer te openen.")) { zet(SLEUTEL, null); zet(NAAM, null); location.reload(); }
   });
   function tab(naam) { ["ha", "homey"].forEach(function (x) { $("tab-" + x).setAttribute("aria-selected", x === naam); $("tab-" + x).tabIndex = x === naam ? 0 : -1; $("uitleg-" + x).hidden = x !== naam; }); }
   ["ha", "homey"].forEach(function (x, i, l) { $("tab-" + x).addEventListener("click", function () { tab(x); }); $("tab-" + x).addEventListener("keydown", function (e) { if (/^Arrow(Left|Right)$/.test(e.key)) { var a = l[1 - i]; tab(a); $("tab-" + a).focus(); } }); });
@@ -195,6 +256,15 @@
   function homeyScript() {
     return $("homeySjabloon").textContent.trim().replace("__SLEUTEL__", sleutel).replace("__ADRES__", ADRES);
   }
+
+  // ---------- naam en een link van een andere batterij ----------
+  $("naam").value = naam();
+  $("naam").addEventListener("input", function () { zet(NAAM, this.value.trim() || null); $("resTitel").textContent = naam() || "Jouw batterij"; });
+  if (window.svAndereLink && sleutel) {
+    $("andereLink").hidden = false; $("huidigeNaam").textContent = (naam() ? naam() + ", " : "") + "code eindigt op " + sleutel.slice(-5);
+    $("houd").addEventListener("click", function () { $("andereLink").hidden = true; });
+    $("neemOver").addEventListener("click", function () { zet(SLEUTEL, window.svAndereLink); zet(NAAM, null); location.reload(); });
+  } else if (window.svAndereLink) { sleutel = window.svAndereLink; zet(SLEUTEL, sleutel); }
 
   // ---------- keuzes ----------
   function bewaar() { zet(KEUZE, JSON.stringify(keuze)); toon(); }
@@ -211,7 +281,7 @@
   var breed = innerWidth; addEventListener("resize", function () { if (innerWidth !== breed) { breed = innerWidth; toon(); } });
 
   // ---------- start ----------
-  schermen();
+  toonDelen(); schermen();
   json("/data/config.json").then(function (c) {
     config = c;
     var l = c.suppliers.filter(function (s) { return s.markup_per_kwh != null && s.id !== "custom"; }).sort(function (a, b) { return a.id === "average" ? -1 : b.id === "average" ? 1 : a.name.localeCompare(b.name, "nl"); });

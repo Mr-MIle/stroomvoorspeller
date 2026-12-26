@@ -10,7 +10,7 @@ database_name = "batterij"
 database_id = "19e489a8-a508-44a3-b8ef-26281b82d755"
 
 [triggers]
-crons = ["23 2 * * *"]          # elke nacht opruimen
+crons = ["23 2 * * *", "*/15 * * * *"]   # elke nacht opruimen; elk kwartier een stukje van het openbare overzicht
 
 # Rem op misbruik: aantal keer per 60 seconden
 [[ratelimits]]

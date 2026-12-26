@@ -30,12 +30,15 @@
       { href: "/auto-laden", label: "Auto laden: beste moment" },
       { href: "/salderen-berekenen", label: "Einde salderen" },
       { href: "/jaarafrekening-check", label: "Jaarafrekening-check" },
-      { href: "/batterij", label: "Batterij: dag voor dag" },
-      { href: "/batterij-berekenen", label: "Batterij: terugverdientijd" }
-    ] },
-    { label: "Vergelijken", children: [
-      { href: "/batterijen-vergelijken", label: "Thuisbatterijen" },
       { href: "/ere-vergelijken", label: "ERE-certificaten" }
+    ] },
+    // Alles over de thuisbatterij bij elkaar (dec 2026).
+    { label: "Thuisbatterij", children: [
+      { href: "/batterij-besparing", label: "Koppel je batterij" },
+      { href: "/batterijen-van-anderen", label: "Batterijen van anderen" },
+      { href: "/batterij-berekenen", label: "Terugverdientijd" },
+      { href: "/batterijen-vergelijken", label: "Batterijen vergelijken" },
+      { href: "/batterij", label: "Mijn batterij, dag voor dag" }
     ] },
     { href: "/kennisbank/", label: "Kennisbank" }
   ];
