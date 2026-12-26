@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-26T11:54:02Z",
+  "generated_at": "2026-12-26T12:14:27Z",
   "model_version": "5.5",
   "evaluation_window_days": 30,
-  "window_days_actual": 29,
+  "window_days_actual": 30,
   "horizon_min_days": 2,
   "horizon_max_days": 7,
   "horizon_note": "Horizon 2 tot 7 dagen. Dag 1 telt hier niet mee: op het moment van de dagelijkse meting staan de prijzen van morgen al vast bij EPEX, dus dat zou geen voorspelling zijn. Zie d1_preauction voor de losse D+1-meting.",
@@ -16,35 +16,35 @@
     "within_band_pct": 0.887
   },
   "first_date": "2026-11-28",
-  "last_date": "2026-12-26",
+  "last_date": "2026-12-27",
   "overall": {
-    "n_hours": 3816,
-    "mae_eur_mwh": 53.64,
-    "mae_vs_naive_pct": -21.7,
-    "direction_hit_rate": 0.762,
-    "within_band_pct": 0.843,
+    "n_hours": 3960,
+    "mae_eur_mwh": 53.7,
+    "mae_vs_naive_pct": -23.2,
+    "direction_hit_rate": 0.77,
+    "within_band_pct": 0.832,
     "error_distribution": {
-      "n_hours": 3816,
-      "p50_eur_mwh": 31.48,
-      "p80_eur_mwh": 68.63,
-      "p90_eur_mwh": 98.36,
-      "empirical_band_ct": 6.9,
+      "n_hours": 3960,
+      "p50_eur_mwh": 32.18,
+      "p80_eur_mwh": 69.91,
+      "p90_eur_mwh": 98.02,
+      "empirical_band_ct": 7.0,
       "share_within": [
         {
           "ct": 2,
-          "pct": 0.355
+          "pct": 0.346
         },
         {
           "ct": 3,
-          "pct": 0.482
+          "pct": 0.473
         },
         {
           "ct": 4,
-          "pct": 0.594
+          "pct": 0.586
         },
         {
           "ct": 5,
-          "pct": 0.68
+          "pct": 0.671
         }
       ],
       "signed_error_hist": [
@@ -76,37 +76,37 @@
         {
           "label": "-1..0 ct",
           "center_ct": -0.5,
-          "n": 331
+          "n": 332
         },
         {
           "label": "0..1 ct",
           "center_ct": 0.5,
-          "n": 381
+          "n": 388
         },
         {
           "label": "1..2 ct",
           "center_ct": 1.5,
-          "n": 396
+          "n": 407
         },
         {
           "label": "2..3 ct",
           "center_ct": 2.5,
-          "n": 326
+          "n": 342
         },
         {
           "label": "3..4 ct",
           "center_ct": 3.5,
-          "n": 298
+          "n": 314
         },
         {
           "label": "4..5 ct",
           "center_ct": 4.5,
-          "n": 220
+          "n": 233
         },
         {
           "label": "> 5 ct",
           "center_ct": 5.5,
-          "n": 735
+          "n": 815
         }
       ]
     }
@@ -114,167 +114,167 @@
   "by_horizon": [
     {
       "horizon_days": 2,
-      "n_hours": 696,
-      "mae_eur_mwh": 45.77,
-      "mae_vs_naive_pct": -23.2,
-      "direction_hit_rate": 0.802
+      "n_hours": 720,
+      "mae_eur_mwh": 45.52,
+      "mae_vs_naive_pct": -25.3,
+      "direction_hit_rate": 0.808
     },
     {
       "horizon_days": 3,
-      "n_hours": 672,
-      "mae_eur_mwh": 46.59,
-      "mae_vs_naive_pct": -26.8,
-      "direction_hit_rate": 0.838
+      "n_hours": 696,
+      "mae_eur_mwh": 46.71,
+      "mae_vs_naive_pct": -28.2,
+      "direction_hit_rate": 0.843
     },
     {
       "horizon_days": 4,
-      "n_hours": 648,
-      "mae_eur_mwh": 49.04,
-      "mae_vs_naive_pct": -26.9,
-      "direction_hit_rate": 0.795
+      "n_hours": 672,
+      "mae_eur_mwh": 49.23,
+      "mae_vs_naive_pct": -28.2,
+      "direction_hit_rate": 0.802
     },
     {
       "horizon_days": 5,
-      "n_hours": 624,
-      "mae_eur_mwh": 54.46,
-      "mae_vs_naive_pct": -22.9,
-      "direction_hit_rate": 0.752
+      "n_hours": 648,
+      "mae_eur_mwh": 54.82,
+      "mae_vs_naive_pct": -24.0,
+      "direction_hit_rate": 0.761
     },
     {
       "horizon_days": 6,
-      "n_hours": 600,
-      "mae_eur_mwh": 62.36,
-      "mae_vs_naive_pct": -15.7,
-      "direction_hit_rate": 0.675
+      "n_hours": 624,
+      "mae_eur_mwh": 63.59,
+      "mae_vs_naive_pct": -15.8,
+      "direction_hit_rate": 0.684
     },
     {
       "horizon_days": 7,
-      "n_hours": 576,
-      "mae_eur_mwh": 66.56,
-      "mae_vs_naive_pct": -14.9,
-      "direction_hit_rate": 0.688
+      "n_hours": 600,
+      "mae_eur_mwh": 65.16,
+      "mae_vs_naive_pct": -18.2,
+      "direction_hit_rate": 0.7
     }
   ],
   "by_hour_of_day": [
     {
       "hour": 0,
-      "n_hours": 159,
-      "mae_eur_mwh": 29.21
+      "n_hours": 165,
+      "mae_eur_mwh": 31.28
     },
     {
       "hour": 1,
-      "n_hours": 159,
-      "mae_eur_mwh": 27.75
+      "n_hours": 165,
+      "mae_eur_mwh": 29.74
     },
     {
       "hour": 2,
-      "n_hours": 159,
-      "mae_eur_mwh": 27.47
+      "n_hours": 165,
+      "mae_eur_mwh": 29.52
     },
     {
       "hour": 3,
-      "n_hours": 159,
-      "mae_eur_mwh": 27.75
+      "n_hours": 165,
+      "mae_eur_mwh": 29.8
     },
     {
       "hour": 4,
-      "n_hours": 159,
-      "mae_eur_mwh": 27.05
+      "n_hours": 165,
+      "mae_eur_mwh": 29.05
     },
     {
       "hour": 5,
-      "n_hours": 159,
-      "mae_eur_mwh": 27.56
+      "n_hours": 165,
+      "mae_eur_mwh": 29.5
     },
     {
       "hour": 6,
-      "n_hours": 159,
-      "mae_eur_mwh": 32.21
+      "n_hours": 165,
+      "mae_eur_mwh": 34.06
     },
     {
       "hour": 7,
-      "n_hours": 159,
-      "mae_eur_mwh": 56.95
+      "n_hours": 165,
+      "mae_eur_mwh": 57.8
     },
     {
       "hour": 8,
-      "n_hours": 159,
-      "mae_eur_mwh": 79.91
+      "n_hours": 165,
+      "mae_eur_mwh": 78.77
     },
     {
       "hour": 9,
-      "n_hours": 159,
-      "mae_eur_mwh": 74.41
+      "n_hours": 165,
+      "mae_eur_mwh": 73.16
     },
     {
       "hour": 10,
-      "n_hours": 159,
-      "mae_eur_mwh": 66.69
+      "n_hours": 165,
+      "mae_eur_mwh": 65.85
     },
     {
       "hour": 11,
-      "n_hours": 159,
-      "mae_eur_mwh": 59.28
+      "n_hours": 165,
+      "mae_eur_mwh": 58.69
     },
     {
       "hour": 12,
-      "n_hours": 159,
-      "mae_eur_mwh": 58.68
+      "n_hours": 165,
+      "mae_eur_mwh": 57.94
     },
     {
       "hour": 13,
-      "n_hours": 159,
-      "mae_eur_mwh": 61.44
+      "n_hours": 165,
+      "mae_eur_mwh": 60.48
     },
     {
       "hour": 14,
-      "n_hours": 159,
-      "mae_eur_mwh": 66.84
+      "n_hours": 165,
+      "mae_eur_mwh": 65.4
     },
     {
       "hour": 15,
-      "n_hours": 159,
-      "mae_eur_mwh": 75.27
+      "n_hours": 165,
+      "mae_eur_mwh": 73.42
     },
     {
       "hour": 16,
-      "n_hours": 159,
-      "mae_eur_mwh": 80.68
+      "n_hours": 165,
+      "mae_eur_mwh": 78.91
     },
     {
       "hour": 17,
-      "n_hours": 159,
-      "mae_eur_mwh": 81.45
+      "n_hours": 165,
+      "mae_eur_mwh": 79.85
     },
     {
       "hour": 18,
-      "n_hours": 159,
-      "mae_eur_mwh": 82.95
+      "n_hours": 165,
+      "mae_eur_mwh": 81.01
     },
     {
       "hour": 19,
-      "n_hours": 159,
-      "mae_eur_mwh": 74.47
+      "n_hours": 165,
+      "mae_eur_mwh": 72.83
     },
     {
       "hour": 20,
-      "n_hours": 159,
-      "mae_eur_mwh": 57.95
+      "n_hours": 165,
+      "mae_eur_mwh": 57.16
     },
     {
       "hour": 21,
-      "n_hours": 159,
-      "mae_eur_mwh": 43.26
+      "n_hours": 165,
+      "mae_eur_mwh": 43.62
     },
     {
       "hour": 22,
-      "n_hours": 159,
-      "mae_eur_mwh": 35.59
+      "n_hours": 165,
+      "mae_eur_mwh": 36.81
     },
     {
       "hour": 23,
-      "n_hours": 159,
-      "mae_eur_mwh": 32.5
+      "n_hours": 165,
+      "mae_eur_mwh": 34.25
     }
   ],
   "by_price_bucket": [
@@ -292,15 +292,15 @@
     },
     {
       "bucket": "cheap",
-      "n_hours": 72,
-      "mae_eur_mwh": 86.85,
-      "recall": 0.0
+      "n_hours": 144,
+      "mae_eur_mwh": 81.54,
+      "recall": 0.049
     },
     {
       "bucket": "normal",
-      "n_hours": 348,
-      "mae_eur_mwh": 31.52,
-      "recall": 0.425
+      "n_hours": 420,
+      "mae_eur_mwh": 32.08,
+      "recall": 0.402
     },
     {
       "bucket": "pricey",
@@ -518,6 +518,13 @@
       "mae_eur_mwh": 24.89,
       "avg_actual_eur_mwh": 81.79,
       "avg_forecast_eur_mwh": 100.11
+    },
+    {
+      "date": "2026-12-27",
+      "n_hours": 144,
+      "mae_eur_mwh": 55.5,
+      "avg_actual_eur_mwh": 60.51,
+      "avg_forecast_eur_mwh": 115.95
     }
   ],
   "by_model": [
@@ -538,62 +545,62 @@
     },
     {
       "model_version": "5.5",
-      "n_hours": 2088,
-      "mae_eur_mwh": 32.98
+      "n_hours": 2232,
+      "mae_eur_mwh": 34.43
     }
   ],
   "shadow_v50": {
-    "n_hours": 3528,
-    "mae_v51_eur_mwh": 53.53,
-    "mae_v50_eur_mwh": 56.28
+    "n_hours": 3672,
+    "mae_v51_eur_mwh": 53.61,
+    "mae_v50_eur_mwh": 56.85
   },
   "shadow_v53": {
-    "n_hours": 3384,
-    "mae_v54_eur_mwh": 53.11,
-    "mae_v53_eur_mwh": 56.41
+    "n_hours": 3528,
+    "mae_v54_eur_mwh": 53.21,
+    "mae_v53_eur_mwh": 56.51
   },
   "benchmark": {
     "naam": "EpexPredictor (github.com/b3nn0/EpexPredictor)",
-    "n_hours": 3672,
-    "n_snapshots": 29,
-    "mae_eigen_eur_mwh": 53.56,
-    "mae_epexpredictor_eur_mwh": 61.5,
+    "n_hours": 3813,
+    "n_snapshots": 30,
+    "mae_eigen_eur_mwh": 53.64,
+    "mae_epexpredictor_eur_mwh": 62.1,
     "by_horizon": [
       {
         "horizon_days": 2,
-        "n_hours": 696,
-        "mae_eigen_eur_mwh": 45.77,
-        "mae_epexpredictor_eur_mwh": 47.43
+        "n_hours": 720,
+        "mae_eigen_eur_mwh": 45.52,
+        "mae_epexpredictor_eur_mwh": 47.17
       },
       {
         "horizon_days": 3,
-        "n_hours": 672,
-        "mae_eigen_eur_mwh": 46.59,
-        "mae_epexpredictor_eur_mwh": 60.25
+        "n_hours": 696,
+        "mae_eigen_eur_mwh": 46.71,
+        "mae_epexpredictor_eur_mwh": 60.19
       },
       {
         "horizon_days": 4,
-        "n_hours": 648,
-        "mae_eigen_eur_mwh": 49.04,
-        "mae_epexpredictor_eur_mwh": 60.97
+        "n_hours": 672,
+        "mae_eigen_eur_mwh": 49.23,
+        "mae_epexpredictor_eur_mwh": 61.18
       },
       {
         "horizon_days": 5,
-        "n_hours": 624,
-        "mae_eigen_eur_mwh": 54.46,
-        "mae_epexpredictor_eur_mwh": 59.62
+        "n_hours": 648,
+        "mae_eigen_eur_mwh": 54.82,
+        "mae_epexpredictor_eur_mwh": 61.46
       },
       {
         "horizon_days": 6,
-        "n_hours": 600,
-        "mae_eigen_eur_mwh": 62.36,
-        "mae_epexpredictor_eur_mwh": 71.49
+        "n_hours": 624,
+        "mae_eigen_eur_mwh": 63.59,
+        "mae_epexpredictor_eur_mwh": 73.86
       },
       {
         "horizon_days": 7,
-        "n_hours": 432,
-        "mae_eigen_eur_mwh": 70.23,
-        "mae_epexpredictor_eur_mwh": 75.75
+        "n_hours": 453,
+        "mae_eigen_eur_mwh": 68.32,
+        "mae_epexpredictor_eur_mwh": 74.9
       }
     ]
   },
