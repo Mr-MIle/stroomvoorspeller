@@ -3742,6 +3742,22 @@ p a, li a, td a, p code, li code, .aanbieder-meta span {
   .morgen-summary-box { min-height: 260px; }
 }
 
-/* Home: regel onder de prijskaart naar /batterij-besparing (dec 2026) */
-.hero-batterij { margin: 14px 0 0; font-size: 0.95rem; color: var(--c-text-soft); }
-.hero-batterij a { display: inline-block; padding: 10px 0; font-weight: 600; color: var(--c-brand); text-decoration: underline; text-underline-offset: 3px; }
+/* Home: kaart onder de prijs naar /batterij-besparing (dec 2026). De hele kaart is één link. */
+.bat-banner { display: flex; align-items: center; gap: 14px; margin: 16px 0 0; padding: 14px 18px; background: var(--c-surface); border: 1.5px solid var(--c-brand); border-radius: var(--radius); color: var(--c-text); text-decoration: none; }
+/* Vanaf het beginscherm staat hier soms het meldingsblok (share.js). Nooit twee vragen onder elkaar. */
+.melding-blok--app + .bat-banner { display: none; }
+.bat-banner:hover { background: var(--c-surface-soft); }
+.bat-banner:focus-visible { outline: 2px solid var(--c-brand); outline-offset: 3px; }
+.bat-banner-icon { font-size: 1.6rem; line-height: 1; flex: none; }
+.bat-banner-tekst { flex: 1; min-width: 0; }
+.bat-banner-kop { display: block; font-weight: 700; line-height: 1.35; }
+.bat-banner-nieuw { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--c-cheap-bg); color: var(--c-cheap-text); font-size: 0.75rem; vertical-align: 1px; }
+.bat-banner-sub { display: block; margin-top: 2px; font-size: 0.92rem; line-height: 1.45; color: var(--c-text-soft); }
+.bat-banner-knop { flex: none; padding: 10px 16px; border-radius: var(--radius-sm); background: var(--c-brand-fill); color: #fff; font-weight: 600; font-size: 0.92rem; }
+@media (max-width: 640px) {
+  /* Telefoon: laag houden, de grafiek moet snel in beeld zijn. Alleen de pijl blijft van de knop over. */
+  .bat-banner { gap: 12px; padding: 12px 14px; }
+  .bat-banner-knop { padding: 0; background: none; color: var(--c-brand); font-size: 1.2rem; }
+  .bat-banner-knop-tekst { display: none; }
+  .bat-banner-sub { font-size: 0.86rem; }
+}
