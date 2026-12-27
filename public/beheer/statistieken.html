@@ -288,6 +288,31 @@
               p ? g(p.weergaven) : "–", p && p.weergaven ? nf.format(Math.round((e.aantal / p.weergaven) * 1000) / 10) : "–"];
           }));
         h += "</section>";
+
+        // Pushmelding per pagina en toestel (push.js, sinds 27 dec 2026). Het oude event
+        // interesse-push-aan had die splitsing niet en houdt een eigen regel.
+        var toestellen = ["iphone", "android", "computer"], pushEvents = ["interesse-push-aan", "tip-melding-iphone-uitleg"];
+        var leeg = { aantal: 0, vorig: 0 }, pTot = [0, 0, 0, 0, 0];
+        var pushRijen = [["Homepage", "home", "/"], ["Morgen", "morgen", "/morgen"], ["Meldingen", "meldingen", "/meldingen"]].map(function (x) {
+          var per = toestellen.map(function (t) {
+            var n = "interesse-push-" + x[1] + "-" + t;
+            pushEvents.push(n);
+            return evMap[n] || leeg;
+          });
+          var getallen = per.map(function (e) { return e.aantal; }).concat([som(per, "aantal"), som(per, "vorig")]);
+          getallen.forEach(function (v, i) { pTot[i] += v; });
+          return ['<a href="' + x[2] + '">' + x[0] + "</a>"].concat(getallen.map(g));
+        });
+        var oudPush = evMap["interesse-push-aan"] || leeg, uitlegIos = evMap["tip-melding-iphone-uitleg"] || leeg;
+        if (oudPush.aantal || oudPush.vorig) {
+          pushRijen.push(["Oude telling (tot 27 december)", "–", "–", "–", g(oudPush.aantal), g(oudPush.vorig)]);
+          pTot[3] += oudPush.aantal; pTot[4] += oudPush.vorig;
+        }
+        pushRijen.push(["<strong>Totaal</strong>", g(pTot[0]), g(pTot[1]), g(pTot[2]), "<strong>" + g(pTot[3]) + "</strong>", g(pTot[4])]);
+        h += '<section class="st-blok"><h2>Pushmelding aangezet</h2><p class="uitleg">Hoe vaak iemand de melding aanzette, per pagina en toestel. ' +
+          "Op een iPhone telt dit pas vanaf het beginscherm. De iPhone-uitleg op de homepage is " + g(uitlegIos.aantal) +
+          " keer geopend (vorige periode: " + g(uitlegIos.vorig) + ").</p>" +
+          '<div style="overflow-x:auto">' + tabel([{ t: "Pagina" }, { t: "iPhone", n: 1 }, { t: "Android", n: 1 }, { t: "Computer", n: 1 }, { t: "Totaal", n: 1 }, { t: "Vorige " + periode + " d.", n: 1 }], pushRijen) + "</div></section>";
       }
 
       h += '<div class="st-raster" style="margin-top:16px">';
@@ -316,10 +341,10 @@
           })) + "</section>";
       }
       if (gc.ok) {
-        var toolEvents = d.tools.map(function (t) { return t.event; });
+        var toolEvents = d.tools.map(function (t) { return t.event; }).concat(pushEvents);
         var overig = ev.filter(function (e) { return toolEvents.indexOf(e.naam) < 0; });
         h += '<section class="st-blok"><h2>Kliks en stappen</h2><p class="uitleg">tip-* = doorklik op een tip, bp-* = stap in het bespaarplan, ' +
-          'interesse-* = bijvoorbeeld pushmelding aangezet, rekentool-*-… = losse keuzes binnen een tool.</p>';
+          'interesse-* = belangstelling voor iets nieuws, rekentool-*-… = losse keuzes binnen een tool.</p>';
         h += tabel([{ t: "Event", pad: 1 }, { t: "Aantal", n: 1 }, { t: "Vorige", n: 1 }],
           overig.filter(function (e) { return e.aantal || e.vorig; }).map(function (e) { return [esc(e.naam), g(e.aantal), g(e.vorig)]; }));
         h += "</section>";
