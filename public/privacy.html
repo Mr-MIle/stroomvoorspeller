@@ -61,7 +61,7 @@
   <main class="legal-page container">
     <p class="legal-breadcrumb"><a href="/">← terug naar de homepage</a></p>
     <h1>Privacyverklaring</h1>
-    <p class="legal-meta">Laatst bijgewerkt: 25 december 2026</p>
+    <p class="legal-meta">Laatst bijgewerkt: 27 december 2026</p>
 
     <section>
       <h2>Wie zijn we?</h2>
@@ -92,7 +92,7 @@
           <strong>Lokale voorkeuren.</strong> Wanneer je instellingen kiest (bijvoorbeeld de
           weergavemodus of je energieleverancier), bewaren we die in de
           <em>localStorage</em> van je eigen browser. Deze gegevens verlaten je apparaat
-          niet en zijn voor ons niet inzichtelijk. Je kunt ze op elk moment wissen via je
+          niet (alleen de koppelcode van je batterij gaat mee als je je cijfers ophaalt) en zijn voor ons niet inzichtelijk. Je kunt ze op elk moment wissen via je
           browserinstellingen.
         </li>
         <li>
@@ -108,7 +108,7 @@
           <a href="/cookies">cookieverklaring</a>.
         </li>
         <li id="push">
-          <strong>Pushmelding "prijzen van morgen".</strong> Zet je op /morgen de melding
+          <strong>Pushmelding "prijzen van morgen".</strong> Zet je op de homepage, /morgen of /meldingen de melding
           aan, dan maakt je browser een push-adres aan: een lange, willekeurige link bij de
           pushdienst van je browser (Google voor Chrome en Android, Apple voor Safari, Mozilla
           voor Firefox, Microsoft voor Edge op Windows), plus twee sleutels waarmee het bericht
@@ -119,6 +119,36 @@
           Om misbruik te beperken tellen we per uur hoe vaak er vanaf één IP-adres wordt
           aangemeld. Dat gebeurt met een onherleidbare code die na een uur verdwijnt.
           Hoe je de melding aan- en uitzet, staat op <a href="/meldingen">Meldingen</a>.
+        </li>
+        <li id="batterij">
+          <strong>Meterstanden van je gekoppelde batterij.</strong> Koppel je je batterij op
+          <a href="/batterij-besparing">Wat bespaart je thuisbatterij</a>, dan bewaren we per kwartier
+          de tellerstanden die Home Assistant of Homey stuurt: stroom van het net, stroom naar
+          het net, geladen, ontladen en hoe vol de batterij is. Ook bewaren we of ze van Home Assistant
+          of Homey komen, om te tellen hoeveel mensen elk van de twee gebruiken. Aan zulke standen kun je zien wanneer
+          iemand thuis is. We gebruiken ze om jou je eigen besparing te laten zien. We weten niet
+          van wie ze zijn: er hoort geen naam, adres of mailadres bij, en van je geheime sleutel
+          bewaren we alleen een onherleidbare code. Wie jouw geheime link heeft, kan de standen wel
+          zien. Die berekening gebeurt in je browser. Op die pagina staan geen bezoekstatistieken. Om
+          misbruik te beperken telt Cloudflare per minuut hoe vaak er vanaf één IP-adres een
+          sleutel wordt aangemaakt; wij slaan dat adres niet op.
+        </li>
+        <li id="batterij-delen">
+          <strong>Dagcijfers die je deelt.</strong> Bij het koppelen kies je zelf of anderen de
+          dagcijfers van je batterij mogen zien. Zeg je ja, dan rekent onze server per dag je
+          besparing uit en hoeveel er geladen en ontladen is. Die cijfers staan een week later op
+          <a href="/batterijen-van-anderen">Batterijen van anderen</a>, met de afgeronde grootte van je
+          batterij, of je zonnepanelen hebt en hoe je batterij is ingesteld (bijvoorbeeld maximaal
+          handelen). Verander je die instelling, dan zien anderen dat ook. Je naam, plaats, merk en koppelcode staan er niet bij, en
+          we tonen pas iets vanaf 10 batterijen. Iemand die weet welke batterij je hebt, zou je er toch
+          uit kunnen halen. Stop je met delen, dan halen we je cijfers meteen uit het overzicht. In de
+          browser van een bezoeker kunnen ze nog een uur blijven staan.
+        </li>
+        <li id="e-mail">
+          <strong>E-mail die je ons stuurt.</strong> Mail je ons, dan bewaren we je mailadres, je
+          naam als die erbij staat en wat je zelf schrijft. We gebruiken dat om je te antwoorden
+          of om je privacyverzoek af te handelen. Je komt niet op een mailinglijst. Stuur geen
+          wachtwoorden mee, en ook niet de geheime link of koppelcode van je batterij.
         </li>
       </ul>
       <p>We gebruiken <strong>geen tracking-cookies en geen advertentienetwerken</strong>.</p>
@@ -135,6 +165,12 @@
         toestemming bij het gebruiken van de instellingen.
         Het push-adres bewaren we op basis van je toestemming (artikel 6 lid 1a AVG): je
         zet de melding zelf aan, en je trekt die toestemming in door hem weer uit te zetten.
+        Ook je meterstanden bewaren we op basis van je toestemming. Die trek je in met de knop
+        "Alles wissen" op de pagina zelf. Voor het delen van je dagcijfers vragen we apart toestemming;
+        die trek je in met de knop "Stop met delen".
+        E-mail bewaren we op basis van ons gerechtvaardigd belang: we willen je vraag kunnen
+        beantwoorden en later kunnen teruglezen wat er is afgesproken. Gaat je mail over je
+        privacyrechten, dan zijn we wettelijk verplicht om te reageren (artikel 6 lid 1c AVG).
       </p>
     </section>
 
@@ -160,14 +196,15 @@
             jsDelivr privacy policy</a>.
         </li>
         <li>
-          <strong>Cloudflare</strong> (bezoekstatistieken) telt paginaweergaven en
-          laadsnelheid zonder cookies. Zie de
+          <strong>Cloudflare</strong> (bezoekstatistieken en meterstanden) telt paginaweergaven en
+          laadsnelheid zonder cookies. Koppel je je batterij, dan staan je meterstanden in een
+          database van Cloudflare in de EU. Zie de
           <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener" target="_blank">
             privacyverklaring van Cloudflare</a>.
         </li>
         <li>
           <strong>GoatCounter</strong> (gebruik van de rekentools) krijgt alleen een seintje
-          als je een rekentool gebruikt, op /morgen de pushmelding aanzet of het
+          als je een rekentool gebruikt, de pushmelding aanzet of de uitleg daarvoor opent, of het
           Bespaarplan invult, zonder je verbruik en zonder cookies. Dat seintje
           loopt via onze eigen server, die je IP-adres en browsertype doorgeeft zodat
           GoatCounter bots en dubbele tellingen kan filteren; GoatCounter slaat je IP-adres
@@ -190,6 +227,12 @@
           een melding van stroomvoorspeller.nl naar je browser gaat.
         </li>
         <li>
+          <strong>Google</strong> (Gmail) ontvangt en bewaart de e-mail die je ons stuurt.
+          Google is een Amerikaans bedrijf en kan gegevens ook buiten de EU opslaan. Zie de
+          <a href="https://policies.google.com/privacy?hl=nl" rel="noopener" target="_blank">
+            privacyverklaring van Google</a>.
+        </li>
+        <li>
           <strong>MijnDomein / domeinregistratie</strong> — verwerkt geen gegevens van
           bezoekers, alleen van de eigenaar van het domein.
         </li>
@@ -208,6 +251,12 @@
         <li>Bezoekstatistieken: als tellingen per pagina en per dag, zonder IP-adressen.</li>
         <li>Lokale voorkeuren in je browser: zo lang jij ze laat staan; je kunt ze zelf wissen.</li>
         <li>Push-adressen: tot je de melding uitzet of je browser het adres opheft.</li>
+        <li>Meterstanden van je batterij: hooguit 13 maanden, of tot je ze zelf wist. Komt er 3 maanden
+          niets binnen, dan wissen we alles van die koppeling. In de reservekopie van Cloudflare
+          verdwijnen gewiste standen na 7 dagen.</li>
+        <li>Dagcijfers die je deelt: ongeveer 30 dagen, of tot je stopt met delen.</li>
+        <li>E-mail: tot 1 jaar na het laatste bericht. Wil je dat we je mail eerder wissen, vraag
+          het ons dan.</li>
       </ul>
     </section>
 
@@ -233,8 +282,9 @@
       <h2>Beveiliging</h2>
       <p>
         We gebruiken HTTPS voor alle verbindingen naar de site. Onze hostingpartner Vercel
-        voldoet aan gangbare beveiligingsstandaarden. Omdat we vrijwel geen persoonsgegevens
-        verwerken, is het risico voor jou beperkt.
+        voldoet aan gangbare beveiligingsstandaarden. Omdat we weinig persoonsgegevens
+        verwerken, is het risico voor jou beperkt. Heb je je batterij gekoppeld, bewaar je geheime
+        link dan op een veilige plek.
       </p>
     </section>
 

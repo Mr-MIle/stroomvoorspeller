@@ -21,6 +21,19 @@ test("controle ziet een fout ook echt", async () => {
   assert.equal(feedFouten(d).length, 1);
 });
 
+test("morgen met alleen uurprijzen mag, een ontbrekend kwartier niet", async () => {
+  const { feedFouten } = await controle;
+  const d = {}; for (const f of ["config", "prices", "forecast", "ha", "ha-v2", "ha-kwartier", "tarief-markt"]) d[f] = leesJson(f + ".json");
+  const kwartierFouten = (prijzen, k) => feedFouten({ ...d, prices: { ...d.prices, prices: prijzen, prices_15m: k } }).filter((f) => /kwartieren$/.test(f));
+  const laatste = d.prices.prices.at(-1).time.slice(0, 10), uren = d.prices.prices.filter((p) => p.time.startsWith(laatste));
+  const eerder = d.prices.prices.filter((p) => p.time.slice(0, 10) < laatste).slice(-24);
+  assert.deepEqual(kwartierFouten(d.prices.prices, uren), [], "achtervang: per uur 1 regel met de uurprijs");
+  assert.equal(kwartierFouten(d.prices.prices, [{ ...uren[0], price: uren[0].price + 5 }]).length, 1, "1 regel die niet de uurprijs is");
+  assert.equal(kwartierFouten(d.prices.prices, eerder).length, 24, "op een eerdere dag horen er 4 te staan");
+  const drie = [0, 15, 30].map((m) => ({ time: uren[0].time.replace(":00:00", `:${String(m).padStart(2, "0")}:00`), price: 1 }));
+  assert.equal(kwartierFouten(d.prices.prices, drie).length, 1, "3 van de 4 kwartieren");
+});
+
 test("alle json-bestanden zijn leesbaar en de agenda is geldig", () => {
   for (const f of fs.readdirSync(path.join(PUB, "data"))) if (f.endsWith(".json")) leesJson(f);
   const ics = fs.readFileSync(path.join(PUB, "data/stroomprijs.ics"), "utf8");

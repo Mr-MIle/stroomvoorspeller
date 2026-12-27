@@ -14,7 +14,7 @@
 const app = document.getElementById('bp-app');
 if (!app) return;
 const KB = '/kennisbank/';
-const C = { gas: 1.35, stroom: 0.27, terug: 0.05, kwhPerM3: 8.8, scopHyb: 3.5, scopWp: 3.0, co2Gas: 1.78, co2Kwh: 0.25 };
+const C = { gas: 1.35, stroom: 0.27, terug: 0.02, kwhPerM3: 8.8, scopHyb: 3.5, scopWp: 3.0, co2Gas: 1.78, co2Kwh: 0.25 };
 /* Milieu Centraal, opgehaald 24-11-2026: van geen naar goede isolatie, matig geïsoleerde woning.
    [m³ gas/jr, kosten €, ISDE € bij 1 maatregel]. Appartement = halve tussenwoning (eigen aanname).
    ISDE spouw omgerekend van € 5,25 naar € 6 per m² (werk vanaf 1-1-2027, RVO). */
@@ -400,7 +400,7 @@ function renderResult() {
   </div>
   <div class="bp-share bp-duim"><b>Had je hier iets aan?</b><button type="button" data-nuttig="ja">👍 Ja</button><button type="button" data-nuttig="nee">👎 Nee</button></div>
   <div class="bp-share"><button type="button" data-print>🖨️ Print of bewaar als PDF</button><button type="button" data-share>🔗 Kopieer link naar dit plan</button></div>
-  <p class="bp-disc">Dit is een indicatie op basis van gemiddelden, geen maatwerkadvies. Prijzen: gas € 1,35/m³, stroom € 0,27/kWh, teruglevering netto € 0,05/kWh. Isolatie: kosten en besparing per woningtype van Milieu Centraal (aangepast aan jouw gasverbruik), ISDE-bedragen van RVO, beide gecontroleerd op 24 november 2026. Je antwoorden staan alleen in de link; we bewaren niets.</p>`;
+  <p class="bp-disc">Dit is een indicatie op basis van gemiddelden, geen maatwerkadvies. Prijzen: gas € 1,35/m³, stroom € 0,27/kWh, teruglevering netto € 0,02/kWh, het gemiddelde bij vaste contracten van 1 jaar (december 2026). Isolatie: kosten en besparing per woningtype van Milieu Centraal (aangepast aan jouw gasverbruik), ISDE-bedragen van RVO, beide gecontroleerd op 24 november 2026. Je antwoorden staan alleen in de link; we bewaren niets.</p>`;
 
   if (!viaUrl) { tel('bp-klaar'); tel('bp-p-' + st.e); tel('bp-p-doel-' + st.d); tel('bp-p-' + st.v); }
 }

@@ -20,7 +20,12 @@ export function feedFouten(d) {
   const perDag = {}; for (const p of d.prices.prices) (perDag[DAG(p.time)] ??= new Set()).add(p.time);
   for (const [dag, s] of Object.entries(perDag)) if (s.size !== urenIn(dag)) fout.push(`prices.json: ${dag} heeft ${s.size} uren in plaats van ${urenIn(dag)}`);
   const kw = {}; for (const p of d.prices.prices_15m || []) (kw[p.time.slice(0, 13) + p.time.slice(19)] ??= []).push(p.price);
+  const laatste = Object.keys(perDag).sort().pop();
   for (const [k, a] of Object.entries(kw)) {
+    // Komt morgen van de achtervang (EnergyZero), dan staat er per uur 1 regel met de uurprijs tot
+    // ENTSO-E de kwartieren levert. Dat mag alleen op de laatste dag en als het echt de uurprijs is.
+    const uurprijs = uur.get(Date.parse(k.slice(0, 13) + ":00:00" + k.slice(13)));
+    if (a.length === 1 && DAG(k) === laatste && uurprijs != null && Math.abs(uurprijs - a[0] / 1000) < 1e-6) continue;
     if (a.length !== 4) fout.push(`prices.json: ${k} heeft ${a.length} kwartieren`);
   }
 

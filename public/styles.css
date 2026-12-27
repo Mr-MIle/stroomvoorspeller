@@ -261,9 +261,9 @@ a:hover { text-decoration: underline; }
   transform: rotate(180deg);
   opacity: 1;
 }
-@media (max-width: 1100px) {
-  .settings-toggle-prefix { display: none; }
-}
+/* Dec 2026: ook op desktop zonder "Mijn leverancier:", anders past het menu met
+   zes items niet op één regel. Op de telefoon staat het woord er wel (onderaan). */
+.settings-toggle-prefix { display: none; }
 @media (max-width: 640px) {
   .settings-toggle-value { max-width: 130px; }
 }
@@ -2880,7 +2880,7 @@ body.has-neg-alert .site-header { top: 56px; }
 .share-btn.is-copied .share-copied-toast { opacity: 1; }
 
 /* ── Gedeeld dropdown-menu (nav.js) ───────────────────────────────────── */
-.primary-nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.primary-nav { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
 .primary-nav .nav-top {
   color: var(--c-text-soft);
   font-weight: 500;
@@ -2927,6 +2927,10 @@ body.has-neg-alert .site-header { top: 56px; }
 }
 .nav-menu a:hover { background: var(--c-bg); color: var(--c-brand); }
 .nav-menu a[aria-current="page"] { color: var(--c-brand-deep); font-weight: 600; }
+@media (min-width: 641px) and (max-width: 860px) {
+  /* Tablet staand: iets krapper, dan blijft de kop op 820 px één regel. */
+  .primary-nav .nav-top { padding: 8px 4px; }
+}
 @media (hover: hover) and (min-width: 720px) {
   .nav-group:hover > .nav-menu { display: block; }
   .nav-group:hover .nav-caret { transform: rotate(180deg); }
@@ -3575,14 +3579,15 @@ p a, li a, td a, p code, li code, .aanbieder-meta span {
   .nav-burger[aria-expanded="true"] .nav-burger-icon::after { transform: translateY(-5px) rotate(-45deg); }
 
   /* Menu dicht: weg. Open: paneel in twee kolommen onder de kop.
-     Kolom 1: Prijzen-groep, Aanbieders, Kennisbank. Kolom 2: Rekentools en
-     Vergelijken. (Volgt de volgorde van NAV in nav.js: Prijzen, Aanbieders,
-     Rekentools, Vergelijken, Kennisbank.) */
+     Kolom 1: Prijzen-groep, Aanbieders, Integraties, Kennisbank. Kolom 2:
+     Rekentools en Thuisbatterij. (Volgt de volgorde van NAV in nav.js: Prijzen,
+     Aanbieders, Rekentools, Thuisbatterij, Integraties, Kennisbank.) De laatste
+     rij vangt de resthoogte op, zodat er links geen gaten vallen. */
   .has-js .primary-nav { display: none; }
   .has-js .primary-nav.is-open {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    grid-auto-rows: min-content;
+    grid-template-rows: repeat(4, min-content) 1fr;
     align-items: start;
     column-gap: 16px;
     order: 3;
@@ -3595,8 +3600,9 @@ p a, li a, td a, p code, li code, .aanbieder-meta span {
   .has-js .primary-nav.is-open > :nth-child(1) { grid-row: 1; }
   .has-js .primary-nav.is-open > :nth-child(2) { grid-row: 2; }
   .has-js .primary-nav.is-open > :nth-child(3) { grid-column: 2; grid-row: 1 / span 2; }
-  .has-js .primary-nav.is-open > :nth-child(4) { grid-column: 2; grid-row: 3 / span 2; }
+  .has-js .primary-nav.is-open > :nth-child(4) { grid-column: 2; grid-row: 3 / span 3; }
   .has-js .primary-nav.is-open > :nth-child(5) { grid-row: 3; }
+  .has-js .primary-nav.is-open > :nth-child(6) { grid-row: 4; }
   .has-js .primary-nav .nav-group { display: block; }
   .has-js .primary-nav .nav-toggle {
     display: block;
@@ -3676,22 +3682,25 @@ p a, li a, td a, p code, li code, .aanbieder-meta span {
 
 /* ----- Kop verspringt niet meer als nav.js het menu opbouwt (15 dec 2026) -----
    In de HTML staat een menu zonder JS (7 losse links). nav.js vervangt dat door
-   5 knoppen en zet dan .is-built. Tot dat moment houden we, alleen als JS aan staat,
+   6 knoppen en zet dan .is-built. Tot dat moment houden we, alleen als JS aan staat,
    de plek vast die het opgebouwde menu inneemt; anders verschoof de kop bij een
    eerste bezoek (tablet: menu brak naar een tweede regel; telefoon: strook onder de
    kop waar de menuknop komt). Zonder JS (scripting: none) blijft het gewone menu.
-   Let op: 459 px = breedte van het opgebouwde menu (Prijzen, Aanbieders, Rekentools,
-   Vergelijken, Kennisbank). Verandert het menu in nav.js, meet dit dan opnieuw. */
+   Let op: 571 px = breedte van het opgebouwde menu (Prijzen, Aanbieders, Rekentools,
+   Thuisbatterij, Integraties, Kennisbank). Verandert het menu in nav.js, meet dit dan opnieuw. */
 @media (scripting: enabled) and (min-width: 641px) {
   .primary-nav:not(.is-built) {
     flex: 0 0 auto;
-    width: 459px;
+    width: 571px;
     max-width: 100%;
     height: 33px;
     flex-wrap: nowrap;
     overflow: hidden;
     visibility: hidden;
   }
+}
+@media (scripting: enabled) and (min-width: 641px) and (max-width: 860px) {
+  .primary-nav:not(.is-built) { width: 547px; }
 }
 @media (scripting: enabled) and (max-width: 640px) {
   .primary-nav:not(.is-built) { display: none; }
@@ -3731,4 +3740,24 @@ p a, li a, td a, p code, li code, .aanbieder-meta span {
 @media (max-width: 640px) {
   #morgen-h1 { min-height: 2.4em; }
   .morgen-summary-box { min-height: 260px; }
+}
+
+/* Home: kaart onder de prijs naar /batterij-besparing (dec 2026). De hele kaart is één link. */
+.bat-banner { display: flex; align-items: center; gap: 14px; margin: 16px 0 0; padding: 14px 18px; background: var(--c-surface); border: 1.5px solid var(--c-brand); border-radius: var(--radius); color: var(--c-text); text-decoration: none; }
+/* Vanaf het beginscherm staat hier soms het meldingsblok (share.js). Nooit twee vragen onder elkaar. */
+.melding-blok--app + .bat-banner { display: none; }
+.bat-banner:hover { background: var(--c-surface-soft); }
+.bat-banner:focus-visible { outline: 2px solid var(--c-brand); outline-offset: 3px; }
+.bat-banner-icon { font-size: 1.6rem; line-height: 1; flex: none; }
+.bat-banner-tekst { flex: 1; min-width: 0; }
+.bat-banner-kop { display: block; font-weight: 700; line-height: 1.35; }
+.bat-banner-nieuw { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--c-cheap-bg); color: var(--c-cheap-text); font-size: 0.75rem; vertical-align: 1px; }
+.bat-banner-sub { display: block; margin-top: 2px; font-size: 0.92rem; line-height: 1.45; color: var(--c-text-soft); }
+.bat-banner-knop { flex: none; padding: 10px 16px; border-radius: var(--radius-sm); background: var(--c-brand-fill); color: #fff; font-weight: 600; font-size: 0.92rem; }
+@media (max-width: 640px) {
+  /* Telefoon: laag houden, de grafiek moet snel in beeld zijn. Alleen de pijl blijft van de knop over. */
+  .bat-banner { gap: 12px; padding: 12px 14px; }
+  .bat-banner-knop { padding: 0; background: none; color: var(--c-brand); font-size: 1.2rem; }
+  .bat-banner-knop-tekst { display: none; }
+  .bat-banner-sub { font-size: 0.86rem; }
 }
