@@ -5,7 +5,8 @@
 // Bewust geen eigen fetch van /data/ha.json meer: dat kostte per bezoek een
 // extra CDN-verzoek (Vercel Hobby-limiet, 4 dec 2026). De som is dezelfde als
 // build_day in scripts/generate_ha.py; pas die twee samen aan.
-// Zet daaronder ook de beginscherm-strip neer voor mobiele bezoekers (#84).
+// Zet daaronder ook de beginscherm-strip neer voor mobiele bezoekers (#84). Op de
+// home is dat sinds dec 2026 het meldingsblok (#101 stap 2b), met de strip als terugval.
 (function () {
   "use strict";
 
@@ -54,7 +55,7 @@
   }
 
   function init() {
-    initInstall();
+    initMeldingblok();
 
     var row = document.getElementById("share-row");
     if (!row) return;
@@ -292,8 +293,180 @@
       "color:var(--c-text-soft);font-size:1.1rem;line-height:1;cursor:pointer}" +
       ".install-tip-hulp{flex:1 1 100%;margin:0.5rem 0 0;font-size:0.88rem;color:var(--c-text-soft);line-height:1.45}" +
       ".install-tip-hulp[hidden]{display:none}" +
-      ".install-deelicoon{vertical-align:-3px;margin:0 2px}";
+      ".install-deelicoon{vertical-align:-3px;margin:0 2px}" +
+      ".melding-blok{position:relative;margin:-0.6rem 0 1.4rem;padding:14px;border:1px solid var(--c-border);" +
+      "border-radius:var(--radius-sm,8px);background:var(--c-surface-soft,#f3f5fb)}" +
+      ".melding-blok--app{margin:12px 0 0}" +
+      ".melding-kop{margin:0 34px 4px 0;font-weight:700;line-height:1.35;color:var(--c-text)}" +
+      ".melding-kop:focus{outline:none}" +
+      ".melding-kop--aan{color:var(--c-cheap-link)}" +
+      ".melding-tekst,.melding-stappen{margin:0;font-size:0.9rem;line-height:1.5;color:var(--c-text-soft)}" +
+      ".melding-stappen{margin-top:8px;padding-left:1.3rem}" +
+      ".melding-stappen li{margin-bottom:6px}" +
+      ".melding-stappen b{color:var(--c-text)}" +
+      ".melding-blok .push-knop{display:block;width:100%;margin-top:12px}" +
+      ".melding-blok .push-knop[hidden],.melding-link[hidden]{display:none}" +
+      ".melding-blok .push-status{margin-top:10px}" +
+      ".melding-link{min-height:44px;margin-top:4px;padding:0;border:0;background:none;color:var(--c-accent);" +
+      "font:inherit;font-size:0.9rem;text-align:left;text-decoration:underline;cursor:pointer}";
     document.head.appendChild(s);
+  }
+
+  /* Meldingsblok op de home (#101 stap 2b)
+   * Vraagt of iemand de dagelijkse melding wil. In de browser staat het onder de
+   * goedkoopste momenten; geopend vanaf het beginscherm direct onder de nu-kaart.
+   * - Android e.d.: knop zet de melding meteen aan (push.js doet het werk).
+   * - iPhone in de browser: daar kan een site geen meldingen sturen, dus tonen we
+   *   geen aan-knop maar de stappen naar het beginscherm.
+   * push.js wordt pas opgehaald als het blok bijna in beeld is, zodat het niet bij
+   * elk homebezoek een extra CDN-verzoek kost (Vercel Hobby-limiet).
+   * Kan of hoeft de melding niet, dan komt de gewone beginscherm-strip.
+   */
+  var MELDING_OPSLAG = "sv-melding-weg";
+  var MELDING_UITLEG = "Eén bericht per dag met het gemiddelde, het goedkoopste en het duurste uur. " +
+    "Geen account, geen mailadres.";
+
+  function meldingWeggeklikt() {
+    try {
+      var t = parseInt(window.localStorage.getItem(MELDING_OPSLAG), 10);
+      return !!t && Date.now() - t < INSTALL_DAGEN * 86400000;
+    } catch (e) { return false; }
+  }
+
+  // Webpush bestaat op iPhone en iPad sinds iOS 16.4.
+  function iosTeOud() {
+    var m = (navigator.userAgent || "").match(/OS (\d+)_(\d+)/);
+    return !!m && (+m[1] < 16 || (+m[1] === 16 && +m[2] < 4));
+  }
+
+  function telKlik(naam, titel) {
+    try {
+      fetch("/api/klik", { method: "POST", body: JSON.stringify({ e: naam, t: titel }), keepalive: true })
+        .catch(function () {});
+    } catch (e) {}
+  }
+
+  function initMeldingblok() {
+    var kaart = document.querySelector(".now-card");
+    var momenten = document.querySelector(".share-tip--momenten");
+    if (!kaart || !momenten) { initInstall(); return; }
+    if (!isMobiel() || meldingWeggeklikt()) return;
+
+    var app = alsAppGeopend();
+    if (isIOS() && !app) {
+      if (iosTeOud()) initInstall(); else bouwMeldingblok(momenten, false, true);
+      return;
+    }
+    var kan = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+    if (!kan || Notification.permission === "denied") { initInstall(); return; }
+    // Zonder toestemming kan er geen abonnement zijn: meteen tonen, dan verspringt er niets.
+    if (Notification.permission !== "granted") {
+      bouwMeldingblok(app ? kaart : momenten, app, false);
+      return;
+    }
+    navigator.serviceWorker.getRegistration().then(function (reg) {
+      return reg ? reg.pushManager.getSubscription() : null;
+    }).then(function (abo) {
+      if (abo) initInstall(); else bouwMeldingblok(app ? kaart : momenten, app, false);
+    }).catch(initInstall);
+  }
+
+  function bouwMeldingblok(anker, app, iosBrowser) {
+    installStijl();
+    var blok = document.createElement("section");
+    blok.className = "melding-blok" + (app ? " melding-blok--app" : "");
+    blok.setAttribute("aria-label", "Melding als de prijzen van morgen er zijn");
+    if (!iosBrowser) blok.setAttribute("data-push", "home");
+    blok.innerHTML =
+      '<p class="melding-kop" tabindex="-1">Melding als de prijzen van morgen er zijn?</p>' +
+      '<p class="melding-tekst">' + MELDING_UITLEG +
+      (iosBrowser ? " Op een iPhone of iPad werkt dit als de site op je beginscherm staat." : "") + "</p>" +
+      '<button type="button" class="push-knop" data-push-knop>' +
+      (iosBrowser ? "Laat zien hoe" : "Zet meldingen aan") + "</button>" +
+      '<p class="push-status" data-push-status role="status" hidden></p>' +
+      '<button type="button" class="melding-link" hidden>Zet de site ook op je beginscherm</button>' +
+      '<button type="button" class="install-tip-sluit" aria-label="Niet meer tonen">&times;</button>';
+
+    var kop = blok.querySelector(".melding-kop");
+    var tekst = blok.querySelector(".melding-tekst");
+    var knop = blok.querySelector(".push-knop");
+    var link = blok.querySelector(".melding-link");
+    var sluit = blok.querySelector(".install-tip-sluit");
+
+    sluit.addEventListener("click", function () {
+      try { window.localStorage.setItem(MELDING_OPSLAG, String(Date.now())); } catch (e) {}
+      blok.remove();
+    });
+
+    if (iosBrowser) {
+      knop.addEventListener("click", function (e) {
+        if (isInAppBrowser()) {
+          kop.textContent = "Open de site eerst in Safari";
+          tekst.textContent = "In deze app bestaat de knop “Zet op beginscherm” niet. Ga in Safari naar " +
+            "stroomvoorspeller.nl en tik daar weer op “Laat zien hoe”.";
+        } else {
+          kop.textContent = "In 3 stappen";
+          tekst.outerHTML = '<ol class="melding-stappen"><li>Tik op ' + DEEL_ICOON + " <b>Deel</b>. " +
+            "Zie je die niet, tik dan eerst op de 3 puntjes naast het webadres.</li>" +
+            "<li>Kies <b>Zet op beginscherm</b> en tik op <b>Voeg toe</b>.</li>" +
+            "<li>Open <b>Stroomprijs</b> vanaf je beginscherm en tik daar op <b>Zet meldingen aan</b>.</li></ol>";
+        }
+        knop.remove();
+        kop.focus({ preventScroll: true });
+        if (e.isTrusted) telKlik("tip-melding-iphone-uitleg", "Meldingsblok home: uitleg iPhone");
+      });
+    } else {
+      // push.js meldt dat het gelukt is; daarna is de knop niet meer nodig.
+      blok.addEventListener("sv:push-aan", function () {
+        kop.textContent = "Meldingen staan aan";
+        kop.className += " melding-kop--aan";
+        tekst.innerHTML = "Je krijgt één bericht per dag, zodra de prijzen van morgen bekend zijn. " +
+          'Uitzetten kan op de pagina <a href="/morgen">Morgen</a>.';
+        knop.hidden = true;
+        blok.querySelector(".push-status").hidden = true;
+        sluit.remove();
+        kop.focus({ preventScroll: true });
+      });
+      if (!app && !installWeggeklikt()) {
+        link.hidden = false;
+        link.addEventListener("click", function () {
+          if (wachtendePrompt) {
+            var p = wachtendePrompt;
+            wachtendePrompt = null;
+            p.prompt();
+            p.userChoice.then(function (keuze) {
+              if (keuze && keuze.outcome === "accepted") { onthoudInstallWegklik(); link.remove(); }
+            }).catch(function () {});
+            return;
+          }
+          var hulp = document.createElement("p");
+          hulp.className = "melding-tekst";
+          hulp.style.marginTop = "10px";
+          hulp.setAttribute("role", "status");
+          hulp.textContent = "Open het menu van je browser (⋮) en kies “App installeren” of “Toevoegen aan beginscherm”.";
+          link.replaceWith(hulp);
+        });
+        window.addEventListener("appinstalled", function () { onthoudInstallWegklik(); link.remove(); });
+      }
+      laadPushBijna(blok);
+    }
+    anker.parentNode.insertBefore(blok, anker.nextSibling);
+  }
+
+  function laadPushBijna(blok) {
+    var geladen = false;
+    function laad() {
+      if (geladen) return;
+      geladen = true;
+      var s = document.createElement("script");
+      s.src = "/push.js";
+      document.head.appendChild(s);
+    }
+    if (!("IntersectionObserver" in window)) { setTimeout(laad, 0); return; }
+    var kijker = new IntersectionObserver(function (items) {
+      if (items.some(function (i) { return i.isIntersecting; })) { kijker.disconnect(); laad(); }
+    }, { rootMargin: "800px 0px" });
+    kijker.observe(blok);
   }
 
   function initInstall() {
