@@ -62,6 +62,7 @@ const KOPPELING = {
   "kosten-elektrische-auto-laden": ["ere", "morgen"],
   "kwartierprijzen-stroom": ["morgen", "prijzen"],
   "kw-en-kwh-verschil": ["batterij", "dynamisch"],
+  "laadpaal-vve": ["morgen", "ere"],
   "leverancier-overgenomen": ["aanbieders", "dynamisch"],
   "natrium-zoutwater-thuisbatterij": ["batterijen", "batterij"],
   "negatieve-stroomprijzen": ["morgen", "records"],
