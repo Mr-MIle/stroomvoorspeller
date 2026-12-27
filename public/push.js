@@ -14,6 +14,9 @@
  *     <p data-push-status role="status"></p>
  *   </div>
  *   <script src="/push.js" defer></script>
+ *
+ * Op de home maakt share.js het blok (data-push="home") en laadt dit script pas als
+ * het blok bijna in beeld is. Na aanzetten krijgt het blok het event "sv:push-aan".
  */
 (function () {
   // Publieke VAPID-sleutel. De privésleutel staat alleen als GitHub-secret.
@@ -59,6 +62,10 @@
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var losStaand = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true;
+  // Voor de telling: waar en op welk soort toestel de melding is aangezet.
+  var plek = blok.getAttribute("data-push") ||
+    (location.pathname.indexOf("/meldingen") === 0 ? "meldingen" : "morgen");
+  var toestel = ios ? "iphone" : /android/i.test(navigator.userAgent) ? "android" : "computer";
   var kan = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 
   function toonUit() {
@@ -128,10 +135,14 @@
         return stuur({ actie: "aan", abonnement: abo.toJSON() });
       }).then(function () {
         toonAan();
+        blok.dispatchEvent(new CustomEvent("sv:push-aan"));
         try {
           fetch("/api/klik", {
             method: "POST",
-            body: JSON.stringify({ e: "interesse-push-aan", t: "Pushmelding aangezet" }),
+            body: JSON.stringify({
+              e: "interesse-push-" + plek + "-" + toestel,
+              t: "Pushmelding aangezet: " + plek + ", " + toestel
+            }),
             keepalive: true
           }).catch(function () {});
         } catch (e) {}
