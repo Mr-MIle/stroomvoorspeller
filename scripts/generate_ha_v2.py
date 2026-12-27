@@ -303,10 +303,26 @@ def build_kwartier(prices_payload, tax, today, tomorrow, now) -> dict:
 
 
 def build_tarief(prices, prices_payload, today, tomorrow) -> list[dict]:
-    """evcc-formaat. Kwartieren waar bekend, anders hele uren."""
+    """
+    evcc-formaat. Kwartieren waar bekend, anders hele uren.
+
+    Heeft een uur alleen de uurprijs (morgen via de achtervang), dan geldt die voor
+    alle vier de kwartieren. Anders zit er na elk eerste kwartier een gat van 45 minuten.
+    """
     qs = quarters_for(prices_payload, today, tomorrow)
     if qs:
-        step, rows = timedelta(minutes=15), qs
+        step = timedelta(minutes=15)
+        per_uur: dict[datetime, list[dict]] = {}
+        for p in qs:
+            uur = parse(p["time"]).astimezone(timezone.utc).replace(minute=0)
+            per_uur.setdefault(uur, []).append(p)
+        rows = []
+        for ps in per_uur.values():
+            if len(ps) == 1 and parse(ps[0]["time"]).minute == 0:
+                s = parse(ps[0]["time"])
+                rows += [{"time": iso(s + i * step), "price": ps[0]["price"]} for i in range(4)]
+            else:
+                rows += ps
     else:
         step = timedelta(hours=1)
         rows = sorted((p for p in prices if p["time"][:10] in (today, tomorrow)),
