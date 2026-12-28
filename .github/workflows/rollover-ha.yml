@@ -70,4 +70,5 @@ jobs:
           git config user.email "bot@stroomvoorspeller.nl"
           git add public/data/ha.json
           git add public/data/ha-v2.json public/data/ha-kwartier.json public/data/tarief-markt.json public/data/stroomprijs.ics 2>/dev/null || true
+          git add public/data/display-v1.json 2>/dev/null || true
           bash scripts/commit-push.sh "auto: ha.json naar nieuwe dag $(TZ=Europe/Amsterdam date +%Y-%m-%d)"
