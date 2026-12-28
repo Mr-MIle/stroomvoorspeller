@@ -106,6 +106,12 @@ ENABLE_MODEL_V5_GBM = True
 # krijgt buurlandweer (BE, N-FR, W-DK, O-UK). Mislukt dat ophalen voor een dag, dan
 # rekent 5.3 voor die dag. De band gebruikt de factoren uit model_v5.json ("band").
 ENABLE_MODEL_V5_FUND = True
+# v5.6 (29 dec 2026, 01-documenten/ab-aansluiting-uitkomst.md): de voorspelling sluit aan op
+# het laatste bekende uur. Het verschil tussen echte prijs en voorspelling op dat uur telt
+# mee en loopt in 48 uur af naar 0. Walk-forward jan 2025 - dec 2026: eerste voorspelde
+# dag 17,84 -> 16,61 EUR/MWh, sprong om middernacht 14,2 -> 9,0 (echt 9,0). De voorspelling
+# zonder aansluiting staat in predicted_raw. Kill-switch: False, dan rekent 5.5.
+ENABLE_AANSLUITING = True
 
 # ---------------------------------------------------------------------------
 # Paden
@@ -403,6 +409,37 @@ def load_v5_inputs(history: list, now_ams: datetime):
     return P, idx, k, coefs
 
 
+def laatste_verschil(v5_inputs, gas: float, gbm, fund, ttf_series, vandaag):
+    """
+    v5.6: (laatste bekende uur, echte prijs min voorspelling op dat uur), of None.
+
+    De voorspelling is die voor de laatste prijsdag k, gemaakt met prijzen t/m k-1. Na de
+    veiling is k morgen, ervoor vandaag. Is k ouder (storing), dan geen aansluiting.
+    """
+    if not ENABLE_AANSLUITING or v5_inputs is None:
+        return None
+    P, idx, k, coefs = v5_inputs
+    fc_day = idx.get(k)
+    if k < vandaag.date() or fc_day is None:
+        return None
+    vorige = k - timedelta(days=1)
+    try:
+        dag = _m5.forecast_day(P, idx, fc_day, vorige, k, gas, coefs, gbm,
+                               _m5.ttf_level_before(ttf_series, vorige),
+                               _m5.ttf_mean_before(ttf_series, vorige), fund)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[warn] v5.6: aansluiting mislukt ({exc}); zonder aansluiting.", file=sys.stderr)
+        return None
+    if dag is None:
+        return None
+    verschil = P[k][23] - dag["hours"][23]["pred"]
+    uur = vandaag.replace(year=k.year, month=k.month, day=k.day, hour=23,
+                          minute=0, second=0, microsecond=0)
+    print(f"[info] v5.6: laatste bekende uur {uur.isoformat()}, verschil {verschil:+.1f} "
+          f"EUR/MWh.", file=sys.stderr)
+    return uur, verschil
+
+
 # ---------------------------------------------------------------------------
 # Bias-correctie (MOS) — laden en toepassen
 # ---------------------------------------------------------------------------
@@ -539,7 +576,7 @@ def log_predictions(forecasts: list, log_file: Path) -> None:
         plausibility_label: event plausibility label (v2.1)
         analog_sample_size: aantal historische analogen gevonden (v2.1)
         actual            : werkelijke EPEX-prijs (null totdat update_log.py vult)
-        predicted_raw     : kale voorspelling vóór MOS (v3.2)
+        predicted_raw     : kale voorspelling vóór MOS (v3.2) en vóór de aansluiting (v5.6)
         predicted_raw_latest / predicted_latest / days_ahead_latest:
                             meest recente (her)voorspelling voor dit doel-uur,
                             ververst per run zolang actual null is (v3.2) —
@@ -768,6 +805,7 @@ def main() -> int:
     v5_fund = load_v5_fund() if v5_gbm is not None else None
     v5_used = 0
     v5_models: set = set()
+    aansluit = laatste_verschil(v5_inputs, v5_gas, v5_gbm, v5_fund, ttf_series, today_start)
 
     forecasts: list = []
     skipped = 0
@@ -908,21 +946,35 @@ def main() -> int:
             fc_dict["model"] = "4.0"
             if v5_day is not None:
                 hr5 = v5_day["hours"][hour]
-                pred5 = round(hr5["pred"], 2)
+                raw5 = round(hr5["pred"], 2)
+                factors5 = _m5.explain_hour(v5_day, hour)
+                # v5.6: aansluiten op het laatste bekende uur
+                corr = 0.0
+                if aansluit is not None:
+                    uren_na = (target_dt.astimezone(timezone.utc)
+                               - aansluit[0].astimezone(timezone.utc)).total_seconds() / 3600
+                    corr = round(_m5.aansluiting(aansluit[1], uren_na), 2)
+                if corr:
+                    factors5.append({
+                        "name": "aansluiting", "eur": corr, "points": int(round(corr / 10.0)),
+                        "reason": "de laatste bekende prijs lag "
+                                  f"{'hoger' if corr > 0 else 'lager'} dan voorspeld; dat "
+                                  "verschil telt mee en loopt in 48 uur af naar nul"})
+                pred5 = round(raw5 + corr, 2)
                 # v5.5: bandfactor per horizon uit de refit (live-fouten, 90 dagen)
                 half5 = _m5.band_half(pred5, v5_day["lead"],
                                       (coefs5.get("band") or {}).get("factors"))
                 fc_dict.update({
                     "baseline":        round(hr5["b4"], 2),
                     "predicted":       pred5,
-                    "predicted_raw":   pred5,
+                    "predicted_raw":   raw5,
                     "lower":           round(pred5 - half5, 2),
                     "upper":           round(pred5 + half5, 2),
                     "uncertainty_pct": round(half5 / abs(pred5), 4) if abs(pred5) > 1e-6 else 1.0,
                     "total_points":    0,
                     "lead_days":       v5_day["lead"],
                     "model":           v5_day["model"],
-                    "factors":         _m5.explain_hour(v5_day, hour),
+                    "factors":         factors5,
                 })
                 if hr5.get("gbm") is not None:
                     # v5.1: wat het lineaire model alleen (v5.0) zei (schaduwmeting)
@@ -1019,6 +1071,8 @@ def main() -> int:
             "last_price_day": str(v5_inputs[2]),
             "hours_v5":       v5_used,
             "gbm_fitted_at":  v5_gbm.get("fitted_at") if v5_gbm else None,
+            "aansluiting":    ({"uur": aansluit[0].isoformat(), "verschil": round(aansluit[1], 2)}
+                               if aansluit is not None else None),
             "band_factors":   (v5_inputs[3].get("band") or {}).get("factors"),
         }
     if not weather:

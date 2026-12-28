@@ -71,9 +71,13 @@ from forecast import dagtype, is_crossborder_feestdag
 from weather_points import (WIND_POINTS, SOLAR_POINTS, TEMP_POINTS, BUREN_WIND,
                             capacity_factor)
 
-MODEL_VERSION = "5.5"
+MODEL_VERSION = "5.6"
 MODEL_VERSION_NO_FUND = "5.3"          # versie als het fundamentmodel ontbreekt
 MODEL_VERSION_LINEAR = "5.3-lineair"   # versie als het patroonmodel ontbreekt
+
+# v5.6 (01-documenten/ab-aansluiting-uitkomst.md): zo lang werkt het verschil op het
+# laatste bekende uur door in de voorspelling erna.
+AANSLUITING_UREN = 48
 
 REF_DAYS = 28            # referentievenster weer (zelfde lengte als de lange mediaan)
 LONG_DAYS = 28           # lange mediaan van de v4-baseline
@@ -591,6 +595,15 @@ def band_factor(errors: list) -> Optional[float]:
     s = sorted(errors)
     q = s[min(len(s) - 1, int(BAND_QUANTILE * len(s)))]
     return round(max(BAND_FACTOR_MIN, min(BAND_FACTOR_MAX, q)), 3)
+
+
+def aansluiting(verschil: float, uren_na: float) -> float:
+    """v5.6: correctie in EUR/MWh op een uur, uren_na uur na het laatste bekende uur.
+    verschil = echte prijs min voorspelling op dat laatste uur. Het eerste uur erna krijgt
+    het hele verschil, daarna loopt het in AANSLUITING_UREN lineair af naar 0."""
+    if uren_na < 1:
+        return 0.0
+    return verschil * max(0.0, 1.0 - (uren_na - 1.0) / AANSLUITING_UREN)
 
 
 def forecast_day(P: dict, obs: dict, fc_day: dict, k: date, target: date, gas: float,

@@ -47,9 +47,10 @@ MODEL_HISTORY = [
     {"version": "5.3", "date": "2026-11-10", "mae_eur_mwh": None,  "notes": "Gas-ankering: basisprijs schuift mee met TTF t.o.v. 28 dagen (sterker bij weinig wind/zon); lab 22,56 -> 22,49, stijgend gas + weinig wind/zon 34,0 -> 31,6"},
     {"version": "5.4", "date": "2026-11-27", "mae_eur_mwh": None,  "notes": "Fundamentmodel (beslisbomen op weer, gas en kalender, zonder prijzen) telt voor een derde mee; walk-forward jan 2025 - nov 2026 21,13 -> 20,65"},
     {"version": "5.5", "date": "2026-12-07", "mae_eur_mwh": None,  "notes": "Buurlandweer (wind BE/N-FR/W-DK/O-UK, temperatuur Parijs/Brussel) in het fundamentmodel; band per horizon gekalibreerd op 90 dagen live-fouten; walk-forward jan 2025 - dec 2026 21,50 -> 21,19"},
+    {"version": "5.6", "date": "2026-12-29", "mae_eur_mwh": None,  "notes": "Aansluiting op het laatste bekende uur: het verschil loopt in 48 uur af naar 0; walk-forward jan 2025 - dec 2026, eerste voorspelde dag 17,84 -> 16,61"},
 ]
 
-CURRENT_MODEL_VERSION = "5.5"
+CURRENT_MODEL_VERSION = "5.6"
 
 # Evaluatievenster: afgelopen N dagen
 EVAL_WINDOW_DAYS = 30

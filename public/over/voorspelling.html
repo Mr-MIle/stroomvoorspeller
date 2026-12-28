@@ -72,7 +72,7 @@
           "@id": "https://stroomvoorspeller.nl/#organization"
         },
         "datePublished": "2026-04-29",
-        "dateModified": "2026-11-27",
+        "dateModified": "2026-12-29",
         "inLanguage": "nl-NL",
         "image": "https://stroomvoorspeller.nl/og-image.png",
         "mainEntityOfPage": "https://stroomvoorspeller.nl/over/voorspelling",
@@ -105,7 +105,7 @@
   <main class="legal-page container">
     <p class="legal-breadcrumb"><a href="/">← terug naar de homepage</a></p>
     <h1>Over de voorspelling</h1>
-    <p class="legal-meta">Modelversie 5.5 · Bijgewerkt: 7 december 2026</p>
+    <p class="legal-meta">Modelversie 5.6 · Bijgewerkt: 29 december 2026</p>
 
     <section>
       <h2>Kort samengevat</h2>
@@ -324,6 +324,30 @@ Teruggerekend over januari 2025 tot december 2026 zakt de gemiddelde afwijking v
 uit het weer zelf: met dezelfde kolommen gevuld met door elkaar gehusselde dagen verdween de
 winst helemaal. Lukt het ophalen van het buurlandweer een keer niet, dan rekent het model
 zonder derde model, zoals versie 5.3.
+</p>
+      <h3>Stap 6 — Aansluiten op de laatste bekende prijs</h3>
+<p>
+Elke middag worden de prijzen van morgen bekend. Dan weten we ook hoe ver het model er voor
+morgen naast zat. Tot versie 5.5 deed de voorspelling daar niets mee, en dat zag je om
+middernacht. Op 28 december 2026 was de prijs voor 29 december om 23:00 bekend: 4,3 cent per
+kWh kale beursprijs. Voor een uur later voorspelde het model 9,7 cent.
+</p>
+<p>
+<strong>Sinds versie 5.6 (29 december 2026)</strong> kijkt het model naar het verschil op het
+laatste bekende uur. In het eerste uur daarna telt dat verschil helemaal mee, een dag later nog
+voor de helft en na 48 uur niet meer. Een bezoeker die er zijn warmtepomp en batterij mee stuurt,
+wees ons op de sprong.
+</p>
+<p class="legal-formula">
+voorspelling = uitkomst stap 5 + verschil op het laatste bekende uur × deel dat nog meetelt
+</p>
+<p>
+Teruggerekend over januari 2025 tot december 2026 zakt de gemiddelde afwijking op de eerste
+voorspelde dag van 1,78 naar 1,66 cent per kWh, en op de tweede dag van 1,93 naar 1,90. Daarna
+verandert er niets. De sprong om middernacht ging van gemiddeld 1,4 naar 0,9 cent, even groot als
+bij de echte prijzen. Het pakt niet altijd goed uit: in 7 van de 24 maanden was de voorspelling
+voor die 2 dagen zonder deze stap iets beter. In de opbouw per uur heet deze stap
+<em>aansluiting</em>.
 </p>
     </section>
 

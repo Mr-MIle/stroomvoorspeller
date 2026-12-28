@@ -845,6 +845,8 @@
         hrs++;
         (f.factors || []).forEach(fc => {
           // v5: alleen de weer- en marktfactoren vertellen iets over morgen
+          // v5.6: de aansluiting is een correctie op onszelf, geen reden voor de prijs
+          if (fc.name === "aansluiting") return;
           // v5.1/5.4: patroon- en fundamentmodel zijn geen weer- of marktfactor met een eigen reden
           if (fc.name === "vergelijkbare dagen" || fc.name === "vaste correctie" ||
               fc.name === "patroonmodel" || fc.name === "fundamentmodel") return;
