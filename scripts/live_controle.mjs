@@ -21,7 +21,7 @@ async function haal(pad) {
 }
 async function controleerFeeds() {
   const d = {};
-  await Promise.all(["config", "prices", "forecast", "ha", "ha-v2", "ha-kwartier", "tarief-markt", "europa", "arbitrage-summary"].map(async (f) => { d[f] = await (await haal(`/data/${f}.json${v}`)).json(); }));
+  await Promise.all(["config", "prices", "forecast", "ha", "ha-v2", "ha-kwartier", "tarief-markt", "display-v1", "europa", "arbitrage-summary"].map(async (f) => { d[f] = await (await haal(`/data/${f}.json${v}`)).json(); }));
   return d;
 }
 const taken = [];
