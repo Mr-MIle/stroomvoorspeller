@@ -3,6 +3,7 @@
 //
 // GET /api/trigger?workflow=check-prices
 // GET /api/trigger?workflow=update-forecast
+// GET /api/trigger?workflow=preauction-forecast
 //
 // Alleen de Vercel-scheduler mag dit aanroepen: die stuurt zelf
 // "Authorization: Bearer <CRON_SECRET>" mee. Zonder die header: 401.
@@ -21,6 +22,7 @@ const REPO = 'Mr-MIle/stroomvoorspeller';
 const WORKFLOWS = {
   'check-prices': 'check-prices.yml',
   'update-forecast': 'update-forecast.yml',
+  'preauction-forecast': 'preauction-forecast.yml',
 };
 
 export default async function handler(req, res) {

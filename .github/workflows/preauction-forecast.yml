@@ -10,15 +10,16 @@ name: Voorspelling vastleggen voor de veiling
 #
 # generate_performance.py leest deze bestanden via load_archive("preauction") en vult
 # daarmee het blok d1_preauction. Zolang er nog geen snapshots zijn, blijft dat null en
-# toont de pagina er niets over. Dat is de bedoeling: na ongeveer 30 dagen staat er een
-# cijfer dat naast dat van andere partijen gelegd kan worden.
+# toont de pagina er niets over.
 #
-# 09:30 UTC = 11:30 CEST (zomertijd) / 10:30 CET (wintertijd). In beide gevallen ruim
-# voor de gate closure.
+# Start (sinds 29 dec 2026): Vercel Schedules via /api/trigger, 09:00 UTC = 10:00 in de
+# winter, 11:00 in de zomer, hooguit 15 minuten later. De GitHub-cron is reserve en staat
+# vroeg, want GitHub startte deze run 3 tot 14 uur te laat. Draaien ze allebei op tijd,
+# dan blijft de laatste staan. Na 12:00 Nederlandse tijd wordt niets vastgelegd.
 
 on:
   schedule:
-    - cron: "30 9 * * *"
+    - cron: "17 4 * * *"
   workflow_dispatch:
 
 permissions:
@@ -33,29 +34,42 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Is het nog voor de veiling?
+        id: tijd
+        run: |
+          if [ "$(TZ=Europe/Amsterdam date +%-H)" -lt 12 ]; then
+            echo "door=ja" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Na 12:00 gestart; geen snapshot, want de veiling is al gesloten."
+          fi
+
       - name: Checkout code
+        if: steps.tijd.outputs.door == 'ja'
         uses: actions/checkout@v4
 
       - name: Setup Python
+        if: steps.tijd.outputs.door == 'ja'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Genereer voorspelling
+        if: steps.tijd.outputs.door == 'ja'
         # Leest prices.json voor history, haalt Open-Meteo + TTF op.
         run: python scripts/run_forecast.py
 
       - name: Leg de snapshot vast
-        # Bestandsnaam = de datum van het moment van vastleggen. generate_performance.py
-        # rekent horizon = doeldatum - snapshotdatum, dus dit bestand levert de meting
-        # voor morgen.
+        if: steps.tijd.outputs.door == 'ja'
+        # generate_performance.py kijkt naar generated_at in het bestand (voor 12:00) en
+        # telt alleen de dag daarna mee. De bestandsnaam is de Nederlandse datum.
         run: |
           mkdir -p data/forecast_archive
-          DATE=$(date -u +%Y-%m-%d)
+          DATE=$(TZ=Europe/Amsterdam date +%Y-%m-%d)
           cp public/data/forecast.json "data/forecast_archive/preauction_${DATE}.json"
           echo "Vastgelegd: preauction_${DATE}.json"
 
       - name: Commit en push als er iets veranderd is
+        if: steps.tijd.outputs.door == 'ja'
         # Alleen het archiefbestand. public/data/forecast.json blijft met rust: die wordt
         # door check-prices.yml en update-forecast.yml beheerd, en twee workflows die
         # hetzelfde bestand committen geven onnodige merge-conflicten.

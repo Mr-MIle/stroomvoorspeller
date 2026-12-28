@@ -6,6 +6,7 @@
   "trailingSlash": false,
   "schedules": {
     "forecast-0500": { "schedule": "0 5 * * *", "path": "/api/trigger?workflow=update-forecast", "requestMethod": "GET" },
+    "preauction-0900": { "schedule": "0 9 * * *", "path": "/api/trigger?workflow=preauction-forecast", "requestMethod": "GET" },
     "check-prices-1200": { "schedule": "0 12 * * *", "path": "/api/trigger?workflow=check-prices", "requestMethod": "GET" },
     "forecast-1300": { "schedule": "0 13 * * *", "path": "/api/trigger?workflow=update-forecast", "requestMethod": "GET" },
     "forecast-1800": { "schedule": "0 18 * * *", "path": "/api/trigger?workflow=update-forecast", "requestMethod": "GET" }

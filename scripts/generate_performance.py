@@ -19,6 +19,7 @@ import os
 import statistics
 from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 # ---------------------------------------------------------------------------
 # Paden
@@ -96,6 +97,21 @@ def load_prices():
     return actuals
 
 
+def dag_voor_veiling(generated_at):
+    """Datum (Nederlandse tijd) waarop een snapshot is gemaakt, of None als dat niet
+    voor 12:00 was. Om 12:00 sluit de veiling; een latere voorspelling voor morgen kent
+    nieuwer weer en vaak de uitslag al. De bestandsnaam telt niet: GitHub startte deze
+    run tot 29 dec 2026 vaak uren te laat, soms pas de volgende dag."""
+    try:
+        t = datetime.fromisoformat(str(generated_at).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if t.tzinfo is None:
+        return None
+    t = t.astimezone(ZoneInfo("Europe/Amsterdam"))
+    return t.date() if t.hour < 12 else None
+
+
 def load_archive(prefix="forecast", directory=None):
     """Laad forecast-archiefbestanden met een gegeven prefix.
 
@@ -125,6 +141,11 @@ def load_archive(prefix="forecast", directory=None):
                 data = json.load(f)
             except json.JSONDecodeError:
                 print(f"[WARN] Ongeldig JSON: {path}")
+                continue
+
+        if prefix == "preauction":
+            snap_date = dag_voor_veiling(data.get("generated_at"))
+            if snap_date is None:
                 continue
 
         # forecast.json structuur: {"forecasts": [{"time": "...", "predicted": 55.0, "lower": ..., "upper": ...}]}
@@ -516,7 +537,7 @@ def compute_performance():
         }
     else:
         d1_preauction = None
-        print("[INFO] Nog geen preauction-snapshots; D+1 blijft leeg tot die er zijn.")
+        print("[INFO] Geen snapshots van voor de veiling in het venster; D+1 blijft leeg.")
 
     # ---------------------------------------------------------------------------
     # v5: per modelversie, v5.0 als schaduw, en een externe meetlat
