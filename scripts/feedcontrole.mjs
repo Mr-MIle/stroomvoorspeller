@@ -47,6 +47,18 @@ export function feedFouten(d) {
   reeks("ha-kwartier.json", d["ha-kwartier"].quarters, 0.0002);
   const tm = d["tarief-markt"]; for (let i = 1; i < tm.length; i++) if (Date.parse(tm[i].start) !== Date.parse(tm[i - 1].end)) { fout.push(`tarief-markt.json: gat bij ${tm[i].start}`); break; }
 
+  const ds = d["display-v1"], E5 = 1e5;
+  for (const dag of ds.days) {
+    const naam = `display-v1.json ${new Date(dag.t0 * 1000).toISOString()}`, datum = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Amsterdam" }).format(dag.t0 * 1000);
+    if (dag.p.length * dag.step !== urenIn(datum) * 3600) fout.push(`${naam}: ${dag.p.length} prijzen`);
+    if (dag.tax !== Math.round(eb(cfg, datum) * E5)) fout.push(`${naam}: energiebelasting klopt niet`);
+    const n = 3600 / dag.step; // het gemiddelde van de kwartieren is de uurprijs
+    for (let i = 0; i < dag.p.length; i += n) {
+      const m = uur.get((dag.t0 + i * dag.step) * 1000), g = dag.p.slice(i, i + n);
+      if (m == null || g.includes(null) || Math.abs(g.reduce((a, b) => a + b, 0) / n - m * E5) > 1) { fout.push(`${naam}: uur ${i / n} ontbreekt of wijkt af van prices.json`); break; }
+    }
+  }
+
   let v = 0;
   for (const f of d.forecast.forecasts) {
     const t = Date.parse(f.time); if (v && t - v !== 36e5) { fout.push(`forecast.json: gat bij ${f.time}`); break; } v = t;
