@@ -12,7 +12,7 @@ Wat er in deze repo zit:
   maken van pagina's en feeds.
 - `public/`: de statische site, met de kennisbank.
 - `public/data/`: de JSON-feeds voor de site, de widget en de Home
-  Assistant-koppelingen (`ha.json`, `ha-v2.json`, `ha-kwartier.json`).
+  Assistant-koppelingen (`ha.json`, `ha-v2.json`, `ha-kwartier.json`) en voor het stroomdisplay (`display-v1.json`).
 - `public/blueprints/`: Home Assistant-blueprints.
 - `api/`: een paar kleine serverless functies op Vercel (klikteller,
   pushmeldingen, gebruiksstatistiek).

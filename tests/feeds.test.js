@@ -10,20 +10,20 @@ const cfg = leesJson("config.json");
 
 test("prijzen en Home Assistant-feeds kloppen met elkaar", async () => {
   const { feedFouten } = await controle;
-  const d = {}; for (const f of ["config", "prices", "forecast", "ha", "ha-v2", "ha-kwartier", "tarief-markt"]) d[f] = leesJson(f + ".json");
+  const d = {}; for (const f of ["config", "prices", "forecast", "ha", "ha-v2", "ha-kwartier", "tarief-markt", "display-v1"]) d[f] = leesJson(f + ".json");
   assert.deepEqual(feedFouten(d), []);
 });
 
 test("controle ziet een fout ook echt", async () => {
   const { feedFouten } = await controle;
-  const d = {}; for (const f of ["config", "prices", "forecast", "ha", "ha-v2", "ha-kwartier", "tarief-markt"]) d[f] = leesJson(f + ".json");
+  const d = {}; for (const f of ["config", "prices", "forecast", "ha", "ha-v2", "ha-kwartier", "tarief-markt", "display-v1"]) d[f] = leesJson(f + ".json");
   d.ha = structuredClone(d.ha); d.ha.today.hours[5].all_in += 0.0044;
   assert.equal(feedFouten(d).length, 1);
 });
 
 test("morgen met alleen uurprijzen mag, een ontbrekend kwartier niet", async () => {
   const { feedFouten } = await controle;
-  const d = {}; for (const f of ["config", "prices", "forecast", "ha", "ha-v2", "ha-kwartier", "tarief-markt"]) d[f] = leesJson(f + ".json");
+  const d = {}; for (const f of ["config", "prices", "forecast", "ha", "ha-v2", "ha-kwartier", "tarief-markt", "display-v1"]) d[f] = leesJson(f + ".json");
   const kwartierFouten = (prijzen, k) => feedFouten({ ...d, prices: { ...d.prices, prices: prijzen, prices_15m: k } }).filter((f) => /kwartieren$/.test(f));
   const laatste = d.prices.prices.at(-1).time.slice(0, 10), uren = d.prices.prices.filter((p) => p.time.startsWith(laatste));
   const eerder = d.prices.prices.filter((p) => p.time.slice(0, 10) < laatste).slice(-24);
