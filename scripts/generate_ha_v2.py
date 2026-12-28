@@ -2,7 +2,7 @@
 generate_ha_v2.py — Nieuwe feeds voor Home Assistant, evcc en agenda's.
 
 Naast ha.json (schema v1, bevroren: bestaande installaties lezen dat bestand
-met vaste veldnamen) schrijft dit script vier NIEUWE bestanden. Het raakt
+met vaste veldnamen) schrijft dit script vijf NIEUWE bestanden. Het raakt
 ha.json, forecast.json en prices.json niet aan.
 
   public/data/ha-v2.json        uurprijzen vandaag + morgen met prijsniveau,
@@ -19,6 +19,7 @@ ha.json, forecast.json en prices.json niet aan.
                                 day-ahead-prijzen, geen modelvoorspelling.
   public/data/stroomprijs.ics   agenda met het goedkoopste en duurste blok van
                                 3 uur per dag en de uren met een negatieve prijs.
+  public/data/display-v1.json   klein bestand (ca. 2 kB) voor het stroomdisplay; zie build_display.
 
 Gebruik:
     python scripts/generate_ha_v2.py
@@ -37,13 +38,15 @@ import json
 import os
 import sys
 import traceback
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from dagkalender import op_tijd  # noqa: E402
+from belasting import eb_voor  # noqa: E402
+from dagkalender import AMS, op_tijd  # noqa: E402
 from generate_ha import (  # noqa: E402  (zelfde berekening als ha.json)
     CONFIG_FILE,
+    DEFAULT_ENERGY_TAX,
     FORECAST_FILE,
     PRICES_FILE,
     SITE_URL,
@@ -60,6 +63,7 @@ OUT_V2 = DATA_DIR / "ha-v2.json"
 OUT_KWARTIER = DATA_DIR / "ha-kwartier.json"
 OUT_TARIEF = DATA_DIR / "tarief-markt.json"
 OUT_ICS = DATA_DIR / "stroomprijs.ics"
+OUT_DISPLAY = DATA_DIR / "display-v1.json"
 
 DOCS_URL = f"{SITE_URL}/home-assistant"
 
@@ -335,6 +339,108 @@ def build_tarief(prices, prices_payload, today, tomorrow) -> list[dict]:
     return out
 
 
+# ---------------------------------------------------------------- stroomdisplay
+
+DISPLAY_FC_DAYS = 6
+
+
+def e5(eur_kwh: float) -> int:
+    """EUR/kWh als geheel aantal honderdduizendsten; 0,0916 wordt 9160."""
+    return round(eur_kwh * 100_000)
+
+
+def middernacht(dag: str) -> int:
+    """Unix-tijd van 00:00 Nederlandse tijd."""
+    d = date.fromisoformat(dag)
+    return int(datetime(d.year, d.month, d.day, tzinfo=AMS).timestamp())
+
+
+def dag_erna(dag: str, n: int = 1) -> str:
+    return (date.fromisoformat(dag) + timedelta(days=n)).isoformat()
+
+
+def display_dag(dag: str, uren: dict[int, float], kwartieren: dict[int, float], config: dict) -> dict | None:
+    """Alle prijzen van een dag op volgorde, of None als er geen enkele is.
+
+    Heeft geen enkel uur echte kwartieren (achtervang), dan staat er 1 prijs per uur.
+    Heeft een deel ze wel, dan geldt de uurprijs voor de vier kwartieren van de overige
+    uren. Een onbekende prijs is null, zodat de plaats in de lijst altijd de tijd aangeeft.
+    """
+    t0, eind = middernacht(dag), middernacht(dag_erna(dag))
+    # Bij de achtervang staat het hele uur ook in de kwartierlijst; echt is :15, :30 of :45.
+    echt = {t - t % 3600 for t in kwartieren if t0 <= t < eind and t % 3600}
+    stap = 900 if echt else 3600
+
+    def prijs(t):
+        uur = t - t % 3600
+        return kwartieren.get(t) if uur in echt else uren.get(uur)
+
+    lijst = [prijs(t) for t in range(t0, eind, stap)]
+    if all(p is None for p in lijst):
+        return None
+    return {"t0": t0, "step": stap,
+            "tax": e5(eb_voor(config, dag, DEFAULT_ENERGY_TAX)),
+            "p": [None if p is None else e5(p / 1000.0) for p in lijst]}
+
+
+def display_suppliers(config: dict) -> list[list]:
+    """[id, naam, opslag, minuten]; minuten is 15 of 60, en 0 als dat niet bekend is."""
+    out = []
+    for s in config.get("suppliers", []):
+        if s.get("id") == "custom":
+            continue
+        status = ((s.get("kenmerken") or {}).get("kwartier") or {}).get("status")
+        minuten = 60 if s.get("id") == "average" else {"ja": 15, "nee": 60}.get(status, 0)
+        out.append([s["id"], s["name"], e5(float(s.get("markup_per_kwh", 0) or 0)), minuten])
+    return out
+
+
+def build_display(prices, prices_payload, forecast, config, tax, today, tomorrow, now) -> dict:
+    """
+    Bestand voor het stroomdisplay. Er hangen apparaten aan die zelden een update krijgen:
+    velden mogen erbij komen, maar niet verdwijnen of van betekenis veranderen. Moet dat
+    toch, maak dan display-v2.json ernaast.
+
+    Bedragen zijn hele honderdduizendsten van een euro per kWh, excl. btw. Tijden zijn Unix-tijd.
+    Prijs = (p + opslag + tax) x vat / 100.
+
+      v, gen   versie en moment van aanmaken
+      vat      btw-factor x 100
+      week     gemiddelde marktprijs van de 7 dagen voor vandaag; null bij te weinig uren
+      wtax     gemiddelde energiebelasting over diezelfde uren
+      days     vandaag en morgen: begintijd, stap in seconden, energiebelasting, marktprijzen
+      fc       verwachte gemiddelde marktprijs per dag, voor dagen zonder vaste prijzen
+      sup      aanbieders, zie display_suppliers
+    """
+    uren = {int(parse(p["time"]).timestamp()): p["price"] for p in prices}
+    kwartieren = {int(parse(p["time"]).timestamp()): p["price"]
+                  for p in prices_payload.get("prices_15m") or []}
+    days = [d for d in (display_dag(x, uren, kwartieren, config) for x in (today, tomorrow)) if d]
+    bekend = {d["t0"] for d in days}
+
+    begin = dag_erna(today, -7)
+    week = [p for p in prices if begin <= p["time"][:10] < today]
+    genoeg = len(week) >= MIN_WEEK_HOURS
+
+    per_dag: dict[str, list[float]] = {}
+    for r in (forecast or {}).get("forecasts", []):
+        if r["time"][:10] > today and r.get("predicted") is not None:
+            per_dag.setdefault(r["time"][:10], []).append(r["predicted"])
+    fc = [[middernacht(d), e5(sum(v) / len(v) / 1000.0)] for d, v in sorted(per_dag.items())
+          if len(v) >= 23 and middernacht(d) not in bekend]
+
+    return {
+        "v": 1,
+        "gen": int(now.timestamp()),
+        "vat": round(tax["vat_factor"] * 100),
+        "week": e5(sum(p["price"] for p in week) / len(week) / 1000.0) if genoeg else None,
+        "wtax": e5(sum(eb_voor(config, p["time"], DEFAULT_ENERGY_TAX) for p in week) / len(week)) if genoeg else None,
+        "days": days,
+        "fc": fc[:DISPLAY_FC_DAYS],
+        "sup": display_suppliers(config),
+    }
+
+
 # ---------------------------------------------------------------- agenda
 
 def ct(eur: float) -> str:
@@ -499,6 +605,9 @@ def main() -> int:
         with open(OUT_ICS, "w", encoding="utf-8", newline="") as f:
             f.write(build_ics(hours, now))
     attempt("stroomprijs.ics", do_ics)
+    attempt("display-v1.json",
+            lambda: write_json(OUT_DISPLAY, build_display(prices, prices_payload, forecast, config,
+                                                          tax, today, tomorrow, now)))
     return 0
 
 
