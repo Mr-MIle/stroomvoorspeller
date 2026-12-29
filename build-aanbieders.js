@@ -122,7 +122,7 @@ function build() {
   // FAQ
   const genoegReviews = lijst.filter((s) => s.score != null && (s.score_reviews || 0) >= 100).sort((a, b) => b.score - a.score);
   const hoogste = genoegReviews.filter((s) => s.score === genoegReviews[0].score);
-  const opslagIncl = lijst.map((s) => s.markup_per_kwh * R.BTW);
+  const opslagIncl = lijst.map((s) => R.tarief(s, c).markup_per_kwh * R.BTW);
   const faq = [
     ["Wat is de goedkoopste dynamische energieleverancier?",
      "Bij " + kwhTxt + " per jaar zonder zonnepanelen is dat nu " + top3[0].name + ", met " + kost(top3[0]) + " per jaar aan opslag en vaste kosten inclusief btw, gevolgd door " +
@@ -195,7 +195,7 @@ function buildArtikel(cfg, lijst) {
     const s = cfg.suppliers.find((x) => x.id === v.id);
     if (!s) { console.error("Aanbieder " + v.id + " ontbreekt in config.json"); process.exit(1); }
     return { id: v.id, name: v.name, ha: v.ha, markup_per_kwh: s.markup_per_kwh, fixed_per_month: s.fixed_per_month,
-             teruglevering: s.teruglevering, verified: s.verified };
+             markup_zon_per_kwh: s.markup_zon_per_kwh, per_jaar: s.per_jaar, teruglevering: s.teruglevering, verified: s.verified };
   });
   const by = (id) => vier.find((s) => s.id === id);
   const kale = V.standaard();
@@ -312,7 +312,7 @@ function paren(by, kale, zon, k, waarschuw) {
       ". De bonus overdag kan dat omdraaien: Frank geeft " + bonus(F) + "% met Slim Terugleveren, Zonneplan " + bonus(Z) + "% zonnebonus. Zonneplan scoort hoger op klanttevredenheid (9,6 tegen 8,6).",
     "VIER-PAAR-FA": "ANWB is " + eur(kk(A) - kk(F)) + " per jaar duurder zonder panelen en " + eur(kz(A) - kz(F)) +
       " duurder met panelen. Voor wie de uurprijzen zelf wil volgen, biedt Frank meer: een app met sturing van laadpaal en batterij.",
-    "VIER-PAAR-TA": "Zonder zonnepanelen is ANWB " + eur(kk(A) - kk(T)) + " per jaar duurder. Met zonnepanelen blijft het verschil " + eur(kz(A) - kz(T)) +
+    "VIER-PAAR-TA": "Zonder zonnepanelen is ANWB " + eur(kk(A) - kk(T)) + " per jaar duurder. Met zonnepanelen is het verschil " + eur(kz(A) - kz(T)) +
       ": Tibber en ANWB leggen allebei niets bij voor teruggeleverde stroom. Tibber heeft de betere app en de officiële koppeling met Home Assistant, ANWB een Nederlands callcenter.",
     "VIER-KEUZE-ANWB": range(kk(A) - kk(F), kk(A) - kk(Z)),
   };
@@ -328,13 +328,14 @@ function anwbZonneplan(cfg, by, kale, zon, k, waarschuw) {
   const vol = (id) => cfg.suppliers.find((x) => x.id === id);
   const a = by("anwb"), z = by("zonneplan"), A = vol("anwb"), Z = vol("zonneplan");
   const aK = k(a, kale), zK = k(z, kale), aZon = k(a, zon), zZon = k(z, zon);
-  const vastVerschil = (a.fixed_per_month - z.fixed_per_month) * 12 * R.BTW;   // € per jaar, incl. btw
-  const opslagVerschil = (z.markup_per_kwh - a.markup_per_kwh) * R.BTW;      // € per kWh, incl. btw
+  const ta = R.tarief(a, kale), tz = R.tarief(z, kale), taZon = R.tarief(a, zon);
+  const vastVerschil = (ta.fixed_per_month - tz.fixed_per_month) * 12 * R.BTW;   // € per jaar, incl. btw
+  const opslagVerschil = (tz.markup_per_kwh - ta.markup_per_kwh) * R.BTW;      // € per kWh, incl. btw
   if (zK >= aK) waarschuw("Zonneplan is zonder zonnepanelen niet meer goedkoper dan ANWB Energie.");
   if (vastVerschil <= 0 || opslagVerschil <= 0) waarschuw("ANWB heeft niet meer de lagere opslag en Zonneplan niet meer de lagere vaste kosten.");
   if (!(Z.teruglevering && Z.teruglevering.opslag_per_kwh > 0)) waarschuw("Zonneplan legt niets meer bij op teruglevering.");
   // De lopende tekst noemt deze bedragen letterlijk; wijken ze af, dan de tekst nalopen.
-  const tekst = [[a.markup_per_kwh * R.BTW, 0.018], [z.markup_per_kwh * R.BTW, 0.02], [a.fixed_per_month * R.BTW, 8.5], [z.fixed_per_month * R.BTW, 6.25],
+  const tekst = [[ta.markup_per_kwh * R.BTW, 0.015], [taZon.markup_per_kwh * R.BTW, 0.017], [tz.markup_per_kwh * R.BTW, 0.02], [ta.fixed_per_month * R.BTW, 8.5], [tz.fixed_per_month * R.BTW, 6.25],
     [Z.teruglevering && Z.teruglevering.opslag_per_kwh, 0.02], [Z.teruglevering && Z.teruglevering.bonus && Z.teruglevering.bonus.pct, 0.1]];
   if (tekst.some(([echt, inTekst]) => Math.abs((echt || 0) - inTekst) > 0.0005)) waarschuw("Een tarief van ANWB of Zonneplan wijkt af van de bedragen in de sectie 'ANWB Energie of Zonneplan?'.");
   const omslag = opslagVerschil > 0 ? Math.round(vastVerschil / opslagVerschil / 500) * 500 : 0;
@@ -356,8 +357,8 @@ function anwbZonneplan(cfg, by, kale, zon, k, waarschuw) {
     "      <tbody>\n" + [
       rij("Per jaar, " + R.duizend(kale.afname) + " kWh, geen panelen", "<b>" + eur(aK) + "</b>", "<b>" + eur(zK) + "</b>"),
       rij("Per jaar, met " + R.duizend(zon.terug) + " kWh teruglevering", "<b>" + eur(aZon) + "</b>", "<b>" + eur(zZon) + "</b>"),
-      rij("Opslag per kWh", R.ct(a.markup_per_kwh * R.BTW) + " ct", R.ct(z.markup_per_kwh * R.BTW) + " ct"),
-      rij("Vaste kosten", R.eur2(a.fixed_per_month * R.BTW) + " per maand", R.eur2(z.fixed_per_month * R.BTW) + " per maand"),
+      rij("Opslag per kWh", R.ct(ta.markup_per_kwh * R.BTW) + " ct" + (taZon.markup_per_kwh !== ta.markup_per_kwh ? " (" + R.ct(taZon.markup_per_kwh * R.BTW) + " ct als je teruglevert)" : ""), R.ct(tz.markup_per_kwh * R.BTW) + " ct"),
+      rij("Vaste kosten", R.eur2(ta.fixed_per_month * R.BTW) + " per maand", R.eur2(tz.fixed_per_month * R.BTW) + " per maand"),
       rij("Teruglevering", R.terugKort(A), terugZ),
       rij("Prijs", kwartier(A), kwartier(Z)),
       rij("Opzeggen", R.esc(A.opzeg || "onbekend"), R.esc(Z.opzeg || "onbekend")),
@@ -365,11 +366,11 @@ function anwbZonneplan(cfg, by, kale, zon, k, waarschuw) {
       rij("Thuisbatterij sturen", ja(A, "batterij"), ja(Z, "batterij")),
       rij("Trustpilot", score(A), score(Z)),
     ].join("\n") + "\n      </tbody>\n    </table>\n    ";
-  const kort = "Zonneplan is voor bijna iedereen goedkoper. Bij " + R.duizend(kale.afname) + " kWh per jaar zonder zonnepanelen betaal je bij Zonneplan " +
+  const kort = "Zonneplan is voor de meeste huishoudens goedkoper. Bij " + R.duizend(kale.afname) + " kWh per jaar zonder zonnepanelen betaal je bij Zonneplan " +
     eur(zK) + " aan opslag en vaste kosten, bij ANWB Energie " + eur(aK) + ". Met " + R.duizend(zon.terug) + " kWh teruglevering wordt dat " +
-    eur(zZon) + " tegen " + eur(aZon) + ". ANWB wordt pas goedkoper als je meer dan ongeveer " + R.duizend(omslag) + " kWh per jaar van het net haalt.";
-  const faq = "Zonneplan, bij bijna elk verbruik. Bij " + R.duizend(kale.afname) + " kWh zonder zonnepanelen kost Zonneplan " + eur(zK) +
-    " per jaar aan opslag en vaste kosten en ANWB Energie " + eur(aK) + ". ANWB heeft een lagere opslag per kWh, maar hogere vaste kosten; dat haalt ANWB pas in boven ongeveer " +
+    eur(zZon) + " tegen " + eur(aZon) + ". Zonder zonnepanelen wordt ANWB goedkoper als je meer dan ongeveer " + R.duizend(omslag) + " kWh per jaar van het net haalt.";
+  const faq = "Zonneplan, tenzij je veel stroom gebruikt. Bij " + R.duizend(kale.afname) + " kWh zonder zonnepanelen kost Zonneplan " + eur(zK) +
+    " per jaar aan opslag en vaste kosten en ANWB Energie " + eur(aK) + ". ANWB heeft een lagere opslag per kWh, maar hogere vaste kosten; dat haalt ANWB in boven ongeveer " +
     R.duizend(omslag) + " kWh per jaar. Met zonnepanelen is het verschil groter, omdat Zonneplan " + String(Math.round(Z.teruglevering.opslag_per_kwh * 100)) + " cent per teruggeleverde kWh bijlegt en ANWB alleen de kale marktprijs geeft: bij " +
     R.duizend(zon.terug) + " kWh teruglevering " + eur(aZon - zZon) + " per jaar, nog zonder de Zonnebonus.";
   return { kort: kort, tabel: tabel, faq: faq };
