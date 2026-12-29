@@ -90,6 +90,13 @@
   }
   function tlVoor(s, jaar) { return blokVoor(s && s.teruglevering, jaar); }
   function taxesVoor(cfg, jaar) { return blokVoor(cfg && cfg.taxes, jaar); }
+  // Opslag en vaste kosten voor deze situatie: het blok van het gekozen jaar, en bij
+  // teruglevering de aparte opslag als een aanbieder die heeft (ANWB vanaf 2027).
+  function tarief(s, c) {
+    var b = blokVoor(s, c && c.jaar);
+    var zon = c && c.zon && typeof b.markup_zon_per_kwh === "number";
+    return { markup_per_kwh: zon ? b.markup_zon_per_kwh : b.markup_per_kwh, fixed_per_month: b.fixed_per_month };
+  }
 
   // ── situatie ─────────────────────────────────────────────────────────
   // c = { afname, evKwh, terug, jaar, btw (bool), zon, ev, bat, api }
@@ -146,8 +153,8 @@
     var b = batEffect(c);
     var v = Math.max(0, netAfname(c) + (b ? b.afname : 0));
     var t = Math.max(0, (c.zon ? Math.max(0, c.terug || 0) : 0) + (b ? b.terug : 0));
-    var opslag = s.markup_per_kwh * v * f;
-    var vast = s.fixed_per_month * 12 * f;
+    var tr = tarief(s, c), opslag = tr.markup_per_kwh * v * f;
+    var vast = tr.fixed_per_month * 12 * f;
     var tl = tlVoor(s, c.jaar) || {};
     var o = tl.opslag_per_kwh || 0;
     var tlKwh = 0, terug = 0;
@@ -403,8 +410,8 @@
       h += '<span class="aanb-naam"><span class="aanb-nr">' + nr + '.</span> ' + logoHtml(s, 32) + esc(s.name) + "</span>";
     }
     h += '<span class="aanb-cellen">';
-    h += '<span class="aanb-cel"><span class="aanb-lbl">opslag </span><b>' + ct(s.markup_per_kwh * f) + " ct</b>" + teken(herkomstVan(s, "opslag"), { lijst: true }) + "</span>";
-    h += '<span class="aanb-cel"><span class="aanb-lbl">vast </span><b>' + (s.fixed_unconfirmed ? "≈ " : "") + eur2(s.fixed_per_month * f) + "</b>" + teken(herkomstVan(s, "vast"), { lijst: true }) + "</span>";
+    h += '<span class="aanb-cel"><span class="aanb-lbl">opslag </span><b>' + ct(tarief(s, c).markup_per_kwh * f) + " ct</b>" + teken(herkomstVan(s, "opslag"), { lijst: true }) + "</span>";
+    h += '<span class="aanb-cel"><span class="aanb-lbl">vast </span><b>' + (s.fixed_unconfirmed ? "≈ " : "") + eur2(tarief(s, c).fixed_per_month * f) + "</b>" + teken(herkomstVan(s, "vast"), { lijst: true }) + "</span>";
     h += '<span class="aanb-cel aanb-terug' + (c.zon ? "" : " leeg") + '"><span class="aanb-lbl">terug </span><b>' + terugKort(s, c.jaar) + "</b>" + teken(herkomstVan(s, "teruglevering"), { lijst: true }) + "</span>";
     h += '<span class="aanb-cel aanb-score"><span class="aanb-lbl">score </span>' + scoreTekst(s) + "</span>";
     h += "</span>";
@@ -492,8 +499,8 @@
       som += "Naar het net: " + (c.zon ? kwh(Math.max(0, c.terug || 0)) + (be.terug < 0 ? " − " : " + ") : "") +
            kwh(Math.abs(be.terug)) + " batterij (geschat) = " + kwh(k.teruglevering) + "<br>";
     }
-    som += "Opslag " + ct(s.markup_per_kwh * f) + " ct × " + kwh(k.afname) + " = " + eur0(k.opslag) + " " + teken(herkomstVan(s, "opslag")) + "<br>";
-    som += "Vaste kosten " + eur2(s.fixed_per_month * f) + " × 12 = " + eur0(k.vast) + " " + teken(herkomstVan(s, "vast")) + "<br>";
+    som += "Opslag " + ct(tarief(s, c).markup_per_kwh * f) + " ct × " + kwh(k.afname) + " = " + eur0(k.opslag) + " " + teken(herkomstVan(s, "opslag")) + "<br>";
+    som += "Vaste kosten " + eur2(tarief(s, c).fixed_per_month * f) + " × 12 = " + eur0(k.vast) + " " + teken(herkomstVan(s, "vast")) + "<br>";
     if (k.teruglevering > 0) {
       var tlj = tlVoor(s, c.jaar) || {}, o = tlj.opslag_per_kwh || 0;
       var overschot = k.tlKwh !== k.teruglevering;
@@ -526,8 +533,8 @@
     var kopie = lijst.slice();
     kopie.sort(function (a, b) {
       switch (sleutel) {
-        case "opslag": return a.markup_per_kwh - b.markup_per_kwh || a.name.localeCompare(b.name, "nl");
-        case "vast":   return a.fixed_per_month - b.fixed_per_month || a.name.localeCompare(b.name, "nl");
+        case "opslag": return tarief(a, c).markup_per_kwh - tarief(b, c).markup_per_kwh || a.name.localeCompare(b.name, "nl");
+        case "vast":   return tarief(a, c).fixed_per_month - tarief(b, c).fixed_per_month || a.name.localeCompare(b.name, "nl");
         case "terug":
           return ((tlVoor(b, c.jaar) || {}).opslag_per_kwh || 0) - ((tlVoor(a, c.jaar) || {}).opslag_per_kwh || 0) ||
                  kosten(a, c).totaal - kosten(b, c).totaal;
@@ -616,10 +623,10 @@
     if (K[0].maanden) r("Kosten", "Per maand, van tot", K.map(function (k) { return spreidingTekst(k).replace(" per maand", ""); }), null, false);
     r("Kosten", "Wat de aanbieder rekent per jaar", K.map(function (k) { return bedragTekst(k.totaal); }), K.map(function (k) { return k.totaal; }),
       sel.some(function (s) { return isVoorlopig(s, c); }));
-    r("Kosten", "Opslag per kWh", sel.map(function (s) { return ct(s.markup_per_kwh * f) + " ct " + teken(herkomstVan(s, "opslag"), { lijst: true }); }),
-      sel.map(function (s) { return s.markup_per_kwh; }), sel.some(function (s) { return herkomstVan(s, "opslag") !== "aanbieder"; }));
-    r("Kosten", "Vaste kosten per maand", sel.map(function (s) { return (s.fixed_unconfirmed ? "≈ " : "") + eur2(s.fixed_per_month * f) + " " + teken(herkomstVan(s, "vast"), { lijst: true }); }),
-      sel.map(function (s) { return s.fixed_per_month; }), sel.some(function (s) { return herkomstVan(s, "vast") !== "aanbieder"; }));
+    r("Kosten", "Opslag per kWh", sel.map(function (s) { return ct(tarief(s, c).markup_per_kwh * f) + " ct " + teken(herkomstVan(s, "opslag"), { lijst: true }); }),
+      sel.map(function (s) { return tarief(s, c).markup_per_kwh; }), sel.some(function (s) { return herkomstVan(s, "opslag") !== "aanbieder"; }));
+    r("Kosten", "Vaste kosten per maand", sel.map(function (s) { return (s.fixed_unconfirmed ? "≈ " : "") + eur2(tarief(s, c).fixed_per_month * f) + " " + teken(herkomstVan(s, "vast"), { lijst: true }); }),
+      sel.map(function (s) { return tarief(s, c).fixed_per_month; }), sel.some(function (s) { return herkomstVan(s, "vast") !== "aanbieder"; }));
     r("Teruglevering", "Per kWh", sel.map(function (s) { return terugKort(s, c.jaar) + " " + teken(herkomstVan(s, "teruglevering"), { lijst: true }); }),
       sel.map(function (s) { return -((tlVoor(s, c.jaar) || {}).opslag_per_kwh || 0); }),
       sel.some(function (s) { return herkomstVan(s, "teruglevering") !== "aanbieder"; }));
@@ -691,7 +698,7 @@
     esc: esc, duizend: duizend, eur0: eur0, eur2: eur2, ct: ct, datumNL: datumNL, dagenOud: dagenOud, bedragTekst: bedragTekst,
     standaardSituatie: standaardSituatie, netAfname: netAfname, batEffect: batEffect, kiesScenario: kiesScenario, rekenbasis: rekenbasis, kosten: kosten, maandJaar: maandJaar,
     herkomstVan: herkomstVan, verouderd: verouderd, teken: teken, isVoorlopig: isVoorlopig,
-    terugKort: terugKort, terugLang: terugLang, tlVoor: tlVoor, taxesVoor: taxesVoor, zonUit: zonUit, kenmerk: kenmerk,
+    terugKort: terugKort, terugLang: terugLang, tlVoor: tlVoor, tarief: tarief, taxesVoor: taxesVoor, zonUit: zonUit, kenmerk: kenmerk,
     logoHtml: logoHtml, regelHtml: regelHtml, lijstHtml: lijstHtml, lijstMetTopHtml: lijstMetTopHtml, sorteer: sorteer, filter: filter,
     verschilTekst: verschilTekst, vergelijkHtml: vergelijkHtml
   };
