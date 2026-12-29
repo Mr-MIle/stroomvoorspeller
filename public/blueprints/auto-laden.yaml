@@ -70,8 +70,8 @@ blueprint:
       selector:
         action: {}
 
-mode: queued
-max: 3
+mode: parallel
+max: 4
 
 triggers:
   - trigger: time_pattern
@@ -92,7 +92,13 @@ variables:
   vanaf: !input vanaf
   vertrek: !input vertrek
   aangesloten: !input aangesloten
-  besluit: >-
+  # Na middernacht staan de avondprijzen niet meer in de sensor. Daarom legt de
+  # run van 23:00 de uren na middernacht vast en voert die zelf uit (zie de
+  # acties). Zolang die run loopt, doen de andere uren niets.
+  nachtplan_loopt: >-
+    {{ this is defined and this.attributes is defined
+       and this.attributes.current | default(0) | int(0) > 0 }}
+  plan: >-
     {%- set da = state_attr(bron, 'day_ahead') -%}
     {%- if da -%}{%- set hrs = da -%}
     {%- else -%}
@@ -111,34 +117,61 @@ variables:
       {%- set w0, w1 = a - timedelta(days=1), b -%}
     {%- endif -%}
     {%- set w0 = as_timestamp(w0) // 3600 * 3600 -%}{%- set w1 = as_timestamp(w1) -%}
-    {%- if not (w0 <= as_timestamp(nu) < w1) -%}buiten
-    {%- elif aangesloten not in [none, ''] and not is_state(aangesloten, 'on') -%}buiten
+    {%- if not (w0 <= as_timestamp(nu) < w1) or nachtplan_loopt
+          or (aangesloten not in [none, ''] and not is_state(aangesloten, 'on')) -%}
+      {{ {'besluit': 'buiten', 'nacht': [], 'aan': []} }}
     {%- else -%}
       {%- set n = ((kwh | float(0)) / (kw | float(1))) | round(0, 'ceil') | int -%}
-      {%- set ns = namespace(uren=[]) -%}
+      {%- set ns = namespace(uren=[], rest=0, nacht=[]) -%}
+      {%- set middernacht = as_timestamp(today_at('00:00') + timedelta(days=1)) -%}
       {%- for h in hrs -%}
         {%- set t = as_timestamp(h.start) -%}
-        {%- if w0 <= t < w1 -%}{%- set ns.uren = ns.uren + [[h.market, t]] -%}{%- endif -%}
+        {%- if w0 <= t < w1 -%}
+          {%- set ns.uren = ns.uren + [[h.market, t]] -%}
+          {%- if t >= uur -%}{%- set ns.rest = ns.rest + 1 -%}{%- endif -%}
+          {%- if t >= middernacht and nu.hour == 23 -%}{%- set ns.nacht = ns.nacht + [t] -%}{%- endif -%}
+        {%- endif -%}
       {%- endfor -%}
-      {#- Zijn nog niet alle uren tot vertrek bekend (de prijzen van morgen komen
-          rond 13:15)? Dan wachten, behalve als er nog maar n uur over is. -#}
-      {%- set nodig = ((w1 - w0) / 3600) | round(0, 'floor') | int -%}
-      {%- if ns.uren | count >= nodig - 1 -%}
+      {#- Zijn nog niet alle uren van nu tot vertrek bekend (de prijzen van
+          morgen komen rond 13:15)? Dan wachten, behalve als er nog maar n uur
+          over is. -#}
+      {%- set nodig = ((w1 - uur) / 3600) | round(0, 'floor') | int -%}
+      {%- if ns.rest >= nodig - 1 and ns.rest > 0 -%}
         {%- set gekozen = (ns.uren | sort)[:n] | map(attribute=1) | list -%}
-        {{ 'aan' if uur in gekozen else 'uit' }}
+        {{ {'besluit': 'aan' if uur in gekozen else 'uit', 'nacht': ns.nacht, 'aan': gekozen} }}
       {%- else -%}
-        {{ 'aan' if (w1 - uur) / 3600 <= n else 'uit' }}
+        {{ {'besluit': 'aan' if (w1 - uur) / 3600 <= n else 'uit', 'nacht': [], 'aan': []} }}
       {%- endif -%}
     {%- endif -%}
 
 conditions:
   - condition: template
-    value_template: "{{ trigger.id == 'vertrek' or besluit in ['aan', 'uit'] }}"
+    value_template: "{{ trigger.id == 'vertrek' or plan.besluit in ['aan', 'uit'] }}"
 
 actions:
   - choose:
       - conditions:
           - condition: template
-            value_template: "{{ trigger.id == 'uur' and besluit == 'aan' }}"
+            value_template: "{{ trigger.id == 'uur' and plan.besluit == 'aan' }}"
         sequence: !input laden_aan
     default: !input laden_uit
+  # Alleen de run van 23:00 heeft hier uren: hij wacht elk uur na middernacht af.
+  - if:
+      - condition: template
+        value_template: "{{ trigger.id == 'uur' and plan.nacht | count > 0 }}"
+    then:
+      - repeat:
+          for_each: "{{ plan.nacht }}"
+          sequence:
+            - delay:
+                seconds: "{{ [repeat.item + 10 - as_timestamp(now()), 0] | max | round(0, 'ceil') | int }}"
+            - if:
+                - condition: template
+                  value_template: "{{ aangesloten in [none, ''] or is_state(aangesloten, 'on') }}"
+              then:
+                - choose:
+                    - conditions:
+                        - condition: template
+                          value_template: "{{ repeat.item in plan.aan }}"
+                      sequence: !input laden_aan
+                  default: !input laden_uit
