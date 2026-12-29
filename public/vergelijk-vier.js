@@ -22,10 +22,10 @@
       .sort(function (a, b) { return a.k.totaal - b.k.totaal; });
   }
   function rijHtml(x, c) {
-    var s = x.s;
+    var s = x.s, t = R.tarief(s, c);
     return '<tr><th scope="row">' + R.esc(s.name) + '</th>' +
       '<td class="vier-bedrag"><b>' + R.bedragTekst(x.k.totaal) + '</b></td>' +
-      '<td class="vier-sub">opslag ' + R.ct(s.markup_per_kwh * R.BTW) + ' ct · vast ' + R.eur2(s.fixed_per_month * R.BTW) + '/mnd</td>' +
+      '<td class="vier-sub">opslag ' + R.ct(t.markup_per_kwh * R.BTW) + ' ct · vast ' + R.eur2(t.fixed_per_month * R.BTW) + '/mnd</td>' +
       '<td class="vier-sub"><span class="vier-m">teruglevering: </span>' + R.terugKort(s, c && c.jaar) + '</td>' +
       '<td class="vier-sub"><span class="vier-m">Home Assistant: </span>' + R.esc(s.ha) + '</td></tr>';
   }
