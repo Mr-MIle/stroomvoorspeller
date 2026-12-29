@@ -164,16 +164,16 @@
       "consumer": false,
       "verified": "2026-12-29",
       "source": "Berekend gemiddelde van de oorspronkelijke elf kernaanbieders",
-      "note": "Gebruik dit als je je eigen aanbieder niet kent. Gemiddelde van de oorspronkelijke elf kernaanbieders. Herberekend 29 dec 2026: 0.0171, voor de laatste dagen van 2026 op 0.0170 gelaten zodat de feeds gelijk blijven; vanaf 1 jan 2027 0.0161 door de lagere opslag van Vandebron en ANWB. Nieuwe aanbieders zijn apart selecteerbaar maar nog niet in dit gemiddelde verwerkt.",
+      "note": "Gebruik dit als je je eigen aanbieder niet kent. Gemiddelde van de oorspronkelijke elf kernaanbieders. Herberekend 29 dec 2026: 0.0171, voor de laatste dagen van 2026 op 0.0170 gelaten zodat de feeds gelijk blijven; vanaf 1 jan 2027 0.0153 door de lagere opslag van EnergyZero, Vandebron en ANWB. Nieuwe aanbieders zijn apart selecteerbaar maar nog niet in dit gemiddelde verwerkt.",
       "teruglevering": {
-        "opslag_per_kwh": -0.0144,
+        "opslag_per_kwh": -0.0142,
         "methode": "gemiddelde",
         "uitleg": "Gemiddelde van de 28 aanbieders in deze lijst met teruglevering op een dynamisch contract. Gebruik dit als je je eigen aanbieder niet kent.",
         "bron": "Berekend gemiddelde",
         "verified": "2026-12-29",
         "per_jaar": {
           "2027": {
-            "opslag_per_kwh": -0.0131,
+            "opslag_per_kwh": -0.0125,
             "methode": "gemiddelde",
             "uitleg": "Gemiddelde van de 28 aanbieders in deze lijst met teruglevering op een dynamisch contract. Gebruik dit als je je eigen aanbieder niet kent.",
             "bron": "Berekend gemiddelde",
@@ -183,7 +183,7 @@
       },
       "per_jaar": {
         "2027": {
-          "markup_per_kwh": 0.0161
+          "markup_per_kwh": 0.0153
         }
       }
     },
@@ -352,8 +352,8 @@
       "markup_per_kwh": 0.018529,
       "fixed_per_month": 6.19835,
       "verified": "2026-12-29",
-      "source": "support.energyzero.nl (opslag €0,02242 incl. btw, 29 dec 2026) + jeroen.nl (vast €7,50)",
-      "note": "Inkoopvergoeding €0,02242/kWh incl. btw = €0,01853 excl. Vaste kosten €7,50/maand incl. btw = €6,20 excl.",
+      "source": "support.energyzero.nl (opslag 2026) + prijsopbouw in een aanbod op aanbod.energyzero.nl na invullen postcode, afgelezen 29 dec 2026 (vast €7,50; opslag vanaf 2027)",
+      "note": "Inkoopvergoeding 2026: €0,02242/kWh incl. btw = €0,01853 excl.; vanaf 2027 €0,01136 incl. = €0,00939 excl. (aanbod rekent met de energiebelasting van 2027). Vaste kosten €7,50/maand incl. btw = €6,20 excl.",
       "website": "https://www.energyzero.nl",
       "herkomst": {
         "opslag": "aanbieder",
@@ -411,7 +411,22 @@
         "uitleg": "EnergyZero houdt over elke teruggeleverde kWh een verkoopvergoeding van €0,02242 incl. btw in, sinds 16 april 2026. Dat geldt ook binnen de saldering.",
         "herkomst": "aanbieder",
         "bron": "support.energyzero.nl, 'Hoe hoog is de verkoopvergoeding?' en 'Wat is een gesaldeerde kWh waard?' (gelezen 29 dec 2026)",
-        "verified": "2026-12-29"
+        "verified": "2026-12-29",
+        "per_jaar": {
+          "2027": {
+            "opslag_per_kwh": -0.01136,
+            "methode": "per_kwh",
+            "uitleg": "EnergyZero houdt vanaf 2027 over elke teruggeleverde kWh een verkoopvergoeding van €0,01136 incl. btw in.",
+            "herkomst": "aanbieder",
+            "bron": "prijsopbouw in een aanbod met zonnepanelen op aanbod.energyzero.nl (29 dec 2026)",
+            "verified": "2026-12-29"
+          }
+        }
+      },
+      "per_jaar": {
+        "2027": {
+          "markup_per_kwh": 0.009388
+        }
       }
     },
     {
@@ -1142,15 +1157,15 @@
     {
       "id": "pure",
       "name": "Pure Energie",
-      "markup_per_kwh": 0.016446,
-      "fixed_per_month": 5,
-      "verified": "2026-12-02",
-      "source": "jeroen.nl/dynamische-energie/aanbieders (bedragen incl. btw, gelezen 2 dec 2026); Gaslicht noemt ook € 6,05 vast. pure-energie.nl toont de dynamische tarieven niet meer openbaar, alleen in de app en Mijn Pure Energie",
-      "note": "Inkoopvergoeding €0,0199/kWh incl. btw = €0,01645 excl. Vaste kosten €6,05/maand incl. btw = €5,00 excl. Tot 2 dec 2026 stond hier €0,0300 en €2,92 incl. (pure-energie.nl, juni 2026).",
+      "markup_per_kwh": 0.016,
+      "fixed_per_month": 5.7803,
+      "verified": "2026-12-29",
+      "source": "prijsopbouw in een aanbod op pure-energie.nl na invullen postcode, afgelezen 29 dec 2026 (met en zonder gas); het aanbod rekent met de energiebelasting van 2027",
+      "note": "Inkoopvergoeding €0,01936/kWh incl. btw = €0,0160 excl. Vaste leveringskosten €83,93 per jaar incl. btw = €6,99/maand = €5,78 excl. Welkomstkorting (€50 bij stroom) niet meegerekend. Tot 29 dec 2026 stond hier €0,0199 en €6,05 incl. (jeroen.nl).",
       "website": "https://pure-energie.nl/energiecontract/dynamisch-energiecontract/",
       "herkomst": {
-        "opslag": "tweede_bron",
-        "vast": "tweede_bron"
+        "opslag": "aanbieder",
+        "vast": "aanbieder"
       },
       "score": 2,
       "score_reviews": 126,
@@ -1158,11 +1173,7 @@
       "score_bron": "nl.trustpilot.com/review/www.pure-energie.nl",
       "gas": true,
       "opzeg": "geen minimum, maandelijks opzegbaar",
-      "omschrijving": "Stroom uit Nederlandse wind- en zonneparken. Tarieven zie je pas in de app.",
-      "nakijken": {
-        "veld": "tarief",
-        "tekst": "Pure publiceert de dynamische tarieven niet openbaar. jeroen.nl noemt 1,99 ct en € 6,05 per maand (incl. btw), Gaslicht noemt ook 1,80 ct. Controleer de prijs in de app van Pure."
-      },
+      "omschrijving": "Stroom uit Nederlandse wind- en zonneparken. Tarieven zie je pas na het invullen van je postcode.",
       "kenmerken": {
         "ev": {
           "status": "onbekend",
@@ -1201,11 +1212,11 @@
         "gecontroleerd": "2026-09-30"
       },
       "teruglevering": {
-        "opslag_per_kwh": -0.0199,
+        "opslag_per_kwh": -0.01549,
         "methode": "per_kwh",
-        "uitleg": "Pure Energie rekent een verkoopvergoeding per kWh over wat je per uur netto teruglevert. Het bedrag staat alleen in de app; vergelijkers noemen 1,45 en 1,99 ct, wij rekenen met het hoogste.",
-        "herkomst": "tweede_bron",
-        "bron": "Werkwijze: pure-energie.nl, uitleg dynamisch contract (gelezen 2 dec 2026). Bedrag: energievergelijk.nl/dynamisch-energiecontract/zonnepanelen (17 dec 2026); jeroen.nl noemt 1,45 ct",
+        "uitleg": "Pure Energie rekent een verkoopvergoeding van €0,01549 incl. btw per kWh over wat je per uur netto teruglevert.",
+        "herkomst": "aanbieder",
+        "bron": "prijsopbouw in een aanbod met zonnepanelen op pure-energie.nl (29 dec 2026); werkwijze: uitleg dynamisch contract (gelezen 2 dec 2026)",
         "verified": "2026-12-29"
       }
     },
@@ -1815,12 +1826,12 @@
       "markup_per_kwh": 0.01563,
       "fixed_per_month": 5.36364,
       "verified": "2026-12-29",
-      "source": "jeroen.nl en stroomstoringkaart.nl (dec 2026): €0,0189 incl. btw, gelijk aan moederbedrijf Eneco; keuze.nl noemt nog €0,0224. Vast €6,49 bij stroom en gas (oxxio.nl toont tarieven alleen achter postcode-check)",
-      "note": "Inkoopvergoeding €0,0189 incl. btw ÷ 1,21 = €0,01563 excl. (tot 29 dec 2026: €0,0190). Vaste kosten €6,49/maand incl. btw = €5,36 excl.; alleen stroom volgens stroomstoringkaart.nl €8,49.",
+      "source": "prijsopbouw in een aanbod op oxxio.nl na invullen postcode, afgelezen 29 dec 2026 (stroom met gas en alleen stroom)",
+      "note": "Inkoopvergoeding €0,0189 incl. btw ÷ 1,21 = €0,01563 excl. Vaste kosten €6,49/maand incl. btw = €5,36 excl. bij stroom en gas; alleen stroom €101,88 per jaar = €8,49/maand.",
       "website": "https://www.oxxio.nl",
       "herkomst": {
-        "opslag": "tweede_bron",
-        "vast": "tweede_bron"
+        "opslag": "aanbieder",
+        "vast": "aanbieder"
       },
       "score": 3.8,
       "score_reviews": 1678,
@@ -1829,7 +1840,7 @@
       "gas": true,
       "opzeg": "geen minimum, maandelijks opzegbaar",
       "omschrijving": "Digitale dochter van Eneco: klantcontact via app en chat, en een vast termijnbedrag dat achteraf wordt verrekend.",
-      "let_op": "Bij teruglevering houdt Oxxio een bedrag per kWh in op de beursprijs. Hoeveel staat alleen in Mijn Oxxio; jeroen.nl noemt 2,3 ct (incl. btw).",
+      "let_op": "Neem je bij Oxxio alleen stroom, zonder gas, dan betaal je € 8,49 per maand vast in plaats van € 6,49.",
       "kenmerken": {
         "ev": {
           "status": "nee",
@@ -1868,12 +1879,12 @@
         "gecontroleerd": "2026-12-02"
       },
       "teruglevering": {
-        "opslag_per_kwh": -0.02,
+        "opslag_per_kwh": -0.0189,
         "methode": "jaaroverschot",
-        "uitleg": "Oxxio rekent geen terugleverkosten op dynamisch, wel een verkoopvergoeding incl. btw: in 2026 over je jaaroverschot, vanaf 2027 over alle teruglevering. Het bedrag staat alleen in Mijn Oxxio en de app; hier een aanname.",
-        "voorlopig": true,
-        "bron": "oxxio.nl/klantenservice/terugleververgoeding (gelezen 11 nov 2026)",
-        "verified": "2026-11-11"
+        "uitleg": "Oxxio rekent geen terugleverkosten op dynamisch, wel een verkoopvergoeding van €0,0189 incl. btw: in 2026 over je jaaroverschot, vanaf 2027 over alle teruglevering.",
+        "bron": "prijsopbouw in een aanbod met zonnepanelen op oxxio.nl (29 dec 2026); werkwijze: oxxio.nl/klantenservice/terugleververgoeding (gelezen 11 nov 2026)",
+        "verified": "2026-12-29",
+        "herkomst": "aanbieder"
       }
     },
     {
@@ -1881,13 +1892,13 @@
       "name": "Mega",
       "markup_per_kwh": 0.015,
       "fixed_per_month": 5,
-      "verified": "2026-12-02",
-      "source": "keuze.nl prijsopbouw dynamisch (mega.nl toont tarieven alleen achter postcode-check); bedragen gecontroleerd 29 sep en 2 dec 2026 tegen jeroen.nl",
+      "verified": "2026-12-29",
+      "source": "prijsopbouw in een aanbod op mega.nl na invullen postcode, afgelezen 29 dec 2026 (alleen stroom)",
       "note": "Inkoopvergoeding €0,01815 incl. btw ÷ 1,21 = €0,0150 excl. Vaste kosten €6,05/maand incl. btw (€72,60/jaar) = €5,00 excl.",
       "website": "https://www.mega.nl",
       "herkomst": {
-        "opslag": "tweede_bron",
-        "vast": "tweede_bron"
+        "opslag": "aanbieder",
+        "vast": "aanbieder"
       },
       "score": 2.5,
       "score_reviews": 152,
@@ -1896,11 +1907,6 @@
       "gas": true,
       "opzeg": "geen minimum, maandelijks opzegbaar",
       "omschrijving": "Van oorsprong Belgische leverancier met een eenvoudige app.",
-      "let_op": "Bij teruglevering houdt Mega een bedrag per kWh in op de beursprijs. Mega maakt het niet openbaar; vergelijkers noemen 3,0 ct (incl. btw).",
-      "nakijken": {
-        "veld": "vast",
-        "tekst": "Mega publiceert de vaste kosten van het dynamische contract niet openbaar. keuze.nl gaf € 6,05 per maand incl. btw, jeroen.nl noemt € 5,00 incl. btw, en bij het variabele contract rekent Mega € 102,85 per jaar."
-      },
       "kenmerken": {
         "ev": {
           "status": "onbekend",
@@ -1939,11 +1945,11 @@
         "gecontroleerd": "2026-12-02"
       },
       "teruglevering": {
-        "opslag_per_kwh": -0.03,
+        "opslag_per_kwh": -0.03025,
         "methode": "per_kwh",
-        "uitleg": "Mega publiceert het bedrag voor het dynamische contract niet; dit is wat vergelijkers noemen.",
-        "herkomst": "tweede_bron",
-        "bron": "jeroen.nl/dynamische-energie/aanbieders (dec 2026) + energievergelijk.nl/dynamisch-energiecontract/zonnepanelen (17 dec 2026)",
+        "uitleg": "Mega houdt over elke teruggeleverde kWh €0,03025 incl. btw in (€0,025 excl.).",
+        "herkomst": "aanbieder",
+        "bron": "prijsopbouw in een aanbod met teruglevering op mega.nl (29 dec 2026)",
         "verified": "2026-12-29"
       }
     },
