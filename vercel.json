@@ -5,6 +5,8 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "schedules": {
+    "rollover-zomertijd-2202": { "schedule": "2 22 * * *", "path": "/api/trigger?workflow=rollover-ha", "requestMethod": "GET" },
+    "rollover-wintertijd-2302": { "schedule": "2 23 * * *", "path": "/api/trigger?workflow=rollover-ha", "requestMethod": "GET" },
     "forecast-0500": { "schedule": "0 5 * * *", "path": "/api/trigger?workflow=update-forecast", "requestMethod": "GET" },
     "preauction-0900": { "schedule": "0 9 * * *", "path": "/api/trigger?workflow=preauction-forecast", "requestMethod": "GET" },
     "check-prices-1200": { "schedule": "0 12 * * *", "path": "/api/trigger?workflow=check-prices", "requestMethod": "GET" },
