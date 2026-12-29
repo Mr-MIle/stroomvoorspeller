@@ -78,3 +78,15 @@ test("aanbieders: jaarrekening met de hand", () => {
   bijna(assert, k.rekening, 598.95, 0.01);
   bijna(assert, A.kosten(s, { afname: 12000, jaar: 2027, btw: true, basis: b }).eb, (880 + 135.6) * 1.21, 0.001, "tweede schijf");
 });
+
+test("aanbieders: opslag per jaar en aparte opslag bij teruglevering", () => {
+  const A = laad("aanbieders-render.js", null, NU);
+  const s = { markup_per_kwh: 0.02, fixed_per_month: 5, per_jaar: { 2027: { markup_per_kwh: 0.01, markup_zon_per_kwh: 0.015 } } };
+  const opslag = (c) => A.kosten(s, Object.assign({ afname: 1000, btw: false }, c)).opslag;
+  bijna(assert, opslag({ jaar: 2026, zon: true, terug: 500 }), 20, 1e-9, "2026");
+  bijna(assert, opslag({ jaar: 2027 }), 10, 1e-9, "2027 zonder teruglevering");
+  bijna(assert, opslag({ jaar: 2027, zon: true, terug: 500 }), 15, 1e-9, "2027 met teruglevering");
+  const { pasToe } = require("../scripts/jaarovergang.js"), cfg = { suppliers: [JSON.parse(JSON.stringify(s))] };
+  assert.equal(pasToe(cfg, 2026).length, 0); pasToe(cfg, 2027);
+  assert.deepEqual(cfg.suppliers[0], { markup_per_kwh: 0.01, fixed_per_month: 5, markup_zon_per_kwh: 0.015 });
+});
