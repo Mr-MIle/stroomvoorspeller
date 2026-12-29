@@ -35,7 +35,7 @@
     var t26 = vorig || tlVoor(s, 2026), t27 = tlVoor(s, 2027);
     return {
       soort: "dyn",
-      markup: s.markup_per_kwh || 0,
+      markup: s.markup_zon_per_kwh || s.markup_per_kwh || 0,   // sommige aanbieders rekenen bij teruglevering een andere opslag
       tlv2026: -(t26.opslag_per_kwh || 0),
       tlv2027: -(t27.opslag_per_kwh || 0),
       // bij "jaaroverschot" rekent de aanbieder in 2026 alleen over wat je meer teruglevert dan je afneemt
