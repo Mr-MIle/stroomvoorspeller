@@ -80,13 +80,21 @@ class Display(unittest.TestCase):
         # 4 januari: 3 van de 7 dagen vallen in 2027
         d = bouw("2027-01-04", "2027-01-05", punten("2026-12-24", "2027-01-05", 60, 100.0))
         self.assertEqual(d["wtax"], round((4 * 9160 + 3 * 8800) / 7))
+        self.assertEqual((d["wmin"], d["wmax"]), (18800, 19160))
 
     def test_week_telt_7_dagen_en_vandaag_niet(self):
         uren = (punten("2026-12-18", "2026-12-21", 60, 999.0) + punten("2026-12-21", "2026-12-28", 60, 80.0)
                 + punten("2026-12-28", "2026-12-29", 60, 999.0))
         self.assertEqual(bouw("2026-12-28", "2026-12-29", uren)["week"], 8000)
         d = bouw("2026-12-28", "2026-12-29", punten("2026-12-26", "2026-12-29", 60))
-        self.assertEqual((d["week"], d["wtax"]), (None, None))
+        self.assertEqual((d["week"], d["wtax"], d["wmin"], d["wmax"]), (None, None, None, None))
+
+    def test_laagste_en_hoogste_van_de_week(self):
+        uren = (punten("2026-12-18", "2026-12-21", 60, -999.0) + punten("2026-12-21", "2026-12-28", 60, 80.0)
+                + punten("2026-12-28", "2026-12-29", 60, 999.0))
+        uren[100]["price"], uren[150]["price"] = -20.0, 250.0
+        d = bouw("2026-12-28", "2026-12-29", uren)
+        self.assertEqual((d["wmin"], d["wmax"]), (-2000 + 9160, 25000 + 9160))
 
     def test_voorspelling_alleen_voor_dagen_zonder_prijs(self):
         fc = {"forecasts": [{"time": p["time"], "predicted": p["price"]}

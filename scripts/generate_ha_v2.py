@@ -408,6 +408,8 @@ def build_display(prices, prices_payload, forecast, config, tax, today, tomorrow
       vat      btw-factor x 100
       week     gemiddelde marktprijs van de 7 dagen voor vandaag; null bij te weinig uren
       wtax     gemiddelde energiebelasting over diezelfde uren
+      wmin     laagste uurprijs in die 7 dagen, inclusief energiebelasting; null als week null is
+      wmax     hoogste uurprijs, idem
       days     vandaag en morgen: begintijd, stap in seconden, energiebelasting, marktprijzen
       fc       verwachte gemiddelde marktprijs per dag, voor dagen zonder vaste prijzen
       sup      aanbieders, zie display_suppliers
@@ -421,6 +423,7 @@ def build_display(prices, prices_payload, forecast, config, tax, today, tomorrow
     begin = dag_erna(today, -7)
     week = [p for p in prices if begin <= p["time"][:10] < today]
     genoeg = len(week) >= MIN_WEEK_HOURS
+    met_eb = [p["price"] / 1000.0 + eb_voor(config, p["time"], DEFAULT_ENERGY_TAX) for p in week]
 
     per_dag: dict[str, list[float]] = {}
     for r in (forecast or {}).get("forecasts", []):
@@ -435,6 +438,8 @@ def build_display(prices, prices_payload, forecast, config, tax, today, tomorrow
         "vat": round(tax["vat_factor"] * 100),
         "week": e5(sum(p["price"] for p in week) / len(week) / 1000.0) if genoeg else None,
         "wtax": e5(sum(eb_voor(config, p["time"], DEFAULT_ENERGY_TAX) for p in week) / len(week)) if genoeg else None,
+        "wmin": e5(min(met_eb)) if genoeg else None,
+        "wmax": e5(max(met_eb)) if genoeg else None,
         "days": days,
         "fc": fc[:DISPLAY_FC_DAYS],
         "sup": display_suppliers(config),
