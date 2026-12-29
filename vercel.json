@@ -5,13 +5,23 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "schedules": {
-    "rollover-zomertijd-2202": { "schedule": "2 22 * * *", "path": "/api/trigger?workflow=rollover-ha", "requestMethod": "GET" },
-    "rollover-wintertijd-2302": { "schedule": "2 23 * * *", "path": "/api/trigger?workflow=rollover-ha", "requestMethod": "GET" },
+    "rollover-0002": { "schedule": "2 0 * * *", "timezone": "Europe/Amsterdam", "path": "/api/trigger?workflow=rollover-ha", "requestMethod": "GET" },
+    "arbitrage-0600": { "schedule": "0 6 * * *", "timezone": "Europe/Amsterdam", "path": "/api/trigger?workflow=update-arbitrage", "requestMethod": "GET" },
+    "teller-0617": { "schedule": "17 6 * * *", "timezone": "Europe/Amsterdam", "path": "/api/trigger?workflow=teller-aanbieders", "requestMethod": "GET" },
+    "controle-0637": { "schedule": "37 6 * * *", "timezone": "Europe/Amsterdam", "path": "/api/trigger?workflow=live-controle", "requestMethod": "GET" },
+    "controle-1852": { "schedule": "52 18 * * *", "timezone": "Europe/Amsterdam", "path": "/api/trigger?workflow=live-controle", "requestMethod": "GET" },
     "forecast-0500": { "schedule": "0 5 * * *", "path": "/api/trigger?workflow=update-forecast", "requestMethod": "GET" },
     "preauction-0900": { "schedule": "0 9 * * *", "path": "/api/trigger?workflow=preauction-forecast", "requestMethod": "GET" },
     "check-prices-1200": { "schedule": "0 12 * * *", "path": "/api/trigger?workflow=check-prices", "requestMethod": "GET" },
     "forecast-1300": { "schedule": "0 13 * * *", "path": "/api/trigger?workflow=update-forecast", "requestMethod": "GET" },
-    "forecast-1800": { "schedule": "0 18 * * *", "path": "/api/trigger?workflow=update-forecast", "requestMethod": "GET" }
+    "forecast-1800": { "schedule": "0 18 * * *", "path": "/api/trigger?workflow=update-forecast", "requestMethod": "GET" },
+    "prijzen-3-uur": { "schedule": "17 */3 * * *", "path": "/api/trigger?workflow=update-prices", "requestMethod": "GET" },
+    "alert-3-uur": { "schedule": "45 */3 * * *", "path": "/api/trigger?workflow=alert-tweet", "requestMethod": "GET" },
+    "europa-uur": { "schedule": "41 * * * *", "path": "/api/trigger?workflow=update-europa", "requestMethod": "GET" },
+    "refit-zondag": { "schedule": "17 5 * * 0", "timezone": "Europe/Amsterdam", "path": "/api/trigger?workflow=refit-model-v5", "requestMethod": "GET" },
+    "bias-zondag": { "schedule": "0 7 * * 0", "timezone": "Europe/Amsterdam", "path": "/api/trigger?workflow=compute-bias", "requestMethod": "GET" },
+    "weektweet-zondag": { "schedule": "0 11 * * 0", "timezone": "Europe/Amsterdam", "path": "/api/trigger?workflow=weekly-tweet", "requestMethod": "GET" },
+    "feiten-maand": { "schedule": "23 7 3 * *", "timezone": "Europe/Amsterdam", "path": "/api/trigger?workflow=feitencontrole", "requestMethod": "GET" }
   },
   "redirects": [
     {

@@ -1,10 +1,7 @@
 // Start een GitHub-workflow vanuit Vercel Schedules (sinds 19 dec 2026; van 18 dec
 // tot dan via Vercel Cron Jobs, daarvoor via Pipedream).
 //
-// GET /api/trigger?workflow=check-prices
-// GET /api/trigger?workflow=update-forecast
-// GET /api/trigger?workflow=preauction-forecast
-// GET /api/trigger?workflow=rollover-ha
+// GET /api/trigger?workflow=check-prices   (alle namen: zie WORKFLOWS hieronder)
 //
 // Alleen de Vercel-scheduler mag dit aanroepen: die stuurt zelf
 // "Authorization: Bearer <CRON_SECRET>" mee. Zonder die header: 401.
@@ -14,17 +11,29 @@
 //   GH_DISPATCH_TOKEN    fine-grained token, alleen deze repo, alleen
 //                        "Actions: Read and write"
 //
-// De tijden staan in vercel.json onder "schedules" (UTC). Daar staat bij elke regel
-// "requestMethod": "GET", want zonder dat veld stuurt Vercel een POST. Op het
-// Hobby-plan valt elke run binnen 15 minuten na het opgegeven tijdstip (jitter).
-// De GitHub-crons in de workflows blijven als reserve.
+// De tijden staan in vercel.json onder "schedules": Nederlandse tijd waar "timezone" staat,
+// anders UTC. Bij elke regel staat "requestMethod": "GET", want zonder dat veld stuurt
+// Vercel een POST. Op het Pro-plan valt een run binnen 1 minuut na het opgegeven tijdstip.
+// Vercel probeert een mislukte start niet opnieuw. Daarom houden de belangrijkste workflows
+// (prijzen, voorspelling, dagwissel, veiling, live-controle) een GitHub-cron als reserve.
+// Verloopt GH_DISPATCH_TOKEN, dan ziet de live-controle van GitHub dat data oud wordt.
 
 const REPO = 'Mr-MIle/stroomvoorspeller';
 const WORKFLOWS = {
-  'check-prices': 'check-prices.yml',
+  'rollover-ha': 'rollover-ha.yml',
+  'update-arbitrage': 'update-arbitrage.yml',
+  'teller-aanbieders': 'teller-aanbieders.yml',
+  'live-controle': 'live-controle.yml',
   'update-forecast': 'update-forecast.yml',
   'preauction-forecast': 'preauction-forecast.yml',
-  'rollover-ha': 'rollover-ha.yml',
+  'check-prices': 'check-prices.yml',
+  'update-prices': 'update-prices.yml',
+  'alert-tweet': 'alert-tweet.yml',
+  'update-europa': 'update-europa.yml',
+  'refit-model-v5': 'refit-model-v5.yml',
+  'compute-bias': 'compute-bias.yml',
+  'weekly-tweet': 'weekly-tweet.yml',
+  'feitencontrole': 'feitencontrole.yml',
 };
 
 export default async function handler(req, res) {

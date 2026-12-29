@@ -1,13 +1,11 @@
 name: Alert X-post bij extreme stroomprijzen
 
 # Wanneer:
-#   8× per dag op :45 (0,3,6,9,12,15,18,21 UTC), zodat prices.json — bijgewerkt
-#   door check-prices.yml (elke 15 min via Pipedream) of update-prices.yml
-#   (dagelijks 14:01 CEST) — ruim binnen is voordat wij kijken.
+#   8× per dag op :45 (0,3,6,9,12,15,18,21 UTC), een half uur na update-prices.yml.
+#   Start: Vercel Schedules via /api/trigger (sinds 29 dec 2026, tijden in vercel.json).
+#   Geen GitHub-cron: die startte uren te laat.
 #   Manueel via 'Run workflow' in de GitHub UI voor testen.
 on:
-  schedule:
-    - cron: "45 0,3,6,9,12,15,18,21 * * *"
   workflow_dispatch:
 
 permissions:

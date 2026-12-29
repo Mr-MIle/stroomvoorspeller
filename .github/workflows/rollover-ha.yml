@@ -7,9 +7,8 @@ name: Home Assistant-feed naar nieuwe dag
 # 29 sep 2026). Deze workflow genereert ha.json kort na middernacht opnieuw,
 # zodat 'tomorrow' op tijd 'today' wordt.
 #
-# Start (sinds 29 dec 2026): Vercel Schedules via /api/trigger, om 22:02 UTC
-# (= 00:02 zomertijd) en 23:02 UTC (= 00:02 wintertijd), met hooguit 15 minuten
-# vertraging. De datumcheck maakt elke overbodige run een no-op zonder commit.
+# Start (sinds 29 dec 2026): Vercel Schedules via /api/trigger, om 00:02
+# Nederlandse tijd. De datumcheck maakt elke overbodige run een no-op zonder commit.
 # De GitHub-cron hieronder is reserve: GitHub startte hem in december 2026
 # steeds uren te laat, waardoor ha.json 's nachts op gisteren bleef staan.
 #

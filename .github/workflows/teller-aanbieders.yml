@@ -10,9 +10,9 @@ name: Teller aanbieders
 #   CF_SITE_TAG    site tag van stroomvoorspeller.nl in Web Analytics
 # Zonder deze secrets doet de workflow niets en faalt hij niet.
 
+# Start: Vercel Schedules via /api/trigger (sinds 29 dec 2026, tijden in vercel.json).
+# Elke dag om 06:17 Nederlandse tijd.
 on:
-  schedule:
-    - cron: '17 5 * * *'
   workflow_dispatch:
 
 permissions:

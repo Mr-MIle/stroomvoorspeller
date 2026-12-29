@@ -1,11 +1,11 @@
 name: Bereken bias-correcties (MOS)
 
-# Draait wekelijks op zondag 06:00 UTC — nadat prijzen van de afgelopen week beschikbaar
+# Draait wekelijks op zondag 07:00 Nederlandse tijd — nadat prijzen van de afgelopen week beschikbaar
 # zijn en update_log.py de actuals heeft ingevuld in prediction_log.json.
 # Kan ook handmatig worden getriggerd via Run workflow in de GitHub UI.
+# Start: Vercel Schedules via /api/trigger (sinds 29 dec 2026, tijden in vercel.json).
+# Mislukt een start, dan blijven de correcties van vorige week staan.
 on:
-  schedule:
-    - cron: "0 6 * * 0"   # Zondag 06:00 UTC
   workflow_dispatch:
 
 permissions:
