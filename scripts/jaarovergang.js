@@ -3,6 +3,7 @@
 //
 // In config.json staan tarieven voor komende jaren alvast klaar:
 //   taxes.per_jaar["2027"]                      energiebelasting en vermindering
+//   suppliers[].per_jaar["2027"]                opslag en vaste kosten van een aanbieder
 //   suppliers[].teruglevering.per_jaar["2027"]  terugleverregel van een aanbieder
 //   netbeheer.per_jaar["2027"]                  netbeheerkosten per netbeheerder
 // Draait als eerste stap van update-prices.yml. Is het (Nederlandse tijd) een jaar
@@ -36,6 +37,14 @@ function pasToe(cfg, jaar) {
     delete pj[j];
   }
   for (const s of cfg.suppliers || []) {
+    if (s.per_jaar) {
+      for (const j of Object.keys(s.per_jaar).filter((k) => /^\d{4}$/.test(k) && +k <= jaar).sort()) {
+        Object.assign(s, s.per_jaar[j]);
+        delete s.per_jaar[j];
+        log.push(`${s.id}: opslag en vast -> ${j} (opslag ${s.markup_per_kwh}, vast ${s.fixed_per_month})`);
+      }
+      if (!Object.keys(s.per_jaar).length) delete s.per_jaar;
+    }
     const tl = s.teruglevering;
     if (!tl || !tl.per_jaar) continue;
     for (const j of Object.keys(tl.per_jaar).filter((k) => +k <= jaar).sort()) {
