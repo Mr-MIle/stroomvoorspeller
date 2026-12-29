@@ -124,7 +124,7 @@ def main():
         "## Koppelingen",
         "",
         f"- [Integraties]({BASIS}/integraties): overzicht van widget, Home Assistant en open data.",
-        f"- [Home Assistant]({BASIS}/home-assistant): RESTful sensor, template-sensoren en automatiseringen.",
+        f"- [Home Assistant]({BASIS}/home-assistant): integratie via HACS, overstapgids, RESTful sensor en blueprints.",
         "",
         "## Kennisbank",
         "",

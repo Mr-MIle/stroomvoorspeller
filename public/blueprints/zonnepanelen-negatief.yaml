@@ -68,8 +68,8 @@ variables:
     {%- if da -%}{%- set hrs = da -%}
     {%- else -%}
       {%- set t1 = state_attr(bron, 'today') -%}{%- set t2 = state_attr(bron, 'tomorrow') -%}
-      {%- set hrs = (t1.hours if t1 and t1.hours is defined else [])
-                  + (t2.hours if t2 and t2.hours is defined else []) -%}
+      {%- set hrs = (t1.hours if t1 and t1.hours is defined else t1 if t1 is sequence and t1 is not mapping else [])
+                  + (t2.hours if t2 and t2.hours is defined else t2 if t2 is sequence and t2 is not mapping else []) -%}
     {%- endif -%}
     {%- set uur = as_timestamp(now()) // 3600 * 3600 -%}
     {%- set ns = namespace(nu=none, vorig=none) -%}

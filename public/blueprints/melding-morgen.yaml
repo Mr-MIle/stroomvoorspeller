@@ -7,8 +7,8 @@ blueprint:
     ook kiezen voor alleen een melding bij negatieve uren of een hele dure piek.
 
 
-    Werkt met de sensor op ha.json (sensor.stroomprijzen_data) of op
-    ha-v2.json. Uitleg: https://stroomvoorspeller.nl/home-assistant
+    Werkt met de sensor "Prijs nu" van de integratie, de sensor op ha.json
+    (sensor.stroomprijzen_data) of die op ha-v2.json. Uitleg: https://stroomvoorspeller.nl/home-assistant
   domain: automation
   source_url: https://stroomvoorspeller.nl/blueprints/melding-morgen.yaml
   homeassistant:
@@ -58,16 +58,16 @@ variables:
     {%- set ns = namespace(n=0) -%}
     {%- if s -%}
       {%- set hrs = s.attributes.day_ahead if s.attributes.day_ahead is defined and s.attributes.day_ahead
-          else ((s.attributes.today.hours if s.attributes.today is defined and s.attributes.today and s.attributes.today.hours is defined else [])
-              + (s.attributes.tomorrow.hours if s.attributes.tomorrow is defined and s.attributes.tomorrow and s.attributes.tomorrow.hours is defined else [])) -%}
+          else ((s.attributes.today.hours if s.attributes.today is defined and s.attributes.today and s.attributes.today.hours is defined else s.attributes.today if s.attributes.today is sequence and s.attributes.today is not mapping else [])
+              + (s.attributes.tomorrow.hours if s.attributes.tomorrow is defined and s.attributes.tomorrow and s.attributes.tomorrow.hours is defined else s.attributes.tomorrow if s.attributes.tomorrow is sequence and s.attributes.tomorrow is not mapping else [])) -%}
       {%- for h in hrs if h.start[:10] == morgen -%}{%- set ns.n = ns.n + 1 -%}{%- endfor -%}
     {%- endif -%}
     {{ ns.n }}
   info: >-
     {%- set s = trigger.to_state -%}
     {%- set hrs = s.attributes.day_ahead if s.attributes.day_ahead is defined and s.attributes.day_ahead
-        else ((s.attributes.today.hours if s.attributes.today is defined and s.attributes.today and s.attributes.today.hours is defined else [])
-            + (s.attributes.tomorrow.hours if s.attributes.tomorrow is defined and s.attributes.tomorrow and s.attributes.tomorrow.hours is defined else [])) -%}
+        else ((s.attributes.today.hours if s.attributes.today is defined and s.attributes.today and s.attributes.today.hours is defined else s.attributes.today if s.attributes.today is sequence and s.attributes.today is not mapping else [])
+            + (s.attributes.tomorrow.hours if s.attributes.tomorrow is defined and s.attributes.tomorrow and s.attributes.tomorrow.hours is defined else s.attributes.tomorrow if s.attributes.tomorrow is sequence and s.attributes.tomorrow is not mapping else [])) -%}
     {%- set m = hrs | selectattr('start', 'match', morgen) | list -%}
     {%- if m | count < 23 -%}{}
     {%- else -%}
