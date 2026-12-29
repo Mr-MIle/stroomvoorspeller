@@ -103,7 +103,7 @@
             "name": "Welke aanbieder geeft de hoogste terugleververgoeding in 2026?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "In 2026 zijn Zonneplan en Frank Energie de gunstigste keuze voor wie veel teruglevert. Zonneplan betaalt (spotprijs + €0,02) × 1,10; Frank ligt daar vlak achter. NextEnergy betaalt 50% bonus op de beursprijs, maar houdt over elke kWh een verkoopvergoeding in (wij rekenen met 2,19 cent). Vanaf 2027 is die bonus hoogstens €75 per contractjaar. Tibber betaalt de kale beursprijs; in 2026 houdt Tibber 1,80 cent (incl. btw) in over je jaaroverschot, vanaf 2027 niets meer."
+              "text": "In 2026 is dat NextEnergy, met 50% bonus op de beursprijs. Zonneplan volgt met (spotprijs + €0,02) × 1,10; Frank ligt daar vlak achter. Vanaf 2027 is de bonus van NextEnergy hoogstens €75 per contractjaar. Wie veel teruglevert, krijgt dan bij Zonneplan en Frank het meest. Tibber betaalt de kale beursprijs; in 2026 houdt Tibber 1,80 cent (incl. btw) in over je jaaroverschot, vanaf 2027 niets meer."
             }
           },
           {
@@ -198,6 +198,13 @@
       </thead>
       <tbody>
         <tr>
+          <td><strong>NextEnergy</strong></td>
+          <td>spotprijs × 1,50 <em>(vanaf 2027: bonus hoogstens €75 per jaar)</em></td>
+          <td>€ 0,105/kWh</td>
+          <td>€ 368 <em>(2027: € 320)</em></td>
+          <td>✅ Bonus</td>
+        </tr>
+        <tr>
           <td><strong>Zonneplan</strong></td>
           <td>(spotprijs + €0,020) × 1,10</td>
           <td>€ 0,099/kWh</td>
@@ -209,13 +216,6 @@
           <td>spotprijs × 1,15 + €0,018</td>
           <td>€ 0,099/kWh</td>
           <td>€ 345</td>
-          <td>✅ Bonus</td>
-        </tr>
-        <tr>
-          <td><strong>NextEnergy</strong></td>
-          <td>spotprijs × 1,50 − €0,0219 verkoopvergoeding <em>(aanname)</em></td>
-          <td>€ 0,083/kWh</td>
-          <td>€ 291</td>
           <td>✅ Bonus</td>
         </tr>
         <tr>
@@ -241,7 +241,7 @@
         </tr>
         <tr>
           <td><strong>Eneco</strong></td>
-          <td>Kale spotprijs <em>(2026: − zo'n €0,029 over je jaaroverschot)</em></td>
+          <td>Kale spotprijs <em>(2026: − €0,0189 over je jaaroverschot; vanaf 2027 over alles)</em></td>
           <td>€ 0,070/kWh</td>
           <td>€ 245</td>
           <td>➖ Neutraal</td>
@@ -255,7 +255,7 @@
         </tr>
         <tr>
           <td><strong>Vandebron</strong></td>
-          <td>Kale spotprijs <em>(2026: − zo'n €0,0136 over je jaaroverschot)</em></td>
+          <td>Kale spotprijs <em>(2026: − €0,0213 over je jaaroverschot; vanaf 2027 over alles)</em></td>
           <td>€ 0,070/kWh</td>
           <td>€ 245</td>
           <td>➖ Neutraal</td>
@@ -278,7 +278,7 @@
     </table>
     </div>
 
-    <p style="font-size:0.85em; color:var(--c-text-mute); margin-top:6px;">Tarieven gebaseerd op gepubliceerde voorwaarden mei 2026. Spotprijs-voorbeeld van €0,07/kWh is een realistisch gemiddelde op zonne-uren (middaguren). Controleer altijd de actuele voorwaarden op de website van de aanbieder zelf — formules kunnen wijzigen. Op 23 december 2026 zijn de bedragen nagelopen en omgerekend naar incl. btw. EnergyZero is op 29 december aangepast: dat houdt in 2026 2,24 cent per teruggeleverde kWh in en vanaf 2027 1,14 cent. Bij NextEnergy staat de hoogte van de verkoopvergoeding alleen in je contractbevestiging; 2,19 cent is een aanname, gelijk aan de inkoopvergoeding.</p>
+    <p style="font-size:0.85em; color:var(--c-text-mute); margin-top:6px;">Tarieven gebaseerd op gepubliceerde voorwaarden mei 2026. Spotprijs-voorbeeld van €0,07/kWh is een realistisch gemiddelde op zonne-uren (middaguren). Controleer altijd de actuele voorwaarden op de website van de aanbieder zelf — formules kunnen wijzigen. Op 23 december 2026 zijn de bedragen nagelopen en omgerekend naar incl. btw. EnergyZero is op 29 december aangepast: dat houdt in 2026 2,24 cent per teruggeleverde kWh in en vanaf 2027 1,14 cent. Eneco, Vandebron en NextEnergy zijn die dag nagekeken in een aanbod op postcode. NextEnergy rekent daarin geen verkoopvergoeding. De voorwaarden laten die wel toe, dus kijk ook in je eigen contractbevestiging.</p>
 
     <h2 id="rekenvoorbeeld-wat-scheelt-het-per-jaar">Rekenvoorbeeld: wat scheelt het per jaar?</h2>
     <p>Stel: je hebt een groot dak vol zonnepanelen en levert jaarlijks <strong>3.500 kWh</strong> terug aan het net. De gemiddelde spotprijs op het moment dat je teruglevert is €0,07/kWh — een realistische schatting voor zonne-uren in Nederland.</p>
@@ -294,6 +294,11 @@
       </thead>
       <tbody>
         <tr>
+          <td>NextEnergy <em>(2027: € 320)</em></td>
+          <td>€ 0,105</td>
+          <td><strong>€ 368</strong></td>
+        </tr>
+        <tr>
           <td>Zonneplan</td>
           <td>€ 0,099</td>
           <td><strong>€ 346</strong></td>
@@ -302,11 +307,6 @@
           <td>Frank Energie</td>
           <td>€ 0,099</td>
           <td><strong>€ 345</strong></td>
-        </tr>
-        <tr>
-          <td>NextEnergy</td>
-          <td>€ 0,083</td>
-          <td><strong>€ 291</strong></td>
         </tr>
         <tr>
           <td>Budget Thuis / Easy Energy / ANWB / Eneco / Tibber</td>
@@ -318,11 +318,11 @@
     </div>
 
     <p>Het verschil tussen Zonneplan en een aanbieder die de kale beursprijs betaalt: <strong>€101 per jaar</strong> — alleen door de keuze van aanbieder, zonder één paneel extra of één kWh minder verbruik.</p>
-    <p><strong>Vanaf 2027 verandert dit bij NextEnergy.</strong> De Zonnebonus is dan hoogstens €75 per contractjaar, tenzij in je contractbevestiging een ander maximum staat. In het voorbeeld hierboven zou de bonus €122,50 zijn. Met het maximum van €75 houd je ongeveer €243 over, net zoveel als bij een aanbieder die de kale beursprijs betaalt. Dat staat in de <a href="https://www.nextenergy.nl/meer-info/voorwaarden" rel="noopener">voorwaarden van 30 november 2026</a>.</p>
+    <p><strong>Vanaf 2027 verandert dit bij NextEnergy.</strong> De Zonnebonus is dan hoogstens €75 per contractjaar, tenzij in je contractbevestiging een ander maximum staat. In het voorbeeld hierboven is de bonus nu €122,50. Met het maximum van €75 houd je €320 over: minder dan bij Zonneplan en Frank, en €75 meer dan bij een aanbieder die de kale beursprijs betaalt. Dat staat in de <a href="https://www.nextenergy.nl/meer-info/voorwaarden" rel="noopener">voorwaarden van 30 november 2026</a>.</p>
 
     <h2 id="heb-je-een-thuisbatterij-dan-vervalt-de-bonus">Heb je een thuisbatterij? Dan vervalt de bonus</h2>
     <p>Dit staat in de kleine letters en het scheelt flink. Frank, NextEnergy en Zonneplan betalen hun bonus alleen over stroom die rechtstreeks van je zonnepanelen komt. Gaat diezelfde stroom eerst je batterij in en 's avonds het net op, dan krijg je de bonus niet. Alle drie zeggen dat met zoveel woorden in hun eigen voorwaarden.</p>
-    <p>Wat je dan wél krijgt, is de kale beursprijs plus of min de opslag van je aanbieder: bij Frank 1,82 cent erbij, bij Zonneplan 2 cent erbij, bij NextEnergy 2,19 cent eraf. Daarmee schuift de rangorde compleet. Voor stroom uit een batterij doet een aanbieder die gewoon de beursprijs betaalt en niets inhoudt (Budget Thuis, ANWB, Easy Energy) het beter dan NextEnergy met zijn 50 procent.</p>
+    <p>Wat je dan wél krijgt, is de kale beursprijs plus of min de opslag van je aanbieder: bij Frank 1,82 cent erbij, bij Zonneplan 2 cent erbij, bij NextEnergy precies de beursprijs. Daarmee schuift de rangorde. Voor stroom uit een batterij krijg je bij NextEnergy evenveel als bij aanbieders zonder bonus en zonder inhouding, zoals Budget Thuis, ANWB en Easy Energy.</p>
     <p>Er zitten meer grenzen aan die bonussen. Bij NextEnergy geldt hij alleen tussen 06:00 en 22:00. In 2026 is het maximum 6.000 kWh per jaar, vanaf 2027 €75 per contractjaar. Heb je een thuisbatterij, dan vervalt de bonus daar vanaf 2027 helemaal, ook over de stroom die rechtstreeks van je panelen komt. Je moet de batterij binnen 14 dagen melden. Zonneplan stopt bij 7.500 kWh en rekent de thuisbatterijen die het zelf verkoopt apart af, via Powerplay. Die tarieven staan niet op de site. Frank betaalt van zonsopkomst tot zonsondergang en wil dan wel je omvormer kunnen aansturen.</p>
     <p>Wil je zien wat je op een bepaald uur krijgt voor teruglevering? Zet op de <a href="/">homepage</a> of bij <a href="/morgen">prijzen van morgen</a> de schakelaar "Teruglevering" aan. Die lijn rekent zonder bonus, dus hij klopt ook als de stroom uit je batterij komt. Wat een batterij je over een heel jaar oplevert, reken je door op <a href="/batterij-berekenen">batterij berekenen</a>.</p>
 
@@ -334,7 +334,7 @@
     <p>Het teruglevertarief is gekoppeld aan de dag-ahead spotprijs. Die prijs is 's middags op zonnige dagen het laagst — precies wanneer veel panelen produceren. Dat drukt de vergoeding. Op <a href="/">stroomvoorspeller.nl</a> zie je de uurprijzen van vandaag en morgen, zodat je een idee krijgt wanneer de vergoeding hoger of lager uitvalt dan gemiddeld.</p>
 
     <h2 id="conclusie">Conclusie</h2>
-    <p>Voor huishoudens met zonnepanelen die flink terugleveren, is het teruglevertarief minstens zo belangrijk als de inkoopvergoeding. <strong>Zonneplan en Frank Energie zijn in 2026 de gunstigste keuze</strong> voor wie de terugleververgoeding serieus neemt. NextEnergy is in 2026 derde, maar levert vanaf 2027 door het maximum op de bonus ongeveer evenveel op als de kale beursprijs. Heb je een thuisbatterij, kijk dan naar de kale regel in plaats van naar de bonus: die drie betalen hun bonus niet over batterijstroom, en dan zet een aanbieder zonder inhouding je hoger uit.</p>
+    <p>Voor huishoudens met zonnepanelen die flink terugleveren, is het teruglevertarief minstens zo belangrijk als de inkoopvergoeding. <strong>In 2026 betaalt NextEnergy het meest, vlak voor Zonneplan en Frank Energie.</strong> Vanaf 2027 staan Zonneplan en Frank bovenaan, omdat NextEnergy de bonus dan begrenst op €75 per jaar. Heb je een thuisbatterij, kijk dan naar de kale regel in plaats van naar de bonus: die drie betalen hun bonus niet over batterijstroom.</p>
 
     <section>
       <h2 id="veelgestelde-vragen">Veelgestelde vragen</h2>
@@ -343,7 +343,7 @@
       <p>Een terugleververgoeding is het bedrag dat je energieleverancier betaalt voor elke kilowattuur zonnestroom die je teruglevert aan het net. Hoeveel je krijgt verschilt sterk per aanbieder: sommigen betalen de kale spotprijs plus een bonus, anderen rekenen juist een kostenopslag.</p>
 
       <h3>Welke aanbieder geeft de hoogste terugleververgoeding in 2026?</h3>
-      <p>In 2026 zijn Zonneplan en Frank Energie de gunstigste keuze voor wie veel teruglevert. Zonneplan betaalt (spotprijs + €0,02) × 1,10; Frank ligt daar vlak achter. NextEnergy betaalt 50% bonus op de beursprijs, maar houdt over elke kWh een verkoopvergoeding in (wij rekenen met 2,19 cent). Vanaf 2027 is die bonus hoogstens €75 per contractjaar.</p>
+      <p>In 2026 is dat NextEnergy, met 50% bonus op de beursprijs. Zonneplan volgt met (spotprijs + €0,02) × 1,10; Frank ligt daar vlak achter. Vanaf 2027 is de bonus van NextEnergy hoogstens €75 per contractjaar. Wie veel teruglevert, krijgt dan bij Zonneplan en Frank het meest.</p>
 
       <h3>Krijg ik de terugleverbonus ook over stroom uit mijn thuisbatterij?</h3>
       <p>Nee. Frank, NextEnergy en Zonneplan betalen hun bonus alleen over stroom die rechtstreeks van je zonnepanelen komt; stroom die eerst in een thuisbatterij is opgeslagen valt erbuiten. Je krijgt dan de kale beursprijs plus of min de opslag van je aanbieder. Voor batterij-eigenaren betekent dat een andere rangorde dan de lijst hierboven laat zien.</p>
