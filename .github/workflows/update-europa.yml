@@ -9,8 +9,9 @@ name: Update Europa-kaart
 # een uur vertraging binnen. Vaker draaien levert weinig op en kost extra Vercel-deploys.
 # Minuut 41 ontloopt de drukte op het hele uur en update-prices.yml (minuut 17).
 #
-# Daarnaast starten update-prices.yml en check-prices.yml (die Pipedream aanstuurt) deze
-# workflow na hun prijscommit, zodat de kaart ook bijwerkt als deze cron uitvalt. Tot
+# Start: Vercel Schedules via /api/trigger (sinds 29 dec 2026, tijden in vercel.json).
+# Daarnaast starten update-prices.yml en check-prices.yml deze workflow na hun
+# prijscommit, zodat de kaart ook bijwerkt als Vercel uitvalt. Tot
 # 9 dec 2026 draaide het script daar als stap vóór de commit en hield het de tweet en
 # de pushmelding op; nu loopt het er los naast.
 #
@@ -18,8 +19,6 @@ name: Update Europa-kaart
 # van bijwerken erbij.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "41 * * * *"
 
 permissions:
   contents: write   # nodig om europa.json terug te committen

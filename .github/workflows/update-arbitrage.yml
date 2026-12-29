@@ -3,9 +3,9 @@ name: Update batterij-arbitrage
 # Berekent dagelijks de arbitragewinst van gisteren uit de Solis-API en
 # committeert public/data/arbitrage.json. Draait 's ochtends, als de dag
 # compleet is en de uurprijzen in prices.json staan.
+# Start: Vercel Schedules via /api/trigger (sinds 29 dec 2026, tijden in vercel.json).
+# Elke dag om 06:00 Nederlandse tijd.
 on:
-  schedule:
-    - cron: "0 4 * * *"   # 06:00 CEST / 05:00 CET
   workflow_dispatch:
     inputs:
       day:

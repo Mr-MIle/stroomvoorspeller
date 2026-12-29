@@ -1,10 +1,10 @@
 name: Ververs voorspelling
 
 # Aangestuurd door Vercel Cron (sinds 18 dec 2026, Pipedream is gestopt), 3× per dag
-# via /api/trigger (zie vercel.json). Vercel start ergens binnen het uur (UTC):
-#   05:xx UTC — ochtendupdate vóór de dag begint
-#   13:xx UTC — middag, nadat check-prices de nieuwe prijzen heeft verwerkt
-#   18:xx UTC — avondupdate met het meest actuele Open-Meteo weer
+# via /api/trigger (zie vercel.json). Tijden in UTC:
+#   05:00 UTC — ochtendupdate vóór de dag begint
+#   13:00 UTC — middag, nadat check-prices de nieuwe prijzen heeft verwerkt
+#   18:00 UTC — avondupdate met het meest actuele Open-Meteo weer
 # De GitHub-cron hieronder is reserve (oneven minuut, want GitHub laat runs op het
 # hele uur vaak vallen). Een dubbele run rekent de voorspelling alleen opnieuw uit.
 #
