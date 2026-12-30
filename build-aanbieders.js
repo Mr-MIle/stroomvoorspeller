@@ -108,7 +108,7 @@ function build() {
 
   let sit = "\n";
   sit += '      <h2 id="zonnepanelen">Dynamisch contract met zonnepanelen</h2>\n';
-  sit += "      <p>Met zonnepanelen telt vooral wat de aanbieder doet met je teruglevering. Bij 3.500 kWh afname en 3.000 kWh teruglevering zijn vanaf 2027, als de saldering is gestopt, " +
+  sit += "      <p>Met zonnepanelen telt vooral wat de aanbieder doet met je teruglevering. Bij 3.500 kWh afname en 3.000 kWh teruglevering zijn in 2027, zonder saldering, " +
          zTop27.map((s) => R.esc(s.name) + " (" + kost(s, zon27) + ")").join(", ") + " het goedkoopst, als je kijkt naar wat de aanbieder rekent en de tarieven gelijk blijven.</p>\n";
   sit += "      <p>" + namen(bonus) + " geven daarbovenop een bonus over zonnestroom. Die zit niet in de bedragen, omdat hij afhangt van wanneer je teruglevert. Meer uitleg staat in <a href=\"/kennisbank/teruglevertarief-vergelijken\">teruglevertarieven vergelijken</a>.</p>\n";
   sit += '      <h2 id="thuisbatterij">Dynamisch contract met een thuisbatterij</h2>\n';
@@ -140,7 +140,7 @@ function build() {
      "Het bedrag dat een aanbieder per kWh bovenop de beursprijs rekent. Bij de " + lijst.length + " aanbieders op deze pagina ligt dat tussen " +
      (Math.min.apply(null, opslagIncl) * 100).toFixed(1).replace(".", ",") + " en " + (Math.max.apply(null, opslagIncl) * 100).toFixed(1).replace(".", ",") + " cent per kWh inclusief btw."],
     ["Telt teruglevering mee in de kosten?",
-     "Alleen als je aangeeft dat je zonnepanelen hebt en invult hoeveel kWh je per jaar teruglevert. Sommige aanbieders houden in 2026 alleen iets in over je jaaroverschot; vanaf 2027, als de saldering stopt, telt elke kWh. Zonnebonussen zitten niet in het bedrag."],
+     "Alleen als je aangeeft dat je zonnepanelen hebt en invult hoeveel kWh je per jaar teruglevert. Sinds de saldering op 1 januari 2027 stopte, telt elke teruggeleverde kWh. Zonnebonussen zitten niet in het bedrag."],
     ["Welke aanbieders sturen een thuisbatterij of elektrische auto aan?",
      "Een thuisbatterij: " + namen(bat) + ". Een elektrische auto of laadpaal: " + namen(ev) + ". Dat staat op hun eigen websites; bij de andere aanbieders hebben we het nog niet vastgesteld. De voorwaarden verschillen, bijvoorbeeld een eigen laadpaal of batterij van de aanbieder."],
     ["Hoe actueel zijn de tarieven?",

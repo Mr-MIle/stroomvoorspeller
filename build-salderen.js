@@ -67,9 +67,9 @@ const r = SM.bereken(p);
 const o = SM.opties(p, r);
 
 const uitkomst = 'Zonder saldering betaal je<span class="groot">' + eur(r.verschil) + ' per jaar meer</span><span class="per-maand">Dat is ongeveer ' + eur(r.verschil / 12) + " per maand.</span>";
-let uitleg = "Je panelen leveren ongeveer " + nl(r.terug) + " kWh terug. Tot en met 2026 streep je daarvan " + nl(r.gesaldeerd) +
-  " kWh weg tegen de stroom die je van het net haalt, en die zijn dan " + ct(r.salderWaarde) + " per kWh waard. Vanaf 2027 krijg je voor elke teruggeleverde kWh " + ct(r.terugWaarde2027) + ".";
-if (r.overschot >= 1) uitleg += " Over de " + nl(r.overschot) + " kWh die je meer teruglevert dan je afneemt, krijg je ook nu al alleen de terugleververgoeding.";
+let uitleg = "Je panelen leveren ongeveer " + nl(r.terug) + " kWh terug. Tot en met 2026 streepte je daarvan " + nl(r.gesaldeerd) +
+  " kWh weg tegen de stroom die je van het net haalde, en die waren dan " + ct(r.salderWaarde) + " per kWh waard. Nu krijg je voor elke teruggeleverde kWh " + ct(r.terugWaarde2027) + ".";
+if (r.overschot >= 1) uitleg += " Over de " + nl(r.overschot) + " kWh die je meer teruglevert dan je afneemt, kreeg je in 2026 ook al alleen de terugleververgoeding.";
 const tabel = '<table class="res" id="tabel"><thead><tr><th>Per jaar</th><th class="num">2026, met saldering</th><th class="num">2027, zonder</th></tr></thead><tbody>' +
   '<tr><td>Van het net</td><td class="num">' + nl(r.afname) + ' kWh</td><td class="num">' + nl(r.afname) + " kWh</td></tr>" +
   '<tr><td>Teruggeleverd</td><td class="num">' + nl(r.terug) + ' kWh</td><td class="num">' + nl(r.terug) + " kWh</td></tr>" +

@@ -469,9 +469,9 @@
       <div class="ha-note">
         Wil je je <strong>eigen</strong> exacte tarief? Vervang in de eerste sensor <code>h.all_in</code>
         door een eigen berekening op <code>h.market</code>, bijvoorbeeld:
-        <code>{{ (h.market + 0.0182 + 0.0916) * 1.21 }}</code> waarbij <code>0.0182</code> de
+        <code>{{ (h.market + 0.0182 + 0.088) * 1.21 }}</code> waarbij <code>0.0182</code> de
         leverancieropslag van jóuw contract is (incl. btw delen door 1,21 als je excl. btw rekent) en
-        <code>0.0916</code> de energiebelasting van 2026. Vanaf 1 januari 2027 is dat <code>0.088</code>.
+        <code>0.088</code> de energiebelasting van 2027.
       </div>
     </section>
 
@@ -494,8 +494,8 @@
       <div class="ha-bp" id="bp-zonnepanelen">
         <h3>Teruglevering stoppen bij een negatieve prijs</h3>
         <p>
-          Op 1 januari 2027 stopt de salderingsregeling. Heb je zonnepanelen en een dynamisch contract,
-          dan betaal je vanaf dan als je teruglevert terwijl de beursprijs min de terugleverkosten van
+          De salderingsregeling is op 1 januari 2027 gestopt. Heb je zonnepanelen en een dynamisch contract,
+          dan betaal je nu als je teruglevert terwijl de beursprijs min de terugleverkosten van
           je leverancier onder nul ligt. Deze blueprint kijkt elk uur of dat zo is en voert dan jouw
           actie uit, bijvoorbeeld de exportlimiet van je omvormer op 0 zetten. Levert terugleveren weer
           iets op, dan zet hij alles terug. Je omvormer krijgt alleen een opdracht als er iets verandert.
@@ -676,7 +676,7 @@ action:
           met een onder- en bovengrens (<code>low</code>, <code>high</code>) en de kans op een negatieve
           prijs (<code>p_negative</code>).</li>
         <li><code>tariffs</code>: opslag, vaste kosten en terugleverkosten van 25 leveranciers, en de
-          energiebelasting van dit en volgend jaar.</li>
+          energiebelasting van dit jaar, en die van volgend jaar zodra die bekend is.</li>
       </ul>
       <p>
         Home Assistant bewaart de extra gegevens (attributen) van een sensor tot 16 kB. Daarom staan de
@@ -814,11 +814,11 @@ template:
     forecast:
       source: http
       uri: https://stroomvoorspeller.nl/data/tarief-markt.json
-    charges: 0.1086   # gemiddelde opslag 0,017 + energiebelasting 0,0916 (2026), excl. btw
+    charges: 0.1033   # gemiddelde opslag 0,0153 + energiebelasting 0,088 (2027), excl. btw
     tax: 0.21         # 21% btw</code></div>
       <p class="ha-small">
-        Vanaf 1 januari 2027 is de energiebelasting 0,088. Met de gemiddelde opslag wordt
-        <code>charges</code> dan 0,105. Het tariefbestand bevat alleen vaste day-ahead-prijzen, geen
+        De energiebelasting is in 2027 0,088. Met de gemiddelde opslag erbij is
+        <code>charges</code> 0,1033. Het tariefbestand bevat alleen vaste day-ahead-prijzen, geen
         voorspelling. Dezelfde lijst werkt ook in Node-RED.
       </p>
     </section>
