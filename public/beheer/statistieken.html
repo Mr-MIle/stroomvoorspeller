@@ -25,6 +25,9 @@
     .st-blok { border: 1px solid var(--c-border); border-radius: 12px; padding: 16px; background: var(--c-surface); margin-top: 16px; }
     .st-blok h2 { font-size: 1.1rem; margin: 0 0 4px; }
     .st-blok p.uitleg { margin: 0 0 12px; font-size: .85rem; color: var(--text-muted, #5b6478); }
+    .st-blok details.uitleg { margin: 0 0 12px; font-size: .85rem; color: var(--text-muted, #5b6478); }
+    .st-blok details.uitleg summary { cursor: pointer; }
+    .st-blok details.uitleg ul { margin: 8px 0 0; padding-left: 18px; }
     .st-raster { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
     .st-raster .st-blok { margin-top: 0; }
     .st-tabel { width: 100%; border-collapse: collapse; font-size: .9rem; }
@@ -334,7 +337,16 @@
       var ws = d.websites || { ok: false, fout: "geen gegevens" };
       if (!ws.ok) h += fout("Andere websites", ws.fout);
       else {
-        h += '<section class="st-blok"><h2>Websites met onze widget of data</h2><p class="uitleg">Aantal keer geladen in deze periode, geteld sinds 25 december 2026. Alleen het domein; een site die de data via een eigen server ophaalt, staat hier niet bij.</p>' +
+        h += '<section class="st-blok"><h2>Websites met onze widget of data</h2><p class="uitleg">Andere websites die onze widget of prijsdata op hun pagina laden, en hoe vaak dat in deze periode gebeurde. ' +
+          "Dit zijn laadbeurten: wie de pagina 5 keer opent, kan 5 keer tellen. De teller loopt sinds 25 december 2026.</p>" +
+          '<p class="uitleg">De widget haalt zelf ook prijsdata op en telt daardoor meestal in beide kolommen. ' +
+          "Staat er 0 bij Widget, dan gebruikt de site waarschijnlijk alleen onze data.</p>" +
+          '<details class="uitleg"><summary>Bijzondere regels en wat ontbreekt</summary><ul>' +
+          "<li>(thuisnetwerk of IP-adres): een pagina op iemands eigen netwerk of op een los IP-adres, zoals een zelfgemaakt dashboard.</li>" +
+          "<li>*.duckdns.org, *.nabu.casa en dergelijke: adressen van particulieren. We bewaren alleen de naam van de dienst.</li>" +
+          "<li>(browserextensie) en (app): geladen vanuit een extensie of app.</li>" +
+          "<li>test-teller.example: onze eigen test van 25 december.</li>" +
+          "<li>Een site die de data via een eigen server ophaalt, zien we niet. De lijst toont maximaal 40 websites.</li></ul></details>" +
           tabel([{ t: "Website", pad: 1 }, { t: "Widget", n: 1 }, { t: "Data", n: 1 }, { t: "Laatst", n: 1 }], ws.data.domeinen.slice(0, 40).map(function (x) {
             var w = x.bestanden["widget.js"] || 0;
             return [esc(x.domein), g(w), g(x.totaal - w), esc(x.laatst)];
