@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Home Assistant koppeling — Stroomvoorspeller.nl</title>
-  <meta name="description" content="Day-ahead stroomprijzen in Home Assistant, met de prijs van jouw leverancier. Installeer de gratis integratie via HACS of gebruik YAML. Met vijf blueprints." />
+  <meta name="description" content="Day-ahead stroomprijzen in Home Assistant, met de prijs van jouw leverancier. Installeer de gratis integratie via de Marketplace (HACS) of gebruik YAML. Met dashboardkaart." />
   <meta name="theme-color" content="#1D2B53" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="canonical" href="https://stroomvoorspeller.nl/home-assistant" />
@@ -13,7 +13,7 @@
   <meta property="og:locale" content="nl_NL" />
   <meta property="og:site_name" content="Stroomvoorspeller.nl" />
   <meta property="og:title" content="Home Assistant koppeling — Stroomvoorspeller.nl" />
-  <meta property="og:description" content="Gratis integratie via HACS met de day-ahead stroomprijzen, plus een open JSON-feed en vijf blueprints." />
+  <meta property="og:description" content="Gratis integratie met de day-ahead stroomprijzen en een dashboardkaart, plus een open JSON-feed en vijf blueprints." />
   <meta property="og:url" content="https://stroomvoorspeller.nl/home-assistant" />
   <meta property="og:image" content="https://stroomvoorspeller.nl/og-image.png" />
   <meta property="og:image:width" content="1200" />
@@ -22,7 +22,7 @@
 
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Home Assistant koppeling — Stroomvoorspeller.nl" />
-  <meta name="twitter:description" content="Gratis integratie via HACS met de day-ahead stroomprijzen, plus een open JSON-feed." />
+  <meta name="twitter:description" content="Gratis integratie met de day-ahead stroomprijzen en een dashboardkaart, plus een open JSON-feed." />
   <meta name="twitter:image" content="https://stroomvoorspeller.nl/og-image.png" />
 
   <link rel="stylesheet" href="/styles.css" />
@@ -149,7 +149,7 @@
       {
         "@type": "TechArticle",
         "headline": "Home Assistant koppeling",
-        "description": "Koppel de day-ahead stroomprijzen van stroomvoorspeller.nl aan Home Assistant via de gratis integratie in HACS, of met een open JSON-feed en een RESTful sensor.",
+        "description": "Koppel de day-ahead stroomprijzen van stroomvoorspeller.nl aan Home Assistant via de gratis integratie in de Marketplace (HACS), of met een open JSON-feed en een RESTful sensor.",
         "author": {
           "@type": "Organization",
           "@id": "https://stroomvoorspeller.nl/#organization"
@@ -159,7 +159,7 @@
           "@id": "https://stroomvoorspeller.nl/#organization"
         },
         "datePublished": "2026-06-06",
-        "dateModified": "2026-12-29",
+        "dateModified": "2026-12-30",
         "inLanguage": "nl-NL",
         "image": "https://stroomvoorspeller.nl/og-image.png",
         "mainEntityOfPage": "https://stroomvoorspeller.nl/home-assistant",
@@ -192,22 +192,23 @@
   <main class="legal-page container">
     <p class="legal-breadcrumb"><a href="/">← terug naar de homepage</a></p>
     <h1>Stroomprijzen in Home Assistant</h1>
-    <p class="legal-meta">Gratis open data · geen account · bijgewerkt 29 december 2026</p>
+    <p class="legal-meta">Gratis open data · geen account · bijgewerkt 30 december 2026</p>
 
     <p class="legal-summary">
-      De makkelijkste route is de gratis <strong>integratie</strong>: je installeert hem via HACS, kiest je
-      leverancier en hebt de prijzen als sensoren in Home Assistant. Liever zelf in YAML? Dat kan ook, met
+      De makkelijkste route is de gratis <strong>integratie</strong>: je installeert hem via de Marketplace
+      (vroeger HACS), kiest je leverancier en hebt de prijzen als sensoren en als kaart op je dashboard. Liever zelf in YAML? Dat kan ook, met
       een open JSON-bestand en de ingebouwde RESTful sensor. Je hebt geen account of API-sleutel van ons
       nodig. De code van <a href="https://github.com/Mr-MIle/stroomvoorspeller-ha" rel="noopener">de integratie</a>
       en van <a href="https://github.com/Mr-MIle/stroomvoorspeller" rel="noopener">de site</a> staat open op GitHub.
     </p>
 
     <div class="ha-new">
-      <span class="ha-new-label">Nieuw · 29 december 2026</span>
-      <p><strong>Stroomvoorspeller staat in HACS.</strong> Je zoekt hem daar op naam, een link toevoegen hoeft niet meer.</p>
+      <span class="ha-new-label">Nieuw · 30 december 2026</span>
+      <p><strong>Een kaart voor je dashboard.</strong> Je ziet de stroomprijs van nu tot 7 dagen vooruit, vast en voorspeld. De kaart zit in de integratie, vanaf versie 0.5.0.</p>
       <div class="ha-bp-actions">
-        <a class="ha-btn" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Mr-MIle&amp;repository=stroomvoorspeller-ha&amp;category=integration" rel="noopener" target="_blank">Openen in HACS</a>
-        <a href="#integratie">Zo installeer je hem</a>
+        <a class="ha-btn" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Mr-MIle&amp;repository=stroomvoorspeller-ha&amp;category=integration" rel="noopener" target="_blank">Openen in Home Assistant</a>
+        <a href="#kaart">Zo zet je de kaart neer</a>
+        <a href="#integratie">Zo installeer je de integratie</a>
         <a href="#overstappen">Overstappen vanaf YAML</a>
       </div>
       <p class="ha-small">Heb je de sensoren al in YAML staan? Die blijven werken, je hoeft niet over te stappen.</p>
@@ -216,7 +217,7 @@
     <nav class="ha-toc" aria-label="Op deze pagina">
       <strong>Op deze pagina:</strong>
       <ul>
-        <li><a href="#integratie">De integratie installeren</a> · <a href="#overstappen">Overstappen vanaf YAML</a></li>
+        <li><a href="#integratie">De integratie installeren</a> · <a href="#kaart">De dashboardkaart</a> · <a href="#overstappen">Overstappen vanaf YAML</a></li>
         <li><a href="#basis">1. De basis: sensoren op ha.json</a></li>
         <li><a href="#huidige-prijs">2. De huidige prijs</a></li>
         <li><a href="#blueprints">3. Blueprints: automatiseringen met één knop</a></li>
@@ -231,12 +232,14 @@
     <section id="integratie">
       <h2>De integratie installeren</h2>
       <p>
-        Je hebt <a href="https://www.hacs.xyz/docs/use/" rel="noopener">HACS</a> nodig, de winkel voor extra
-        integraties. Vanaf Home Assistant 2026.11 zit die ingebouwd onder de naam <em>Marketplace</em>.
+        De integratie staat in de <em>Marketplace</em> van Home Assistant, onder <em>Instellingen → Marketplace</em>.
+        Heb je een versie van vóór 2026.11? Dan heet die winkel nog HACS en
+        <a href="https://www.hacs.xyz/docs/use/" rel="noopener">installeer je hem eerst zelf</a>. Je hebt minstens
+        Home Assistant 2025.3 nodig.
       </p>
       <ol class="ha-steps">
-        <li>Klik op de knop, of zoek in HACS of Marketplace op <strong>Stroomvoorspeller</strong>.
-          <div class="ha-bp-actions"><a class="ha-btn" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Mr-MIle&amp;repository=stroomvoorspeller-ha&amp;category=integration" rel="noopener" target="_blank">Openen in HACS</a></div></li>
+        <li>Klik op de knop, of zoek in de Marketplace op <strong>Stroomvoorspeller</strong>.
+          <div class="ha-bp-actions"><a class="ha-btn" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Mr-MIle&amp;repository=stroomvoorspeller-ha&amp;category=integration" rel="noopener" target="_blank">Openen in Home Assistant</a></div></li>
         <li>Installeer hem en herstart Home Assistant.</li>
         <li>Ga naar <em>Instellingen → Apparaten en diensten → Integratie toevoegen</em> en zoek op <strong>Stroomvoorspeller</strong>.</li>
         <li>Kies je leverancier, of vul zelf je opslag per kWh in (zonder btw).</li>
@@ -251,6 +254,25 @@
       <p class="ha-small">
         Gebruik je de integratie, dan kun je stap 1, 2 en 5 hieronder overslaan. Die zijn voor wie het zelf in
         YAML doet. De <a href="#blueprints">blueprints</a> werken met allebei.
+      </p>
+    </section>
+
+    <section id="kaart">
+      <h2>De dashboardkaart</h2>
+      <p>
+        De kaart laat de prijs zien van nu tot 7 dagen vooruit. De vaste prijzen zijn een doorgetrokken lijn,
+        de voorspelling is een stippellijn met een grijze band voor de onzekerheid. Aan de kleur zie je of een
+        uur goedkoop of duur is, vergeleken met het gemiddelde van de afgelopen 7 dagen. Wijs een uur aan of
+        tik erop, dan zie je de prijs van dat uur.
+      </p>
+      <ol class="ha-steps">
+        <li>Open je dashboard, klik op het potlood en kies <em>Kaart toevoegen</em>.</li>
+        <li>Zoek op <strong>Stroomvoorspeller</strong>.</li>
+        <li>Kies hoeveel dagen je wilt zien, van 3 tot 7.</li>
+      </ol>
+      <p class="ha-small">
+        Zie je de kaart niet? Werk de integratie bij naar 0.5.0 of nieuwer, herstart Home Assistant en ververs
+        de pagina in je browser.
       </p>
     </section>
 
@@ -725,7 +747,7 @@ template:
     <section id="planners">
       <h2>6. EV Smart Charging en evcc</h2>
       <p>
-        <strong>EV Smart Charging</strong> (een integratie in HACS die je auto in de goedkoopste uren
+        <strong>EV Smart Charging</strong> (een integratie in de Marketplace die je auto in de goedkoopste uren
         laadt) en vergelijkbare planners verwachten een prijssensor met de attributen
         <code>current_price</code>, <code>raw_today</code> en <code>raw_tomorrow</code>. Met
         <a href="#integratie">de integratie</a> ben je zo klaar: kies <strong>Prijs nu</strong> als
