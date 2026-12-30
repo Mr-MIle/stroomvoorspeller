@@ -32,7 +32,8 @@ test("Zonneplan: 2 ct in zonuren, daarbuiten de kale marktprijs", () => {
 });
 test("/aanbieders: Zonneplan stopt bij 7.500 kWh, en alleen vanaf 2027", () => {
   const z = lees().suppliers.find((x) => x.id === "zonneplan"), k = (jaar, terug) => R.kosten(z, { afname: 3000, zon: true, terug, jaar, btw: true }).terug;
-  bijna(assert, k(2027, 5000), -100, 1e-9); bijna(assert, k(2027, 9000), -150, 1e-9); bijna(assert, k(2026, 9000), -180, 1e-9);
+  bijna(assert, k(2027, 5000), -100, 1e-9); bijna(assert, k(2027, 9000), -150, 1e-9);
+  if (z.teruglevering.per_jaar) bijna(assert, k(2026, 9000), -180, 1e-9);   // na de jaarovergang staan de regels van 2026 er niet meer in
   assert.match(R.terugLang(z), /(Vanaf|Sinds) 2027: de kale beursprijs plus 2,00 ct per kWh, alleen tussen zonsopkomst en zonsondergang en tot 7\.500 kWh per jaar\./);
   assert.match(R.terugLang(z), /Daarbovenop 10% Zonnebonus/);
   assert.match(R.terugLang(na.suppliers.find((x) => x.id === "zonneplan")), /plus 2,00 ct per kWh, alleen tussen zonsopkomst/);
