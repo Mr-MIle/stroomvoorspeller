@@ -6,6 +6,8 @@
 //  > 0 = je betaalt per kWh teruglevering, 0 = kale marktprijs, < 0 = je krijgt er iets bovenop.
 // BEWUST ZONDER ZONNEBONUS: Frank, NextEnergy en Zonneplan betalen hun bonus alleen over zonnestroom.
 // Over stroom die een thuisbatterij teruglevert krijg je hem niet; dat staat in hun eigen voorwaarden.
+// zonuren = het bedrag geldt alleen tussen zonsopkomst en zonsondergang (Zonneplan vanaf 2027); daarbuiten de
+// kale marktprijs. Het maximum per jaar (7.500 kWh) rekenen we niet mee: een huishouden komt daar bijna nooit aan.
 // tlvProv = bedrag nog een aanname (teruglevering.voorlopig in config.json).
 let SUPPLIERS=[{id:"average",name:"Algemeen gemiddelde",markup:0.017,tlv:0.0113}];   // terugval
 let EB=0.0916, BTW=1.21, TAX_YEAR=2026, CONFIG_OK=false;
@@ -25,8 +27,9 @@ function applyConfig(c){
   if(+t.btw_factor>0) BTW=+t.btw_factor;
   TAX_YEAR=(t!==t0||!t0.year)?jaar:t0.year;
   const list=((c&&c.suppliers)||[]).filter(s=>s.id!=='custom'&&s.markup_per_kwh!=null&&s.zonnepanelen_dynamisch!==false).map(s=>{
-    const tl=blokVoor(s.teruglevering,jaar);
-    return {id:s.id,name:s.name,markup:+s.markup_per_kwh,tlv:-(+tl.opslag_per_kwh||0),tlvProv:!!tl.voorlopig};
+    const tl=blokVoor(s.teruglevering,jaar), b=blokVoor(s,jaar);
+    // ANWB rekent vanaf 2027 een hogere opslag als je teruglevert; dezelfde keuze als in salderen-model.js
+    return {id:s.id,name:s.name,markup:+(b.markup_zon_per_kwh||b.markup_per_kwh),tlv:-(+tl.opslag_per_kwh||0),zonuren:!!tl.alleen_zonuren,tlvProv:!!tl.voorlopig};
   });
   if(list.length){ SUPPLIERS=list; CONFIG_OK=true; }
 }
@@ -42,6 +45,8 @@ const CONS_HOUR=[.022,.018,.016,.015,.016,.022,.038,.052,.050,.044,.042,.044,.04
 const HP_HOUR=Array(24).fill(1);
 const SUNRISE=[8.4,7.7,6.9,5.7,5.0,4.5,4.7,5.4,6.2,7.0,7.0,8.0];
 const SUNSET =[16.7,17.5,18.4,19.3,20.1,20.9,20.9,20.1,18.9,17.8,16.7,16.4];
+// Zonsopkomst en -ondergang midden in de maand, midden Nederland, op de klok (met zomertijd). Voor regels van aanbieders.
+const ZON_OP=[8.6,7.8,6.8,6.7,5.7,5.3,5.6,6.4,7.2,8.1,8.0,8.7], ZON_ONDER=[17.0,17.9,18.7,20.6,21.4,22.0,21.9,21.0,19.9,18.7,16.9,16.5];
 const BASE_MWH=[95,92,85,75,62,55,52,55,68,78,88,96]; // EUR/MWh by month
 const SHAPE=[.75,.72,.70,.70,.72,.80,.95,1.15,1.20,1.05,1.00,.95,.90,.92,.98,1.05,1.20,1.45,1.55,1.40,1.20,1.00,.90,.80];
 const MODUS_TXT={
@@ -152,7 +157,8 @@ function dayInputs(y,m,d,p){
   }
   // sluipverbruik van de batterij telt als extra verbruik, alleen als er een batterij is
   if(p.standby>0&&p.cap>0.01){ const e=p.standby*(q?0.25:1); for(let i=0;i<l.length;i++) l[i]+=e; }
-  return {q, cp:pr.e.map(e=>(e/1000+p.markup+EB)*BTW), tb:pr.e.map(e=>e/1000-(p.tlv||0)), s, l, e:pr.e};
+  const tlv=i=>{ const u=(i+0.5)/(q?4:1); return p.zonuren&&(u<ZON_OP[m]||u>ZON_ONDER[m])? 0 : (p.tlv||0); };
+  return {q, cp:pr.e.map(e=>(e/1000+p.markup+EB)*BTW), tb:pr.e.map((e,i)=>e/1000-tlv(i)), s, l, e:pr.e};
 }
 function toRes(x,q){
   if(x.q===q) return x;
@@ -454,7 +460,7 @@ function yearSavingM(p, capKwh){
 }
 
 function ysKey(p,capKwh){ const w=p.winMonths&&p.winMonths.length? p.winMonths[0].y+'-'+p.winMonths[0].m : '';
-  return [p.p1?p.p1.id:'-',p.solarKwh,p.base,p.hp,p.markup,p.tlv,p.mode,capKwh,pwrFor(capKwh,p),isStekker(capKwh,p)?1:0,effFor(capKwh,p),sluipFor(capKwh,p),w,EB,BTW].join('|'); }
+  return [p.p1?p.p1.id:'-',p.solarKwh,p.base,p.hp,p.markup,p.tlv,p.zonuren?1:0,p.mode,capKwh,pwrFor(capKwh,p),isStekker(capKwh,p)?1:0,effFor(capKwh,p),sluipFor(capKwh,p),w,EB,BTW].join('|'); }
 
 // ---------- web worker ----------
 // Bericht in: {id, cfg (config.json), months (jaar), load (te laden prijsmaanden), p, capKwh}; uit: {id, val}.

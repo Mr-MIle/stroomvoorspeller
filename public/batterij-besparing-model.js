@@ -37,18 +37,26 @@
     var pj = (basis && basis.per_jaar) || {}, k = Object.keys(pj).filter(function (j) { return /^\d{4}$/.test(j) && +j <= jaar; }).sort().pop();
     return k ? Object.assign({}, basis, pj[k]) : (basis || {});
   }
+  // Zonsopkomst en -ondergang midden in de maand, op de klok (zelfde tabel als batterij-model.js).
+  var ZON_OP = [8.6, 7.8, 6.8, 6.7, 5.7, 5.3, 5.6, 6.4, 7.2, 8.1, 8.0, 8.7], ZON_ONDER = [17.0, 17.9, 18.7, 20.6, 21.4, 22.0, 21.9, 21.0, 19.9, 18.7, 16.9, 16.5];
+  function zonOp(datum, uur, t) { var m = +datum.slice(5, 7) - 1, u = uur + (t % 3600) / 3600 + 0.125; return u >= ZON_OP[m] && u <= ZON_ONDER[m]; }
+
   // Tarieven per jaar uit config.json. keuze: {leverancier} of {opslag, terug} in EUR per kWh zonder btw.
   function tarieven(config, keuze) {
     var lev = config.suppliers.find(function (s) { return s.id === keuze.leverancier; }) || config.suppliers.find(function (s) { return s.id === "average"; });
     var eigen = keuze.leverancier === "eigen", cache = {}, t = config.taxes, bj = (config.belasting_per_jaar || {}).jaren || {};
     return function (jaar) {
       jaar = Math.max(jaar, REGELS_VANAF);
-      return cache[jaar] = cache[jaar] || {
+      if (cache[jaar]) return cache[jaar];
+      var l = blokVoor(lev, jaar), tl = blokVoor(lev.teruglevering, jaar);
+      var r = cache[jaar] = {
         eb: bj[jaar] ? bj[jaar].eb : +blokVoor(t, jaar).energiebelasting_per_kwh,
         btw: +blokVoor(t, jaar).btw_factor,
-        opslag: eigen ? keuze.opslag : +lev.markup_per_kwh,
-        terug: eigen ? -keuze.terug : (+blokVoor(lev.teruglevering, jaar).opslag_per_kwh || 0),
+        opslag: eigen ? keuze.opslag : +(l.markup_zon_per_kwh || l.markup_per_kwh),   // ANWB: hogere opslag voor wie teruglevert
+        terug: eigen ? -keuze.terug : (+tl.opslag_per_kwh || 0),
       };
+      if (!eigen && tl.alleen_zonuren) r.zonuren = true;   // Zonneplan vanaf 2027
+      return r;
     };
   }
   function kosten(prijs, t, afname, terug) { return afname * (prijs + t.opslag + t.eb) * t.btw - terug * (prijs + t.terug); }
@@ -86,6 +94,7 @@
       var p = prijzen.get(t);
       if (!p) { fout.geenPrijs++; continue; }
       var tr = tarief(+p[1].slice(0, 4)), z = zonderBatterij(v[0], v[1], v[3] - v[2]);
+      if (tr.zonuren && !zonOp(p[1], p[2], t)) tr = Object.assign({}, tr, { terug: 0 });
       var met = kosten(p[0], tr, v[0], v[1]), zonder = kosten(p[0], tr, z[0], z[1]);
       var d = perDag[p[1]] = perDag[p[1]] || { datum: p[1], met: 0, zonder: 0, bespaard: 0, geladen: 0, ontladen: 0, afname: 0, terug: 0, kwartieren: 0,
         uren: Array.from({ length: 24 }, function () { return { n: 0, prijs: 0, met: 0, zonder: 0, bespaard: 0 }; }) };

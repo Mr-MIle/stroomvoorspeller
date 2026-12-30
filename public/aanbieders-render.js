@@ -160,6 +160,7 @@
     var tlKwh = 0, terug = 0;
     if (t > 0 && o) {
       tlKwh = (tl.methode === "jaaroverschot" && c.jaar === 2026) ? Math.max(0, t - v) : t;
+      if (o > 0 && tl.max_kwh) tlKwh = Math.min(tlKwh, tl.max_kwh);   // Zonneplan vanaf 2027: tot 7.500 kWh
       terug = -o * tlKwh;   // negatief = scheelt je geld
     }
     var uit = { opslag: opslag, vast: vast, terug: terug, tlKwh: tlKwh, afname: v, teruglevering: t, totaal: opslag + vast + terug };
@@ -323,13 +324,16 @@
     if (!o) return "beursprijs";
     return "beurs " + (o > 0 ? "+ " : "− ") + ct(Math.abs(o)) + " ct";
   }
+  function zonGrens(t) {   // Zonneplan vanaf 2027
+    return t.alleen_zonuren ? ", alleen tussen zonsopkomst en zonsondergang" + (t.max_kwh ? " en tot " + duizend(t.max_kwh) + " kWh per jaar" : "") : "";
+  }
   function terugLang(s) {
     if (zonUit(s)) return "Met zonnepanelen biedt " + esc(s.name) + " geen dynamisch contract, alleen variabel of vast.";
     var t = s.teruglevering;
     if (!t) return "Niet bekend.";
     var o = t.opslag_per_kwh || 0, r;
     if (!o) r = "Je krijgt de kale beursprijs, zonder opslag en zonder inhouding.";
-    else if (o > 0) r = "Je krijgt de kale beursprijs plus " + ct(o) + " ct per kWh.";
+    else if (o > 0) r = "Je krijgt de kale beursprijs plus " + ct(o) + " ct per kWh" + zonGrens(t) + ".";
     else r = "Je krijgt de kale beursprijs min " + ct(-o) + " ct per kWh.";
     if (t.voorwaarde) {
       var oz = t.zonder_voorwaarde_opslag_per_kwh;
@@ -344,12 +348,13 @@
     if (nieuw) {
       var on = nieuw.opslag_per_kwh || 0;
       r += " Vanaf " + later + ": " + (!on ? "de kale beursprijs, zonder opslag en zonder inhouding." :
-           on > 0 ? "de kale beursprijs plus " + ct(on) + " ct per kWh." : "de kale beursprijs min " + ct(-on) + " ct per kWh.");
+           on > 0 ? "de kale beursprijs plus " + ct(on) + " ct per kWh" + zonGrens(nieuw) + "." : "de kale beursprijs min " + ct(-on) + " ct per kWh.");
     }
     if (t.bonus) {
-      r += (nieuw ? " In 2026 komt daar " : " Daarbovenop ") + Math.round(t.bonus.pct * 100) + "% " + esc(t.bonus.naam) + " over zonnestroom (" + esc(t.bonus.venster) +
+      var blijft = nieuw && nieuw.bonus && nieuw.bonus.pct === t.bonus.pct && nieuw.bonus.max_kwh === t.bonus.max_kwh;
+      r += (nieuw && !blijft ? " In 2026 komt daar " : " Daarbovenop ") + Math.round(t.bonus.pct * 100) + "% " + esc(t.bonus.naam) + " over zonnestroom (" + esc(t.bonus.venster) +
            (t.bonus.max_kwh ? ", tot " + duizend(t.bonus.max_kwh) + " kWh per jaar" : t.bonus.max_eur ? ", hoogstens € " + t.bonus.max_eur + " per contractjaar" : "") + ")" +
-           (nieuw ? " bovenop" : "") +
+           (nieuw && !blijft ? " bovenop" : "") +
            (t.bonus.eis ? "; voorwaarde: " + esc(t.bonus.eis.charAt(0).toLowerCase() + t.bonus.eis.slice(1)) : "") +
            "." + (t.bonus.vervalt_met_batterij ? " Heb je een thuisbatterij, dan vervalt de bonus helemaal." : t.bonus.geldt_voor_batterij === false ? " Geldt niet voor stroom uit een thuisbatterij." : "");
       if (nieuw && nieuw.bonus && nieuw.bonus.max_eur) r += " Vanaf " + later + " is de " + esc(nieuw.bonus.naam) + " hoogstens € " + nieuw.bonus.max_eur + " per contractjaar" +

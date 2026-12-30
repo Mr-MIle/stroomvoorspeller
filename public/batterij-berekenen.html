@@ -662,7 +662,7 @@ function updateTlvNote(){
   const ct=Math.abs(t*100).toLocaleString('nl-NL',{minimumFractionDigits:1,maximumFractionDigits:2});
   let txt;
   if(t>0.0005) txt=`We rekenen met <b>${ct} ct per teruggeleverde kWh aan terugleverkosten</b> bij ${sup.name}. Dat gaat van je teruglever-opbrengst af.`;
-  else if(t<-0.0005) txt=`${sup.name} geeft een <b>vergoeding van ${ct} ct/kWh</b> bovenop de marktprijs voor teruglevering &#8211; daar rekenen we mee.`;
+  else if(t<-0.0005) txt=`${sup.name} geeft een <b>vergoeding van ${ct} ct/kWh</b> bovenop de marktprijs voor teruglevering${sup.zonuren? ', vanaf 2027 alleen tussen zonsopkomst en zonsondergang' : ''} &#8211; daar rekenen we mee.`;
   else txt=`Bij ${sup.name} rekenen we met <b>geen terugleverkosten</b>: je krijgt de kale marktprijs voor teruglevering.`;
   if(sup.tlvProv) txt+=' <span style="font-style:italic">(voorlopige aanname; de aanbieder maakt het bedrag niet openbaar)</span>';
   if(sup.id==='frank'||sup.id==='nextenergy'||sup.id==='zonneplan'){
@@ -689,7 +689,7 @@ function currentParams(){
   const sup=SUPPLIERS.find(s=>s.id===v('aanbieder'))||SUPPLIERS[0];
   const [yy,mm]=v('maand').split('-').map(Number);
   const p={y:yy,m:mm,capKwh,pwrUser:pwrUser>0?pwrUser:0,ce:0.95,de:0.95,solarKwh:solarKwh(),base:baseKwh(),hp:hpKwh(),
-    markup:sup.markup,tlv:sup.tlv,mode:state.mode,p1:usingP1()? state.p1 : null};
+    markup:sup.markup,tlv:sup.tlv,zonuren:!!sup.zonuren,mode:state.mode,p1:usingP1()? state.p1 : null};
   const m=modelSel(), sl=parseFloat(v('sluip'));
   p.stekUser=stekUser();
   p.sluipUser= sl>=0? sl : (m&&m.b.sluip_w!=null? m.b.sluip_w : -1);

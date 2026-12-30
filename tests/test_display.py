@@ -101,8 +101,10 @@ class Display(unittest.TestCase):
                             for p in punten("2026-12-29", "2027-01-08", 60, 50.0)]}
         zonder = bouw("2026-12-28", "2026-12-29", punten("2026-12-28", "2026-12-29", 60), forecast=fc)
         met = bouw("2026-12-28", "2026-12-29", punten("2026-12-28", "2026-12-30", 60), forecast=fc)
-        self.assertEqual(zonder["fc"][0], [1798498800, 5000])
-        self.assertEqual(met["fc"][0], [1798585200, 5000])
+        self.assertEqual(zonder["fc"][0], [1798498800, 5000, 9160])
+        self.assertEqual(met["fc"][0], [1798585200, 5000, 9160])
+        # 1 januari is de vierde dag na 28 december: vanaf daar het tarief van 2027
+        self.assertEqual([x[2] for x in zonder["fc"]], [9160] * 3 + [8800] * 3)
         self.assertEqual((len(zonder["fc"]), len(met["fc"])), (6, 6))
 
     def test_negatieve_prijs_en_aanbieders(self):

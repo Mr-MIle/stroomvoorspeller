@@ -411,7 +411,7 @@ def build_display(prices, prices_payload, forecast, config, tax, today, tomorrow
       wmin     laagste uurprijs in die 7 dagen, inclusief energiebelasting; null als week null is
       wmax     hoogste uurprijs, idem
       days     vandaag en morgen: begintijd, stap in seconden, energiebelasting, marktprijzen
-      fc       verwachte gemiddelde marktprijs per dag, voor dagen zonder vaste prijzen
+      fc       begintijd, verwachte gemiddelde marktprijs en energiebelasting, voor dagen zonder vaste prijzen
       sup      aanbieders, zie display_suppliers
     """
     uren = {int(parse(p["time"]).timestamp()): p["price"] for p in prices}
@@ -429,7 +429,7 @@ def build_display(prices, prices_payload, forecast, config, tax, today, tomorrow
     for r in (forecast or {}).get("forecasts", []):
         if r["time"][:10] > today and r.get("predicted") is not None:
             per_dag.setdefault(r["time"][:10], []).append(r["predicted"])
-    fc = [[middernacht(d), e5(sum(v) / len(v) / 1000.0)] for d, v in sorted(per_dag.items())
+    fc = [[middernacht(d), e5(sum(v) / len(v) / 1000.0), e5(eb_voor(config, d, DEFAULT_ENERGY_TAX))] for d, v in sorted(per_dag.items())
           if len(v) >= 23 and middernacht(d) not in bekend]
 
     return {
