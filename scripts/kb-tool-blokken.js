@@ -95,6 +95,7 @@ const KOPPELING = {
   "warmtepomp-of-cv-ketel": ["dynamisch", "aanbieders"],
   "wateraccu": ["batterij", "dynamisch"],
   "welke-thuisbatterij-past-bij-mij": ["batterij", "batterijen"],
+  "zonnepanelen-laten-verwijderen": ["salderen", "aanbieders"],
   "zonnepanelen-uitzetten-negatieve-prijs": ["morgen", "ha"],
 };
 
