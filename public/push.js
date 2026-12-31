@@ -2,7 +2,7 @@
  * Pushmelding "prijzen van morgen" (backlog #101 stap 2).
  *
  * Eén keer per dag, zodra de day-ahead-prijzen van morgen binnen zijn, een korte
- * melding met het gemiddelde, het goedkoopste en het duurste uur. Geen account,
+ * melding met een oordeel over morgen en de laagste en hoogste uren. Geen account,
  * geen mailadres. De browser maakt een push-adres aan; dat gaat naar /api/push en
  * wordt bewaard tot je de melding uitzet. Versturen doet GitHub Actions
  * (scripts/push_morgen.mjs). De service worker (sw.js) toont de melding.
