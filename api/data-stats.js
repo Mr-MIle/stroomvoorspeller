@@ -5,7 +5,8 @@
 //
 // Per UTC-dag:
 //   browsers   geschat aantal verzoeken van gewone browsers (steekproef x SAMPLE)
-//   overig     alle andere verzoeken, volledig geteld, per user-agent
+//   overig     alle andere verzoeken per user-agent: t/m 31 dec 2026 volledig
+//              geteld (fc:ua), daarna geschat (fc:ua6, steekproef x SAMPLE)
 // Plus een totaal per user-agent over de hele periode, hoogste eerst.
 //
 // GET /api/data-stats?token=...&dagen=14&bestand=ha-v2.json
@@ -137,6 +138,7 @@ export default async function handler(req, res) {
   const cmds = dagen.flatMap((d) => [
     ['GET', `fc:browser:${d}`],
     ['HGETALL', `fc:ua:${d}`],
+    ['HGETALL', `fc:ua6:${d}`],
   ]);
 
   const r = await fetch(`${kvUrl}/pipeline`, {
@@ -152,13 +154,16 @@ export default async function handler(req, res) {
 
   const totaal = {};
   const rijen = dagen.map((dag, i) => {
-    const [browser, ua] = out.slice(i * 2, i * 2 + 2).map((x) => x.result);
+    const [browser, ua, ua6] = out.slice(i * 3, i * 3 + 3).map((x) => x.result);
     const overig = {};
-    const lijst = Array.isArray(ua) ? ua : [];
-    for (let j = 0; j < lijst.length; j += 2) {
-      const aantal = Number(lijst[j + 1]) || 0;
-      overig[lijst[j]] = aantal;
-      totaal[lijst[j]] = (totaal[lijst[j]] || 0) + aantal;
+    // Op de dag van de overgang bestaan beide sleutels; ze vullen elkaar aan.
+    for (const [ruw, schaal] of [[ua, 1], [ua6, SAMPLE]]) {
+      const lijst = Array.isArray(ruw) ? ruw : [];
+      for (let j = 0; j < lijst.length; j += 2) {
+        const aantal = (Number(lijst[j + 1]) || 0) * schaal;
+        overig[lijst[j]] = (overig[lijst[j]] || 0) + aantal;
+        totaal[lijst[j]] = (totaal[lijst[j]] || 0) + aantal;
+      }
     }
     return { dag, browsers: (Number(browser) || 0) * SAMPLE, overig };
   });
@@ -172,7 +177,7 @@ export default async function handler(req, res) {
     toelichting:
       'Verzoeken op /data/forecast.json. Dag = UTC. browsers is geschat uit een steekproef van 1 op ' +
       SAMPLE +
-      '; overig (alles wat geen gewone browser is) is volledig geteld per user-agent, ingekort tot 160 tekens. Een scraper die zich als browser voordoet telt mee als browser.',
+      '; overig (alles wat geen gewone browser is) per user-agent is t/m 31 dec 2026 volledig geteld en daarna uit dezelfde steekproef geschat, ingekort tot 160 tekens. Een scraper die zich als browser voordoet telt mee als browser.',
     per_user_agent: perUserAgent,
     dagen: rijen,
   });
