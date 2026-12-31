@@ -6,6 +6,7 @@ const path = require("path"), { pathToFileURL } = require("url");
 const { leesJson } = require("./hulp.js"), M = require("../public/batterij-besparing-model.js");
 const laad = (f) => import(pathToFileURL(path.join(__dirname, "..", "ontvangstpunt", f)).href);
 const NU = Date.parse("2026-12-20T12:00:00Z") / 1000, S = (i) => "sv1_" + String.fromCharCode(97 + i).repeat(43);
+Date.now = () => NU * 1000;   // het ontvangstpunt leest de echte klok; zonder dit faalt de test zodra december te lang geleden is
 
 async function start() {
   const w = await laad("worker.mjs"), d = await laad("delen.mjs"), { nepD1 } = await laad("lokaal.mjs"), opgehaald = [];

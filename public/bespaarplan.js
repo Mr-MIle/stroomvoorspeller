@@ -247,7 +247,7 @@ function measures(M) {
   if (!has('zp') && (st.e !== 'koop' || w === 'app')) add({ id: 'balkon', laag: 2, ic: '🌤️', t: 'Balkonzonnepanelen', why: 'Geen dak nodig. Een set van 800 watt levert zo\'n 600 kWh per jaar, die je grotendeels meteen zelf gebruikt.',
     euro: 600 * 0.7 * C.stroom + 600 * 0.3 * C.terug, kosten: [500, 800], how: ['Kijk of je balkon of tuin op het zuiden, oosten of westen ligt.', st.e === 'huur' ? 'Vraag je verhuurder om toestemming voor de bevestiging.' : 'Check het reglement van je VvE.', 'Meld de panelen aan op energieleveren.nl.'],
     where: 'Winkel of online; aanmelden op energieleveren.nl.', cta: ['https://www.energieleveren.nl', 'energieleveren.nl'], kb: ['balkonzonnepanelen-dynamisch-contract', 'Balkonpanelen uitgelegd'] });
-  if (has('zp') && !has('bat')) add({ id: 'stekkerbat', laag: 2, ic: '🔋', t: 'Stekkerbatterij', why: 'Na 2027 is zelf gebruiken meer waard dan terugleveren. Een stekkerbatterij is de goedkope instap.', euro: 170, kosten: [1000, 1400],
+  if (has('zp') && !has('bat')) add({ id: 'stekkerbat', laag: 2, ic: '🔋', t: 'Stekkerbatterij', why: 'Zelf gebruiken is meer waard dan terugleveren. Een stekkerbatterij is de goedkope instap.', euro: 170, kosten: [1000, 1400],
     how: ['Kies 2 tot 3 kWh; groter heeft bij een stekker weinig zin.', 'Met een dynamisch contract laadt hij ook in goedkope uren.'], where: 'Online te koop, in het stopcontact.', kb: ['stekker-thuisbatterij-vergelijken', 'Stekkerbatterijen vergeleken'] });
 
   /* laag 3 */
@@ -274,16 +274,16 @@ function measures(M) {
     if (!has('glas')) { const gf = MC.glasFac[w], enkel = has('enkel'), m2 = 22 * gf;
       add({ id: 'glas', laag: 3, isol: 1, ic: '🪟', t: enkel ? 'Enkel glas vervangen door HR++' : 'Dubbel glas vervangen door HR++', why: enkel ? 'Enkel glas is het grootste raamlek dat er is. Vervangen voelt meteen warmer.' : 'Van gewoon dubbel glas naar HR++ scheelt weinig gas. Doe het vooral voor comfort, of als je kozijnen toch aan vervanging toe zijn.',
       ...warmte((enkel ? 260 : 70) * gf * sf), kosten: [4700 * gf * 0.85, 4700 * gf * 1.15], subsidie: subLbl(30 * m2), subMid: 30 * m2,
-      subTxt: isdeNa + ' HR++: € 30 per m² als je het vanaf 1 januari 2027 koopt, daarvoor € 25. Triple glas in nieuwe kozijnen: € 111 per m² in 2026, € 55 vanaf 2027.',
-      how: ['Begin bij de grootste ramen in de woonkamer.', 'Triple glas met nieuwe kozijnen nog in 2026 bestellen scheelt de helft aan subsidie.'], where: 'Glaszetter; subsidie bij RVO.', cta: [RVO_ISOL, 'ISDE isolatie bij RVO', 'isde'], kb: isolKb }); }
+      subTxt: isdeNa + ' HR++: € 30 per m². Triple glas in nieuwe kozijnen: € 55 per m². Uiterlijk 31 december 2026 gekocht? Dan geldt voor triple glas nog € 111.',
+      how: ['Begin bij de grootste ramen in de woonkamer.', 'Vergelijk HR++ en triple glas: de subsidie op triple met nieuwe kozijnen is in 2027 gehalveerd.'], where: 'Glaszetter; subsidie bij RVO.', cta: [RVO_ISOL, 'ISDE isolatie bij RVO', 'isde'], kb: isolKb }); }
     if (v === 'cv') { const m3 = M.heatGas * 0.6, k = m3 * C.kwhPerM3 / C.scopHyb; add({ id: 'hybride', laag: 3, ic: '🌗', t: 'Hybride warmtepomp', why: 'Doet het meeste stookwerk met stroom; de cv-ketel springt alleen bij op koude dagen. Je gas daalt met zo\'n 60%.',
-      gas: m3, kwh: -k, kosten: [4500, 7000], subsidie: '± € 1.500', subMid: 1500, subTxt: 'ISDE voor een 4 kW lucht-water warmtepomp: vanaf 2027 € 1.025 + € 120 per kW, zo\'n € 1.500, plus € 200 als hij slim kan sturen en € 250 bij label A+++. Gekocht vóór 31 december 2026? Dan geldt nog € 225 per kW (zo\'n € 1.900). Isoleer je binnen 24 maanden, dan verdubbelt de isolatiesubsidie.',
+      gas: m3, kwh: -k, kosten: [4500, 7000], subsidie: '± € 1.500', subMid: 1500, subTxt: 'ISDE voor een 4 kW lucht-water warmtepomp: € 1.025 + € 120 per kW, zo\'n € 1.500, plus € 200 als hij slim kan sturen en € 250 bij label A+++. Uiterlijk 31 december 2026 gekocht? Dan geldt nog € 225 per kW (zo\'n € 1.900). Isoleer je binnen 24 maanden, dan verdubbelt de isolatiesubsidie.',
       prereq: b <= 2 && !has('spouw') && !has('dak'),
-      how: ['Doe eerst de 55 °C-test hierboven.', 'Laat een installateur een warmteverliesberekening maken en vraag 2 of 3 offertes.', 'Vraag na installatie ISDE aan bij RVO.'], where: 'Installateur; subsidie bij RVO; lenen kan bij het Warmtefonds.', cta: [KB + 'isde-subsidie-warmtepomp-2027', 'Subsidie: 2026 of 2027?'], kb: ['warmtepomp-dynamisch-contract', 'Warmtepomp op dynamisch'] }); }
+      how: ['Doe eerst de 55 °C-test hierboven.', 'Laat een installateur een warmteverliesberekening maken en vraag 2 of 3 offertes.', 'Vraag na installatie ISDE aan bij RVO.'], where: 'Installateur; subsidie bij RVO; lenen kan bij het Warmtefonds.', cta: [KB + 'isde-subsidie-warmtepomp-2027', 'Subsidie in 2027'], kb: ['warmtepomp-dynamisch-contract', 'Warmtepomp op dynamisch'] }); }
     if (v === 'cv' || v === 'hyb') { /* warmtevraag uit je echte gasverbruik; bij een hybride is dat 40% van de warmte */
       const m3 = M.gas, vraag = v === 'hyb' ? M.heatGas / 0.4 : M.heatGas, k = (vraag + M.wwGas) * C.kwhPerM3 / C.scopWp - (v === 'hyb' ? vraag * 0.6 * C.kwhPerM3 / C.scopHyb : 0);
       add({ id: 'wp', laag: 3, ic: '🌀', t: 'Volledige warmtepomp', why: 'Helemaal van het gas af. Daarna kun je ook je gasaansluiting opzeggen; dat scheelt nog eens zo\'n € 250 per jaar aan vaste kosten.',
-      gas: m3, kwh: -k, kosten: [11000, 16000], subsidie: '± € 2.000', subMid: 2000, subTxt: 'ISDE voor een 8 kW lucht-water warmtepomp: vanaf 2027 € 1.025 + € 120 per kW, zo\'n € 2.000, plus € 200 (slim) en € 250 (A+++). Gekocht vóór 31 december 2026: zo\'n € 2.800. Reken eventueel € 3.500 extra voor grotere radiatoren of vloerverwarming (Milieu Centraal).',
+      gas: m3, kwh: -k, kosten: [11000, 16000], subsidie: '± € 2.000', subMid: 2000, subTxt: 'ISDE voor een 8 kW lucht-water warmtepomp: € 1.025 + € 120 per kW, zo\'n € 2.000, plus € 200 (slim) en € 250 (A+++). Uiterlijk 31 december 2026 gekocht: zo\'n € 2.800. Reken eventueel € 3.500 extra voor grotere radiatoren of vloerverwarming (Milieu Centraal).',
       prereq: !(b >= 4 || (has('spouw') && has('dak') && has('glas'))),
       how: ['Je huis moet goed geïsoleerd zijn; de 50 °C-test op je ketel is een eerste check.', 'Laat een warmteverliesberekening maken (hoort bij een goede offerte).', 'Houd rekening met ruimte voor een boilervat.'], where: 'Installateur; subsidie bij RVO; lenen bij het Warmtefonds.', cta: [KB + 'warmtepomp-of-cv-ketel', 'Warmtepomp of cv-ketel?'], kb: ['stroomverbruik-warmtepomp', 'Stroomverbruik warmtepomp'] }); }
     if (!has('zp') && w !== 'app') { const prod = 3650, self = (has('ev') || v === 'wp' || v === 'hyb') ? 0.4 : 0.3;
@@ -292,7 +292,7 @@ function measures(M) {
       how: ['Laat 2 of 3 offertes maken; let op de terugleverkosten van je energieleverancier.', 'Meld de panelen aan op energieleveren.nl.'], where: 'Installateur; aanmelden op energieleveren.nl.', cta: ['/batterij-berekenen', 'Reken met je eigen dak'], kb: ['teruglevertarief-vergelijken', 'Terugleverkosten vergelijken'] }); }
     if (has('zp') && M.wwGas > 0) add({ id: 'wateraccu', laag: 3, ic: '💧', t: 'Wateraccu', why: 'Stuur je zonoverschot naar een elektrische boiler in plaats van het voor een paar cent terug te leveren. Veel goedkoper dan een thuisbatterij.',
       euro: 120, gas: 0, kosten: [1000, 1700], how: ['Je hebt ruimte nodig voor een boiler van 150 tot 200 liter.', 'Laat een installateur de regelunit en boiler aansluiten.'], where: 'Installateur of handige elektricien.', cta: [KB + 'wateraccu', 'Wateraccu uitgelegd'] });
-    if (has('zp') && !has('bat')) add({ id: 'batterij', laag: 3, ic: '🔋', t: 'Thuisbatterij (10 kWh)', why: 'Bewaart je zonnestroom voor de avond en laadt op goedkope uren. Na 2027 levert hij meer op dan nu, maar terugverdienen blijft lastig.',
+    if (has('zp') && !has('bat')) add({ id: 'batterij', laag: 3, ic: '🔋', t: 'Thuisbatterij (10 kWh)', why: 'Bewaart je zonnestroom voor de avond en laadt op goedkope uren. Zonder saldering levert hij meer op dan eerst, maar terugverdienen blijft lastig.',
       euro: 330, kosten: [5500, 8500], how: ['Reken eerst met je eigen panelen en verbruik.', 'Vergelijk merken op prijs per kWh en garantie.'], where: 'Installateur; eerst zelf doorrekenen.', cta: ['/batterij-berekenen', 'Bereken jouw opbrengst'], kb: ['thuisbatterij-na-2027', 'Thuisbatterij na 2027'] });
   }
   if (st.e === 'huur') add({ id: 'verhuurder', laag: 3, ic: '📄', t: 'Vraag je verhuurder om isolatie', why: 'Isoleren en een warmtepomp zijn de taak van je verhuurder. Die kan daar zelf subsidie voor krijgen, en jij krijgt een lagere energierekening.',
@@ -320,7 +320,7 @@ function nietDoen(M) {
   if (!has('zp') && !has('bat') && !has('dyn')) nd.push(['Een thuisbatterij kopen', 'Zonder zonnepanelen en zonder dynamisch contract heeft hij niets om mee te schuiven. Reken op € 100 tot € 250 per jaar; dan duurt terugverdienen ruim 20 jaar.', 'thuisbatterij-zonder-zonnepanelen', 'batterij']);
   if (st.e === 'koop' && b <= 2 && v === 'cv' && (!has('spouw') || !has('dak'))) nd.push(['Nu al een warmtepomp, vóór het isoleren', 'Je warmtepomp koopt dan warmte die door je muren en dak weglekt. Isoleer eerst; daarna volstaat een kleinere, goedkopere warmtepomp.', 'warmtepomp-bij-vorst', 'wp']);
   if (!has('zp')) nd.push(['Een wateraccu zonder zonnepanelen', 'Een wateraccu werkt op zonoverschot. Zonder panelen stook je je boiler met stroom van het net, en dat is duurder dan gas.', 'wateraccu', 'wateraccu']);
-  if (st.e === 'koop' && !has('zp')) nd.push(['Panelen kopen voor de saldering', 'De saldering stopt op 1 januari 2027. Reken met wat je zelf gebruikt; onze getallen hierboven doen dat al.', 'salderingsregeling', 'saldering']);
+  if (st.e === 'koop' && !has('zp')) nd.push(['Panelen kopen om te salderen', 'De saldering is op 1 januari 2027 gestopt. Reken met wat je zelf gebruikt; onze getallen hierboven doen dat al.', 'salderingsregeling', 'saldering']);
   return nd.slice(0, 2);
 }
 
@@ -400,7 +400,7 @@ function renderResult() {
   </div>
   <div class="bp-share bp-duim"><b>Had je hier iets aan?</b><button type="button" data-nuttig="ja">👍 Ja</button><button type="button" data-nuttig="nee">👎 Nee</button></div>
   <div class="bp-share"><button type="button" data-print>🖨️ Print of bewaar als PDF</button><button type="button" data-share>🔗 Kopieer link naar dit plan</button></div>
-  <p class="bp-disc">Dit is een indicatie op basis van gemiddelden, geen maatwerkadvies. Prijzen: gas € 1,35/m³, stroom € 0,27/kWh, teruglevering na 2027 netto € 0,02/kWh, het gemiddelde bij vaste contracten van 1 jaar (december 2026). Isolatie: kosten en besparing per woningtype van Milieu Centraal (aangepast aan jouw gasverbruik), ISDE-bedragen van RVO, beide gecontroleerd op 24 november 2026. Je antwoorden staan alleen in de link; we bewaren niets.</p>`;
+  <p class="bp-disc">Dit is een indicatie op basis van gemiddelden, geen maatwerkadvies. Prijzen: gas € 1,35/m³, stroom € 0,27/kWh, teruglevering netto € 0,02/kWh, het gemiddelde bij vaste contracten van 1 jaar (december 2026). Isolatie: kosten en besparing per woningtype van Milieu Centraal (aangepast aan jouw gasverbruik), ISDE-bedragen van RVO, beide gecontroleerd op 24 november 2026. Je antwoorden staan alleen in de link; we bewaren niets.</p>`;
 
   if (!viaUrl) { tel('bp-klaar'); tel('bp-p-' + st.e); tel('bp-p-doel-' + st.d); tel('bp-p-' + st.v); }
 }
