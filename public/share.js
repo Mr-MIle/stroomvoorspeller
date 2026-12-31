@@ -323,7 +323,7 @@
    * Kan of hoeft de melding niet, dan komt de gewone beginscherm-strip.
    */
   var MELDING_OPSLAG = "sv-melding-weg";
-  var MELDING_UITLEG = "Eén bericht per dag met het gemiddelde, het goedkoopste en het duurste uur. " +
+  var MELDING_UITLEG = "Eén bericht per dag: is stroom morgen goedkoper of duurder, en op welke uren? " +
     "Geen account, geen mailadres.";
 
   function meldingWeggeklikt() {

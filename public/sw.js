@@ -7,7 +7,7 @@
  *
  * Verhoog VERSIE bij elke wijziging aan dit bestand of aan de schil hieronder.
  */
-var VERSIE = "v30";
+var VERSIE = "v31";
 var SCHIL_CACHE = "schil-" + VERSIE;
 var DATA_CACHE = "data-" + VERSIE;
 var PAGINA_CACHE = "paginas-" + VERSIE;
@@ -60,13 +60,20 @@ self.addEventListener("push", function (e) {
   var d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = {}; }
   var titel = d.title || "Stroomprijzen van morgen";
+  var tag = d.tag || "morgen";
   e.waitUntil(self.registration.showNotification(titel, {
     body: d.body || "De prijzen van morgen staan klaar.",
     icon: "/icon-192.png",
     badge: "/icon-192.png",
-    tag: d.tag || "morgen",
+    tag: tag,
     lang: "nl",
     data: { url: d.url || "/morgen" }
+  }).then(function () {
+    // Meldingen van eerdere dagen opruimen, zodat er maar één blijft staan. Niet via een
+    // vaste tag: dan vervangt Android de oude zonder geluid of trilling.
+    return self.registration.getNotifications().then(function (oud) {
+      oud.forEach(function (n) { if (n.tag !== tag) n.close(); });
+    }).catch(function () {});
   }));
 });
 
