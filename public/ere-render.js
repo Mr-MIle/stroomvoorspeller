@@ -7,6 +7,9 @@
  * Wijzig je hier iets, draai dan `node build-ere.js` en verhoog de ?v= van
  * dit script in ere-vergelijken.html.
  *
+ * De factor ere_per_kwh wisselt per jaar: een kwartaal in de reeks kan een eigen factor
+ * hebben, anders geldt markt.ere_per_kwh.
+ *
  * Data: public/data/ere.json. Netto per kWh = ERE-prijs × ere_per_kwh ×
  * (1 − commissie), met een bodem als de inboeker een bedrag per kWh noemt.
  */
@@ -21,7 +24,7 @@
 
   // Beeldmerken in /logos, van de eigen site van de inboeker (apple-touch-icon,
   // favicon of logo, geschaald naar 180 px). Zonder bestand toont de lijst een letter;
-  // Lekkerladen heeft er nog geen (lekkerladen.nl had op 15 nov 2026 een ongeldig certificaat).
+  // Lekkerladen heeft er nog geen (lekkerladen.nl laadt niet; de site staat op lekkerladen.com).
   var LOGO = {
     zeres: "zeres.png", laadbeloning: "laadbeloning.png", stekker: "stekker.png", joulo: "joulo.png", laadloon: "laadloon.png",
     zonneplan: "zonneplan.png", "50five": "50five.svg", vattenfall: "vattenfall.svg", eneco: "eneco.png", eevy: "eevy.png"
@@ -61,8 +64,10 @@
     var r = d.markt.reeks;
     return r.length ? r[r.length - 1].ere_prijs : d.markt.prijs_nu;
   }
+  function factor(d, r) { return r && r.ere_per_kwh != null ? r.ere_per_kwh : d.markt.ere_per_kwh; }
+  function marktFactor(d) { return factor(d, d.markt.reeks[d.markt.reeks.length - 1]); }
   function marktNetto(d, inb) {
-    return inb.commissie == null ? null : marktPrijs(d) * d.markt.ere_per_kwh * (1 - inb.commissie);
+    return inb.commissie == null ? null : marktPrijs(d) * marktFactor(d) * (1 - inb.commissie);
   }
   function netto(d, inb) {
     var n = marktNetto(d, inb);
@@ -268,7 +273,7 @@
   function marktHtml(d) {
     return d.markt.reeks.map(function (r) {
       return "        <tr" + (r.verwacht ? ' class="ere-verwacht"' : "") + "><td>" + esc(r.periode) + '</td><td class="num">€ ' +
-        komma(r.ere_prijs, 4) + '</td><td class="num">' + ct(r.ere_prijs * d.markt.ere_per_kwh) + "</td><td>" + esc(r.toelichting) + "</td></tr>";
+        komma(r.ere_prijs, 4) + '</td><td class="num">' + ct(r.ere_prijs * factor(d, r)) + "</td><td>" + esc(r.toelichting) + "</td></tr>";
     }).join("\n");
   }
 
@@ -279,7 +284,7 @@
         return u ? ct(u.netto_per_kwh) : "–";
       }
       return "        <tr><td>" + esc(i.naam) + '</td><td class="num">' + vind("2026-Q1") + '</td><td class="num">' + vind("2026-Q2") +
-        '</td><td><a href="' + esc(i.uitbetaald[0].bron) + '" target="_blank" rel="noopener">melding ↗</a></td></tr>';
+        '</td><td class="num">' + vind("2026-Q3") + '</td><td class="num">' + vind("2026") + '</td><td><a href="' + esc(i.uitbetaald[0].bron) + '" target="_blank" rel="noopener">melding ↗</a></td></tr>';
     }).join("\n");
   }
 
