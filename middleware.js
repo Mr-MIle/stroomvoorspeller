@@ -16,9 +16,14 @@
 //
 // Daarnaast: wie haalt /data/forecast.json op? Gewone browsers (de eigen
 // site) worden met dezelfde steekproef als één getal geteld. Alles wat geen
-// gewone browser is (bots, scripts, andere sites) wordt volledig geteld per
-// user-agent, zodat te zien is welke partijen de voorspelling ophalen.
+// gewone browser is (bots, scripts, andere sites) wordt geteld per user-agent,
+// zodat te zien is welke partijen de voorspelling ophalen. Tot 31 dec 2026
+// volledig (fc:ua:<dag>), daarna met dezelfde steekproef (fc:ua6:<dag>): de
+// volledige telling kostte de helft van het gratis Upstash-tegoed.
 // Ook hier geen IP-adressen. Uitlezen via /api/data-stats.
+//
+// Verloopdatum: niet bij elke telling een EXPIRE, dat was de helft van alle
+// commando's. Zie upstash() onderaan.
 //
 // Sinds dec 2026 ook de nieuwe feeds (ha-v2.json, ha-kwartier.json,
 // tarief-markt.json, stroomprijs.ics) en de blueprints in /blueprints/: per
@@ -93,12 +98,11 @@ function telGebruik(request, pad) {
     if (!naam.startsWith('blueprint:') && !VOLLEDIG.includes(naam) && Math.random() * SAMPLE >= 1) return;
     task = telBestand(request, naam).catch(() => {});
   } else if (pad === '/data/forecast.json') {
+    if (Math.random() * SAMPLE >= 1) return;
     const ua = request.headers.get('user-agent') || '';
     const browser = isBrowser(ua);
-    const steekproef = Math.random() * SAMPLE < 1;
-    if (browser && !steekproef) return;
-    // HA-installaties uniek tellen met dezelfde steekproef als ha.json.
-    const ip = !browser && steekproef && HA_UA.test(ua) ? ipVan(request) : null;
+    // HA-installaties ook uniek tellen, zoals bij ha.json.
+    const ip = !browser && HA_UA.test(ua) ? ipVan(request) : null;
     task = telForecast(ua, browser, new Date(), ip).catch(() => {});
   } else {
     if (Math.random() * SAMPLE >= 1) return;
@@ -198,8 +202,8 @@ export function isBrowser(ua) {
   return !/bot|crawl|spider|slurp|headless|lighthouse|python|curl|wget|httpx|axios|node|go-http|java|okhttp|scrapy|preview|monitor/i.test(ua);
 }
 
-// ip alleen meegeven voor een HA-verzoek dat in de steekproef valt: dan telt
-// het ook als unieke installatie (fc:ha:uniek).
+// ip alleen meegeven voor een HA-verzoek: dan telt het ook als unieke
+// installatie (fc:ha:uniek).
 export async function telForecast(ua, browser, now = new Date(), ip = null) {
   const dag = now.toISOString().slice(0, 10);
   let cmds;
@@ -207,7 +211,7 @@ export async function telForecast(ua, browser, now = new Date(), ip = null) {
     const k = `fc:browser:${dag}`;
     cmds = [['INCR', k], ['EXPIRE', k, TTL]];
   } else {
-    const k = `fc:ua:${dag}`;
+    const k = `fc:ua6:${dag}`; // 6 = steekproef 1 op SAMPLE
     const naam = (ua || '(geen user-agent)').slice(0, UA_MAX);
     cmds = [['HINCRBY', k, naam, 1], ['EXPIRE', k, TTL]];
     if (ip) {
@@ -219,8 +223,20 @@ export async function telForecast(ua, browser, now = new Date(), ip = null) {
   return cmds;
 }
 
-async function upstash(cmds) {
-  await fetch(`${process.env.KV_REST_API_URL}/pipeline`, {
+// Verstuurt de tellingen en zet de verloopdatum alleen als een teller nog op 1
+// of 2 staat. Elke sleutel hoort bij een teller (INCR/HINCRBY) in hetzelfde
+// pakket die bij het ontstaan van de sleutel op 1 begint, dus elke sleutel
+// krijgt zijn verloopdatum; de tweede keer is een vangnet als de eerste mislukt.
+// Nieuwe sleutel zonder zo'n teller toevoegen? Dan zou die nooit verlopen.
+export async function upstash(cmds) {
+  const tellingen = cmds.filter((c) => c[0] !== 'EXPIRE');
+  const uit = await verstuur(tellingen);
+  const nieuw = tellingen.some((c, i) => /^H?INCR/.test(c[0]) && !(Number(uit[i] && uit[i].result) > 2));
+  if (nieuw) await verstuur(cmds.filter((c) => c[0] === 'EXPIRE'));
+}
+
+async function verstuur(cmds) {
+  const r = await fetch(`${process.env.KV_REST_API_URL}/pipeline`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${process.env.KV_REST_API_TOKEN}`,
@@ -228,6 +244,8 @@ async function upstash(cmds) {
     },
     body: JSON.stringify(cmds),
   });
+  if (!r.ok) throw new Error(`Upstash gaf ${r.status}`);
+  return r.json();
 }
 
 export async function tel(request, now = new Date()) {
