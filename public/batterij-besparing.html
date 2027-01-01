@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <script>
-/* Eerst de geheime sleutel uit de adresbalk halen, vóór er iets anders laadt. Staat er al een andere, dan vraagt de pagina het eerst. */
-(function(){var m=/^#k=(sv1_[A-Za-z0-9_-]{43})$/.exec(location.hash);if(!m)return;var k='sv.batterij.sleutel';try{var o=localStorage.getItem(k);if(o&&o!==m[1])window.svAndereLink=m[1];else localStorage.setItem(k,m[1])}catch(e){}history.replaceState(null,'',location.pathname)})();
+/* Eerst de geheime sleutel uit de adresbalk halen, vóór er iets anders laadt. Is hij nieuw voor deze browser, dan vraagt de pagina het eerst: met een link van een ander zou die ander je meterstanden kunnen lezen. */
+(function(){var m=/^#k=(sv1_[A-Za-z0-9_-]{43})$/.exec(location.hash);if(!m)return;var k='sv.batterij.sleutel';var o=null;try{o=localStorage.getItem(k)}catch(e){}if(o!==m[1])window.svAndereLink=m[1];history.replaceState(null,'',location.pathname)})();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="referrer" content="no-referrer" />
@@ -88,8 +88,15 @@ fieldset{border:1px solid var(--c-border);border-radius:var(--radius-sm);padding
 
 <section class="card let-op" id="andereLink" hidden role="alert" aria-labelledby="kopAnder">
   <h2 id="kopAnder">Deze link hoort bij een andere batterij</h2>
-  <p>In deze browser staat al een koppeling: <b id="huidigeNaam"></b>. Neem je de andere over, dan vergeet deze browser de code die er nu staat. Bewaar dan eerst je eigen geheime link.</p>
+  <p>In deze browser staat al een koppeling: <b id="huidigeNaam"></b>. Neem je de andere over, dan vergeet deze browser de code die er nu staat. Bewaar dan eerst je eigen geheime link. Doe dit alleen met een link van jezelf, want wie de code ook heeft, kan je meterstanden lezen.</p>
   <p class="knoppen"><button type="button" class="knop" id="houd">Houd mijn batterij</button> <button type="button" class="knop licht" id="neemOver">Neem de andere over</button></p>
+</section>
+
+<section class="card let-op" id="nieuweLink" hidden role="alert" aria-labelledby="kopNieuw">
+  <h2 id="kopNieuw">Is deze koppeling van jou?</h2>
+  <p>Je opende een link met een koppelcode die eindigt op <b id="nieuweEind"></b>. Ga alleen door als je deze link zelf hebt bewaard. Kreeg je hem van iemand anders, maak dan een eigen code. Anders kan die ander je meterstanden lezen zodra je je batterij koppelt.</p>
+  <p class="knoppen"><button type="button" class="knop" id="linkNee">Maak een eigen code</button> <button type="button" class="knop licht" id="linkJa">Ja, deze is van mij</button></p>
+  <p class="startFout" id="linkFout" role="alert"></p>
 </section>
 
 <section id="nodig" aria-labelledby="kopNodig">
