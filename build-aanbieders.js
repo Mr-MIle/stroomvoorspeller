@@ -228,7 +228,7 @@ function buildArtikel(cfg, lijst) {
     "        <li><strong>Geen zonnepanelen:</strong> het maakt weinig uit. Zonneplan, Tibber en Frank zitten binnen " +
     eur(Math.max(...drieK) - Math.min(...drieK)) + " per jaar van elkaar. ANWB is " + range(anwb - Math.max(...drieK), anwb - Math.min(...drieK)) + " duurder.</li>\n" +
     "        <li><strong>Wel zonnepanelen:</strong> Zonneplan of Frank. Zij leggen iets bij voor elke kWh die je teruglevert, Tibber niet. Bij " +
-    R.duizend(zon.terug) + " kWh teruglevering is Tibber vanaf 2027 " + range(tib - k(by("frank"), zon), tib - k(by("zonneplan"), zon)) + " per jaar duurder.</li>\n" +
+    R.duizend(zon.terug) + " kWh teruglevering is Tibber sinds 2027 " + range(tib - k(by("frank"), zon), tib - k(by("zonneplan"), zon)) + " per jaar duurder.</li>\n" +
     "        <li><strong>Veel automatiseren</strong> (Home Assistant, auto, batterij): Tibber. Van de vier heeft alleen Tibber een officiële koppeling.</li>\n" +
     "      </ul>\n" +
     '      <p class="kort-voet">Alleen de laagste prijs? ' + R.esc(laagste.name) + " kost zonder zonnepanelen " + eur(k(laagste, kale)) + " per jaar, " +
