@@ -19,6 +19,22 @@ test("elk id dat het script gebruikt bestaat op de pagina", () => {
   for (const m of js.matchAll(/\$\("([\w-]+)"\)/g)) assert.ok(ids.has(m[1]), m[1]);
 });
 
+test("een code uit een link wordt nooit vanzelf bewaard", () => {
+  const kop = /<script>([\s\S]*?)<\/script>/.exec(html)[1], A = "sv1_" + "a".repeat(43), B = "sv1_" + "b".repeat(43);
+  const open = (hash, staat) => {
+    const w = { gezet: [], adres: null };
+    const opslag = staat === "stuk" ? { getItem() { throw new Error("dicht"); } } : { getItem: () => staat, setItem: (k, v) => w.gezet.push(v) };
+    vm.runInNewContext(kop, { window: w, location: { hash, pathname: "/batterij-besparing" }, localStorage: opslag, history: { replaceState: (a, b, c) => { w.adres = c; } } });
+    return w;
+  };
+  for (const staat of [null, B, "stuk"]) {
+    const w = open("#k=" + A, staat);
+    assert.equal(w.svAndereLink, A); assert.deepEqual(w.gezet, []); assert.equal(w.adres, "/batterij-besparing");
+  }
+  assert.equal(open("#k=" + A, A).svAndereLink, undefined);   // je eigen link: gewoon door
+  assert.equal(open("#resultaat", null).adres, null);
+});
+
 test("delen staat nergens vooraf aangevinkt", () => {
   const keus = html.match(/<input type="radio" name="delen"[^>]*>/g);
   assert.equal(keus.length, 2); for (const k of keus) assert.ok(!/checked/.test(k));
