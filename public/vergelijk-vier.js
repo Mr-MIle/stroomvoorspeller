@@ -47,18 +47,17 @@
     form.hidden = false;
 
     function situatie() {
-      var c = standaard(), j = form.querySelector("input[name=vier-jaar]:checked");
+      var c = standaard();
       c.afname = Math.max(0, parseInt($("vier-afname").value, 10) || 0);
       c.zon = $("vier-zon").checked;
       c.terug = Math.max(0, parseInt($("vier-terug").value, 10) || 0);
-      c.jaar = j ? parseInt(j.value, 10) : 2027;
       return c;
     }
     function bewaar(c) {
       try {
         var s = JSON.parse(localStorage.getItem(OPSLAG) || "null");
         if (!s || typeof s !== "object") s = {};
-        s.afname = c.afname; s.zon = c.zon; s.terug = c.terug; s.jaar = c.jaar;
+        s.afname = c.afname; s.zon = c.zon; s.terug = c.terug;
         localStorage.setItem(OPSLAG, JSON.stringify(s));
       } catch (e) { /* geen opslag: niets aan de hand */ }
     }

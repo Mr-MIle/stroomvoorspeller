@@ -13,7 +13,7 @@
   var velden = { afname: $("afname"), terug: $("terug"), evKwh: $("evkwh") };
   var chips = { zon: $("c-zon"), ev: $("c-ev"), bat: $("c-bat"), api: $("c-api") };
   var filterEls = Array.prototype.slice.call(document.querySelectorAll("[data-filter]"));
-  var jaarEl = $("rekenjaar");
+  var JAAR = 2027;   // rekenjaar; sinds het einde van de saldering geen keuze meer
   var vbalk = $("aanb-vbalk"), vnamen = $("aanb-vbalk-namen"), vopen = $("vergelijk-open"), vwis = $("vergelijk-wis"), vtitel = $("aanb-vbalk-titel");
   var vglDialog = $("vgl-dialog"), fltDialog = $("flt-dialog"), vglBody = $("vgl-body"), alleenV = $("alleen-verschillen");
 
@@ -34,9 +34,8 @@
     return isNaN(v) || v < 0 ? standaard : Math.min(v, 100000);
   }
   function situatie() {
-    var jaar = parseInt(jaarEl.value, 10) || 2027;
     var c = {
-      afname: getal(velden.afname, 0), terug: getal(velden.terug, 0), evKwh: getal(velden.evKwh, 0), jaar: jaar,
+      afname: getal(velden.afname, 0), terug: getal(velden.terug, 0), evKwh: getal(velden.evKwh, 0), jaar: JAAR,
       btw: btwEl.checked, zon: chips.zon.checked, ev: chips.ev.checked, bat: chips.bat.checked, api: chips.api.checked
     };
     c.netbeheerder = netEl ? netEl.value : "";
@@ -53,7 +52,7 @@
     var s = R.kiesScenario(batData, c), g = s && s.groottes[batKwhEl.value];
     if (!g) return null;
     return { kwh: parseInt(batKwhEl.value, 10), panelen: s.panelen, afname: g.afname, terug: g.terug,
-             besparing: g.besparing[c.zon ? c.jaar : 2027], prijsVoor: s.prijs_ct, prijsNa: g.prijs_ct };
+             besparing: g.besparing[c.jaar], prijsVoor: s.prijs_ct, prijsNa: g.prijs_ct };
   }
   function laadBatData() {
     if (batLaden) return;
@@ -67,7 +66,7 @@
     if (!e) { el.hidden = true; return; }
     var basis = e.panelen ? "ongeveer " + e.panelen + " zonnepanelen" : "een huis zonder zonnepanelen";
     el.innerHTML = "Een nieuwe batterij van " + e.kwh + " kWh maakt je hele stroomrekening <strong>± " + R.eur0(e.besparing) + " per jaar</strong> lager" +
-      (c.zon ? " (" + (c.jaar === 2026 ? "2026, met saldering" : "zonder saldering") + ")" : "") +
+      (c.zon ? " (zonder saldering)" : "") +
       ". Dat zit al in de bedragen: je betaalt gemiddeld " + String(e.prijsNa).replace(".", ",") + " in plaats van " + String(e.prijsVoor).replace(".", ",") +
       " cent per kWh van het net, bij elke aanbieder even veel. " +
       "Schatting voor " + basis + " en 2.900 kWh, op de uurprijzen van " + R.maandJaar(batData.periode.van) + " tot en met " + R.maandJaar(batData.periode.tot) +
@@ -108,7 +107,7 @@
   }
   function bewaar() {
     var c = situatie();
-    var s = { afname: c.afname, net: c.netbeheerder, zon: c.zon, terug: c.terug, jaar: c.jaar, ev: c.ev, evKwh: c.evKwh,
+    var s = { afname: c.afname, net: c.netbeheerder, zon: c.zon, terug: c.terug, ev: c.ev, evKwh: c.evKwh,
               bat: c.bat, batAl: batAlEl.value, batKwh: batKwhEl.value, api: c.api };
     try { localStorage.setItem(OPSLAG, JSON.stringify(s)); } catch (e) { /* geen opslag: niets aan de hand */ }
   }
@@ -119,8 +118,6 @@
     var zet = function (el, v) { if (v != null && v !== "") el.value = v; };
     zet(velden.afname, s.afname); zet(velden.terug, s.terug); zet(velden.evKwh, s.evKwh);
     if (s.net != null && Array.prototype.some.call(netEl.options, function (o) { return o.value === s.net; })) netEl.value = s.net;
-    // 2026 was tot december 2026 de standaard; een bewaarde 2026 is dus meestal geen eigen keuze.
-    if (s.jaar === 2027) jaarEl.value = "2027";
     if (s.batAl === "ja" || s.batAl === "nee") batAlEl.value = s.batAl;
     if (["5", "10", "15", "20", "25", "30", "40", "50"].indexOf(String(s.batKwh)) !== -1) batKwhEl.value = String(s.batKwh);
     chips.zon.checked = !!s.zon; chips.ev.checked = !!s.ev; chips.bat.checked = !!s.bat; chips.api.checked = !!s.api;
@@ -328,9 +325,6 @@
       });
       var page = cfg.aanbieders_page || {};
       if (page.default_verbruik_kwh) velden.afname.value = page.default_verbruik_kwh;
-      // Na de jaarwisseling is 2026 (met saldering) geen keuze meer.
-      var ditJaar = new Date().getFullYear();
-      Array.prototype.slice.call(jaarEl.options).forEach(function (o) { if (+o.value < ditJaar) jaarEl.removeChild(o); });
 
       // Eerder ingevulde situatie op dit apparaat, anders die van de homepage (EV / zon / batterij).
       // In beide gevallen staat het formulier ingeklapt tot één regel (dat doet het scriptje in de HTML al).
