@@ -1,27 +1,20 @@
 {
   "_comment": "Centrale configuratie. Alle bedragen zijn in EUR per kWh EXCL. btw, tenzij anders vermeld; terugleverbedragen (teruglevering.opslag_per_kwh) zijn INCL. btw, want de code trekt ze zonder btw-factor af; de code past btw zelf toe via btw_factor. Drempels zijn in ct/kWh consumentenprijs incl. energiebelasting + btw + leverancieropslag. Per v9: suppliers bevatten ook weergavevelden (score, flags, app_text, wie_text, opzeg, let_op) voor de aanbieders-pagina. De homepage gebruikt alleen id/name/markup_per_kwh/fixed_per_month. Sinds 30 sep 2026 (v11): no_feedin_cost, groen, app_text, wie_text en score_caveat vervallen; zie aanbieders_page._note voor de nieuwe velden.",
   "version": 13,
-  "updated": "2026-12-29",
+  "updated": "2027-01-01",
   "taxes": {
-    "energiebelasting_per_kwh": 0.0916,
-    "energiebelasting_schijf2_per_kwh": 0.0667,
+    "energiebelasting_per_kwh": 0.088,
+    "energiebelasting_schijf2_per_kwh": 0.0678,
     "schijf2_vanaf_kwh": 10000,
     "btw_factor": 1.21,
-    "year": 2026,
-    "_note": "Tarief 2026 voor verbruik tot 10.000 kWh per jaar, EXCL. btw. Incl. btw is dit €0,1108/kWh. Verifieer jaarlijks per 1 januari.",
-    "vermindering_eb_per_jaar": 519.8,
-    "_vermindering_note": "Vermindering energiebelasting 2026 per elektriciteitsaansluiting, EXCL. btw (€ 628,96 incl.). Bron: rijksoverheid.nl, Wat staat er op mijn energierekening? (geraadpleegd 30 sep 2026).",
+    "year": 2027,
+    "_note": "Tarief 2027 voor verbruik tot 10.000 kWh per jaar, EXCL. btw. Incl. btw is dit €0,1065/kWh.",
+    "vermindering_eb_per_jaar": 519.58,
+    "_vermindering_note": "Vermindering energiebelasting 2027 per elektriciteitsaansluiting, EXCL. btw (€ 628,69 incl.).",
     "per_jaar": {
-      "2027": {
-        "energiebelasting_per_kwh": 0.088,
-        "energiebelasting_schijf2_per_kwh": 0.0678,
-        "vermindering_eb_per_jaar": 519.58,
-        "_note": "Tarief 2027 voor verbruik tot 10.000 kWh per jaar, EXCL. btw. Incl. btw is dit €0,1065/kWh.",
-        "_vermindering_note": "Vermindering energiebelasting 2027 per elektriciteitsaansluiting, EXCL. btw (€ 628,69 incl.).",
-        "bron": "Ministerie van Financiën, Belangrijkste wijzigingen belastingen 2027 (dec 2026); incl.-btw-bedragen bevestigd door Tibber-klantmail (30 nov 2026)"
-      },
       "_note": "Tarieven voor komende jaren. scripts/jaarovergang.js (eerste stap van update-prices.yml) zet op 1 januari het blok van het nieuwe jaar in taxes en haalt het hier weg. Wie expliciet een ander jaar nodig heeft (keuze 2026/2027 op /aanbieders, batterijtool, arbitrage), leest het hier."
-    }
+    },
+    "_bron": "Ministerie van Financiën, Belangrijkste wijzigingen belastingen 2027 (dec 2026); incl.-btw-bedragen bevestigd door Tibber-klantmail (30 nov 2026)"
   },
   "belasting_per_jaar": {
     "_note": "Energiebelasting op stroom per jaar, eerste schijf (0-10.000 kWh), in EUR per kWh EXCL. btw. 'ode' = opslag duurzame energie- en klimaattransitie, een aparte heffing per kWh die tot en met 2022 bovenop de energiebelasting kwam en in 2023 daarin is opgegaan. Gebruikt door het jaarverloop en de maandkalender op /historisch en door scripts/generate_jaaroverzicht.py, zodat oude jaren met het tarief van dat jaar worden doorgerekend. Het actuele tarief voor de rest van de site staat in taxes. Per 1 januari een regel toevoegen.",
@@ -159,31 +152,23 @@
     {
       "id": "average",
       "name": "Algemeen gemiddelde",
-      "markup_per_kwh": 0.017,
+      "markup_per_kwh": 0.0153,
       "fixed_per_month": 0,
       "consumer": false,
       "verified": "2026-12-29",
       "source": "Berekend gemiddelde van de oorspronkelijke elf kernaanbieders",
       "note": "Gebruik dit als je je eigen aanbieder niet kent. Gemiddelde van de oorspronkelijke elf kernaanbieders. Herberekend 29 dec 2026: 0.0171, voor de laatste dagen van 2026 op 0.0170 gelaten zodat de feeds gelijk blijven; vanaf 1 jan 2027 0.0153 door de lagere opslag van EnergyZero, Vandebron en ANWB. Nieuwe aanbieders zijn apart selecteerbaar maar nog niet in dit gemiddelde verwerkt.",
       "teruglevering": {
-        "opslag_per_kwh": -0.0121,
+        "opslag_per_kwh": -0.0095,
         "methode": "gemiddelde",
         "uitleg": "Gemiddelde van de 28 aanbieders in deze lijst met teruglevering op een dynamisch contract. Gebruik dit als je je eigen aanbieder niet kent.",
         "bron": "Berekend gemiddelde",
         "verified": "2026-12-29",
-        "per_jaar": {
-          "2027": {
-            "opslag_per_kwh": -0.0095,
-            "methode": "gemiddelde",
-            "uitleg": "Gemiddelde van de 28 aanbieders in deze lijst met teruglevering op een dynamisch contract. Gebruik dit als je je eigen aanbieder niet kent.",
-            "bron": "Berekend gemiddelde",
-            "verified": "2026-12-29"
+        "vorig": {
+          "2026": {
+            "opslag_per_kwh": -0.0121,
+            "methode": "gemiddelde"
           }
-        }
-      },
-      "per_jaar": {
-        "2027": {
-          "markup_per_kwh": 0.0153
         }
       }
     },
@@ -253,18 +238,15 @@
         "gecontroleerd": "2026-09-30"
       },
       "teruglevering": {
-        "opslag_per_kwh": -0.018,
-        "methode": "jaaroverschot",
-        "uitleg": "Tibber rekent een verkoopvergoeding van 1,80 ct incl. btw (1,49 ct excl.) per teruggeleverde kWh, maar betaalt binnen de saldering de even hoge inkoopvergoeding over diezelfde kWh terug. Netto houdt Tibber in 2026 dus alleen iets in op je jaaroverschot. Vanaf 2027 vervalt de verkoopvergoeding (zie per_jaar).",
-        "bron": "Tibber-factuur 17-31 okt 2026 (specificatie teruglevering: inkoopvergoeding -1,49 ct en verkoopvergoeding 1,49 ct per kWh)",
-        "verified": "2026-12-23",
-        "per_jaar": {
-          "2027": {
-            "opslag_per_kwh": 0,
-            "methode": "per_kwh",
-            "uitleg": "Vanaf 2027 krijg je bij Tibber voor elke teruggeleverde kWh de kale beursprijs van dat kwartier. Tibber rekent geen terugleverkosten en de verkoopvergoeding vervalt.",
-            "bron": "Tibber-klantmail over 2027 (30 nov 2026)",
-            "verified": "2026-11-30"
+        "opslag_per_kwh": 0,
+        "methode": "per_kwh",
+        "uitleg": "Vanaf 2027 krijg je bij Tibber voor elke teruggeleverde kWh de kale beursprijs van dat kwartier. Tibber rekent geen terugleverkosten en de verkoopvergoeding vervalt.",
+        "bron": "Tibber-klantmail over 2027 (30 nov 2026)",
+        "verified": "2026-11-30",
+        "vorig": {
+          "2026": {
+            "opslag_per_kwh": -0.018,
+            "methode": "jaaroverschot"
           }
         }
       }
@@ -349,7 +331,7 @@
     {
       "id": "energyzero",
       "name": "EnergyZero",
-      "markup_per_kwh": 0.018529,
+      "markup_per_kwh": 0.009388,
       "fixed_per_month": 6.19835,
       "verified": "2026-12-29",
       "source": "support.energyzero.nl (opslag 2026) + prijsopbouw in een aanbod op aanbod.energyzero.nl na invullen postcode, afgelezen 29 dec 2026 (vast €7,50; opslag vanaf 2027)",
@@ -406,33 +388,24 @@
         "gecontroleerd": "2026-09-30"
       },
       "teruglevering": {
-        "opslag_per_kwh": -0.02242,
+        "opslag_per_kwh": -0.01136,
         "methode": "per_kwh",
-        "uitleg": "EnergyZero houdt over elke teruggeleverde kWh een verkoopvergoeding van €0,02242 incl. btw in, sinds 16 april 2026. Dat geldt ook binnen de saldering.",
+        "uitleg": "EnergyZero houdt vanaf 2027 over elke teruggeleverde kWh een verkoopvergoeding van €0,01136 incl. btw in.",
         "herkomst": "aanbieder",
-        "bron": "support.energyzero.nl, 'Hoe hoog is de verkoopvergoeding?' en 'Wat is een gesaldeerde kWh waard?' (gelezen 29 dec 2026)",
+        "bron": "prijsopbouw in een aanbod met zonnepanelen op aanbod.energyzero.nl (29 dec 2026)",
         "verified": "2026-12-29",
-        "per_jaar": {
-          "2027": {
-            "opslag_per_kwh": -0.01136,
-            "methode": "per_kwh",
-            "uitleg": "EnergyZero houdt vanaf 2027 over elke teruggeleverde kWh een verkoopvergoeding van €0,01136 incl. btw in.",
-            "herkomst": "aanbieder",
-            "bron": "prijsopbouw in een aanbod met zonnepanelen op aanbod.energyzero.nl (29 dec 2026)",
-            "verified": "2026-12-29"
+        "vorig": {
+          "2026": {
+            "opslag_per_kwh": -0.02242,
+            "methode": "per_kwh"
           }
-        }
-      },
-      "per_jaar": {
-        "2027": {
-          "markup_per_kwh": 0.009388
         }
       }
     },
     {
       "id": "anwb",
       "name": "ANWB Energie",
-      "markup_per_kwh": 0.014876,
+      "markup_per_kwh": 0.012397,
       "fixed_per_month": 7.02479,
       "verified": "2026-12-29",
       "source": "anwb.nl/energie/dynamische-energiecontracten-vergelijken (vast €8,50) + anwb.nl, nieuwsbericht 21 dec 2026 over de opslag vanaf 1 jan 2027 (gelezen 29 dec 2026)",
@@ -496,17 +469,12 @@
         "verified": "2026-12-02"
       },
       "let_op": "Vanaf 1 januari 2027 is de opslag 1,50 ct per kWh, of 1,70 ct als je stroom teruglevert (incl. btw). In 2026 is dat 1,80 ct.",
-      "per_jaar": {
-        "2027": {
-          "markup_per_kwh": 0.012397,
-          "markup_zon_per_kwh": 0.01405
-        }
-      }
+      "markup_zon_per_kwh": 0.01405
     },
     {
       "id": "vandebron",
       "name": "Vandebron Dynamisch",
-      "markup_per_kwh": 0.021248,
+      "markup_per_kwh": 0.012397,
       "fixed_per_month": 5.78512,
       "fixed_unconfirmed": true,
       "verified": "2026-12-29",
@@ -570,12 +538,7 @@
         "bron": "prijsopbouw in een aanbod met zonnepanelen op vandebron.nl (29 dec 2026); werkwijze: vandebron.nl, uitleg dynamisch contract (gelezen 2 dec 2026)",
         "verified": "2026-12-29"
       },
-      "let_op": "De opslag is in december 2026 2,57 ct per kWh en vanaf 1 januari 2027 1,50 ct (incl. btw).",
-      "per_jaar": {
-        "2027": {
-          "markup_per_kwh": 0.012397
-        }
-      }
+      "let_op": "De opslag is in december 2026 2,57 ct per kWh en vanaf 1 januari 2027 1,50 ct (incl. btw)."
     },
     {
       "id": "zonneplan",
@@ -640,6 +603,8 @@
       "teruglevering": {
         "opslag_per_kwh": 0.02,
         "methode": "bijbetaling",
+        "alleen_zonuren": true,
+        "max_kwh": 7500,
         "bonus": {
           "naam": "Zonnebonus",
           "pct": 0.1,
@@ -648,27 +613,14 @@
           "geldt_voor_batterij": false,
           "eis": null
         },
-        "uitleg": "Uurprijs plus €0,02 (incl. btw). Een thuisbatterij van Zonneplan zelf wordt apart afgerekend via Powerplay; die tarieven zijn niet openbaar.",
-        "bron": "zonneplan.nl/energie/zonnepanelen (Zonnebonus-formule en batterij-uitzondering)",
-        "verified": "2026-12-23",
-        "per_jaar": {
-          "2027": {
+        "uitleg": "Uurprijs plus €0,02 (incl. btw) tussen zonsopkomst en zonsondergang, tot 7.500 kWh per kalenderjaar. Daarbuiten krijg je de kale uurprijs. Een thuisbatterij van Zonneplan zelf wordt apart afgerekend via Powerplay; die tarieven zijn niet openbaar.",
+        "herkomst": "aanbieder",
+        "bron": "zonneplan.nl/energie/zonnebonus (gelezen 30 dec 2026)",
+        "verified": "2026-12-30",
+        "vorig": {
+          "2026": {
             "opslag_per_kwh": 0.02,
-            "methode": "bijbetaling",
-            "alleen_zonuren": true,
-            "max_kwh": 7500,
-            "bonus": {
-              "naam": "Zonnebonus",
-              "pct": 0.1,
-              "venster": "zonsopkomst tot zonsondergang",
-              "max_kwh": 7500,
-              "geldt_voor_batterij": false,
-              "eis": null
-            },
-            "uitleg": "Uurprijs plus €0,02 (incl. btw) tussen zonsopkomst en zonsondergang, tot 7.500 kWh per kalenderjaar. Daarbuiten krijg je de kale uurprijs. Een thuisbatterij van Zonneplan zelf wordt apart afgerekend via Powerplay; die tarieven zijn niet openbaar.",
-            "herkomst": "aanbieder",
-            "bron": "zonneplan.nl/energie/zonnebonus (gelezen 30 dec 2026)",
-            "verified": "2026-12-30"
+            "methode": "bijbetaling"
           }
         }
       }
@@ -806,34 +758,22 @@
           "naam": "Zonnebonus",
           "pct": 0.5,
           "venster": "06:00 tot 22:00",
-          "max_kwh": 6000,
+          "max_kwh": null,
+          "max_eur": 75,
           "geldt_voor_batterij": false,
+          "vervalt_met_batterij": true,
           "eis": "zelf aanzetten in de app"
         },
-        "uitleg": "In het aanbod van NextEnergy staat een verkoopvergoeding van €0 per kWh: je krijgt de kale beursprijs. De voorwaarden laten een verkoopvergoeding wel toe; het bedrag in je eigen contractbevestiging telt.",
-        "bron": "prijsopbouw in een aanbod met zonnepanelen op nextenergy.nl (29 dec 2026); nextenergy.nl/zonnebonus + Aanvullende Voorwaarden per Energieproduct van 30 nov 2026, art. 8.4 en 10 (gelezen 23 dec 2026)",
+        "uitleg": "In het aanbod van NextEnergy staat een verkoopvergoeding van €0 per kWh: je krijgt de kale beursprijs. De voorwaarden laten een verkoopvergoeding wel toe; het bedrag in je eigen contractbevestiging telt. Vanaf 2027 is de Zonnebonus hoogstens €75 per contractjaar (tenzij je contractbevestiging een ander maximum noemt) en vervalt hij als je een thuisbatterij hebt.",
+        "bron": "prijsopbouw in een aanbod met zonnepanelen op nextenergy.nl (29 dec 2026); Aanvullende Voorwaarden per Energieproduct van 30 nov 2026, art. 8.4, 10.5, 10.6 en 10.7 (gelezen 23 dec 2026)",
         "verified": "2026-12-29",
-        "per_jaar": {
-          "2027": {
+        "herkomst": "aanbieder",
+        "vorig": {
+          "2026": {
             "opslag_per_kwh": 0,
-            "methode": "per_kwh",
-            "bonus": {
-              "naam": "Zonnebonus",
-              "pct": 0.5,
-              "venster": "06:00 tot 22:00",
-              "max_kwh": null,
-              "max_eur": 75,
-              "geldt_voor_batterij": false,
-              "vervalt_met_batterij": true,
-              "eis": "zelf aanzetten in de app"
-            },
-            "uitleg": "In het aanbod van NextEnergy staat een verkoopvergoeding van €0 per kWh: je krijgt de kale beursprijs. De voorwaarden laten een verkoopvergoeding wel toe; het bedrag in je eigen contractbevestiging telt. Vanaf 2027 is de Zonnebonus hoogstens €75 per contractjaar (tenzij je contractbevestiging een ander maximum noemt) en vervalt hij als je een thuisbatterij hebt.",
-            "bron": "prijsopbouw in een aanbod met zonnepanelen op nextenergy.nl (29 dec 2026); Aanvullende Voorwaarden per Energieproduct van 30 nov 2026, art. 8.4, 10.5, 10.6 en 10.7 (gelezen 23 dec 2026)",
-            "verified": "2026-12-29",
-            "herkomst": "aanbieder"
+            "methode": "per_kwh"
           }
-        },
-        "herkomst": "aanbieder"
+        }
       }
     },
     {
@@ -1311,7 +1251,7 @@
     {
       "id": "greenchoice",
       "name": "Greenchoice",
-      "markup_per_kwh": 0.0185,
+      "markup_per_kwh": 0.0083,
       "fixed_per_month": 6.19835,
       "verified": "2026-12-29",
       "source": "Opgave Emile — offerte greenchoice.nl, juni 2026 (tarief 2026). Tarief 2027 en vaste kosten: prijsopbouw in een aanbod op dynamisch.greenchoice.nl na invullen postcode, afgelezen 29 dec 2026",
@@ -1366,29 +1306,20 @@
         "gecontroleerd": "2026-09-30"
       },
       "teruglevering": {
-        "opslag_per_kwh": -0.02242,
+        "opslag_per_kwh": -0.01004,
         "methode": "per_kwh",
-        "uitleg": "Greenchoice rekent op dynamisch een verkoopvergoeding: een vast bedrag per teruggeleverde kWh. De levering loopt via EnergyZero, dat hetzelfde bedrag rekent.",
-        "herkomst": "tweede_bron",
-        "bron": "Werkwijze: greenchoice.nl/stroom-en-gas/dynamisch-energiecontract. Bedrag: jeroen.nl/dynamische-energie/aanbieders (dec 2026) + energievergelijk.nl/dynamisch-energiecontract/zonnepanelen (17 dec 2026)",
+        "uitleg": "Greenchoice houdt vanaf 2027 over elke teruggeleverde kWh een verkoopvergoeding van €0,01004 incl. btw in.",
+        "herkomst": "aanbieder",
+        "bron": "prijsopbouw in een aanbod met zonnepanelen op dynamisch.greenchoice.nl (29 dec 2026)",
         "verified": "2026-12-29",
-        "per_jaar": {
-          "2027": {
-            "opslag_per_kwh": -0.01004,
-            "methode": "per_kwh",
-            "uitleg": "Greenchoice houdt vanaf 2027 over elke teruggeleverde kWh een verkoopvergoeding van €0,01004 incl. btw in.",
-            "herkomst": "aanbieder",
-            "bron": "prijsopbouw in een aanbod met zonnepanelen op dynamisch.greenchoice.nl (29 dec 2026)",
-            "verified": "2026-12-29"
+        "vorig": {
+          "2026": {
+            "opslag_per_kwh": -0.02242,
+            "methode": "per_kwh"
           }
         }
       },
-      "let_op": "Voor 2027 noemt het aanbod van Greenchoice een opslag van 0,83 ct per kWh. Dat lijkt het bedrag zonder btw, dus rekenen wij met 1,00 ct.",
-      "per_jaar": {
-        "2027": {
-          "markup_per_kwh": 0.0083
-        }
-      }
+      "let_op": "Voor 2027 noemt het aanbod van Greenchoice een opslag van 0,83 ct per kWh. Dat lijkt het bedrag zonder btw, dus rekenen wij met 1,00 ct."
     },
     {
       "id": "engie",
@@ -1840,20 +1771,16 @@
         "gecontroleerd": "2026-12-03"
       },
       "teruglevering": {
-        "opslag_per_kwh": -0.0205,
-        "methode": "jaaroverschot",
-        "uitleg": "In 2026 krijg je per uur hetzelfde bedrag als je voor afname betaalt; over een jaaroverschot de uurprijs min de verkoopvergoeding. Het bedrag van die vergoeding staat op de jaarrekening, niet op de site.",
-        "herkomst": "tweede_bron",
-        "bron": "Methode: energiedirect.nl/klantenservice/contract/terugleveren-en-salderen (gelezen 2 dec 2026). Bedrag: Zonneplan-vergelijking dynamische contracten (30 mrt 2026) + keuze.nl 'drie smaken' (19 jun 2026)",
+        "opslag_per_kwh": 0,
+        "methode": "per_kwh",
+        "uitleg": "Vanaf 1 januari 2027 is de verkoopvergoeding €0 per kWh; Energiedirect meldt dat dit kan veranderen.",
+        "herkomst": "aanbieder",
+        "bron": "energiedirect.nl/zonnepanelen/salderen/salderingsregeling-2027 (gelezen 2 dec 2026)",
         "verified": "2026-12-02",
-        "per_jaar": {
-          "2027": {
-            "opslag_per_kwh": 0,
-            "methode": "per_kwh",
-            "uitleg": "Vanaf 1 januari 2027 is de verkoopvergoeding €0 per kWh; Energiedirect meldt dat dit kan veranderen.",
-            "herkomst": "aanbieder",
-            "bron": "energiedirect.nl/zonnepanelen/salderen/salderingsregeling-2027 (gelezen 2 dec 2026)",
-            "verified": "2026-12-02"
+        "vorig": {
+          "2026": {
+            "opslag_per_kwh": -0.0205,
+            "methode": "jaaroverschot"
           }
         }
       }
@@ -2043,7 +1970,7 @@
     {
       "id": "hegg",
       "name": "Hegg Energy",
-      "markup_per_kwh": 0.018182,
+      "markup_per_kwh": 0.009388,
       "fixed_per_month": 6.19835,
       "verified": "2026-12-29",
       "source": "hegg.energy/dynamisch-energiecontract (tabel prijsopbouw, btw niet vermeld). Gelezen als incl. btw, omdat de bedragen gelijk zijn aan die van EnergyZero incl. btw. Tarief 2027 en vaste kosten: prijsopbouw in een aanbod op get.hegg.energy na invullen postcode, afgelezen 29 dec 2026",
@@ -2087,32 +2014,23 @@
         "status": "onbekend"
       },
       "teruglevering": {
-        "opslag_per_kwh": -0.02242,
+        "opslag_per_kwh": -0.01136,
         "methode": "per_kwh",
-        "uitleg": "Volgens een vergelijker houdt Hegg per teruggeleverde kWh dezelfde verkoopvergoeding in als EnergyZero, en niets als Hegg je thuisbatterij aanstuurt. Op de eigen site staat het bedrag niet.",
-        "herkomst": "tweede_bron",
-        "bron": "energievergelijk.nl/dynamisch-energiecontract/zonnepanelen (17 dec 2026)",
+        "uitleg": "Hegg houdt vanaf 2027 over elke teruggeleverde kWh een verkoopvergoeding van €0,01136 incl. btw in.",
+        "herkomst": "aanbieder",
+        "bron": "prijsopbouw in een aanbod met zonnepanelen op get.hegg.energy (29 dec 2026)",
         "verified": "2026-12-29",
-        "per_jaar": {
-          "2027": {
-            "opslag_per_kwh": -0.01136,
-            "methode": "per_kwh",
-            "uitleg": "Hegg houdt vanaf 2027 over elke teruggeleverde kWh een verkoopvergoeding van €0,01136 incl. btw in.",
-            "herkomst": "aanbieder",
-            "bron": "prijsopbouw in een aanbod met zonnepanelen op get.hegg.energy (29 dec 2026)",
-            "verified": "2026-12-29"
+        "vorig": {
+          "2026": {
+            "opslag_per_kwh": -0.02242,
+            "methode": "per_kwh"
           }
         }
       },
       "score": 4,
       "score_reviews": 72,
       "score_datum": "2026-12-29",
-      "score_bron": "nl.trustpilot.com/review/hegg.energy",
-      "per_jaar": {
-        "2027": {
-          "markup_per_kwh": 0.009388
-        }
-      }
+      "score_bron": "nl.trustpilot.com/review/hegg.energy"
     },
     {
       "id": "sunergy",
@@ -2247,31 +2165,17 @@
     "verified": "2026-09-21"
   },
   "netbeheer": {
-    "_note": "Netbeheerkosten stroom 2026 per jaar INCL. btw, aansluiting t/m 3x25A. Bij elke leverancier gelijk; hangt af van de regio. Nagerekend op 23 dec 2026 met de tarievenbladen van ACM en de netbeheerders; Stedin (stond op 489,77) en Rendo (stond op 475,83) verbeterd. 2027 staat klaar in per_jaar en gaat via scripts/jaarovergang.js vanzelf in.",
-    "jaar": 2026,
-    "bron": "nextenergy.nl/artikelen/netbeheerkosten-2026",
-    "herkomst": "tweede_bron",
+    "_note": "Netbeheerkosten stroom 2027 per jaar INCL. btw, aansluiting t/m 3x25A. Jaarlijks per 1 januari bijwerken.",
+    "jaar": 2027,
+    "bron": "tarievenbladen 2027 van ACM en netbeheerders",
+    "herkomst": "aanbieder",
     "per_jaar_incl": {
-      "Coteq": 456.35,
-      "Enexis": 475.84,
-      "Liander": 478.04,
-      "Rendo": 444.97,
-      "Stedin": 476.76,
-      "Westland Infra": 500.17
-    },
-    "per_jaar": {
-      "2027": {
-        "bron": "tarievenbladen 2027 van ACM en netbeheerders",
-        "herkomst": "aanbieder",
-        "per_jaar_incl": {
-          "Coteq": 465.1,
-          "Enexis": 550.19,
-          "Liander": 582.45,
-          "Rendo": 499.6,
-          "Stedin": 556.86,
-          "Westland Infra": 493.29
-        }
-      }
+      "Coteq": 465.1,
+      "Enexis": 550.19,
+      "Liander": 582.45,
+      "Rendo": 499.6,
+      "Stedin": 556.86,
+      "Westland Infra": 493.29
     }
   }
 }
