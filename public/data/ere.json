@@ -1,18 +1,18 @@
 {
-  "_comment": "Bron voor /ere-vergelijken. Elf inboekdienstverleners voor particulieren met een eigen laadpaal thuis. Netto per kWh wordt NIET hier opgeslagen maar berekend: ere_prijs x ere_per_kwh x (1 - commissie), met een bodem als de inboeker een garantie geeft. Zo blijft er een getal en een rekenregel, niet een overgeschreven claim. Werk dit bestand bij en draai daarna 'node build-ere.js'.",
+  "_comment": "Bron voor /ere-vergelijken. Elf inboekdienstverleners voor particulieren met een eigen laadpaal thuis. Netto per kWh wordt NIET hier opgeslagen maar berekend: ere_prijs x ere_per_kwh x (1 - commissie). De factor markt.ere_per_kwh geldt voor het lopende jaar; een kwartaal uit een eerder jaar heeft een eigen ere_per_kwh in de reeks, met een bodem als de inboeker een garantie geeft. Zo blijft er een getal en een rekenregel, niet een overgeschreven claim. Werk dit bestand bij en draai daarna 'node build-ere.js'.",
   "versie": 1,
-  "bijgewerkt": "2026-12-01",
-  "volgende_controle": "2027-01-01",
+  "bijgewerkt": "2027-01-01",
+  "volgende_controle": "2027-02-01",
 
   "markt": {
-    "ere_per_kwh": 0.33269,
-    "formule": "kWh x 0,505 x 183 x 3,6 / 1000",
-    "formule_toelichting": "0,505 is het hernieuwbare aandeel van het Nederlandse net in 2024, 183 gram CO2 per megajoule is de referentie, 3,6 megajoule zit er in een kilowattuur. Eén ERE staat gelijk aan één kilogram vermeden CO2.",
-    "formule_bron": "https://joulo.nl/geld-verdienen-met-laadstation",
-    "prijs_nu": 0.30,
-    "prijs_nu_laag": 0.27,
-    "prijs_nu_hoog": 0.33,
-    "prijs_nu_periode": "november 2026",
+    "ere_per_kwh": 0.363,
+    "formule": "kWh x 0,551 x 183 x 3,6 / 1000",
+    "formule_toelichting": "0,551 is het hernieuwbare aandeel van het Nederlandse net dat de NEa voor 2027 gebruikt (voor 2026 was dat 0,505), 183 gram CO2 per megajoule is de referentie, 3,6 megajoule zit er in een kilowattuur. Eén ERE staat gelijk aan één kilogram vermeden CO2.",
+    "formule_bron": "https://www.emissieautoriteit.nl/regelgeving/hernieuwbare-energie-voor-vervoer-eres/inboeken-hernieuwbare-energie-vervoer/inboeken-elektriciteit",
+    "prijs_nu": 0.26,
+    "prijs_nu_laag": 0.22,
+    "prijs_nu_hoog": 0.2925,
+    "prijs_nu_periode": "december 2026",
     "prijs_nu_bron": "https://www.zeres.nl/kennisbank/de-waarde-van-een-ere-en-de-verkooptransacties-van-zeres-in-2026/",
     "reeks": [
       {
@@ -20,27 +20,39 @@
         "ere_prijs": 0.4775,
         "verwacht": false,
         "toelichting": "Verkoopprijs die Joulo op 2 juli 2026 realiseerde, de eerste verkoop in zijn logboek.",
-        "bron": "https://erecentrum.nl/actueel/eerste-ere-verkopen-zeres-joulo-juli-2026/"
+        "bron": "https://erecentrum.nl/actueel/eerste-ere-verkopen-zeres-joulo-juli-2026/",
+        "ere_per_kwh": 0.33269
       },
       {
         "periode": "2026-Q2",
-        "ere_prijs": 0.4810,
+        "ere_prijs": 0.481,
         "verwacht": false,
         "toelichting": "Verkoopprijs die Joulo op 6 juli 2026 realiseerde. De hoogste prijs in het logboek is € 0,4830, op 23 juli.",
-        "bron": "https://erecentrum.nl/actueel/eerste-ere-verkopen-zeres-joulo-juli-2026/"
+        "bron": "https://erecentrum.nl/actueel/eerste-ere-verkopen-zeres-joulo-juli-2026/",
+        "ere_per_kwh": 0.33269
       },
       {
         "periode": "2026-Q3",
         "ere_prijs": 0.425,
         "verwacht": false,
         "toelichting": "Joulo verkocht in september 2026 vijf partijen die het eerste tot en met het derde kwartaal dekken, tussen € 0,4225 en € 0,4630 per ERE. De laatste daarvan ging op 29 september weg voor € 0,4250. Zeres kwam over dezelfde periode op gemiddeld € 0,42 uit, over 10 miljoen ERE.",
-        "bron": "https://joulo.nl/ere-verkopen"
+        "bron": "https://joulo.nl/ere-verkopen",
+        "ere_per_kwh": 0.33269
       },
       {
         "periode": "2026-Q4",
-        "ere_prijs": 0.30,
+        "ere_prijs": 0.278,
+        "verwacht": false,
+        "toelichting": "Joulo verkocht in december 2026 drie partijen die het hele jaar dekken, samen 3,5 miljoen ERE: € 0,2775 op 9 december, € 0,2650 op 15 december en € 0,2925 op 16 december. Hier staat het gemiddelde, gewogen naar volume. Zeres rekent voor de 12 miljoen ERE die het in januari 2027 levert met de marktprijs van 23 december, € 0,245.",
+        "bron": "https://joulo.nl/ere-verkopen",
+        "ere_per_kwh": 0.33269
+      },
+      {
+        "periode": "2027-Q1",
+        "ere_prijs": 0.26,
+        "ere_per_kwh": 0.363,
         "verwacht": true,
-        "toelichting": "Nog niet verkocht. Zeres rekent voor de 12 miljoen ERE die het in januari 2027 levert met € 0,30 per ERE en noemt dat indicatief. De markt zakte in het najaar hard: Zeres noteert € 0,31 op 22 oktober en € 0,27 op 12 november, waar een ERE in het eerste halfjaar nog rond € 0,48 deed.",
+        "toelichting": "Nog niet verkocht. Zeres noemt op 23 december 2026 een marktprijs van € 0,26 voor ERE's over 2027. Per kWh krijg je er in 2027 wel meer: 0,363 in plaats van 0,333.",
         "bron": "https://www.zeres.nl/kennisbank/de-waarde-van-een-ere-en-de-verkooptransacties-van-zeres-in-2026/"
       }
     ]
@@ -49,13 +61,13 @@
   "aannames": {
     "kwh_per_jaar": 2000,
     "km_per_kwh": 6,
-    "toelichting": "2.000 kilowattuur thuisladen komt bij ongeveer 6 kilometer per kilowattuur neer op zo'n 12.000 kilometer per jaar. Vul je eigen aantal in en alles rekent mee. Let op de grens die de NEa stelt: je mag niet meer kilowatturen laten inboeken dan je over het jaar netto van het net afneemt, dus afname min teruglevering."
+    "toelichting": "2.000 kilowattuur thuisladen komt bij ongeveer 6 kilometer per kilowattuur neer op zo'n 12.000 kilometer per jaar. Vul je eigen aantal in en alles rekent mee. Let op de grens die de NEa stelt: je mag niet meer kilowatturen laten inboeken dan je bruto van het net afneemt. Teruglevering gaat daar sinds 1 december 2026 niet meer vanaf."
   },
 
   "kort": {
     "_comment": "Vaste zinnen bij het korte antwoord bovenaan /ere-vergelijken. Een noot verschijnt alleen zolang id nog nummer 1 (hoogste) of de laagste commissie is; anders waarschuwt build-ere.js en moet de zin opnieuw bekeken worden.",
-    "hoogste": { "id": "eevy", "noot": "Dat rekent met de 4,9 procent die EEVY alleen in het eerste jaar vraagt; daarna is het 9,9 procent. De rekening van EEVY bij de NEa is nog niet open, en EEVY heeft nog niets uitbetaald." },
-    "laagste_commissie": { "id": "eevy", "noot": "Alleen in het eerste jaar, daarna 9,9 procent. De rekening bij de NEa is nog niet open." }
+    "hoogste": { "id": "eevy", "noot": "Laadbeloning zit er vrijwel gelijk aan met 10 procent, maar daar teken je dan voor drie jaar. De rekening van EEVY bij de NEa is nog niet open, en EEVY heeft nog niets uitbetaald." },
+    "laagste_commissie": { "id": "eevy", "noot": "Het tarief van 4,9 procent voor het eerste jaar is van de site verdwenen. De rekening bij de NEa is nog niet open." }
   },
 
   "inboekers": [
@@ -70,24 +82,26 @@
       "prijsmodel": "markt",
       "garantie_per_kwh": null,
       "uitbetaling": "per kwartaal",
-      "uitbetaling_detail": "In juli 2026 betaalde Zeres als eerste inboeker een voorschot van 50 procent, met een maximum van € 100. De vraagbaak van 26 november zegt dat het voorschot over het eerste tot en met het derde kwartaal eind november volgt en het vierde kwartaal eind januari 2027, samen met de rest over heel 2026. Of dat eerste voorschot er inmiddels is, staat er niet.",
-      "contract": "Per kalenderjaar, geen abonnement en geen vaste kosten.",
+      "uitbetaling_detail": "Op 2 en 3 december 2026 betaalde Zeres een voorschot over het eerste tot en met het derde kwartaal: 50 procent van je vergoeding, met een maximum van € 100 per kwartaal. De rest en het vierde kwartaal volgen in februari 2027.",
+      "contract": "Per kalenderjaar, geen abonnement en geen vaste kosten. Opzeggen kan tot 1 december. Voor laadstroom uit 2026 kun je je nog aanmelden tot 1 februari 2027.",
       "eis_klant": null,
       "laadpalen": "Merkonafhankelijk met MID-meter. Handleidingen voor onder meer Easee, Alfen en Zaptec; ook handmatig doorgeven kan.",
-      "klanten": "ruim 25.000",
+      "klanten": "ruim 30.000 aanmeldingen",
       "uitbetaald": [
-        { "periode": "2026-Q1", "netto_per_kwh": 0.122, "commissie_toen": 0.19, "bron": "https://energienerds.nl/index.php/2026/07/01/ere-inboeker-ervaringen" }
+        { "periode": "2026-Q1", "netto_per_kwh": 0.12, "commissie_toen": 0.19, "bron": "https://www.zeres.nl/" },
+        { "periode": "2026-Q2", "netto_per_kwh": 0.13, "commissie_toen": 0.19, "bron": "https://www.zeres.nl/" },
+        { "periode": "2026-Q3", "netto_per_kwh": 0.12, "commissie_toen": 0.19, "bron": "https://www.zeres.nl/" }
       ],
-      "sterk": "Publiceert sinds 9 november zijn eigen verkopen per kwartaal, als tweede naast Joulo: 27 miljoen ERE over 2026, gemiddeld € 0,37 per ERE. Betaalt particulieren per kwartaal en betaalde in juli 2026 als eerste een voorschot uit.",
-      "let_op": "De € 0,13 per kilowattuur op de homepage geldt daar alleen voor het eerste en tweede kwartaal van 2026, en Zeres schrijft er zelf bij dat de latere kwartalen een lagere opbrengst geven. De vraagbaak antwoordt op de vraag of je vergoeding gegarandeerd is met nee, en artikel 4.2 van de voorwaarden garandeert geen opbrengst en geen ERE-prijs. Over heel 2026 komt Zeres zelf op € 0,37 per ERE uit, ongeveer 12 cent per kilowattuur vóór commissie. Zeres houdt verder de bruto netafname aan als grens voor het inboeken en noemt dat zijn eigen uitleg, die je geen zekerheid geeft; de NEa schrijft netto. Wat er voor 2027 geldt staat nergens.",
+      "sterk": "Publiceert zijn verkopen per kwartaal: 27 miljoen ERE over 2026, gemiddeld € 0,35 per ERE. Verkocht in mei en juni al een groot deel, toen de prijs nog rond € 0,49 lag. Betaalt particulieren per kwartaal.",
+      "let_op": "De bedragen per kwartaal zijn wat Zeres voor je berekent; tot nu toe is daarvan de helft als voorschot betaald. Voor het vierde kwartaal rekent Zeres met € 0,245 per ERE, ongeveer 7 cent per kilowattuur na commissie. De vraagbaak antwoordt op de vraag of je vergoeding gegarandeerd is met nee. Van de ERE's die Zeres heeft verkocht zijn er 30 miljoen voor levering in 2027, maar tegen welke prijs staat er niet bij.",
       "bron": "https://www.zeres.nl/",
-      "gecontroleerd": "2026-12-01"
+      "gecontroleerd": "2027-01-01"
     },
     {
       "id": "laadbeloning",
       "naam": "Laadbeloning",
       "url": "https://laadbeloning.nl/",
-      "commissie": 0.10,
+      "commissie": 0.1,
       "commissie_tekst": "10% bij het pakket Compleet",
       "commissie_detail": "Drie pakketten, met een langere machtiging voor een lagere commissie: Basis 15% bij 1 jaar met eenmalig 9,99 euro auditkosten, Comfort 11% bij 2 jaar met eenmalig 4,99 euro, Compleet 10% bij 3 jaar zonder auditkosten.",
       "vaste_kosten": 0,
@@ -101,9 +115,9 @@
       "klanten": null,
       "uitbetaald": [],
       "sterk": "Laagste commissie na EEVY.",
-      "let_op": "De 10 procent van Compleet koop je met een machtiging van drie jaar; bij één jaar is het 15 procent. De rekenhulp op de site zet € 0,10 met een band van € 0,05 tot € 0,30 achter het woord ERE-marktprijs, terwijl de kop erboven € 0,10 per kilowattuur belooft. Dat kan niet beide kloppen: bij de ERE-prijs van november blijft er na 10 procent commissie ongeveer 9 cent per kilowattuur over. Een uitbetaling is er nog niet gemeld.",
+      "let_op": "De 10 procent van Compleet koop je met een machtiging van drie jaar; bij één jaar is het 15 procent. De site belooft gemiddeld € 0,10 per kilowattuur, en de rekenhulp zet datzelfde bedrag achter het woord ERE-marktprijs. Met de ERE-prijs van eind december blijft er na 10 procent commissie ongeveer 8,5 cent over. Een uitbetaling is er nog niet gemeld.",
       "bron": "https://laadbeloning.nl/",
-      "gecontroleerd": "2026-12-01"
+      "gecontroleerd": "2027-01-01"
     },
     {
       "id": "stekker",
@@ -111,94 +125,92 @@
       "url": "https://stekker.com/",
       "commissie": 0.15,
       "commissie_tekst": "15%",
-      "commissie_detail": "Combineer je het met slim laden, dan gaat de commissie naar 25%. Slim laden komt volgens de site pas in 2027 en alleen voor geselecteerde laders.",
+      "commissie_detail": "Geen abonnement. Slim laden biedt Stekker vanaf 2027 aan voor geselecteerde laders; wat dat met de commissie doet, staat er nog niet bij.",
       "vaste_kosten": 0,
       "prijsmodel": "markt",
       "garantie_per_kwh": null,
       "uitbetaling": "jaarlijks",
-      "uitbetaling_detail": "Standaard in het eerste kwartaal van het jaar na het laadjaar. Stekker registreert je kilowatturen maandelijks.",
-      "contract": "Loopt per kalenderjaar, zoals de NEa voorschrijft. Geen abonnement.",
+      "uitbetaling_detail": "Stekker registreert je kilowatturen maandelijks en betaalt uit zodra je bewijsstukken kloppen. Een datum staat er niet bij.",
+      "contract": "De machtiging geldt voor vijf jaar en is elk jaar op te zeggen.",
       "eis_klant": null,
       "laadpalen": "Merkonafhankelijk met MID-meter; de aansluiting moet op jouw naam staan.",
       "klanten": null,
       "uitbetaald": [],
-      "sterk": "Rekent de omrekening voor: 0,33269 ERE per geladen kilowattuur. Daarnaast een vergoeding voor netcongestie van ongeveer 20 euro per jaar.",
-      "let_op": "Stekker noemt op de eigen pagina nog 13,6 cent netto per kilowattuur voor 2026. Dat cijfer hoort bij de ERE-prijzen van het eerste halfjaar; bij de prijs van november houdt 15 procent commissie ongeveer 8,5 cent over. Als uitbetaling is het niet bevestigd, en over het opstartjaar betaalt Stekker pas na afloop van 2026 uit.",
-      "bron": "https://stekker.com/ere",
-      "gecontroleerd": "2026-12-01"
+      "sterk": "Vraagt 15 procent zonder dat je er jaren voor hoeft vast te zitten. De opbrengst van klanten staat op een aparte rekening.",
+      "let_op": "Stekker belooft nu ongeveer 10 cent per kilowattuur, waar er eerder 13,6 cent stond. Met de ERE-prijs van eind december houdt 15 procent commissie ongeveer 8 cent over. Een uitbetaling heeft Stekker nog niet gemeld.",
+      "bron": "https://stekker.com/nl/ere/",
+      "gecontroleerd": "2027-01-01"
     },
     {
       "id": "joulo",
       "naam": "Joulo",
       "url": "https://joulo.nl/",
-      "commissie": 0.20,
+      "commissie": 0.2,
       "commissie_tekst": "20%, aflopend tot 10%",
       "commissie_detail": "Er gaat 1 procentpunt af per jaar dat je klant blijft, maximaal 3 procentpunt na drie jaar, en 1 procentpunt per actieve verwijzing zonder maximum aantal. De bodem is 10%.",
       "vaste_kosten": 0,
       "prijsmodel": "markt",
       "garantie_per_kwh": null,
       "uitbetaling": "per kwartaal",
-      "uitbetaling_detail": "Binnen 30 dagen na afloop van het kwartaal.",
-      "contract": "De overeenkomst loopt per kalenderjaar en is gratis op te zeggen. De machtiging om in te boeken geldt volgens de voorwaarden vijf kalenderjaren. Eén inboeker per aansluiting.",
+      "uitbetaling_detail": "Joulo betaalt sinds 3 december 2026 uit over het eerste tot en met het derde kwartaal, in één keer het hele bedrag. Het vierde kwartaal volgt vanaf januari 2027.",
+      "contract": "De overeenkomst loopt per kalenderjaar en is gratis op te zeggen. De machtiging om in te boeken geldt volgens de voorwaarden vijf kalenderjaren. Eén inboeker per aansluiting. Voor laadstroom uit 2026 meld je je uiterlijk 31 januari 2027 aan.",
       "eis_klant": null,
       "laadpalen": "Merkonafhankelijk met MID-meter; het energiecontract moet op jouw naam staan.",
       "klanten": null,
       "uitbetaald": [
-        { "periode": "2026-Q1", "netto_per_kwh": 0.131, "commissie_toen": 0.17, "bron": "https://energienerds.nl/index.php/2026/07/01/ere-inboeker-ervaringen" },
-        { "periode": "2026-Q2", "netto_per_kwh": 0.132, "commissie_toen": 0.17, "bron": "https://energienerds.nl/index.php/2026/07/01/ere-inboeker-ervaringen" }
+        { "periode": "2026", "netto_per_kwh": 0.116, "commissie_toen": null, "bron": "https://joulo.nl/uitbetaling" }
       ],
-      "sterk": "Houdt een openbaar verkooplogboek bij: acht verkopen, 8,5 miljoen ERE voor 3,8 miljoen euro bruto. Verkocht als eerste en tegen de hoogste bekende prijs, € 0,4830 op 23 juli 2026, en laatst voor € 0,4250 op 29 september. Noemt per 1 december 2026 gemiddeld 12,7 cent netto per kilowattuur over die acht verkopen, 12 cent bij het standaardtarief van 20 procent. Betaalt per kwartaal uit.",
-      "let_op": "De hoogste commissie van de vier goedkoopste aanbieders, tenzij je hem met verwijzingen omlaag brengt. Alle acht verkopen staan nog op uitbetaalstatus gepland, met overdracht in het vierde kwartaal van 2026.",
+      "sterk": "Houdt een openbaar verkooplogboek bij: elf verkopen, 12 miljoen ERE voor 4,8 miljoen euro bruto. Van 6 miljoen ERE stond de opbrengst op 24 december 2026 bij klanten op de rekening, gemiddeld 11,6 cent netto per kilowattuur.",
+      "let_op": "Vraagt 20 procent, tenzij je dat met verwijzingen omlaag brengt. De drie verkopen van december gingen weg voor € 0,2650 tot € 0,2925 per ERE, ver onder de € 0,4830 van juli. Wat nog niet verkocht is, levert dus minder op dan die 11,6 cent.",
       "disclosure": "Ik ben hier zelf klant. In mijn ERE-artikel staat een verwijslink naar Joulo, en daar heb ik voordeel bij. Die link staat bewust niet op deze pagina en heeft geen invloed op de volgorde hieronder.",
       "bron": "https://joulo.nl/geld-verdienen-met-laadstation",
-      "gecontroleerd": "2026-12-01"
+      "gecontroleerd": "2027-01-01"
     },
     {
       "id": "laadloon",
       "naam": "Laadloon",
-      "url": "https://laadloon.nl/",
-      "commissie": 0.20,
+      "url": "https://www.laadloon.nl/",
+      "commissie": 0.2,
       "commissie_tekst": "20%",
-      "commissie_detail": "20 procent inclusief btw, voor alle klanten gelijk. Geen abonnement en geen instapkosten.",
+      "commissie_detail": "Voor alle klanten gelijk, en volgens Laadloon komt er geen btw bij. Geen abonnement en geen instapkosten.",
       "vaste_kosten": 0,
       "prijsmodel": "markt",
       "garantie_per_kwh": null,
       "uitbetaling": "na verkoop",
-      "uitbetaling_detail": "Twee opties: Optimaal bundelt de certificaten en betaalt in het eerste kwartaal van het volgende jaar, Direct betaalt zodra de verkoop is ontvangen.",
+      "uitbetaling_detail": "Twee opties: Optimaal bundelt de certificaten en betaalt in het eerste kwartaal van het volgende jaar, Direct betaalt zodra de verkoop is ontvangen. De eerste verkoop is gedeeltelijk uitbetaald; de rest daarvan volgt uiterlijk 11 januari 2027.",
       "contract": "Geen lock-in volgens de eigen site.",
       "eis_klant": null,
       "laadpalen": "Koppeling met de bekende laadpaalmerken, of zelf doorgeven.",
-      "klanten": "ruim 9.000",
+      "klanten": "ruim 10.000",
       "uitbetaald": [
-        { "periode": "2026-Q1", "netto_per_kwh": 0.126, "commissie_toen": 0.20, "bron": "https://energienerds.nl/index.php/2026/07/01/ere-inboeker-ervaringen" },
-        { "periode": "2026-Q2", "netto_per_kwh": 0.124, "commissie_toen": 0.20, "bron": "https://energienerds.nl/index.php/2026/07/01/ere-inboeker-ervaringen" }
+        { "periode": "2026", "netto_per_kwh": 0.1246, "commissie_toen": 0.2, "bron": "https://www.laadloon.nl/ere-verkopen" }
       ],
-      "sterk": "Twee kwartalen met een bevestigd bedrag, dicht bij wat Joulo haalde.",
-      "let_op": "Laadloon publiceert nu drie overeengekomen verkopen: € 0,4680 en € 0,4750 op 31 maart, € 0,4850 op 30 september. De verwachte uitbetaling schoof van november naar december 2026 en maart 2027. Overeengekomen is niet uitbetaald. Laadloon meldt op 30 november dat de NEa voor laadpunten met zonnepanelen de bruto netafname aanhoudt; op de eigen pagina van de NEa staat nog netto.",
-      "bron": "https://laadloon.nl/",
-      "gecontroleerd": "2026-12-01"
+      "sterk": "Publiceert elke verkoop met prijs en status. Over de verkopen van 2026 haalde Laadloon gemiddeld € 0,4507 per ERE.",
+      "let_op": "Van de vier verkopen is er één gedeeltelijk uitbetaald, die van € 0,4680 per ERE. De andere drie zijn overeengekomen, met een verwachte uitbetaling in maart en april 2027. De laatste, van 30 november, ging voor € 0,3090 en levert na commissie 8,2 cent per kilowattuur op.",
+      "bron": "https://www.laadloon.nl/ere-verkopen",
+      "gecontroleerd": "2027-01-01"
     },
     {
       "id": "zonneplan",
       "naam": "Zonneplan",
       "url": "https://www.zonneplan.nl/energie/ere-certificaten",
-      "commissie": 0.20,
+      "commissie": 0.2,
       "commissie_tekst": "20%",
       "commissie_detail": "Die 20 procent is voor de dienstverlening van Zonneplan en Lekkerladen samen.",
       "vaste_kosten": 0,
       "prijsmodel": "markt",
       "garantie_per_kwh": null,
       "uitbetaling": "per kwartaal of jaarlijks",
-      "uitbetaling_detail": "Je kiest zelf, en het gaat met terugwerkende kracht vanaf 1 januari 2026. De pagina meldt op 16 oktober 2026 nog dat de eerste uitbetaling in september volgt, zonder jaartal, dus of die is gedaan staat er niet.",
+      "uitbetaling_detail": "Je kiest zelf, en het gaat met terugwerkende kracht vanaf 1 januari 2026. Op 28 december 2026 schrijft Zonneplan dat uitbetalen via je energierekening binnenkort kan.",
       "contract": "Per kalenderjaar, aanmelden via de Zonneplan-app.",
       "eis_klant": "Alleen voor klanten van Zonneplan Energie.",
       "laadpalen": "Meer dan 60 modellen met MID-meter, waaronder ABB, Alfen, Easee, EVBox, Mennekes, SolarEdge, Tesla, Wallbox en Zaptec.",
       "klanten": null,
       "uitbetaald": [],
       "sterk": "Regelt het binnen een app die je als Zonneplan-klant toch al gebruikt, en je mag kiezen tussen kwartaal en jaar.",
-      "let_op": "Zonneplan rekent zelf met een marktprijs van 7 tot 10 cent per kilowattuur en komt daarmee lager uit dan wat de rest belooft. Je moet er stroomklant zijn, dus vergelijk ook het energiecontract.",
+      "let_op": "Zonneplan rekent zelf met een marktprijs van 7 tot 10 cent per kilowattuur, en daar gaat de 20 procent nog vanaf. Je moet er stroomklant zijn, dus vergelijk ook het energiecontract.",
       "bron": "https://www.zonneplan.nl/energie/ere-certificaten",
-      "gecontroleerd": "2026-12-01"
+      "gecontroleerd": "2027-01-01"
     },
     {
       "id": "50five",
@@ -206,7 +218,7 @@
       "url": "https://50five.com/nl/nl/services/ere-registration",
       "commissie": 0.23,
       "commissie_tekst": "23% bij 1 jaar",
-      "commissie_detail": "21% als je voor twee jaar tekent, 19% bij drie jaar.",
+      "commissie_detail": "21% als je voor twee jaar tekent, 19% bij drie jaar. De site noemt deze percentages voor contracten die in 2026 beginnen; voor een start in 2027 staat er nog niets.",
       "vaste_kosten": 0,
       "prijsmodel": "markt",
       "garantie_per_kwh": null,
@@ -217,32 +229,32 @@
       "laadpalen": "Laadpunt met MID-meter dat bij 50five in beheer is.",
       "klanten": null,
       "uitbetaald": [],
-      "sterk": "Aanmelden werkt met terugwerkende kracht over 2026, particulier via de app.",
-      "let_op": "Hoogste commissie in het eerste jaar, en de korting koop je met een langere binding. De prijs per ERE is sinds oktober 2026 van de site verdwenen: 50five rekent nu met ongeveer 10 cent netto per kilowattuur, bandbreedte 5 tot 30 cent. Dat is een stuk voorzichtiger dan de 15 tot 16 cent bruto die er eerder stond.",
+      "sterk": "50five beheert je laadpaal al en heeft je laadsessies dus in huis. Particulieren melden zich aan via de app.",
+      "let_op": "Bij één jaar betaal je 23 procent, en de korting koop je met een langere binding. 50five rekent zelf met ongeveer 10 cent netto per kilowattuur en schrijft dat het in het verleden tussen 5 en 30 cent lag. Met de ERE-prijs van eind december kom je op ruim 7 cent uit.",
       "bron": "https://50five.com/nl/nl/services/ere-registration",
-      "gecontroleerd": "2026-12-01"
+      "gecontroleerd": "2027-01-01"
     },
     {
       "id": "lekkerladen",
       "naam": "Lekkerladen",
-      "url": "https://www.lekkerladen.nl/",
+      "url": "https://www.lekkerladen.com/",
       "commissie": 0.25,
-      "commissie_tekst": "25%",
-      "commissie_detail": null,
+      "commissie_tekst": "25% bij 1 jaar",
+      "commissie_detail": "18% als je voor drie jaar tekent, en bij twee jaar zit het ertussenin. Laad je veel, dan daalt het verder: de rekenhulp toont 22 procent bij 3.500 kWh en één jaar.",
       "vaste_kosten": 0,
       "prijsmodel": "markt",
       "garantie_per_kwh": null,
-      "uitbetaling": "per kwartaal",
-      "uitbetaling_detail": "Per kwartaal volgens laadpas.net; erecentrum noemt uitbetaling na controle.",
-      "contract": "Per kalenderjaar.",
+      "uitbetaling": "na verkoop",
+      "uitbetaling_detail": "Over de eerste negen maanden van 2026 betaalt Lekkerladen sinds eind december uit. De laatste drie maanden volgen in 2027.",
+      "contract": "Eén, twee of drie jaar. Ben je al klant, dan moet je dossier over 2026 uiterlijk 31 januari compleet zijn.",
       "eis_klant": null,
       "laadpalen": "Laadpaal met MID-meter.",
       "klanten": null,
       "uitbetaald": [],
-      "sterk": "Doet ook het inboeken voor Zonneplan, dus het draait al op schaal.",
-      "let_op": "De eigen website is drie rondes op rij niet uit te lezen: in augustus en november een certificaatfout op zowel www als het hoofddomein, op 1 december 2026 geen leesbare robots.txt op beide. De cijfers hier komen van de vergelijkers en niet van de bron zelf, en de controledatum staat daarom nog op 14 oktober.",
-      "bron": "https://www.laadpas.net/ere-certificaten/vergelijken/",
-      "gecontroleerd": "2026-10-14"
+      "sterk": "Betaalde naar eigen zeggen in één week miljoenen euro's uit en zet het geld van klanten apart bij een stichting. Doet ook het inboeken voor Zonneplan.",
+      "let_op": "Hoeveel cent per kilowattuur klanten kregen, staat er niet bij. Lekkerladen publiceert twee verkopen: € 0,4255 per ERE over het eerste kwartaal en € 0,3920 over het tweede.",
+      "bron": "https://www.lekkerladen.com/",
+      "gecontroleerd": "2027-01-01"
     },
     {
       "id": "vattenfall",
@@ -252,24 +264,24 @@
       "commissie_tekst": "25%",
       "commissie_detail": "Vattenfall telt alle verkochte ERE's van het jaar bij elkaar, neemt de gemiddelde verkoopprijs, haalt daar 25 procent af en rekent de rest om naar een bedrag per kilowattuur.",
       "vaste_kosten": 0,
-      "prijsmodel": "garantie",
-      "garantie_per_kwh": 0.05,
+      "prijsmodel": "markt",
+      "garantie_per_kwh": null,
       "uitbetaling": "jaarlijks",
       "uitbetaling_detail": "Rond juni van het volgende jaar; de vraagbaak houdt het op het tweede kwartaal.",
-      "contract": "De machtiging loopt tot en met 31 december 2026 en wordt niet automatisch verlengd. Stop je binnen het jaar, dan krijg je over dat jaar niets.",
+      "contract": "De machtiging over 2026 is op 31 december afgelopen en aanmelden voor dat jaar kan niet meer. Voor 2027 verwacht Vattenfall dat je je vanaf half januari kunt aanmelden.",
       "eis_klant": "Alleen met een Vattenfall stroomcontract én een Vattenfall Charging-abonnement.",
       "laadpalen": "Alleen de Autel MaxiCharger met MID-meter.",
       "klanten": null,
       "uitbetaald": [],
-      "sterk": "Vattenfall verzekert minimaal 5 cent per kilowattuur in 2026, en alles loopt via één partij die je al kent. Slim laden levert daar 2,5 cent per kilowattuur bovenop.",
-      "let_op": "De strengste voorwaarden van de elf: één laadpaalmerk, een abonnement, een stroomcontract, en je geld pas rond juni van het jaar erna. Die 5 cent ligt onder de 7,5 cent die de ERE-prijs van november bij 25 procent commissie oplevert, en in de voorwaarden heet het “minimaal”, geen garantie. Het bedrag geldt alleen voor 2026; over 2027 zegt Vattenfall niets.",
+      "sterk": "Alles loopt via één partij die je al kent. Slim laden levert daar 2,5 cent per kilowattuur bovenop.",
+      "let_op": "De strengste voorwaarden van de elf: één laadpaalmerk, een abonnement, een stroomcontract, en je geld pas rond juni van het jaar erna. De minimaal 5 cent per kilowattuur gold voor 2026. Voor 2027 heeft Vattenfall nog geen voorwaarden gepubliceerd, dus het bedrag hierboven rekent met de 25 procent van vorig jaar.",
       "bron": "https://www.vattenfall.nl/klantenservice/thuislaadcashback/",
-      "gecontroleerd": "2026-12-01"
+      "gecontroleerd": "2027-01-01"
     },
     {
       "id": "eneco",
       "naam": "Eneco eMobility",
-      "url": "https://www.eneco-emobility.com/thuis/kennis-en-tips/verdien-geld-met-thuisladen",
+      "url": "https://www.eneco-emobility.com/nl-nl/oplossingen/thuis/verdien-geld-met-thuisladen",
       "commissie": 0.25,
       "commissie_tekst": "25% bij 1 jaar",
       "commissie_detail": "23% als je voor drie jaar tekent. Laad je thuis voor je werkgever, dan is het 24% bij één jaar en 22% bij drie jaar.",
@@ -277,25 +289,24 @@
       "prijsmodel": "markt",
       "garantie_per_kwh": null,
       "uitbetaling": "jaarlijks",
-      "uitbetaling_detail": "Eén keer per jaar maakt Eneco de balans op. De eerste uitbetaling over 2026 verwacht het in het voorjaar van 2027. Laadsessies vanaf 1 januari 2026 tellen onder voorwaarden mee.",
-      "contract": "Eén of drie jaar. Binnen een kalenderjaar kun je niet wisselen van inboeker, en er geldt één adres en één EAN per jaar.",
+      "uitbetaling_detail": "Eén keer per jaar maakt Eneco de balans op. De eerste uitbetaling over 2026 verwacht het in het voorjaar van 2027.",
+      "contract": "Eén of drie jaar. Voor laadstroom uit 2026 meld je je uiterlijk 31 januari 2027 aan. De aansluiting moet sinds 1 januari van dat jaar op jouw naam staan.",
       "eis_klant": "Laadpunt dat bij Eneco eMobility in beheer is.",
-      "laadpalen": "Vier modellen met MID-meter.",
+      "laadpalen": "De meeste thuislaadpalen van Eneco eMobility hebben een MID-meter; enkele oudere modellen niet.",
       "klanten": null,
       "uitbetaald": [],
       "sterk": "Leest je laadsessies automatisch uit, want het laadpunt hangt al aan hun systeem. Een stroomcontract bij Eneco is niet nodig.",
-      "let_op": "Eneco maakt het percentage sinds deze maand bekend, en met 25 procent bij één jaar zit het samen met Lekkerladen en Vattenfall aan de bovenkant. Het rekenvoorbeeld op de pagina gaat uit van € 0,25 per ERE, en Eneco schrijft erbij dat je geen vast bedrag per kilowattuur krijgt. Je geld komt pas in het voorjaar van 2027.",
-      "bron": "https://www.eneco-emobility.com/thuis/kennis-en-tips/verdien-geld-met-thuisladen",
-      "gecontroleerd": "2026-12-01"
+      "let_op": "Met 25 procent bij één jaar zit Eneco samen met Lekkerladen en Vattenfall aan de bovenkant. Het rekenvoorbeeld op de pagina gaat uit van € 0,25 per ERE, en Eneco schrijft erbij dat de bedragen geen gegarandeerde vergoeding zijn. Je geld komt pas in het voorjaar van 2027.",
+      "bron": "https://www.eneco-emobility.com/nl-nl/oplossingen/thuis/verdien-geld-met-thuisladen",
+      "gecontroleerd": "2027-01-01"
     },
     {
       "id": "eevy",
       "naam": "EEVY",
       "url": "https://www.eevy.nl/",
-      "commissie": 0.049,
-      "commissie_daarna": 0.099,
-      "commissie_tekst": "4,9% in het eerste jaar, daarna 9,9%",
-      "commissie_detail": "De 4,9 procent geldt alleen in het eerste kalenderjaar per aansluiting en heet op de site tijdelijk. Elk jaar daarna is het 9,9 procent. Particulier inclusief btw. Geen abonnement, geen opstartkosten en geen opzegkosten. De opbrengst op deze pagina rekent met 4,9 procent.",
+      "commissie": 0.099,
+      "commissie_tekst": "9,9%",
+      "commissie_detail": "Particulier inclusief btw. Geen abonnement, geen opstartkosten en geen opzegkosten. Wie eerder met het introductietarief tekende, betaalt in het eerste kalenderjaar 4,9 procent. Dat tarief staat niet meer op de site.",
       "vaste_kosten": 0,
       "prijsmodel": "markt",
       "garantie_per_kwh": null,
@@ -307,15 +318,15 @@
       "laadpalen": "Laadpaal met MID-meter.",
       "klanten": null,
       "uitbetaald": [],
-      "sterk": "Laagste servicekosten in het eerste jaar, en ook de 9,9 procent daarna is lager dan bij de andere inboekers. Geen vaste kosten.",
-      "let_op": "EEVY is volgens de eigen site sinds 23 november 2026 inboekdienstverlener, maar de rekening bij de NEa wordt nog geopend. Nog niets uitbetaald. Stop je halverwege een jaar, dan gaan de kilowatturen die EEVY dat jaar al heeft ingeboekt niet mee naar een andere inboeker (voorwaarden, artikel 18.3). EEVY is een handelsnaam van Panoptis B.V. in Amsterdam.",
+      "sterk": "Laagste servicekosten van de elf, zonder dat je voor meer jaren hoeft te tekenen. Geen vaste kosten.",
+      "let_op": "EEVY is volgens de eigen site sinds 23 november 2026 inboekdienstverlener, maar de rekening bij de NEa wordt nog geopend. De NEa neemt nieuwe of onvolledige aanvragen voor zo'n rekening pas na 1 april 2027 weer in behandeling. Je geeft zelf elke maand je meterstanden door. Nog niets uitbetaald. Stop je halverwege een jaar, dan gaan de kilowatturen die EEVY dat jaar al heeft ingeboekt niet mee naar een andere inboeker (voorwaarden, artikel 18.3). EEVY is een handelsnaam van Panoptis B.V. in Amsterdam.",
       "bron": "https://www.eevy.nl/tarieven",
-      "gecontroleerd": "2026-12-19"
+      "gecontroleerd": "2027-01-01"
     }
   ],
 
   "niet_opgenomen": [
-    { "naam": "LaadCash", "reden": "Noemt 9,5 procent, de laagste van de markt, maar alleen voor de eerste 200 deelnemers; daarna 13 procent. Heeft naar eigen zeggen nog geen ERE ingeboekt en nog niets uitbetaald." },
+    { "naam": "LaadCash", "reden": "Vraagt 13 procent, maar haalt eerst keten- en platformkosten van de opbrengst af. Hoe hoog die zijn, staat niet op de homepage." },
     { "naam": "Inboekdienst.nl", "reden": "Lage commissie van 12 procent, maar nog weinig te controleren over uitbetalingen." },
     { "naam": "Voltico, Earnergy, PowerD, Xolvere, Energieluitjes", "reden": "Kleine partijen zonder openbaar uitbetaalcijfer." },
     { "naam": "Den Hartog Charging, Groendus, Tap Electric", "reden": "Richten zich vooral op zakelijke laadpunten." },
