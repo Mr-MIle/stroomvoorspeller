@@ -153,6 +153,7 @@
     $("nogNiet").hidden = open; $("start").hidden = !open || !!sleutel; $("gekoppeld").hidden = !open || !sleutel; $("statusBlok").hidden = !open || !sleutel; $("stap1").hidden = !open;
     $("beheer").hidden = !open || !sleutel; $("stap1").classList.toggle("klaar", !!sleutel);
     if (!sleutel) return;
+    $("nieuweLink").hidden = true;   // er is nu een koppeling, dus de vraag over de link vervalt
     $("code").value = sleutel; $("link").value = location.origin + "/batterij-besparing#k=" + sleutel;
     $("mailLink").href = "mailto:?subject=" + encodeURIComponent("Mijn thuisbatterij op stroomvoorspeller.nl") + "&body=" + encodeURIComponent("Mijn geheime link, niet delen:\n\n" + $("link").value);
     $("homeyScript").value = homeyScript();
@@ -227,11 +228,14 @@
   function openCode() {
     var m = /sv1_[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])/.exec($("oudeCode").value), k = $("openCode");
     if (!m) { $("codeFout").textContent = "Dit is geen hele code. Hij begint met sv1_ en is 47 tekens lang."; return; }
-    $("codeFout").textContent = ""; k.disabled = true; sleutel = m[0];
+    $("oudeCode").value = m[0]; neemCode(m[0], $("codeFout"), k);
+  }
+  function neemCode(code, fout, k) {
+    fout.textContent = ""; k.disabled = true; sleutel = code;
     // Eerst kijken of hij bestaat; pas dan bewaren.
-    vraag("GET", "/v1/sleutel").then(function () {
-      zet(SLEUTEL, sleutel); $("oudeCode").value = ""; schermen(); tel = 0; status("Even kijken…"); return haal(31);
-    }, function (e) { sleutel = null; $("codeFout").textContent = e.status === 401 ? "Deze code bestaat niet meer. Hij is gewist of er kwam te lang niets binnen. Maak hieronder een nieuwe." : "Het controleren lukte niet. Probeer het later opnieuw."; }).then(function () { k.disabled = false; });
+    return vraag("GET", "/v1/sleutel").then(function () {
+      zet(SLEUTEL, sleutel); $("oudeCode").value = ""; schermen(); openStap(stappen()[1]); tel = 0; status("Even kijken…"); return haal(31);
+    }, function (e) { sleutel = null; fout.textContent = e.status === 401 ? "Deze code bestaat niet meer. Hij is gewist of er kwam te lang niets binnen. Maak hieronder een nieuwe." : "Het controleren lukte niet. Probeer het later opnieuw."; }).then(function () { k.disabled = false; });
   }
   $("openCode").addEventListener("click", openCode);
   $("oudeCode").addEventListener("keydown", function (e) { if (e.key === "Enter") openCode(); });
@@ -311,7 +315,12 @@
     $("andereLink").hidden = false; $("huidigeNaam").textContent = (naam() ? naam() + ", " : "") + "code eindigt op " + sleutel.slice(-5);
     $("houd").addEventListener("click", function () { $("andereLink").hidden = true; });
     $("neemOver").addEventListener("click", function () { zet(SLEUTEL, window.svAndereLink); zet(NAAM, null); location.reload(); });
-  } else if (window.svAndereLink) { sleutel = window.svAndereLink; zet(SLEUTEL, sleutel); }
+  } else if (window.svAndereLink && ADRES) {
+    // Nooit vanzelf overnemen: wie de link maakte, kan alles lezen wat er met die code binnenkomt.
+    $("nieuweLink").hidden = false; $("nieuweEind").textContent = window.svAndereLink.slice(-5);
+    $("linkJa").addEventListener("click", function () { neemCode(window.svAndereLink, $("linkFout"), this); });
+    $("linkNee").addEventListener("click", function () { $("nieuweLink").hidden = true; openStap($("stap1")); $("koppelen").scrollIntoView({ behavior: "smooth" }); });
+  }
 
   // ---------- keuzes ----------
   function bewaar() { zet(KEUZE, JSON.stringify(keuze)); toon(); }
